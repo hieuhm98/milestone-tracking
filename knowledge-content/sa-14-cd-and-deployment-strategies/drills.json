@@ -148,6 +148,116 @@
       "explanation": "Bổ sung trước, phá huỷ sau cùng. Ở mỗi bước, version app đang chạy và version ngay trước nó đều hoạt động được với schema, nên có thể rollback bất cứ lúc nào cho tới khi cột cũ bị xoá.",
       "explanationEn": "Additive first, destructive last. At every step both the running app version and the one before it work with the schema, so you can roll back at any point until the old column is dropped.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Argo CD mặc định poll Git khoảng 3 phút một lần, và có thể cấu hình webhook để sync ngay khi có commit.",
+      "promptEn": "Argo CD polls Git about every 3 minutes by default, and a webhook can be configured to sync as soon as a commit lands.",
+      "answer": true,
+      "explanation": "Đúng. Argo CD poll Git (mặc định 3 phút) hoặc nhận webhook; Flux thì reconcile mỗi object theo `interval` riêng và cũng có webhook receiver.",
+      "explanationEn": "True. Argo CD polls Git (3 minutes by default) or receives a webhook; Flux instead reconciles each object on its own `interval` and also has webhook receivers."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nghiên cứu DORA cho thấy deploy thường xuyên hơn phải trả giá bằng độ ổn định thấp hơn, nên đội cần chọn ưu tiên một trong hai.",
+      "promptEn": "DORA research shows that deploying more often costs stability, so a team must choose which one to prioritise.",
+      "answer": false,
+      "explanation": "Sai. DORA phát hiện tốc độ và độ ổn định cải thiện cùng nhau: đội hàng đầu deploy nhiều lần mỗi ngày mà vẫn có change failure rate thấp và phục hồi nhanh.",
+      "explanationEn": "False. DORA found that speed and stability improve together: top teams deploy many times a day while keeping a low change failure rate and fast recovery."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với shadow deployment, có thể mirror an toàn mọi request kể cả `POST /payments`, vì response của v2 luôn bị bỏ đi.",
+      "promptEn": "With a shadow deployment it is safe to mirror every request, including `POST /payments`, because v2's responses are always discarded.",
+      "answer": false,
+      "explanation": "Sai. Bỏ response không bỏ được side effect: request thanh toán bị mirror sẽ trừ tiền hai lần, email bị gửi hai lần. Chỉ mirror đường đọc hoặc stub các downstream của v2.",
+      "explanationEn": "False. Discarding the response does not discard side effects: a mirrored payment charges twice and emails go out twice. Mirror read paths only, or stub v2's downstreams."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các loại feature flag.",
+      "promptEn": "Fill in the blanks about feature flag types.",
+      "text": "[[1]] ẩn phần việc chưa xong trên trunk và nên bị xoá sau vài tuần, còn [[2]] dùng để tắt nhanh một tính năng tốn kém hoặc đang lỗi và tồn tại lâu dài.",
+      "textEn": "[[1]] hides unfinished work on trunk and should be deleted after a few weeks, while [[2]] quickly disables a costly or failing feature and is long-lived.",
+      "options": [
+        "Kill switch",
+        "Release toggle",
+        "Permission toggle",
+        "Experiment toggle"
+      ],
+      "optionsEn": [
+        "A kill switch",
+        "A release toggle",
+        "A permission toggle",
+        "An experiment toggle"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Release toggle sống ngắn và phải xoá để tránh flag debt; kill switch (ops toggle) sống lâu. Experiment toggle phục vụ A/B test, permission toggle mở tính năng theo gói hoặc nhóm người dùng.",
+      "explanationEn": "Release toggles are short-lived and must be deleted to avoid flag debt; kill switches (ops toggles) are long-lived. Experiment toggles serve A/B tests, and permission toggles gate features by plan or user group."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các chỉ số DORA.",
+      "promptEn": "Fill in the blanks about the DORA metrics.",
+      "text": "[[1]] đo thời gian từ commit tới khi chạy trên production, còn [[2]] đo tỉ lệ phần trăm deploy cần khắc phục như rollback hay hotfix.",
+      "textEn": "[[1]] measures the time from commit to running in production, while [[2]] measures the percentage of deployments needing remediation such as a rollback or hotfix.",
+      "options": [
+        "Change failure rate",
+        "Time to restore",
+        "Lead time for changes",
+        "Deployment frequency",
+        "Rework rate"
+      ],
+      "optionsEn": [
+        "Change failure rate",
+        "Time to restore",
+        "Lead time for changes",
+        "Deployment frequency",
+        "Rework rate"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Lead time và deployment frequency là chỉ số throughput; change failure rate và time to restore là chỉ số ổn định. Rework rate đếm các lần deploy ngoài kế hoạch để sửa lỗi người dùng gặp.",
+      "explanationEn": "Lead time and deployment frequency are throughput metrics; change failure rate and time to restore are stability metrics. Rework rate counts unplanned deployments to fix user-facing issues."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết kế hoạch release sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this release plan. Pick the ONE statement that is wrong.",
+      "context": "Kế hoạch release v2 của dịch vụ users, đổi tên cột fullname thành display_name:",
+      "contextEn": "Release plan for users service v2, renaming the fullname column to display_name:",
+      "statements": [
+        "Image v2 được build một lần; staging và production chạy cùng digest, chỉ khác cấu hình.",
+        "Migration thêm cột display_name dạng nullable được chạy trước khi deploy v2.",
+        "Migration chạy đúng một lần dưới dạng Kubernetes Job, không chạy từ mỗi replica khi khởi động.",
+        "Canary bắt đầu ở 5% và so sánh error rate, p99 với baseline v1 chạy cùng lúc.",
+        "Ngay khi canary đạt 100%, cùng release này sẽ drop cột fullname để dọn dẹp.",
+        "Nếu error rate gấp đôi baseline trong 5 phút, weight canary tự động về 0%."
+      ],
+      "statementsEn": [
+        "The v2 image is built once; staging and production run the same digest, differing only in configuration.",
+        "A migration adding a nullable display_name column runs before v2 is deployed.",
+        "The migration runs exactly once as a Kubernetes Job, not from every replica at startup.",
+        "The canary starts at 5% and compares error rate and p99 with a v1 baseline running at the same time.",
+        "As soon as the canary reaches 100%, the same release drops the fullname column to clean up.",
+        "If the error rate doubles versus baseline for 5 minutes, the canary weight automatically returns to 0%."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Drop fullname ngay khi v2 đạt 100% phá vỡ expand–contract: v2 vẫn đọc fullname, và rollback về v1 không còn khả thi. Bước contract chỉ làm sau khi không còn phiên bản nào đang chạy đọc cột cũ.",
+      "explanationEn": "Dropping fullname as soon as v2 reaches 100% breaks expand–contract: v2 still reads fullname and rolling back to v1 becomes impossible. Contract only once no running version reads the old column."
     }
   ]
 }

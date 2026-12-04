@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI yêu cầu mà FE hoàn toàn không tham gia, chỉ có task BE.",
+      "promptEn": "Pick the TWO requirements where the FE has no part at all — BE tasks only.",
+      "options": [
+        "Export báo cáo ra CSV/PDF",
+        "Tìm kiếm và lọc danh sách",
+        "Tính giá, thuế và giảm giá",
+        "Upload file ảnh",
+        "Thông báo real-time"
+      ],
+      "optionsEn": [
+        "Exporting a report to CSV/PDF",
+        "Searching and filtering a list",
+        "Calculating price, tax and discounts",
+        "Uploading an image file",
+        "Real-time notifications"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Export CSV/PDF và tính giá, thuế, giảm giá là việc của BE. Search/filter, upload và real-time đều cần cả hai: FE lo UI (ô tìm kiếm, file picker, WebSocket client), BE lo logic query, lưu file, WebSocket server.",
+      "explanationEn": "Exporting CSV/PDF and calculating price, tax and discounts are BE work. Search/filter, upload and real-time need both: the FE handles the UI (search box, file picker, WebSocket client), the BE the query logic, file storage and WebSocket server."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI yêu cầu chỉ cần task FE, BE không phải làm gì.",
+      "promptEn": "Pick the TWO requirements that need only FE tasks, with nothing for the BE.",
+      "options": [
+        "Loading skeleton khi chờ dữ liệu",
+        "Validate định dạng email",
+        "Ẩn nút theo quyền người dùng",
+        "Responsive cho tablet",
+        "Lên lịch gửi email hằng tuần"
+      ],
+      "optionsEn": [
+        "A loading skeleton while waiting for data",
+        "Validating the email format",
+        "Hiding a button based on user permissions",
+        "Responsive layout for tablets",
+        "Scheduling a weekly email"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Loading skeleton và responsive design thuần là giao diện. Validate email cần cả hai (BE bắt buộc), ẩn nút theo quyền cần BE chặn API, còn lên lịch gửi email là cron job của BE.",
+      "explanationEn": "Loading skeletons and responsive design are pure UI. Email validation needs both (BE is mandatory), permission-based buttons need the BE to block the API, and scheduled emails are a BE cron job."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Trong tính năng đặt lịch khám, task lịch chọn ngày giờ của FE phụ thuộc task API slot trống của BE, vì FE cần biết định dạng dữ liệu slot.",
+      "promptEn": "In the appointment-booking feature, the FE date/time picker task depends on the BE open-slots API task, because the FE needs the slot data format.",
+      "answer": true,
+      "explanation": "Đúng. FE-4 (calendar + time slot picker) phụ thuộc BE-4 (API lấy slot trống) — FE phải biết dữ liệu trả về trông thế nào, dù có thể dùng mock nếu contract đã chốt.",
+      "explanationEn": "True. FE-4 (calendar + time-slot picker) depends on BE-4 (the open-slots API) — the FE must know what the returned data looks like, though it can use a mock once the contract is fixed."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Theo API contract đăng nhập, khi người dùng nhập sai mật khẩu, BE trả về `422` kèm danh sách field lỗi.",
+      "promptEn": "Per the login API contract, when the user enters a wrong password the BE returns `422` with a list of field errors.",
+      "answer": false,
+      "explanation": "Sai. Sai thông tin đăng nhập trả về `401` với code `INVALID_CREDENTIALS`. `422` dành cho lỗi validation như email sai định dạng, còn `429` là thử quá nhiều lần.",
+      "explanationEn": "False. Wrong credentials return `401` with code `INVALID_CREDENTIALS`. `422` is for validation errors such as a badly formatted email, and `429` is for too many attempts."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu một logic có thể bị sai khi chỉ làm ở FE, đó là dấu hiệu cần có task BE cho logic đó.",
+      "promptEn": "If a piece of logic could go wrong when done only on the FE, that signals it needs a BE task.",
+      "answer": true,
+      "explanation": "Đúng. Đây là câu hỏi BA nên dùng khi chưa chắc FE hay BE: mọi thứ ở trình duyệt đều có thể bị bỏ qua, nên logic quan trọng phải được BE thực hiện hoặc kiểm tra lại.",
+      "explanationEn": "True. This is the question a BA should ask when unsure: anything in the browser can be bypassed, so important logic must be done or re-checked by the BE."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền status code theo API contract tạo sản phẩm.",
+      "promptEn": "Fill in the status codes from the create-product API contract.",
+      "text": "Gọi `POST /api/products` thành công trả về [[1]], còn khi tên trống hoặc giá không lớn hơn 0 thì trả về [[2]] kèm lỗi cho từng field.",
+      "textEn": "A successful `POST /api/products` returns [[1]], while an empty name or a price not greater than 0 returns [[2]] with an error per field.",
+      "options": [
+        "`429 Too Many Requests`",
+        "`201 Created`",
+        "`422 Unprocessable Entity`",
+        "`401 Unauthorized`",
+        "`200 OK`"
+      ],
+      "optionsEn": [
+        "`429 Too Many Requests`",
+        "`201 Created`",
+        "`422 Unprocessable Entity`",
+        "`401 Unauthorized`",
+        "`200 OK`"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Contract quy định tạo mới thành công trả `201 Created`, lỗi dữ liệu trả `422` với object `fields` để FE hiện lỗi cạnh từng ô. `429` là quá nhiều request, `401` là chưa xác thực.",
+      "explanationEn": "The contract returns `201 Created` for a successful create and `422` with a `fields` object for invalid data, so the FE can show an error by each input. `429` means too many requests, `401` not authenticated."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền cơ chế BE phù hợp trong tính năng đặt lịch khám.",
+      "promptEn": "Fill in the right BE mechanisms for the appointment-booking feature.",
+      "text": "Sau khi bệnh nhân thanh toán, payment gateway gửi kết quả về BE qua một [[1]]; còn việc nhắc lịch khám 24 giờ trước do một [[2]] đảm nhận.",
+      "textEn": "After the patient pays, the payment gateway sends the result to the BE through a [[1]]; reminding patients 24 hours before the appointment is handled by a [[2]].",
+      "options": [
+        "migration",
+        "webhook",
+        "mock API",
+        "stepper component",
+        "cron job"
+      ],
+      "optionsEn": [
+        "migration",
+        "webhook",
+        "mock API",
+        "stepper component",
+        "cron job"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Webhook (`POST /api/payments/webhook`) là endpoint để bên thứ ba gọi về báo kết quả; cron job là task nền chạy theo lịch. Stepper là component FE, mock API chỉ dùng khi phát triển.",
+      "explanationEn": "A webhook (`POST /api/payments/webhook`) is an endpoint a third party calls to report a result; a cron job is a scheduled background task. A stepper is an FE component and a mock API is only for development."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi endpoint của tính năng đặt lịch khám với mục đích của nó.",
+      "promptEn": "Match each endpoint of the appointment-booking feature to its purpose.",
+      "pairs": [
+        {
+          "left": "`GET /api/specialties`",
+          "leftEn": "`GET /api/specialties`",
+          "right": "Lấy danh sách chuyên khoa",
+          "rightEn": "List the medical fields"
+        },
+        {
+          "left": "`GET /api/doctors/:id/availability`",
+          "leftEn": "`GET /api/doctors/:id/availability`",
+          "right": "Lấy các khung giờ còn trống của một bác sĩ",
+          "rightEn": "Get one doctor's open time slots"
+        },
+        {
+          "left": "`POST /api/appointments`",
+          "leftEn": "`POST /api/appointments`",
+          "right": "Tạo một lịch hẹn mới",
+          "rightEn": "Create a new booking"
+        },
+        {
+          "left": "`POST /api/payments/create-session`",
+          "leftEn": "`POST /api/payments/create-session`",
+          "right": "Khởi tạo phiên trả tiền với cổng thanh toán",
+          "rightEn": "Start a checkout with the gateway"
+        }
+      ],
+      "explanation": "Mỗi bước trên màn hình FE cần một API tương ứng: chọn chuyên khoa, chọn giờ, xác nhận đặt lịch và bắt đầu thanh toán.",
+      "explanationEn": "Each FE step needs a matching API: choosing a specialty, picking a time, confirming the booking and starting payment."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Trong tính năng thanh toán, các task BE sau không làm song song được. Sắp xếp theo đúng thứ tự phụ thuộc.",
+      "promptEn": "In the payment feature, these BE tasks can't run in parallel. Put them in the correct dependency order.",
+      "items": [
+        {
+          "text": "Database schema",
+          "textEn": "Database schema"
+        },
+        {
+          "text": "API tạo đơn hàng",
+          "textEn": "Create-order API"
+        },
+        {
+          "text": "Tích hợp payment gateway",
+          "textEn": "Payment gateway integration"
+        },
+        {
+          "text": "Webhook xác nhận thanh toán",
+          "textEn": "Payment confirmation webhook"
+        }
+      ],
+      "explanation": "API tạo đơn cần schema, tích hợp thanh toán cần API tạo đơn, và webhook chỉ có ý nghĩa khi đã có thanh toán — mỗi bước chờ bước trước.",
+      "explanationEn": "The order API needs the schema, the payment integration needs the order API, and the webhook only makes sense once payment exists — each step waits for the one before."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "BA soạn ticket kỹ thuật sau. Chọn HAI câu sai.",
+      "promptEn": "A BA drafted this technical ticket. Pick the TWO wrong statements.",
+      "context": "Ticket [FE] Màn hình danh sách user (US-012, Sprint 5):",
+      "contextEn": "Ticket [FE] User list screen (US-012, Sprint 5):",
+      "statements": [
+        "API sử dụng: `GET /api/admin/users?search=&role=&page=&limit=`.",
+        "Chỉ Admin được xem trang này; FE ẩn menu với Member nên API không cần kiểm tra quyền.",
+        "Responsive cho desktop (≥1024px) và tablet (768px–1023px); không yêu cầu mobile.",
+        "Tìm theo tên hoặc email với debounce 300ms; phân trang 20 item/trang.",
+        "Out of scope: tạo/sửa/xoá user (ticket riêng) và export CSV (sprint sau).",
+        "Dependencies: không có — FE có thể hoàn thành và release độc lập, không cần chờ BE-045."
+      ],
+      "statementsEn": [
+        "API used: `GET /api/admin/users?search=&role=&page=&limit=`.",
+        "Only Admins may view this page; the FE hides the menu from Members, so the API need not check permissions.",
+        "Responsive for desktop (≥1024px) and tablet (768px–1023px); mobile not required.",
+        "Search by name or email with a 300ms debounce; pagination at 20 items per page.",
+        "Out of scope: create/edit/delete user (separate ticket) and CSV export (later sprint).",
+        "Dependencies: none — the FE can finish and release on its own without waiting for BE-045."
+      ],
+      "answers": [
+        1,
+        5
+      ],
+      "explanation": "Phân quyền phải làm ở cả hai phía: FE ẩn UI nhưng BE vẫn phải chặn API. Màn hình gọi API của BE-045, nên ticket phụ thuộc BE-045 — FE có thể dùng mock nhưng không thể release khi API chưa xong.",
+      "explanationEn": "Permissions need both sides: the FE hides the UI but the BE must still block the API. The screen calls BE-045's API, so the ticket depends on BE-045 — the FE can use a mock but can't release before the API is done."
+    }
+  ]
+}

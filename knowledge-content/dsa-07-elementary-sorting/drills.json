@@ -145,6 +145,112 @@
       "explanation": "Phải lưu current trước, vì bước dịch sẽ ghi đè lên vị trí i. Khi vòng while dừng, j + 1 chính là chỗ trống dành cho current.",
       "explanationEn": "current must be saved first, because the shifting overwrites position i. When the while loop stops, j + 1 is exactly the gap left for current.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Đổi phép so sánh trong bubble sort từ `arr[j] > arr[j + 1]` thành `>=` vẫn giữ được tính stable, chỉ thêm vài lần swap vô hại.",
+      "promptEn": "Changing bubble sort's comparison from `arr[j] > arr[j + 1]` to `>=` keeps it stable and only adds a few harmless swaps.",
+      "answer": false,
+      "explanation": "Sai. Với `>=`, hai phần tử bằng nhau đứng cạnh nhau cũng bị swap, nên phần tử bằng nhau nhảy qua nhau và thứ tự ban đầu của chúng bị mất. Chỉ swap khi lớn hơn hẳn mới giữ được stable.",
+      "explanationEn": "False. With `>=`, two adjacent equal elements get swapped too, so equal elements jump over each other and their original order is lost. Swapping only on strictly greater keeps it stable."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Số lần swap mà bubble sort thực hiện đúng bằng số inversion (cặp phần tử sai thứ tự) trong input.",
+      "promptEn": "The number of swaps bubble sort performs equals the number of inversions (out-of-order pairs) in the input.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi swap đổi chỗ hai phần tử kề nhau đang sai thứ tự, nên sửa đúng một inversion và không tạo inversion mới; vì vậy mảng đảo ngược cần n(n-1)/2 swap.",
+      "explanationEn": "True. Each swap exchanges two adjacent out-of-order elements, fixing exactly one inversion and creating none; that is why a reverse-sorted array needs n(n-1)/2 swaps."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Comparator `(a, b) => a.name - b.name` sắp xếp đúng một danh sách object theo tên theo thứ tự bảng chữ cái.",
+      "promptEn": "The comparator `(a, b) => a.name - b.name` correctly sorts a list of objects alphabetically by name.",
+      "answer": false,
+      "explanation": "Sai. Trừ hai chuỗi cho ra `NaN` (ví dụ `\"b\" - \"a\"`), nên sort không biết thứ tự. Với text hãy dùng `a.name.localeCompare(b.name)`.",
+      "explanationEn": "False. Subtracting strings gives `NaN` (for example `\"b\" - \"a\"`), so the sort learns no order. For text use `a.name.localeCompare(b.name)`."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Đọc comparator nhiều khoá sau: `people.sort((p, q) => p.age - q.age || p.name.localeCompare(q.name))`.",
+      "promptEn": "Read this multi-key comparator: `people.sort((p, q) => p.age - q.age || p.name.localeCompare(q.name))`.",
+      "text": "Danh sách được xếp trước hết theo [[1]], và khi hai người trùng giá trị đó thì xếp theo [[2]].",
+      "textEn": "The list is ordered first by [[1]], and when two people tie on it, by [[2]].",
+      "options": [
+        "vị trí ban đầu",
+        "độ dài tên",
+        "tên",
+        "tuổi"
+      ],
+      "optionsEn": [
+        "original position",
+        "name length",
+        "name",
+        "age"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "`p.age - q.age` bằng 0 khi trùng tuổi, và `0 || ...` chuyển sang so sánh tên bằng `localeCompare`; vì thế An (25) đứng trước Binh (30) rồi Mai (30).",
+      "explanationEn": "`p.age - q.age` is 0 when ages tie, and `0 || ...` falls through to comparing names with `localeCompare`; that is why An (25) comes before Binh (30), then Mai (30)."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Vùng đã sắp xếp lớn dần từ phía nào?",
+      "promptEn": "From which side does the sorted region grow?",
+      "text": "Bubble sort mở rộng vùng đã sắp xếp từ đầu [[1]] của mảng, còn selection sort và insertion sort mở rộng nó từ đầu [[2]].",
+      "textEn": "Bubble sort grows the sorted region from the [[1]] end of the array, while selection sort and insertion sort grow it from the [[2]] end.",
+      "options": [
+        "phải",
+        "giữa",
+        "ngẫu nhiên",
+        "trái"
+      ],
+      "optionsEn": [
+        "right",
+        "middle",
+        "random",
+        "left"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Mỗi lượt bubble sort đẩy giá trị lớn nhất về cuối mảng; selection sort đưa giá trị nhỏ nhất lên đầu, và insertion sort chèn từng phần tử vào phần bên trái đã sắp xếp.",
+      "explanationEn": "Each bubble sort pass pushes the largest value to the end; selection sort places the smallest value at the front, and insertion sort inserts each element into the sorted left part."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú kỹ thuật về việc sắp xếp trong tính năng bảng xếp hạng. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote a tech note about sorting in the leaderboard feature. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú kỹ thuật: sắp xếp trong tính năng bảng xếp hạng",
+      "contextEn": "Tech note: sorting in the leaderboard feature",
+      "statements": [
+        "Điểm đến từng cái một, nên mỗi lần nhận điểm mới ta chèn nó vào danh sách đã sắp xếp theo kiểu insertion sort.",
+        "Mỗi lần chèn tốn O(k) với k phần tử lớn hơn, và O(1) nếu điểm mới thuộc về cuối danh sách.",
+        "Bản export hằng đêm sắp xếp 200.000 dòng bằng `sort` có sẵn với comparator `(a, b) => a.score - b.score`.",
+        "Ta dùng `toSorted()` để mảng cache mà API đang dùng không bị thay đổi.",
+        "Các điểm bằng nhau phải giữ thứ tự đến, nên danh sách admin nhỏ dùng selection sort vì vừa ít swap vừa stable."
+      ],
+      "statementsEn": [
+        "Scores arrive one at a time, so on each arrival we insert the new score into the sorted list, insertion-sort style.",
+        "Each insert costs O(k) for the k larger elements, and O(1) when the new score belongs at the end.",
+        "The nightly export sorts 200,000 rows with the built-in `sort` and the comparator `(a, b) => a.score - b.score`.",
+        "We use `toSorted()` so the cached array the API reads stays unchanged.",
+        "Equal scores must keep their arrival order, so the small admin list uses selection sort because it does few swaps and is stable."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Câu về selection sort là sai: nó ít swap (tối đa n − 1) nhưng không stable, vì swap đường dài có thể đẩy một phần tử qua phần tử bằng nó. Muốn giữ thứ tự đến thì dùng insertion sort hoặc `sort` có sẵn (stable từ ES2019).",
+      "explanationEn": "The selection sort statement is wrong: it does few swaps (at most n − 1) but is not stable, since a long-distance swap can jump an element over its equal twin. To keep arrival order, use insertion sort or the built-in `sort` (stable since ES2019)."
     }
   ]
 }

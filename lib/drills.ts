@@ -16,7 +16,7 @@
 
 import { type Lang } from "@/lib/i18n";
 
-export type DrillType = "multi" | "recall" | "match" | "order";
+export type DrillType = "multi" | "recall" | "match" | "order" | "truefalse" | "fill" | "spot";
 
 interface DrillBase {
   id: string;
@@ -78,7 +78,76 @@ export interface OrderDrill extends DrillBase {
   items: OrderItem[];
 }
 
-export type Drill = MultiDrill | RecallDrill | MatchDrill | OrderDrill;
+/**
+ * True / False. The prompt *is* the statement; the card adds the two buttons.
+ * Submitted as `[0]` for "true" and `[1]` for "false".
+ */
+export interface TrueFalseDrill extends DrillBase {
+  type: "truefalse";
+  answer: boolean;
+}
+
+/**
+ * Fill in the blanks from a word bank. `text` marks blank k with `[[k]]`
+ * (1-based) and `answers[k - 1]` is the option that fills it. The marker
+ * number, not its position, names the blank: Vietnamese and English word order
+ * differ, so the blanks may come in a different order in the two sentences.
+ * Submitted as one option index per blank, in blank order.
+ */
+export interface FillDrill extends DrillBase {
+  type: "fill";
+  text: string;
+  textEn: string;
+  options: string[];
+  optionsEn: string[];
+  answers: number[];
+}
+
+/**
+ * Identify the inconsistencies: a short document (design note, ticket, spec…)
+ * in which one or two statements are wrong or contradict the rest. Statements
+ * keep their authored order — they read as one document. Submitted as the
+ * picked statement indices.
+ */
+export interface SpotDrill extends DrillBase {
+  type: "spot";
+  context?: string;
+  contextEn?: string;
+  statements: string[];
+  statementsEn: string[];
+  answers: number[];
+}
+
+export type Drill =
+  | MultiDrill
+  | RecallDrill
+  | MatchDrill
+  | OrderDrill
+  | TrueFalseDrill
+  | FillDrill
+  | SpotDrill;
+
+/** `[[1]]`, `[[2]]`… — the blanks of a fill drill. */
+export const BLANK_RE = /\[\[(\d)\]\]/g;
+
+/** Split a fill sentence into text runs and blank numbers (0-based). */
+export function splitBlanks(text: string): (string | { blank: number })[] {
+  const parts: (string | { blank: number })[] = [];
+  let last = 0;
+
+  for (const m of Array.from(text.matchAll(BLANK_RE))) {
+    const at = m.index ?? 0;
+
+    if (at > last) parts.push(text.slice(last, at));
+
+    parts.push({ blank: Number(m[1]) - 1 });
+    last = at + m[0].length;
+  }
+
+  if (last < text.length) parts.push(text.slice(last));
+
+  return parts;
+}
 
 /** What the learner submitted, by drill type. */
 export type DrillResponse = number[] | string;
@@ -137,6 +206,13 @@ export interface LocalizedDrill {
   pairs?: { left: string; right: string }[];
   /** order */
   items?: string[];
+  /** truefalse */
+  truth?: boolean;
+  /** fill */
+  text?: string;
+  /** spot */
+  context?: string;
+  statements?: string[];
 }
 
 /** Prefer the active language, fall back to the other rather than render blank. */
@@ -188,7 +264,28 @@ export function localizeDrill(drill: Drill, lang: Lang): LocalizedDrill {
     };
   }
 
-  return { ...common, items: drill.items.map((i) => text(i.text, i.textEn, lang)) };
+  if (drill.type === "order") {
+    return { ...common, items: drill.items.map((i) => text(i.text, i.textEn, lang)) };
+  }
+
+  if (drill.type === "truefalse") return { ...common, truth: drill.answer };
+
+  if (drill.type === "fill") {
+    return {
+      ...common,
+      text: text(drill.text, drill.textEn, lang),
+      options: pickArray(drill.options, drill.optionsEn, lang),
+      answers: drill.answers,
+    };
+  }
+
+  return {
+    ...common,
+    context: text(drill.context, drill.contextEn, lang) || undefined,
+    statements: pickArray(drill.statements, drill.statementsEn, lang),
+    answers: drill.answers,
+    pick: drill.answers.length,
+  };
 }
 
 /** Compare two index sets ignoring the order they were selected in. */
@@ -207,10 +304,22 @@ function sameSet(a: number[], b: number[]): boolean {
  * reaches here, and a timeout is a miss, not a crash.
  */
 export function gradeDrill(drill: Drill, response: DrillResponse): boolean {
-  if (drill.type === "multi") {
+  if (drill.type === "multi" || drill.type === "spot") {
     if (!Array.isArray(response)) return false;
 
     return sameSet(response, drill.answers);
+  }
+
+  if (drill.type === "truefalse") {
+    if (!Array.isArray(response) || response.length !== 1) return false;
+
+    return response[0] === (drill.answer ? 0 : 1);
+  }
+
+  if (drill.type === "fill") {
+    if (!Array.isArray(response) || response.length !== drill.answers.length) return false;
+
+    return response.every((v, i) => v === drill.answers[i]);
   }
 
   if (drill.type === "recall") {
@@ -252,10 +361,16 @@ export function partialScore(drill: Drill, response: DrillResponse): { correct: 
     return { correct: picks.filter((v, i) => v === i).length, total };
   }
 
-  if (drill.type === "multi") {
+  if (drill.type === "multi" || drill.type === "spot") {
     const picks = Array.isArray(response) ? response : [];
 
     return { correct: picks.filter((v) => drill.answers.includes(v)).length, total: drill.answers.length };
+  }
+
+  if (drill.type === "fill") {
+    const picks = Array.isArray(response) ? response : [];
+
+    return { correct: drill.answers.filter((a, i) => picks[i] === a).length, total: drill.answers.length };
   }
 
   return { correct: gradeDrill(drill, response) ? 1 : 0, total: 1 };
@@ -352,6 +467,62 @@ export function parseDrill(raw: unknown): Drill | null {
     }
 
     return { ...base, type: "order", items };
+  }
+
+  if (d.type === "truefalse") {
+    if (typeof d.answer !== "boolean") return null;
+
+    return { ...base, type: "truefalse", answer: d.answer };
+  }
+
+  const indices = (v: unknown, size: number) =>
+    Array.isArray(v) && v.length > 0 && v.every((n) => Number.isInteger(n) && n >= 0 && n < size)
+      ? (v as number[])
+      : null;
+
+  if (d.type === "fill") {
+    const fillText = str(d.text);
+    const textEn = str(d.textEn);
+    const options = strArray(d.options);
+    const optionsEn = strArray(d.optionsEn);
+
+    if (!fillText || !textEn || !options || !optionsEn || options.length !== optionsEn.length) return null;
+
+    const answers = indices(d.answers, options.length);
+
+    if (!answers) return null;
+
+    // Every blank must be present in both sentences, or one would be unanswerable.
+    const blanksIn = (t: string) => new Set(splitBlanks(t).flatMap((p) => (typeof p === "string" ? [] : [p.blank])));
+
+    for (const t of [fillText, textEn]) {
+      const found = blanksIn(t);
+
+      if (found.size !== answers.length || answers.some((_, k) => !found.has(k))) return null;
+    }
+
+    return { ...base, type: "fill", text: fillText, textEn, options, optionsEn, answers };
+  }
+
+  if (d.type === "spot") {
+    const statements = strArray(d.statements);
+    const statementsEn = strArray(d.statementsEn);
+
+    if (!statements || !statementsEn || statements.length !== statementsEn.length) return null;
+
+    const answers = indices(d.answers, statements.length);
+
+    if (!answers || answers.length >= statements.length) return null;
+
+    return {
+      ...base,
+      type: "spot",
+      statements,
+      statementsEn,
+      answers,
+      context: str(d.context) ?? undefined,
+      contextEn: str(d.contextEn) ?? undefined,
+    };
   }
 
   return null;

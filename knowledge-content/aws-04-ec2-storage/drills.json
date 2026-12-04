@@ -145,6 +145,116 @@
       "explanation": "Càng xa CPU thì độ trễ càng lớn nhưng khả năng chia sẻ và độ bền càng cao. Đó là đánh đổi duy nhất cần nhớ khi chọn lưu trữ.",
       "explanationEn": "The further from the CPU, the higher the latency but the better the sharing and durability. That single trade-off is the whole storage decision.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Volume `st1` phù hợp làm boot volume cho server xử lý log nhờ throughput cao và chi phí thấp.",
+      "promptEn": "An `st1` volume makes a good boot volume for a log-processing server thanks to its high throughput and low cost.",
+      "answer": false,
+      "explanation": "Sai. `st1` và `sc1` là HDD nên không thể làm boot volume; chỉ SSD (`gp2`/`gp3`/`io1`/`io2`) mới làm boot volume được. `st1` hợp làm volume dữ liệu cho xử lý log.",
+      "explanationEn": "False. `st1` and `sc1` are HDDs and cannot be boot volumes; only SSDs (`gp2`/`gp3`/`io1`/`io2`) can. `st1` suits a data volume for log processing."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Để mã hóa một EBS volume chưa mã hóa, bạn tạo snapshot, copy snapshot đó với tùy chọn mã hóa, rồi tạo volume mới từ bản copy.",
+      "promptEn": "To encrypt an unencrypted EBS volume, you snapshot it, copy the snapshot with encryption enabled, then create a new volume from the copy.",
+      "answer": true,
+      "explanation": "Đúng. Không bật mã hóa trực tiếp trên volume đang có được; đường đi là snapshot → copy có mã hóa (KMS) → volume mới đã mã hóa.",
+      "explanationEn": "True. You can't switch encryption on for an existing volume directly; the path is snapshot → encrypted copy (KMS) → new encrypted volume."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "EBS Snapshot Archive rẻ hơn khoảng 75% và có thể khôi phục snapshot gần như ngay lập tức.",
+      "promptEn": "EBS Snapshot Archive is about 75% cheaper and restores snapshots almost instantly.",
+      "answer": false,
+      "explanation": "Sai. Tầng Archive rẻ hơn ~75% nhưng khôi phục mất 24–72 giờ, nên chỉ hợp với snapshot hiếm khi cần lấy lại.",
+      "explanationEn": "False. The Archive tier is ~75% cheaper, but a restore takes 24–72 hours, so it only suits snapshots you rarely need back."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền giới hạn hiệu năng của `gp3`.",
+      "promptEn": "Fill in the performance limits of `gp3`.",
+      "text": "Với `gp3`, bạn có thể tăng IOPS lên tới [[1]] và throughput lên tới [[2]] MB/s mà không cần tăng dung lượng volume.",
+      "textEn": "With `gp3` you can raise IOPS up to [[1]] and throughput up to [[2]] MB/s without increasing the volume size.",
+      "options": [
+        "1.000",
+        "64.000",
+        "3.000",
+        "250",
+        "16.000"
+      ],
+      "optionsEn": [
+        "1,000",
+        "64,000",
+        "3,000",
+        "250",
+        "16,000"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "`gp3` cấp IOPS (tới 16.000) và throughput (tới 1.000 MB/s) độc lập với dung lượng. Với `gp2`, IOPS gắn với kích thước nên muốn thêm IOPS phải mua volume lớn hơn.",
+      "explanationEn": "`gp3` provisions IOPS (up to 16,000) and throughput (up to 1,000 MB/s) independently of size. With `gp2`, IOPS is tied to size, so more IOPS means buying a bigger volume."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về cách EFS tiết kiệm chi phí.",
+      "promptEn": "Fill in the blanks about how EFS saves cost.",
+      "text": "Một [[1]] tự động chuyển file EFS không được truy cập sau N ngày sang lớp lưu trữ [[2]] rẻ hơn.",
+      "textEn": "The EFS [[1]] automatically moves files not accessed for N days into the cheaper [[2]] storage class.",
+      "options": [
+        "Standard",
+        "Infrequent Access (IA)",
+        "Recycle Bin",
+        "Snapshot Archive",
+        "lifecycle policy"
+      ],
+      "optionsEn": [
+        "Standard",
+        "Infrequent Access (IA)",
+        "Recycle Bin",
+        "Snapshot Archive",
+        "lifecycle policy"
+      ],
+      "answers": [
+        4,
+        1
+      ],
+      "explanation": "EFS có hai lớp: Standard cho file truy cập thường xuyên và IA cho file ít dùng; lifecycle policy chuyển file sang IA. Recycle Bin và Snapshot Archive là tính năng của EBS snapshot.",
+      "explanationEn": "EFS has two classes: Standard for frequently used files and IA for rarely used ones; a lifecycle policy moves files to IA. Recycle Bin and Snapshot Archive are EBS snapshot features."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một kỹ sư viết kế hoạch lưu trữ sau. Chọn MỘT câu sai.",
+      "promptEn": "An engineer wrote this storage plan. Pick the ONE statement that is wrong.",
+      "context": "Kế hoạch lưu trữ cho cụm web server Linux trải trên 3 AZ:",
+      "contextEn": "Storage plan for a Linux web-server fleet across 3 AZs:",
+      "statements": [
+        "Root volume của mỗi web server dùng `gp3`.",
+        "Ảnh người dùng upload lưu trên Instance Store để có IOPS cao nhất, vì đây là dữ liệu phải giữ lâu dài.",
+        "Các web server ở cả 3 AZ dùng chung thư mục nội dung qua EFS.",
+        "File ít truy cập trong EFS tự chuyển sang lớp IA sau 30 ngày bằng lifecycle policy.",
+        "Snapshot volume database được copy sang Region khác để dự phòng thảm họa."
+      ],
+      "statementsEn": [
+        "Each web server's root volume uses `gp3`.",
+        "User-uploaded photos are kept on Instance Store for the highest IOPS, since this data must be kept long term.",
+        "Web servers in all 3 AZs share one content directory through EFS.",
+        "Rarely accessed EFS files move to the IA class after 30 days via a lifecycle policy.",
+        "Database volume snapshots are copied to another Region for disaster recovery."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Instance Store là ephemeral: dữ liệu mất khi instance stop/terminate hoặc host hỏng, nên không dùng cho dữ liệu cần giữ lâu như ảnh người dùng. Instance Store chỉ hợp với cache, buffer, scratch.",
+      "explanationEn": "Instance Store is ephemeral: data is lost when the instance stops or terminates or the host fails, so it can't hold long-term data like user photos. It only suits cache, buffer and scratch data."
     }
   ]
 }

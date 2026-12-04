@@ -132,6 +132,112 @@
       "explanation": "Master key không bao giờ rời KMS và dữ liệu lớn không bao giờ đi tới KMS. Muốn giải mã, ứng dụng gửi data key đã mã hoá cho KMS — đó là điểm mà policy và audit được áp dụng.",
       "explanationEn": "The master key never leaves the KMS and bulk data never goes to it. To decrypt, the application sends the encrypted data key back to the KMS — that is where policy and audit are applied.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "AWS KMS chỉ mã hoá trực tiếp được tối đa 4 KB, đó là một lý do dữ liệu lớn được mã hoá bằng data key cục bộ thay vì gửi lên KMS.",
+      "promptEn": "AWS KMS can encrypt at most 4 KB directly, which is one reason bulk data is encrypted locally with a data key instead of being sent to KMS.",
+      "answer": true,
+      "explanation": "Đúng. Lời gọi KMS đi qua mạng và bị giới hạn kích thước, nên envelope encryption chỉ gửi data key lên KMS; dữ liệu lớn không bao giờ rời ứng dụng.",
+      "explanationEn": "True. KMS calls are networked and size-limited, so envelope encryption sends only the data key to KMS; the bulk data never leaves the application."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Ba rule chặn cùng một kiểu tấn công, viết trong cùng một file cấu hình firewall do một người quản lý, là một ví dụ của defence in depth.",
+      "promptEn": "Three rules blocking the same attack, written in one firewall config file owned by one person, are an example of defence in depth.",
+      "answer": false,
+      "explanation": "Sai. Defence in depth cần các lớp độc lập: một lỗi cấu hình hay một người sai sót sẽ làm hỏng cả ba rule cùng lúc. Ví dụ đúng là WAF + validate input + parameterised query.",
+      "explanationEn": "False. Defence in depth needs independent layers: one misconfiguration or one person's mistake breaks all three rules at once. A real example is WAF + input validation + parameterised queries."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Theo mô hình shared responsibility, nhà cung cấp cloud bảo vệ phần cứng và hypervisor, còn khách hàng vẫn chịu trách nhiệm về danh tính, quy tắc mạng và dữ liệu.",
+      "promptEn": "Under the shared responsibility model, the cloud provider secures hardware and the hypervisor, while the customer still owns identities, network rules and data.",
+      "answer": true,
+      "explanation": "Đúng. Nhà cung cấp lo cơ sở vật chất, phần cứng và hypervisor; cấu hình IAM, security group, mã nguồn và dữ liệu vẫn là việc của bạn.",
+      "explanationEn": "True. The provider handles facilities, hardware and the hypervisor; IAM configuration, security groups, code and data remain your job."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống theo tam giác CIA.",
+      "promptEn": "Fill in the blanks using the CIA triad.",
+      "text": "Chữ ký số và checksum chủ yếu bảo vệ [[1]], còn redundancy, rate limiting và backup chủ yếu bảo vệ [[2]].",
+      "textEn": "Signing and checksums mainly protect [[1]], while redundancy, rate limiting and backups mainly protect [[2]].",
+      "options": [
+        "integrity",
+        "non-repudiation",
+        "availability",
+        "confidentiality"
+      ],
+      "optionsEn": [
+        "integrity",
+        "non-repudiation",
+        "availability",
+        "confidentiality"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Integrity hỏi “dữ liệu có bị sửa không?” (ký, checksum, audit log); availability hỏi “có dùng được khi cần không?” (dự phòng, chống DDoS, backup). Confidentiality dựa vào kiểm soát truy cập và mã hoá.",
+      "explanationEn": "Integrity asks “was it altered?” (signing, checksums, audit logs); availability asks “is it there when needed?” (redundancy, DDoS protection, backups). Confidentiality relies on access control and encryption."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về phiên bản TLS.",
+      "promptEn": "Fill in the blanks about TLS versions.",
+      "text": "Mọi kết nối, kể cả giữa các service nội bộ, nên dùng tối thiểu TLS [[1]] và ưu tiên TLS [[2]].",
+      "textEn": "Every connection, including internal service hops, should use at least TLS [[1]] and preferably TLS [[2]].",
+      "options": [
+        "1.1",
+        "1.0",
+        "1.2",
+        "1.3"
+      ],
+      "optionsEn": [
+        "1.1",
+        "1.0",
+        "1.2",
+        "1.3"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "TLS 1.2 là mức tối thiểu, TLS 1.3 là lựa chọn ưu tiên; 1.0 và 1.1 đã lỗi thời. Đi kèm là HSTS cho site công khai và tự động gia hạn chứng chỉ.",
+      "explanationEn": "TLS 1.2 is the minimum and TLS 1.3 is preferred; 1.0 and 1.1 are obsolete. Pair it with HSTS on public sites and automated certificate renewal."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp ghi biên bản review bảo mật sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote these security review minutes. Pick the ONE statement that is wrong.",
+      "context": "Biên bản review bảo mật cho payments-api trên EKS:",
+      "contextEn": "Security review minutes for payments-api on EKS:",
+      "statements": [
+        "Pod lấy quyền đọc S3 qua IAM role gắn với service account, nhận credential ngắn hạn.",
+        "Namespace payments bật PeerAuthentication `STRICT`, nên đã đảm bảo chỉ checkout được gọi payments.",
+        "Rule WAF mới chạy ở count mode một tuần trước khi chuyển sang block.",
+        "Database nằm ở isolated subnet; security group chỉ nhận cổng 5432 từ security group của app.",
+        "Image được ký bằng cosign, và admission controller từ chối pod dùng image chưa ký."
+      ],
+      "statementsEn": [
+        "Pods get S3 read access through an IAM role bound to their service account, receiving short-lived credentials.",
+        "The payments namespace enables PeerAuthentication `STRICT`, so only checkout is guaranteed to call payments.",
+        "New WAF rules run in count mode for a week before switching to block.",
+        "The database sits in an isolated subnet; its security group accepts port 5432 only from the app's security group.",
+        "Images are signed with cosign, and an admission controller rejects pods using unsigned images."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "mTLS `STRICT` chỉ trả lời “service nào đang gọi” và bắt buộc mã hoá; nó không giới hạn ai được gọi. Muốn chỉ checkout gọi được payments cần thêm authorisation policy.",
+      "explanationEn": "`STRICT` mTLS only answers “which service is calling” and enforces encryption; it does not restrict who may call. Allowing only checkout to call payments needs an authorisation policy too."
     }
   ]
 }

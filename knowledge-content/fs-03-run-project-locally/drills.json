@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Bạn chạy `npm run db:reset` trong thư mục `server`. Chọn HAI điều xảy ra.",
+      "promptEn": "You run `npm run db:reset` in the `server` folder. Pick the TWO things that happen.",
+      "options": [
+        "Mọi user và to-do bị xoá",
+        "Các bảng vẫn được giữ nguyên",
+        "File `todo.db` bị xoá khỏi ổ đĩa",
+        "`JWT_SECRET` trong `.env` được tạo lại",
+        "`node_modules` được cài lại từ đầu"
+      ],
+      "optionsEn": [
+        "Every user and to-do is deleted",
+        "The tables themselves are kept",
+        "The `todo.db` file is deleted from disk",
+        "`JWT_SECRET` in `.env` is regenerated",
+        "`node_modules` is reinstalled from scratch"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`db:reset` làm rỗng dữ liệu nhưng giữ bảng. Xoá hẳn `todo.db` là cách “nặng” hơn, phải dừng server trước; script này không đụng tới `.env` hay `node_modules`.",
+      "explanationEn": "`db:reset` empties the data but keeps the tables. Deleting `todo.db` itself is the heavier option and needs the server stopped first; the script touches neither `.env` nor `node_modules`."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA đặc điểm của môi trường Staging / UAT.",
+      "promptEn": "Pick the THREE characteristics of a Staging / UAT environment.",
+      "options": [
+        "Là một bản sao của production",
+        "QA, BA và người dùng nghiệp vụ dùng nó",
+        "Dữ liệu thực tế nhưng đã ẩn danh",
+        "Khách hàng thật dùng hằng ngày",
+        "Chạy trên laptop của một developer"
+      ],
+      "optionsEn": [
+        "It is a copy of production",
+        "QA, BAs and business users use it",
+        "Its data is realistic but anonymised",
+        "Real customers use it every day",
+        "It runs on one developer's laptop"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Staging/UAT mô phỏng production để kiểm thử nghiệm thu với dữ liệu giống thật đã ẩn danh. Khách hàng thật chỉ dùng production; chạy trên laptop của một người là môi trường local.",
+      "explanationEn": "Staging/UAT mirrors production for acceptance testing with realistic, anonymised data. Real customers only use production; running on one person's laptop is the local environment."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Nếu thiếu file `.env`, server vẫn khởi động được với cổng 4000 và một secret chỉ dành cho phát triển.",
+      "promptEn": "If the `.env` file is missing, the server still starts, using port 4000 and a development-only secret.",
+      "answer": true,
+      "explanation": "Đúng. Script dùng `--env-file-if-exists=.env`, nên thiếu file không gây lỗi; code tự dùng giá trị mặc định. Tạo `.env` từ `.env.example` vẫn là việc nên làm.",
+      "explanationEn": "True. The script uses `--env-file-if-exists=.env`, so a missing file is not an error; the code falls back to defaults. Creating `.env` from `.env.example` is still the right habit."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Đổi `PORT` trong `.env` thành 5000 là đủ, vì Vite proxy tự đọc giá trị này và chuyển `/api` sang cổng mới.",
+      "promptEn": "Changing `PORT` in `.env` to 5000 is enough, because the Vite proxy reads that value and forwards `/api` to the new port.",
+      "answer": false,
+      "explanation": "Sai. `.env` nằm trong `server` và chỉ Express đọc nó; proxy trong `client/vite.config.js` vẫn trỏ tới 4000, nên file đó cũng phải sửa.",
+      "explanationEn": "False. `.env` sits in `server` and only Express reads it; the proxy in `client/vite.config.js` still points to 4000, so that file must change too."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi lưu file, cả HMR của Vite lẫn `node --watch` đều khởi động lại toàn bộ chương trình của mình.",
+      "promptEn": "When you save a file, both Vite's HMR and `node --watch` restart their whole program.",
+      "answer": false,
+      "explanation": "Sai. HMR chỉ thay đúng module vừa sửa ngay trong trang, nên chữ bạn đang gõ trong form vẫn còn; còn `node --watch` khởi động lại toàn bộ server backend.",
+      "explanationEn": "False. HMR swaps just the edited module inside the page, so what you typed in the form stays; `node --watch` restarts the whole backend server."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Hai thói quen giúp gõ lệnh nhanh hơn trong terminal.",
+      "promptEn": "Two habits that make typing commands faster.",
+      "text": "Gõ `cd se` rồi nhấn [[1]] để shell tự hoàn thành thành `server`; nhấn [[2]] để gọi lại lệnh vừa chạy.",
+      "textEn": "Type `cd se` and press [[1]] so the shell completes it to `server`; press [[2]] to bring back the command you just ran.",
+      "options": [
+        "Ctrl + S",
+        "Ctrl + C",
+        "Tab",
+        "mũi tên lên",
+        "Ctrl + Z"
+      ],
+      "optionsEn": [
+        "Ctrl + S",
+        "Ctrl + C",
+        "Tab",
+        "Up arrow",
+        "Ctrl + Z"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Tab hoàn thành tên file/thư mục nên ít gõ sai; mũi tên lên lấy lại lệnh trước. Ctrl + C thì dừng chương trình đang chạy, không phải gọi lại lệnh.",
+      "explanationEn": "Tab completes file and folder names, so fewer typos; the Up arrow recalls the previous command. Ctrl + C stops the running program instead."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Biến nào trong `.env` gây ra hệ quả nào?",
+      "promptEn": "Which `.env` variable causes which effect?",
+      "text": "Đổi [[1]] thì phải sửa cả `client/vite.config.js`; đổi [[2]] thì app bắt đầu với một file database mới, trống.",
+      "textEn": "Changing [[1]] means `client/vite.config.js` must change too; changing [[2]] makes the app start with a new, empty database file.",
+      "options": [
+        "`DB_FILE`",
+        "`PORT`",
+        "`JWT_SECRET`",
+        "`NODE_ENV`"
+      ],
+      "optionsEn": [
+        "`DB_FILE`",
+        "`PORT`",
+        "`JWT_SECRET`",
+        "`NODE_ENV`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "`PORT` là cổng Express lắng nghe, mà proxy của Vite trỏ cứng tới 4000; `DB_FILE` là tên file SQLite, đổi tên thì `db.js` tạo file mới rỗng. Đổi `JWT_SECRET` thì mọi người bị đăng xuất.",
+      "explanationEn": "`PORT` is the port Express listens on, and the Vite proxy points to 4000; `DB_FILE` is the SQLite file name, so a new name makes `db.js` create a fresh empty file. Changing `JWT_SECRET` logs everyone out."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi triệu chứng với nguyên nhân nhiều khả năng nhất.",
+      "promptEn": "Match each symptom to its most likely cause.",
+      "pairs": [
+        {
+          "left": "Trang trắng tinh khi mở http://localhost:5173",
+          "leftEn": "A blank white page at http://localhost:5173",
+          "right": "Lỗi JavaScript ở frontend, xem tab Console",
+          "rightEn": "A frontend JavaScript error; check the Console tab"
+        },
+        {
+          "left": "Vite in `Local: http://localhost:5174/`",
+          "leftEn": "Vite prints `Local: http://localhost:5174/`",
+          "right": "Một bản Vite cũ vẫn đang chạy",
+          "rightEn": "An older Vite instance is still running"
+        },
+        {
+          "left": "`gyp ERR!` khi cài `better-sqlite3`",
+          "leftEn": "`gyp ERR!` while installing `better-sqlite3`",
+          "right": "Node quá cũ hoặc lạ, không có binary dựng sẵn",
+          "rightEn": "Node too old or unusual, no prebuilt binary"
+        },
+        {
+          "left": "`npm.ps1 cannot be loaded`",
+          "leftEn": "`npm.ps1 cannot be loaded`",
+          "right": "Execution policy của PowerShell chặn script",
+          "rightEn": "PowerShell's execution policy blocks scripts"
+        }
+      ],
+      "explanation": "Đọc đúng dòng lỗi đầu tiên là đủ khoanh vùng: trang trắng → Console; cổng 5173 bận → Vite cũ; `gyp ERR!` → cài Node LTS rồi cài lại; `npm.ps1` → `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.",
+      "explanationEn": "Reading the first error line is enough to narrow it down: blank page → Console; port 5173 busy → old Vite; `gyp ERR!` → install Node LTS and reinstall; `npm.ps1` → `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước chạy backend lần đầu theo đúng thứ tự.",
+      "promptEn": "Put the steps for running the backend for the first time in the correct order.",
+      "items": [
+        {
+          "text": "`cd server`",
+          "textEn": "`cd server`"
+        },
+        {
+          "text": "Tạo `.env` bằng cách copy `.env.example`",
+          "textEn": "Create `.env` by copying `.env.example`"
+        },
+        {
+          "text": "`npm install` để tải dependency vào `node_modules`",
+          "textEn": "`npm install` to download dependencies into `node_modules`"
+        },
+        {
+          "text": "`npm run dev` và chờ dòng `API running on http://localhost:4000`",
+          "textEn": "`npm run dev` and wait for `API running on http://localhost:4000`"
+        },
+        {
+          "text": "Mở `/api/health` trong Chrome và thấy `{\"status\":\"ok\"}`",
+          "textEn": "Open `/api/health` in Chrome and see `{\"status\":\"ok\"}`"
+        }
+      ],
+      "explanation": "Mọi lệnh phải chạy trong thư mục có `package.json`; cấu hình và dependency phải sẵn sàng trước khi khởi động, và health check chỉ trả lời khi server đã chạy.",
+      "explanationEn": "Every command must run in the folder with the `package.json`; configuration and dependencies must be ready before starting, and the health check only answers once the server is running."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một tester mới ghi lại cách dùng môi trường local. Chọn HAI câu sai.",
+      "promptEn": "A new tester wrote notes on using the local environment. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú môi trường local cho app To-do:",
+      "contextEn": "Local environment notes for the To-do app:",
+      "statements": [
+        "Mở app tại http://localhost:4000 để thấy form đăng nhập.",
+        "Terminal 1 chạy backend trong `server`, terminal 2 chạy frontend trong `client`, cả hai mở cùng lúc.",
+        "Kiểm tra backend còn sống bằng `/api/health`, kết quả mong đợi là `{\"status\":\"ok\"}`.",
+        "Lần đầu mở trang, dòng `GET /api/auth/me → 401` cho thấy backend lỗi, cần báo bug.",
+        "Muốn test đăng ký lại từ đầu thì chạy `npm run db:reset` trong `server`.",
+        "Trên Windows phải dừng server trước khi xoá `todo.db`, vì file đang bị khoá."
+      ],
+      "statementsEn": [
+        "Open the app at http://localhost:4000 to see the login form.",
+        "Terminal 1 runs the backend in `server`, terminal 2 runs the frontend in `client`, both open at once.",
+        "Check the backend is alive with `/api/health`; the expected result is `{\"status\":\"ok\"}`.",
+        "On first load, the line `GET /api/auth/me → 401` shows the backend is broken and needs a bug report.",
+        "To test sign-up again from scratch, run `npm run db:reset` in `server`.",
+        "On Windows, stop the server before deleting `todo.db`, because the file is locked."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Cổng 4000 chỉ trả lời `/api` (mở gốc sẽ thấy `Cannot GET /`); giao diện nằm ở http://localhost:5173. Còn 401 từ `/api/auth/me` lúc mới tải trang là bình thường: app hỏi “đã đăng nhập chưa?” và câu trả lời là “chưa”.",
+      "explanationEn": "Port 4000 only answers `/api` (its root shows `Cannot GET /`); the screens are at http://localhost:5173. And a 401 from `/api/auth/me` on first load is expected: the app asks “am I logged in?” and the answer is “not yet”."
+    }
+  ]
+}

@@ -143,6 +143,114 @@
       "explanation": "Đây là mẫu chuẩn của đề thi cho 'phân phối nội dung riêng tư': bucket đóng hoàn toàn, CloudFront là cửa duy nhất, và chữ ký quyết định ai qua được cửa đó.",
       "explanationEn": "This is the exam's canonical private-content pattern: the bucket is sealed, CloudFront is the only door, and the signature decides who gets through it.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Mặc định CloudTrail đã ghi lại các thao tác cấp object trên S3 như `GetObject` mà không cần cấu hình thêm.",
+      "promptEn": "By default, CloudTrail already records object-level S3 operations such as `GetObject` with no extra setup.",
+      "answer": false,
+      "explanation": "Sai. Mặc định CloudTrail chỉ log management events; các thao tác `GetObject`, `PutObject`, `DeleteObject` là data events và phải bật riêng.",
+      "explanationEn": "False. By default CloudTrail logs only management events; `GetObject`, `PutObject` and `DeleteObject` are data events that must be enabled separately."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với `SSE-C`, S3 lưu khóa của khách hàng cùng object để có thể giải mã ở các request sau.",
+      "promptEn": "With `SSE-C`, S3 stores the customer's key alongside the object so it can decrypt later requests.",
+      "answer": false,
+      "explanation": "Sai. S3 dùng khóa để mã/giải mã rồi xóa khỏi bộ nhớ, không lưu lại; khách hàng phải gửi khóa trong mỗi request qua HTTPS.",
+      "explanationEn": "False. S3 uses the key to encrypt or decrypt, then discards it from memory without storing it; the customer must send the key with every request over HTTPS."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Legal Hold giữ object bị khóa cho tới khi có người gỡ nó, bất kể retention period là bao lâu.",
+      "promptEn": "A Legal Hold keeps an object locked until someone removes it, regardless of any retention period.",
+      "answer": true,
+      "explanation": "Đúng. Legal Hold độc lập với retention period: nó không có thời hạn và chỉ hết hiệu lực khi được gỡ thủ công.",
+      "explanationEn": "True. A Legal Hold is independent of the retention period: it has no duration and lasts until it is removed manually."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền giá trị header mã hóa phía server.",
+      "promptEn": "Fill in the server-side encryption header values.",
+      "text": "Header `x-amz-server-side-encryption` mang giá trị [[1]] khi dùng SSE-S3 và [[2]] khi dùng SSE-KMS.",
+      "textEn": "The `x-amz-server-side-encryption` header carries [[1]] for SSE-S3 and [[2]] for SSE-KMS.",
+      "options": [
+        "AES256",
+        "AES128",
+        "aws:kms",
+        "aws:SecureTransport"
+      ],
+      "optionsEn": [
+        "AES256",
+        "AES128",
+        "aws:kms",
+        "aws:SecureTransport"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "SSE-S3 dùng AES-256 do AWS quản lý (`AES256`), còn SSE-KMS dùng `aws:kms`. `aws:SecureTransport` là condition key trong bucket policy để ép HTTPS, không phải giá trị header.",
+      "explanationEn": "SSE-S3 uses AWS-managed AES-256 (`AES256`) and SSE-KMS uses `aws:kms`. `aws:SecureTransport` is a bucket-policy condition key for enforcing HTTPS, not a header value."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền tính năng S3 phù hợp.",
+      "promptEn": "Fill in the matching S3 features.",
+      "text": "Để mỗi team có hostname và policy riêng trên một bucket dùng chung, hãy tạo [[1]]; để che thông tin nhạy cảm ngay khi object được đọc, dùng [[2]].",
+      "textEn": "To give each team its own hostname and policy on a shared bucket, create [[1]]; to redact sensitive data as objects are read, use [[2]].",
+      "options": [
+        "S3 Object Lambda",
+        "MFA Delete",
+        "S3 Access Points",
+        "Pre-signed URL",
+        "CORS"
+      ],
+      "optionsEn": [
+        "S3 Object Lambda",
+        "MFA Delete",
+        "S3 Access Points",
+        "pre-signed URLs",
+        "CORS"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Access Points tách quyền theo từng ứng dụng/team thay vì một bucket policy khổng lồ. Object Lambda chạy Lambda để biến đổi dữ liệu khi GET, dữ liệu gốc không đổi.",
+      "explanationEn": "Access Points split permissions per application or team instead of one giant bucket policy. Object Lambda runs a Lambda to transform data on GET while the original stays unchanged."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là mô tả cấu hình bucket hóa đơn. Chọn MỘT câu sai.",
+      "promptEn": "This is the configuration description for the invoices bucket. Pick the ONE statement that is wrong.",
+      "context": "Cấu hình bảo mật bucket `invoices-prod`:",
+      "contextEn": "Security configuration of the `invoices-prod` bucket:",
+      "statements": [
+        "Default encryption được nâng lên SSE-KMS để CloudTrail cho thấy ai đã giải mã hóa đơn.",
+        "Bật S3 Bucket Keys để giảm số lời gọi KMS và chi phí.",
+        "Bucket policy từ chối mọi request có `aws:SecureTransport` bằng `false`.",
+        "Account đối tác B được quyền đọc nhờ một IAM policy mà chúng tôi gắn, trong account của mình, lên role của B.",
+        "Block Public Access vẫn bật ở cấp account."
+      ],
+      "statementsEn": [
+        "Default encryption is raised to SSE-KMS so CloudTrail shows who decrypted invoices.",
+        "S3 Bucket Keys are enabled to cut KMS calls and cost.",
+        "The bucket policy denies any request where `aws:SecureTransport` is `false`.",
+        "Partner account B gets read access through an IAM policy that we attach, in our own account, to B's role.",
+        "Block Public Access stays on at the account level."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "IAM policy chỉ gắn được cho identity trong cùng account; chia sẻ cross-account chuẩn là bucket policy với `Principal` là account/role của B.",
+      "explanationEn": "An IAM policy attaches only to identities in the same account; the standard way to share cross-account is a bucket policy with B's account or role as the `Principal`."
     }
   ]
 }

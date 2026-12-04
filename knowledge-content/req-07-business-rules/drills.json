@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI business rule thuộc loại inference.",
+      "promptEn": "Pick the TWO business rules that are inferences.",
+      "options": [
+        "Nếu kho có sẵn bình của hoá chất được yêu cầu, thì đề nghị các bình đó cho người yêu cầu",
+        "Nếu nhà cung cấp không giao được trong năm ngày kể từ khi nhận đơn, thì mặt hàng được coi là back-ordered",
+        "Vào ngày cuối quý, tạo báo cáo OSHA và EPA bắt buộc cho quý đó",
+        "Mỗi bình hoá chất có một mã vạch định danh duy nhất",
+        "Hoá chất có độc tính LD50 thấp hơn 5 mg/kg trên chuột được coi là nguy hiểm"
+      ],
+      "optionsEn": [
+        "If the stockroom has containers of a requested chemical in stock, then offer them to the requester",
+        "If the vendor cannot ship an item within five days of receiving the order, then the item is considered back-ordered",
+        "On the last day of a calendar quarter, generate the mandated OSHA and EPA reports for that quarter",
+        "Every chemical container has a unique bar code identifier",
+        "Chemicals with an LD50 toxicity lower than 5 mg/kg in mice are considered hazardous"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Inference tạo ra kiến thức mới (gán trạng thái hoặc phân loại như “back-ordered”, “nguy hiểm”). Hai rule đề nghị bình có sẵn và tạo báo cáo là action enabler vì vế sau là hành động; mã vạch duy nhất là fact.",
+      "explanationEn": "Inferences create new knowledge by assigning a state or classification (“back-ordered”, “hazardous”). Offering containers and generating reports are action enablers because their outcome is an action; the unique bar code is a fact."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI cách được khuyến nghị để nối business rule với functional requirement.",
+      "promptEn": "Pick the TWO recommended ways to connect business rules to functional requirements.",
+      "options": [
+        "Tạo thuộc tính “Origin” trong công cụ quản lý yêu cầu, trỏ tới rule",
+        "Chép nguyên văn rule vào từng functional requirement liên quan",
+        "Tạo liên kết trong requirements traceability matrix",
+        "Chỉ ghi rule trong comment của mã nguồn",
+        "Viết lại rule thành một functional requirement và xoá khỏi catalog"
+      ],
+      "optionsEn": [
+        "Create an “Origin” attribute in the requirements tool that points to the rule",
+        "Copy the rule text into every related functional requirement",
+        "Define links in a requirements traceability matrix",
+        "Record the rule only in source code comments",
+        "Rewrite the rule as a functional requirement and delete it from the catalog"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Hãy tham chiếu tới rule thay vì sao chép: dùng thuộc tính Origin, traceability matrix hoặc hyperlink. Chép văn bản gây trùng lặp và lệch nhau khi rule đổi; chỉ để rule trong code là điều tệ nhất.",
+      "explanationEn": "Refer to rules rather than copy them: use an Origin attribute, a traceability matrix or hyperlinks. Copying text causes duplication that drifts when the rule changes; keeping a rule only in code is the worst option."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Phép tính dựa trên định luật nhiệt động lực học có thể hard-code an toàn, trong khi thuế suất thu nhập nên để trong bảng hoặc database.",
+      "promptEn": "A calculation based on the laws of thermodynamics can safely be hard-coded, while income tax rates should be kept in tables or a database.",
+      "answer": true,
+      "explanation": "Đúng. Định luật tự nhiên không đổi, còn “luật của con người” như thuế thay đổi ít nhất mỗi năm. Cột static/dynamic trong catalog giúp lập trình viên biết phần nào cần dễ cập nhật.",
+      "explanationEn": "True. Laws of nature do not change, while “laws of humans” such as tax change at least yearly. The static-or-dynamic column in the catalog tells developers which parts must be easy to update."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Để viết business rule ở mức nguyên tử, tránh dùng OR ở vế phải và AND ở vế trái của cấu trúc if/then.",
+      "promptEn": "To write atomic business rules, avoid OR on the right-hand side and AND on the left-hand side of an if/then construct.",
+      "answer": false,
+      "explanation": "Sai. Phát biểu đã đảo ngược hai vế: không dùng OR ở vế trái (điều kiện) và tránh AND ở vế phải (kết quả).",
+      "explanationEn": "False. The sides are swapped: do not use OR on the left-hand side (the condition) and avoid AND on the right-hand side (the outcome)."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một ràng buộc thiết kế như “phải dùng một hệ quản trị cơ sở dữ liệu cụ thể” thuộc về SRS chứ không thuộc kho business rule.",
+      "promptEn": "A design constraint such as “must use a specific database management system” belongs in the SRS, not in the business rules repository.",
+      "answer": true,
+      "explanation": "Đúng. Design và implementation constraint (giới hạn lựa chọn của người xây dựng) nằm trong SRS hoặc design spec; project constraint nằm trong project management plan; chỉ ràng buộc về cách doanh nghiệp vận hành mới vào kho business rule.",
+      "explanationEn": "True. Design and implementation constraints (limits on the builder's choices) go in the SRS or design spec; project constraints go in the project management plan; only restrictions on how the business operates go in the rules repository."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Phân loại các business rule của một cửa hàng sách trực tuyến.",
+      "promptEn": "Classify an online bookstore's business rules.",
+      "text": "“Mỗi khách được giữ chỗ tối đa 10 cuốn” thuộc loại [[1]]; “Phí ship là 4,75 cộng 12 xu mỗi ounce” thuộc loại [[2]]; “Không tính thuế bán hàng trên phí ship” thuộc loại [[3]].",
+      "textEn": "“A customer may hold at most 10 books” is classified as [[1]]; “Shipping is 4.75 plus 12 cents per ounce” is classified as [[2]]; “Sales tax is not computed on shipping charges” is classified as [[3]].",
+      "options": [
+        "action enabler",
+        "computation",
+        "fact",
+        "inference",
+        "constraint"
+      ],
+      "optionsEn": [
+        "action enabler",
+        "computation",
+        "fact",
+        "inference",
+        "constraint"
+      ],
+      "answers": [
+        4,
+        1,
+        2
+      ],
+      "explanation": "Giới hạn hành động (“tối đa”, “không được”) là constraint; công thức biến dữ liệu thành dữ liệu mới là computation; phát biểu đúng về doanh nghiệp tại một thời điểm, như thuế không áp lên phí ship, là fact.",
+      "explanationEn": "A limit on actions (“at most”, “may not”) is a constraint; a formula turning data into new data is a computation; a statement true about the business at a point in time, like tax not applying to shipping, is a fact."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền nơi lưu từng loại constraint.",
+      "promptEn": "Fill in where each kind of constraint is stored.",
+      "text": "Constraint về lịch, nhân sự, ngân sách thuộc về [[1]], còn constraint về cách doanh nghiệp vận hành thuộc về [[2]].",
+      "textEn": "Constraints on schedule, staff and budget belong in the [[1]], while constraints on how the business operates belong in the [[2]].",
+      "options": [
+        "business rules repository",
+        "vision and scope document",
+        "SRS",
+        "project management plan",
+        "data dictionary"
+      ],
+      "optionsEn": [
+        "business rules repository",
+        "vision and scope document",
+        "SRS",
+        "project management plan",
+        "data dictionary"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "Project constraint nằm trong project management plan, business rule constraint nằm trong kho business rule, còn design/implementation constraint nằm trong SRS. Khi chúng sinh ra yêu cầu, ghi rule liên quan làm lý do (rationale).",
+      "explanationEn": "Project constraints go in the project management plan, business rule constraints in the rules repository, and design/implementation constraints in the SRS. When they lead to requirements, cite the rule as the rationale."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi nguồn khám phá business rule với đặc điểm của nó.",
+      "promptEn": "Match each source of business rules to what characterises it.",
+      "pairs": [
+        {
+          "left": "Hệ thống cũ (legacy)",
+          "leftEn": "Legacy systems",
+          "right": "Phải suy ngược lý do từ mã nguồn; công thức có thể đã lỗi thời",
+          "rightEn": "Rationale must be reverse-engineered from code; formulas may be obsolete"
+        },
+        {
+          "left": "Mô hình hoá quy trình nghiệp vụ",
+          "leftEn": "Business process modeling",
+          "right": "Tìm rule tác động lên từng bước thực hiện",
+          "rightEn": "Look for rules affecting each step"
+        },
+        {
+          "left": "Phân tích dữ liệu",
+          "leftEn": "Analysis of data",
+          "right": "Các trạng thái của đối tượng và điều kiện chuyển trạng thái",
+          "rightEn": "An object's states and the conditions that change them"
+        },
+        {
+          "left": "Kiến thức chung của tổ chức",
+          "leftEn": "Common organizational knowledge",
+          "right": "Người làm lâu năm nắm chi tiết cách doanh nghiệp vận hành",
+          "rightEn": "Long-serving staff who know the operating details"
+        }
+      ],
+      "explanation": "Mỗi nguồn cho một loại rule khác nhau. Dù tìm thấy ở đâu, vẫn phải xác nhận rule còn hiệu lực và còn áp dụng cho dự án hiện tại.",
+      "explanationEn": "Each source yields different kinds of rules. Wherever you find a rule, confirm it is still valid and actually applies to the current project."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các cách lưu trữ business rule từ đơn giản nhất tới phức tạp nhất, theo mức độ tổ chức lớn dần.",
+      "promptEn": "Order the ways of storing business rules from simplest to most sophisticated, as an organization's needs grow.",
+      "items": [
+        {
+          "text": "Một business rules catalog đơn giản",
+          "textEn": "A simple business rules catalog"
+        },
+        {
+          "text": "Lưu rule như một loại requirement trong công cụ quản lý yêu cầu",
+          "textEn": "Rules stored as a requirement type in the requirements management tool"
+        },
+        {
+          "text": "Một business rules database riêng",
+          "textEn": "A dedicated business rules database"
+        },
+        {
+          "text": "Công cụ quản lý rule thương mại có rules engine",
+          "textEn": "A commercial rule-management tool with a rules engine"
+        }
+      ],
+      "explanation": "Bắt đầu bằng catalog đơn giản; dùng công cụ quản lý yêu cầu nếu mọi dự án truy cập được; tổ chức lớn hoặc vận hành dựa nhiều vào rule nên có database; công cụ thương mại với rules engine có thể tự động hoá việc hiện thực rule.",
+      "explanationEn": "Start with a simple catalog; use the requirements tool if every project can reach it; large or rule-driven organizations need a database; commercial tools with rules engines can automate rule implementation."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA mô tả một mục trong business rules catalog. Chọn MỘT câu sai.",
+      "promptEn": "A BA describes one business rules catalog entry. Pick the ONE wrong statement.",
+      "context": "Mục DISC-2 trong catalog chiết khấu số lượng:",
+      "contextEn": "Entry DISC-2 in the volume discount catalog:",
+      "statements": [
+        "Rule: đơn giá giảm 10% cho đơn từ 6 đến 10 sản phẩm.",
+        "Loại rule: computation.",
+        "Static hay dynamic: dynamic — chính sách chiết khấu được xem lại mỗi quý, nên lập trình viên lưu tỷ lệ trong bảng.",
+        "Chủ sở hữu: phòng IT quản lý catalog vì họ là bên hiện thực các rule.",
+        "Nguồn: chính sách của ban quản lý bán hàng."
+      ],
+      "statementsEn": [
+        "Rule: the unit price is reduced by 10 percent for orders of 6 through 10 units.",
+        "Type of rule: computation.",
+        "Static or dynamic: dynamic — the discount policy is reviewed each quarter, so developers keep the percentages in a table.",
+        "Owner: the IT department maintains the catalog because it implements the rules.",
+        "Source: sales management policy."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Kho business rule phải do phía nghiệp vụ sở hữu, không phải phòng IT hay nhóm dự án, vì rule tồn tại độc lập với phần mềm và là tài sản cấp doanh nghiệp.",
+      "explanationEn": "The business should own the rules repository, not the IT department or the project team, because rules exist independently of software and are an enterprise-level asset."
+    }
+  ]
+}

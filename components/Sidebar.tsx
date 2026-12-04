@@ -15,7 +15,6 @@ import {
   Database,
   Dumbbell,
   GraduationCap,
-  Puzzle,
   House,
   Languages,
   Laptop,
@@ -40,6 +39,7 @@ import { useTheme } from "@/context/theme";
 import { LANGS } from "@/lib/i18n";
 import { SECTIONS, sectionForPath, type SectionId } from "@/lib/sections";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/Logo";
 import AccountCard from "@/components/auth/AccountCard";
 import { useAuth } from "@/context/auth";
 import { useSidebarCollapsed } from "@/lib/useSidebarCollapsed";
@@ -73,7 +73,6 @@ const SECTION_NAV: Record<SectionId, NavGroup[]> = {
       heading: "nav.sectionKnowledge",
       items: [
         { href: "/learn", label: "nav.learn", icon: GraduationCap },
-        { href: "/learn/games", label: "nav.games", icon: Puzzle },
         { href: "/knowledge", label: "nav.knowledge", icon: BookOpen },
         { href: "/knowledge-review", label: "nav.review", icon: RotateCcw },
         { href: "/exam", label: "nav.exam", icon: ClipboardCheck },
@@ -158,13 +157,9 @@ function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void
 
     return (
       <div className="flex flex-col h-full items-center overflow-y-auto overscroll-contain">
-        <div
-          className="mt-4 mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white"
-          title={APP_NAME}
-          aria-hidden="true"
-        >
-          M
-        </div>
+        <span className="mt-4 mb-2" title={APP_NAME}>
+          <Logo className="h-8 w-8" />
+        </span>
 
         <div className="flex flex-col gap-1 pb-3 mb-2 border-b border-zinc-200 dark:border-zinc-800" role="group" aria-label={t("nav.siteSection")}>
           {SECTIONS.map((item) => {
@@ -283,9 +278,12 @@ function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void
     // The whole column scrolls as one when it is taller than the screen —
     // no separately scrolling middle section.
     <div className="flex flex-col h-full overflow-y-auto overscroll-contain">
-      <div className="px-5 py-4 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
-        <div className="font-bold text-lg tracking-tight">{APP_NAME}</div>
-        <div className="text-xs text-zinc-500 mt-0.5">IT · AWS · English</div>
+      <div className="flex items-center gap-2.5 px-5 py-4 lg:py-6 border-b border-zinc-200 dark:border-zinc-800">
+        <Logo className="h-8 w-8 shrink-0" />
+        <div className="min-w-0">
+          <div className="font-bold text-base leading-tight tracking-tight whitespace-nowrap">{APP_NAME}</div>
+          <div className="text-xs text-zinc-500 mt-0.5">IT · AWS · English</div>
+        </div>
       </div>
 
       {/* Which half of the site the nav below belongs to. */}

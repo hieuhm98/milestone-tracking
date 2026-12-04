@@ -145,6 +145,115 @@
       "explanation": "Thứ tự này quan trọng khi debug: NACL chặn ở cấp subnet TRƯỚC khi Security Group được xem tới, nên một NACL sai cấu hình sẽ làm mọi rule Security Group trở nên vô nghĩa.",
       "explanationEn": "This order matters when debugging: the NACL blocks at subnet level *before* the Security Group is ever consulted, so a misconfigured NACL makes every Security Group rule irrelevant.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Để chịu lỗi hoàn toàn, chỉ cần một NAT Gateway ở một AZ vì NAT Gateway có độ sẵn sàng cao trên cả Region.",
+      "promptEn": "For full fault tolerance, one NAT Gateway in a single AZ is enough, because a NAT Gateway is highly available across the whole Region.",
+      "answer": false,
+      "explanation": "Sai. NAT Gateway chỉ có độ sẵn sàng cao trong một AZ; muốn chịu được mất AZ phải đặt một NAT Gateway ở mỗi AZ.",
+      "explanationEn": "False. A NAT Gateway is highly available only within one AZ; to survive losing an AZ you deploy a NAT Gateway in each AZ."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Direct Connect mặc định mã hóa traffic vì đó là đường kết nối vật lý riêng.",
+      "promptEn": "Direct Connect encrypts traffic by default because it is a dedicated private link.",
+      "answer": false,
+      "explanation": "Sai. Direct Connect riêng tư nhưng không mã hóa mặc định; muốn mã hóa thì chạy VPN trên DX. Site-to-Site VPN mới có IPsec sẵn.",
+      "explanationEn": "False. Direct Connect is private but not encrypted by default; to encrypt, run a VPN over DX. It is Site-to-Site VPN that has IPsec built in."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Tuyến `local` bao trùm CIDR của VPC luôn có trong route table và không thể xóa.",
+      "promptEn": "The `local` route covering the VPC CIDR is always present in a route table and cannot be deleted.",
+      "answer": true,
+      "explanation": "Đúng. Tuyến `local` cho phép mọi subnet trong VPC giao tiếp với nhau, và AWS không cho xóa nó.",
+      "explanationEn": "True. The `local` route lets every subnet in the VPC talk to each other, and AWS does not let you delete it."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền đích của tuyến mặc định.",
+      "promptEn": "Fill in where the default route points.",
+      "text": "Route table của public subnet trỏ `0.0.0.0/0` tới [[1]], còn private subnet trỏ tới [[2]] được đặt trong public subnet.",
+      "textEn": "A public subnet's route table sends `0.0.0.0/0` to the [[1]], while a private subnet sends it to the [[2]] that sits in a public subnet.",
+      "options": [
+        "Gateway Endpoint",
+        "NAT Gateway",
+        "Transit Gateway",
+        "Internet Gateway"
+      ],
+      "optionsEn": [
+        "Gateway Endpoint",
+        "NAT Gateway",
+        "Transit Gateway",
+        "Internet Gateway"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Public/private được quyết định bởi route table: tuyến tới IGW thì là public; private subnet ra Internet qua NAT Gateway nằm ở public subnet.",
+      "explanationEn": "Public vs private is decided by the route table: a route to the IGW makes it public; a private subnet reaches the Internet via a NAT Gateway in a public subnet."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền số địa chỉ IP của một subnet `/24`.",
+      "promptEn": "Fill in the IP address counts for a `/24` subnet.",
+      "text": "Một subnet `/24` có 256 địa chỉ, nhưng AWS giữ lại [[1]] nên chỉ còn [[2]] địa chỉ dùng được.",
+      "textEn": "A `/24` subnet has 256 addresses, but AWS reserves [[1]] of them, leaving [[2]] usable.",
+      "options": [
+        "251",
+        "2",
+        "5",
+        "252",
+        "4"
+      ],
+      "optionsEn": [
+        "251",
+        "2",
+        "5",
+        "252",
+        "4"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "AWS giữ 5 IP trong mỗi subnet (2 địa chỉ đầu và 3 địa chỉ đặc biệt), nên `/24` chỉ còn 251 IP dùng được.",
+      "explanationEn": "AWS reserves 5 IPs in every subnet (the first 2 plus 3 special addresses), so a `/24` leaves 251 usable IPs."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là ghi chú thiết kế mạng cho ứng dụng 3 tầng. Chọn HAI câu sai.",
+      "promptEn": "This is a network design note for a 3-tier application. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế VPC production:",
+      "contextEn": "Production VPC design note:",
+      "statements": [
+        "App server trong private subnet truy cập S3 qua Interface Endpoint vì đó là lựa chọn miễn phí.",
+        "Mỗi AZ có một NAT Gateway trong public subnet để app server tải bản vá.",
+        "Để chặn IP của một bot cào dữ liệu, chúng tôi thêm rule Deny vào Security Group của tầng web.",
+        "Security Group của database chỉ nhận cổng database từ Security Group của tầng app.",
+        "Admin vào instance private qua SSM Session Manager nên không mở cổng SSH nào."
+      ],
+      "statementsEn": [
+        "App servers in private subnets reach S3 through an Interface Endpoint because that is the free option.",
+        "Each AZ has a NAT Gateway in its public subnet so app servers can download patches.",
+        "To block a scraper bot's IP, we add a Deny rule to the web tier's Security Group.",
+        "The database Security Group accepts the database port only from the app tier's Security Group.",
+        "Admins reach private instances through SSM Session Manager, so no SSH port is open."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Endpoint miễn phí cho S3 là Gateway Endpoint; Interface Endpoint (PrivateLink) tính phí theo giờ và lưu lượng. Security Group chỉ có rule Allow, nên chặn một IP phải dùng NACL.",
+      "explanationEn": "The free endpoint for S3 is the Gateway Endpoint; Interface Endpoints (PrivateLink) are charged per hour and data. Security Groups have Allow rules only, so blocking an IP needs a NACL."
     }
   ]
 }

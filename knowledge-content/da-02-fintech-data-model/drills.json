@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI bảng/cột thuộc loại event (chỉ thêm dòng mới, không ghi đè).",
+      "promptEn": "Pick TWO tables/columns that are event records (rows are appended, never overwritten).",
+      "options": [
+        "`wallets.balance`",
+        "`wallet_transactions`",
+        "`customers.kyc_status`",
+        "`checkout_events`",
+        "`loans.status`"
+      ],
+      "optionsEn": [
+        "`wallets.balance`",
+        "`wallet_transactions`",
+        "`customers.kyc_status`",
+        "`checkout_events`",
+        "`loans.status`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`wallet_transactions` và `checkout_events` ghi lại từng việc đã xảy ra kèm thời điểm. Số dư ví, trạng thái KYC và trạng thái khoản vay là snapshot: giá trị bị ghi đè, chỉ giữ trạng thái hiện tại.",
+      "explanationEn": "`wallet_transactions` and `checkout_events` record each thing that happened, with its time. Wallet balance, KYC status and loan status are snapshots: values get overwritten and only the current state remains."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI cặp là ví dụ điển hình của reconciliation.",
+      "promptEn": "Pick TWO pairs that are typical examples of reconciliation.",
+      "options": [
+        "Số dư lưu của một ví so với tổng các giao dịch thành công của ví đó",
+        "Số hồ sơ vay so với số khoản vay đã giải ngân",
+        "Các payment của ta trong ngày T so với file settlement của ngân hàng cho ngày T",
+        "Số dòng trong `checkout_events` so với số session khác nhau",
+        "Cột `status` so với cột `reject_reason` trên cùng một hồ sơ vay"
+      ],
+      "optionsEn": [
+        "A wallet's stored balance vs the sum of its successful transactions",
+        "The number of applications vs the number of disbursed loans",
+        "Our payments for day T vs the bank's settlement file for day T",
+        "Row count of `checkout_events` vs the number of distinct sessions",
+        "The `status` column vs the `reject_reason` column on one application"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Reconciliation so sánh hai bản ghi độc lập của cùng một khoản tiền từ hai nguồn. Hồ sơ so với khoản vay và dòng so với session là chuyện grain; `status` với `reject_reason` là kiểm tra quy tắc state machine.",
+      "explanationEn": "Reconciliation compares two independent records of the same money from different sources. Applications vs loans and rows vs sessions are grain questions; `status` vs `reject_reason` is a state-machine rule check."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Trong fintech.db, khách chưa xác minh KYC vẫn có thể nộp hồ sơ vay, nhưng mọi hồ sơ đã có quyết định của họ đều bị từ chối với lý do `kyc_failed`.",
+      "promptEn": "In fintech.db, customers who are not KYC-verified can still apply for a loan, but every decided application from them is rejected with `kyc_failed`.",
+      "answer": true,
+      "explanation": "Đúng. KYC là một cửa chặn: khách chưa xác minh không có ví, và 630 hồ sơ đã quyết định của họ đều bị từ chối `kyc_failed` (2 hồ sơ còn `pending`).",
+      "explanationEn": "True. KYC is a gate: unverified customers have no wallet, and all 630 of their decided applications were rejected with `kyc_failed` (2 are still `pending`)."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Bảng `wallet_transactions` lưu cả hai vế debit và credit của mỗi lần dịch chuyển tiền, như một ledger double-entry.",
+      "promptEn": "The `wallet_transactions` table stores both the debit and credit sides of every money movement, like a double-entry ledger.",
+      "answer": false,
+      "explanation": "Sai. fintech.db là mô hình đơn giản hoá, không có bảng ledger: `wallet_transactions` chỉ lưu vế phía ví dưới dạng một số tiền có dấu (vào > 0, ra < 0).",
+      "explanationEn": "False. fintech.db is simplified and has no ledger table: `wallet_transactions` stores only the wallet side as one signed amount (in > 0, out < 0)."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một payment thành công tạo lúc `2025-12-11 23:30:47` (UTC) thuộc settlement của ngày làm việc 12/12 theo giờ Việt Nam.",
+      "promptEn": "A successful payment created at `2025-12-11 23:30:47` (UTC) belongs to the settlement for Vietnam business day 12 December.",
+      "answer": true,
+      "explanation": "Đúng. 23:30 UTC ngày 11/12 là 06:30 sáng 12/12 ở Việt Nam. Nhóm theo ngày UTC sẽ đặt nó sai sang ngày 11.",
+      "explanationEn": "True. 23:30 UTC on 11 December is 06:30 on 12 December in Vietnam. Grouping by UTC date would put it on the wrong day, the 11th."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Bạn có thể dựng lại một [[1]] từ các [[2]], nhưng không bao giờ làm được chiều ngược lại.",
+      "textEn": "You can rebuild the [[1]] from [[2]], but never the other way round.",
+      "options": [
+        "event",
+        "state machine",
+        "snapshot",
+        "ERD"
+      ],
+      "optionsEn": [
+        "events",
+        "state machine",
+        "snapshot",
+        "ERD"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Số dư ví 520 được dựng lại từ các giao dịch; nhưng từ `kyc_status` hiện tại không thể biết khách được xác minh ngày nào, vì snapshot chỉ giữ giá trị mới nhất.",
+      "explanationEn": "Wallet 520's balance was rebuilt from its transactions; but the current `kyc_status` cannot tell you when a customer was verified, because a snapshot keeps only the latest value."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Settlement theo T+1 ngày làm việc. Điền vào chỗ trống.",
+      "promptEn": "Settlement at T+1 business days. Fill in the blank.",
+      "text": "Doanh số thành công của merchant trong một ngày thứ Sáu sẽ được chuyển cho merchant vào [[1]].",
+      "textEn": "A merchant's successful sales on a Friday are paid out to the merchant on [[1]].",
+      "options": [
+        "Chủ nhật",
+        "thứ Bảy",
+        "thứ Ba",
+        "thứ Hai"
+      ],
+      "optionsEn": [
+        "Sunday",
+        "Saturday",
+        "Tuesday",
+        "Monday"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "T+1 nghĩa là một ngày làm việc sau ngày giao dịch. Thứ Bảy và Chủ nhật không phải ngày làm việc, nên tiền của ngày thứ Sáu về vào thứ Hai.",
+      "explanationEn": "T+1 means one business day after the transaction day. Saturday and Sunday are not business days, so Friday's money arrives on Monday."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi thuật ngữ với ý nghĩa của nó.",
+      "promptEn": "Match each term to its meaning.",
+      "pairs": [
+        {
+          "left": "Reconciliation",
+          "leftEn": "Reconciliation",
+          "right": "So sánh hai bản ghi của cùng một khoản tiền",
+          "rightEn": "Comparing two records of the same money"
+        },
+        {
+          "left": "Idempotency key",
+          "leftEn": "Idempotency key",
+          "right": "ID duy nhất để lần gửi lại không trừ tiền hai lần",
+          "rightEn": "Unique ID so a retry does not charge twice"
+        },
+        {
+          "left": "MDR",
+          "leftEn": "MDR",
+          "right": "Phần trăm phí merchant trả trên mỗi giao dịch",
+          "rightEn": "Fee percentage a merchant pays per payment"
+        },
+        {
+          "left": "Chargeback",
+          "leftEn": "Chargeback",
+          "right": "Chủ thẻ khiếu nại giao dịch thẻ qua ngân hàng",
+          "rightEn": "Cardholder disputes a card payment via the bank"
+        }
+      ],
+      "explanation": "Reconciliation đối chiếu hai nguồn; idempotency key chống trừ tiền hai lần khi gửi lại; MDR là phí merchant trả; chargeback là khiếu nại cưỡng chế qua ngân hàng, khác với refund tự nguyện.",
+      "explanationEn": "Reconciliation compares two sources; an idempotency key stops retries from double-charging; MDR is the merchant's fee; a chargeback is a forced dispute through the bank, unlike a voluntary refund."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các event trong một checkout session theo đúng thứ tự.",
+      "promptEn": "Put the events of one checkout session in the correct order.",
+      "items": [
+        {
+          "text": "`view_cart`",
+          "textEn": "`view_cart`"
+        },
+        {
+          "text": "`start_checkout`",
+          "textEn": "`start_checkout`"
+        },
+        {
+          "text": "`select_payment`",
+          "textEn": "`select_payment`"
+        },
+        {
+          "text": "`submit_payment`",
+          "textEn": "`submit_payment`"
+        },
+        {
+          "text": "`payment_success`",
+          "textEn": "`payment_success`"
+        }
+      ],
+      "explanation": "Người mua xem giỏ hàng, bắt đầu checkout, chọn phương thức, gửi thanh toán rồi nhận kết quả thành công. Mỗi bước là một dòng, nên đếm người mua phải dùng `COUNT(DISTINCT session_id)`.",
+      "explanationEn": "The shopper views the cart, starts checkout, selects a method, submits the payment and then gets success. Each step is a row, so counting shoppers needs `COUNT(DISTINCT session_id)`."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "PO viết bộ yêu cầu cho tính năng ví. Chọn MỘT câu mâu thuẫn với cách hệ thống hoạt động.",
+      "promptEn": "The PO wrote requirements for the wallet feature. Pick the ONE statement that conflicts with how the system works.",
+      "context": "Yêu cầu tính năng ví điện tử VayNhanh:",
+      "contextEn": "VayNhanh e-wallet feature requirements:",
+      "statements": [
+        "Khách có `kyc_status` là `pending` được mở ví ngay, chỉ chưa được nạp tiền cho đến khi xác minh xong.",
+        "Mọi dịch chuyển tiền được ghi thành giao dịch chỉ-thêm; không ai sửa trực tiếp số dư.",
+        "Giao dịch thất bại vẫn được lưu nhưng không làm thay đổi số dư.",
+        "Mỗi đêm, ops đối chiếu số dư lưu với tổng giao dịch thành công; chênh lệch được ghi nhận là break.",
+        "Yêu cầu nạp tiền kèm idempotency key để một lần gửi lại chỉ cộng tiền vào ví một lần."
+      ],
+      "statementsEn": [
+        "Customers whose `kyc_status` is `pending` can open a wallet straight away, just not top up until verified.",
+        "Every money movement is recorded as an append-only transaction; nobody edits the balance directly.",
+        "Failed transactions are stored but do not change the balance.",
+        "Each night, ops compare the stored balance with the sum of successful transactions; any difference is logged as a break.",
+        "Top-up requests carry an idempotency key so a retry credits the wallet only once."
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "KYC là cửa chặn trước khi giữ tiền: không khách chưa xác minh nào có ví (241 khách `pending` đều có 0 ví). Các câu còn lại khớp với bài: giao dịch thất bại không đổi số dư, đối chiếu tìm break, và idempotency key chống cộng trùng.",
+      "explanationEn": "KYC is the gate before holding money: no unverified customer has a wallet (all 241 `pending` customers have zero). The rest matches the article: failed transactions do not move the balance, reconciliation finds breaks, and idempotency keys prevent duplicate credits."
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI việc thuộc trách nhiệm của Frontend.",
+      "promptEn": "Pick the TWO jobs that belong to the Frontend.",
+      "options": [
+        "Quản lý trạng thái loading, error, empty của màn hình",
+        "Kiểm tra người dùng có quyền xoá tài khoản khác không",
+        "Chuyển trang mà không tải lại toàn bộ trang",
+        "Gửi email xác nhận sau khi đặt hàng",
+        "Đồng bộ tồn kho với kho hàng mỗi giờ"
+      ],
+      "optionsEn": [
+        "Managing the screen's loading, error and empty states",
+        "Checking whether a user may delete another account",
+        "Switching pages without reloading the whole page",
+        "Sending a confirmation email after an order",
+        "Syncing stock with the warehouse every hour"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Quản lý trạng thái màn hình và routing không reload là việc của FE. Kiểm tra quyền, gửi email và cron job đồng bộ tồn kho đều chạy ở BE, nơi người dùng không can thiệp được.",
+      "explanationEn": "Managing screen states and routing without a reload are FE jobs. Permission checks, sending email and a cron job syncing stock all run on the BE, out of the user's reach."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "BA đang viết user story cho tính năng tìm kiếm. Chọn HAI mục là BE concern.",
+      "promptEn": "A BA is writing a user story for a search feature. Pick the TWO items that are BE concerns.",
+      "options": [
+        "Empty state khi không có kết quả",
+        "Performance SLA: kết quả trả về trong 2 giây",
+        "Responsive breakpoint cho tablet",
+        "Data retention: lịch sử tìm kiếm được giữ bao lâu",
+        "Thông báo lỗi khi ô tìm kiếm để trống"
+      ],
+      "optionsEn": [
+        "Empty state when there are no results",
+        "Performance SLA: results return within 2 seconds",
+        "Responsive breakpoint for tablets",
+        "Data retention: how long search history is kept",
+        "Validation message when the search box is empty"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Performance SLA và data retention (cùng business rule, phân quyền) là BE concern. Empty state, breakpoint và validation message là những thứ FE thể hiện trên màn hình.",
+      "explanationEn": "Performance SLAs and data retention (along with business rules and permissions) are BE concerns. Empty states, breakpoints and validation messages are things the FE shows on screen."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Với kiến trúc tách FE/BE, cùng một backend API có thể phục vụ đồng thời website, mobile app và đối tác.",
+      "promptEn": "With a separated FE/BE architecture, the same backend API can serve the website, the mobile app and partners at once.",
+      "answer": true,
+      "explanation": "Đúng. Khi BE là một API riêng, bất kỳ client nào tuân theo API contract — web, mobile hay hệ thống đối tác — đều có thể gọi nó.",
+      "explanationEn": "True. When the BE is a separate API, any client that follows the API contract — web, mobile or a partner's system — can call it."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Mã `401` nghĩa là người dùng đã đăng nhập nhưng không có quyền thực hiện thao tác đó.",
+      "promptEn": "Status code `401` means the user is logged in but not allowed to perform that action.",
+      "answer": false,
+      "explanation": "Sai. `401` là chưa đăng nhập (chưa xác thực); đã đăng nhập mà không đủ quyền là `403`.",
+      "explanationEn": "False. `401` means not logged in (not authenticated); logged in but lacking permission is `403`."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Mỗi môi trường như dev, staging, production thường có địa chỉ riêng và database riêng.",
+      "promptEn": "Each environment such as dev, staging and production usually has its own address and its own database.",
+      "answer": true,
+      "explanation": "Đúng. Ví dụ `dev.shop.com`, `staging.shop.com` và `shop.com`, mỗi nơi một database — nhờ vậy test trên Staging với dữ liệu giả không đụng tới dữ liệu khách hàng thật.",
+      "explanationEn": "True. For example `dev.shop.com`, `staging.shop.com` and `shop.com`, each with its own database — so testing on Staging with fake data never touches real customer data."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền HTTP method phù hợp.",
+      "promptEn": "Fill in the matching HTTP methods.",
+      "text": "Để đổi địa chỉ giao hàng của đơn 123, FE gọi [[1]] `/api/orders/123`; để hiển thị danh sách sản phẩm, FE gọi [[2]] `/api/products`.",
+      "textEn": "To change the delivery address of order 123, the FE calls [[1]] `/api/orders/123`; to show the product list, it calls [[2]] `/api/products`.",
+      "options": [
+        "`GET`",
+        "`PUT`",
+        "`POST`",
+        "`DELETE`"
+      ],
+      "optionsEn": [
+        "`GET`",
+        "`PUT`",
+        "`POST`",
+        "`DELETE`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Cập nhật một thứ đã có dùng `PUT`/`PATCH`, đọc dữ liệu dùng `GET`. `POST` tạo mới, `DELETE` xoá.",
+      "explanationEn": "Updating something that exists uses `PUT`/`PATCH`, reading data uses `GET`. `POST` creates something new and `DELETE` removes it."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền status code phù hợp.",
+      "promptEn": "Fill in the matching status codes.",
+      "text": "Khi dữ liệu gửi lên không qua được validation, BE trả về [[1]] kèm danh sách field sai; còn khi chính server bị hỏng, BE trả về [[2]].",
+      "textEn": "When submitted data fails validation, the BE returns [[1]] with a list of the wrong fields; when the server itself breaks, it returns [[2]].",
+      "options": [
+        "`401`",
+        "`404`",
+        "`500`",
+        "`422`",
+        "`200`"
+      ],
+      "optionsEn": [
+        "`401`",
+        "`404`",
+        "`500`",
+        "`422`",
+        "`200`"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "`422` báo dữ liệu không hợp lệ (FE nên hiện lỗi cạnh từng field), `500` báo server lỗi. `404` là không tìm thấy tài nguyên, `401` là chưa đăng nhập.",
+      "explanationEn": "`422` signals invalid data (the FE should show an error beside each field), `500` a server failure. `404` means the resource was not found, `401` means not logged in."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm với phép so sánh đời thường trong bài.",
+      "promptEn": "Match each concept to the everyday analogy used in the article.",
+      "pairs": [
+        {
+          "left": "Monolith",
+          "leftEn": "Monolith",
+          "right": "Nhà hàng gia đình: một đội lo cả nấu, phục vụ và sổ sách",
+          "rightEn": "A family restaurant where one team cooks, serves and does the accounts"
+        },
+        {
+          "left": "Microservices",
+          "leftEn": "Microservices",
+          "right": "Khu ẩm thực với nhiều quầy riêng, mỗi quầy có bếp riêng",
+          "rightEn": "A food court of separate stalls, each with its own kitchen"
+        },
+        {
+          "left": "API Gateway",
+          "leftEn": "API Gateway",
+          "right": "Lối vào duy nhất dẫn mỗi khách tới đúng quầy",
+          "rightEn": "The single entrance that sends each visitor to the right stall"
+        },
+        {
+          "left": "JWT token",
+          "leftEn": "JWT token",
+          "right": "Vòng đeo tay nhận được sau khi soát vé ở sự kiện",
+          "rightEn": "The wristband you get after your ticket is checked at an event"
+        }
+      ],
+      "explanation": "Monolith gom mọi thứ vào một chỗ; microservices tách thành nhiều service độc lập; API Gateway điều hướng request tới đúng service; token chứng minh bạn đã đăng nhập mà không cần kiểm tra lại mật khẩu.",
+      "explanationEn": "A monolith keeps everything in one place; microservices split it into independent services; the API Gateway routes each request to the right service; a token proves you logged in without rechecking your password."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Người dùng bấm “Đặt hàng”. Sắp xếp các bước xử lý theo đúng thứ tự.",
+      "promptEn": "A user clicks “Place Order”. Put the processing steps in the correct order.",
+      "items": [
+        {
+          "text": "FE validate form (email đúng định dạng, số lượng > 0)",
+          "textEn": "The FE validates the form (valid email, quantity > 0)"
+        },
+        {
+          "text": "FE gửi `POST /api/orders` kèm dữ liệu JSON",
+          "textEn": "The FE sends `POST /api/orders` with the JSON data"
+        },
+        {
+          "text": "BE kiểm tra token xác thực",
+          "textEn": "The BE checks the authentication token"
+        },
+        {
+          "text": "BE validate lại dữ liệu",
+          "textEn": "The BE re-validates the data"
+        },
+        {
+          "text": "BE kiểm tra tồn kho trong database",
+          "textEn": "The BE checks inventory in the database"
+        },
+        {
+          "text": "BE tạo đơn, trừ tồn kho và trả về mã đơn",
+          "textEn": "The BE creates the order, deducts stock and returns the order ID"
+        }
+      ],
+      "explanation": "FE kiểm tra nhanh rồi mới gửi request; BE xác thực token trước, validate lại vì không tin FE, kiểm tra tồn kho, rồi mới tạo đơn và trả kết quả để FE hiện màn hình thành công.",
+      "explanationEn": "The FE does quick checks before sending; the BE verifies the token first, re-validates because it never trusts the FE, checks stock, then creates the order and returns the result for the FE's success screen."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "BA viết ghi chú phân tích sau. Chọn HAI câu sai.",
+      "promptEn": "A BA wrote this analysis note. Pick the TWO wrong statements.",
+      "context": "Phân tích tính năng “Xoá bình luận” dành cho admin:",
+      "contextEn": "Analysis of the admin-only “Delete comment” feature:",
+      "statements": [
+        "Chỉ admin được xoá bình luận; FE ẩn nút Xoá với người dùng thường nên BE không cần kiểm tra quyền.",
+        "FE và BE thống nhất API contract `DELETE /api/comments/{id}` trước khi bắt tay làm song song.",
+        "Nếu người dùng thường đã đăng nhập gọi thẳng API xoá, BE trả về `404 Not Found`.",
+        "FE hiển thị trạng thái loading trong lúc chờ API xoá phản hồi.",
+        "Tính năng được test trên Staging với dữ liệu giả trước khi lên Production."
+      ],
+      "statementsEn": [
+        "Only admins may delete comments; the FE hides the Delete button from normal users, so the BE need not check permissions.",
+        "The FE and BE agree the API contract `DELETE /api/comments/{id}` before working in parallel.",
+        "If a logged-in normal user calls the delete API directly, the BE returns `404 Not Found`.",
+        "The FE shows a loading state while waiting for the delete API to respond.",
+        "The feature is tested on Staging with fake data before going to Production."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Ẩn nút chỉ là bề ngoài — ai cũng có thể gọi API bằng Postman hay curl, nên BE phải kiểm tra quyền. Người đã đăng nhập nhưng không đủ quyền phải nhận `403`, không phải `404` (không tìm thấy tài nguyên).",
+      "explanationEn": "Hiding a button is cosmetic — anyone can call the API with Postman or curl, so the BE must check permissions. A logged-in user without permission should get `403`, not `404` (resource not found)."
+    }
+  ]
+}

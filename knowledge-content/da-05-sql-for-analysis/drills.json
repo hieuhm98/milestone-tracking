@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Bạn muốn `SUM` một cột số tiền của bảng đứng trước. Chọn HAI phép join có nguy cơ fan-out.",
+      "promptEn": "You want to `SUM` an amount column from the first table. Pick TWO joins at risk of fan-out.",
+      "options": [
+        "`loans` join `repayment_schedule` theo `loan_id`",
+        "`payments` join `merchants` theo `merchant_id`",
+        "`payments` join `checkout_events` theo `session_id`",
+        "`loans` join `customers` theo `customer_id`",
+        "`loan_applications` join `loans` theo `application_id`"
+      ],
+      "optionsEn": [
+        "`loans` joined to `repayment_schedule` on `loan_id`",
+        "`payments` joined to `merchants` on `merchant_id`",
+        "`payments` joined to `checkout_events` on `session_id`",
+        "`loans` joined to `customers` on `customer_id`",
+        "`loan_applications` joined to `loans` on `application_id`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Một khoản vay có nhiều kỳ trả góp và một session có nhiều event, nên mỗi dòng bên trái bị lặp. Mỗi payment chỉ có một merchant, mỗi khoản vay một khách, và mỗi hồ sơ tối đa một khoản vay, nên các join đó không nhân dòng.",
+      "explanationEn": "One loan has many installments and one session has many events, so each left-side row is repeated. Each payment has one merchant, each loan one customer, and each application at most one loan, so those joins do not multiply rows."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI câu hỏi cần window function thay vì `GROUP BY` thông thường.",
+      "promptEn": "Pick TWO questions that need a window function rather than a plain `GROUP BY`.",
+      "options": [
+        "Số dư ví sau mỗi giao dịch là bao nhiêu?",
+        "Tổng TPV của mỗi tháng là bao nhiêu?",
+        "Khoản vay này có phải khoản vay đầu tiên của khách không?",
+        "Mỗi phương thức thanh toán có bao nhiêu lượt thử?",
+        "Bao nhiêu khách đã có ví?"
+      ],
+      "optionsEn": [
+        "What is the wallet balance after each transaction?",
+        "What is the total TPV of each month?",
+        "Is this loan the customer's first loan?",
+        "How many attempts does each payment method have?",
+        "How many customers have a wallet?"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Số dư lũy kế (`SUM() OVER`) và khoản vay đầu tiên (`ROW_NUMBER()`) cần giữ mọi dòng và nhìn các dòng lân cận. TPV theo tháng và số lượt theo phương thức chỉ cần `GROUP BY`; số khách có ví dùng `LEFT JOIN` và `COUNT`.",
+      "explanationEn": "A running balance (`SUM() OVER`) and the first loan (`ROW_NUMBER()`) need every row kept while looking at neighbours. Monthly TPV and attempts per method just need `GROUP BY`; customers with a wallet use `LEFT JOIN` and `COUNT`."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Lọc `created_at >= '2026-05-31 17:00:00' AND created_at < '2026-06-30 17:00:00'` cho cùng các dòng như lọc tháng 6 theo `date(created_at, '+7 hours')`, và chạy nhanh hơn trên bảng lớn.",
+      "promptEn": "Filtering `created_at >= '2026-05-31 17:00:00' AND created_at < '2026-06-30 17:00:00'` returns the same rows as filtering June on `date(created_at, '+7 hours')`, and runs faster on big tables.",
+      "answer": true,
+      "explanation": "Đúng. Dịch ranh giới về UTC cho cùng kết quả với dịch timestamp, nhưng database so sánh trực tiếp cột thay vì tính `date(...)` cho từng dòng.",
+      "explanationEn": "True. Shifting the boundaries to UTC gives the same rows as shifting the timestamp, but the database compares the column directly instead of computing `date(...)` for every row."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Sau một phép join bị fan-out, `COUNT(DISTINCT l.loan_id)` sửa được số đếm, và tương tự `SUM(DISTINCT l.principal)` sửa được tổng dư nợ một cách an toàn.",
+      "promptEn": "After a join that fans out, `COUNT(DISTINCT l.loan_id)` fixes the count, and likewise `SUM(DISTINCT l.principal)` safely fixes the principal total.",
+      "answer": false,
+      "explanation": "Sai. Đếm distinct thì đúng, nhưng không có “SUM DISTINCT” an toàn cho số tiền: hai khoản vay khác nhau có thể cùng dư nợ gốc và bị gộp làm một. Hãy aggregate trước rồi mới join.",
+      "explanationEn": "False. The distinct count works, but there is no safe “SUM DISTINCT” for amounts: two different loans can share the same principal and be merged into one. Aggregate first, then join."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Join cả khoản vay và payment của khách vào cùng một bảng khách hàng: khách có 2 khoản vay và 5 payment sẽ thành 10 dòng.",
+      "promptEn": "Joining both loans and payments onto the same customer: a customer with 2 loans and 5 payments becomes 10 rows.",
+      "answer": true,
+      "explanation": "Đúng. Hai bảng “nhiều” cùng nối vào một bảng cha sẽ nhân số dòng của nhau (2 × 5), làm phình cả tổng dư nợ lẫn tổng thanh toán. Hãy aggregate từng bảng riêng rồi join các bản tóm tắt.",
+      "explanationEn": "True. Two “many” tables joined to the same parent multiply each other's rows (2 × 5), inflating both the principal and the payment totals. Aggregate each one separately, then join the summaries."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Quy tắc đặt điều kiện trong `LEFT JOIN`. Điền vào chỗ trống.",
+      "promptEn": "The rule for placing conditions in a `LEFT JOIN`. Fill in the blanks.",
+      "text": "Trong `LEFT JOIN`, điều kiện về bảng bên [[1]] đặt trong `WHERE`; điều kiện về bảng bên [[2]] đặt trong `ON`.",
+      "textEn": "In a `LEFT JOIN`, conditions about the [[1]] table go in `WHERE`; conditions about the [[2]] table go in `ON`.",
+      "options": [
+        "trong",
+        "phải",
+        "trái",
+        "ngoài"
+      ],
+      "optionsEn": [
+        "inner",
+        "right",
+        "left",
+        "outer"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Đặt điều kiện của bảng bên phải trong `WHERE` sẽ loại các dòng có NULL ở bên phải, biến `LEFT JOIN` thành `JOIN` — như khi lọc `w.status = 'active'` chỉ còn 2.130 thay vì 4.000 khách.",
+      "explanationEn": "A right-table condition in `WHERE` drops the rows with NULLs on the right, turning the `LEFT JOIN` into a `JOIN` — as when filtering `w.status = 'active'` left 2,130 customers instead of 4,000."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Chọn window function phù hợp. Điền vào chỗ trống.",
+      "promptEn": "Choose the right window function. Fill in the blanks.",
+      "text": "Để đặt giá trị tháng trước cạnh tháng này, dùng [[1]]; để đánh số các khoản vay của mỗi khách là 1, 2, 3, dùng [[2]].",
+      "textEn": "To put last month's value next to this month's, use [[1]]; to number each customer's loans 1, 2, 3, use [[2]].",
+      "options": [
+        "`COUNT(DISTINCT …)`",
+        "`ROW_NUMBER()`",
+        "`strftime()`",
+        "`LAG()`",
+        "`SUM() OVER`"
+      ],
+      "optionsEn": [
+        "`COUNT(DISTINCT …)`",
+        "`ROW_NUMBER()`",
+        "`strftime()`",
+        "`LAG()`",
+        "`SUM() OVER`"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "`LAG()` lấy giá trị của dòng trước trong cửa sổ, dùng cho MoM; `ROW_NUMBER()` đánh số dòng trong mỗi partition, dùng để tìm khoản vay đầu tiên. `SUM() OVER` dành cho tổng lũy kế.",
+      "explanationEn": "`LAG()` fetches the previous row's value in the window, for MoM; `ROW_NUMBER()` numbers rows within each partition, to find the first loan. `SUM() OVER` is for running totals."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi loại bucket thời gian (giờ Việt Nam) với biểu thức SQLite tạo ra nó.",
+      "promptEn": "Match each time bucket (Vietnam time) to the SQLite expression that produces it.",
+      "pairs": [
+        {
+          "left": "Tháng",
+          "leftEn": "Month",
+          "right": "`strftime('%Y-%m', created_at, '+7 hours')`",
+          "rightEn": "`strftime('%Y-%m', created_at, '+7 hours')`"
+        },
+        {
+          "left": "Ngày",
+          "leftEn": "Day",
+          "right": "`date(created_at, '+7 hours')`",
+          "rightEn": "`date(created_at, '+7 hours')`"
+        },
+        {
+          "left": "Thứ trong tuần (0 = Chủ nhật)",
+          "leftEn": "Weekday (0 = Sunday)",
+          "right": "`strftime('%w', created_at, '+7 hours')`",
+          "rightEn": "`strftime('%w', created_at, '+7 hours')`"
+        },
+        {
+          "left": "Ngày thứ Hai đầu tuần",
+          "leftEn": "Monday starting the week",
+          "right": "`date(created_at, '+7 hours', '-6 days', 'weekday 1')`",
+          "rightEn": "`date(created_at, '+7 hours', '-6 days', 'weekday 1')`"
+        }
+      ],
+      "explanation": "`%Y-%m` cắt timestamp xuống tháng, `date()` xuống ngày, `%w` cho số thứ trong tuần, còn lùi 6 ngày rồi tiến tới `weekday 1` cho ngày thứ Hai của tuần. Modifier `'+7 hours'` chuyển sang giờ Việt Nam.",
+      "explanationEn": "`%Y-%m` cuts the timestamp to the month, `date()` to the day, `%w` gives the weekday number, and stepping back 6 days then forward to `weekday 1` gives the week's Monday. The `'+7 hours'` modifier converts to Vietnam time."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước trong vòng lặp của analyst theo đúng thứ tự.",
+      "promptEn": "Put the steps of the analyst's loop in the correct order.",
+      "items": [
+        {
+          "text": "Viết câu hỏi thành một câu, ví dụ “Tỷ lệ thành công của thẻ, tháng 6/2026, giờ VN”",
+          "textEn": "Write the question in one sentence, e.g. “Card success rate, June 2026, VN time”"
+        },
+        {
+          "text": "Quyết định grain của câu trả lời: mỗi dòng là một phương thức? một tháng?",
+          "textEn": "Decide the grain of the answer: one row per method? per month?"
+        },
+        {
+          "text": "Xây query từng bước nhỏ: lọc, join, group, so sánh",
+          "textEn": "Build the query in small steps: filter, join, group, compare"
+        },
+        {
+          "text": "Kiểm tra kết quả trước khi gửi: số dòng, các tổng phải khớp",
+          "textEn": "Check the result before sending: row counts, totals that must match"
+        }
+      ],
+      "explanation": "Câu hỏi rõ ràng quyết định grain, grain quyết định cách xây query, và bước kiểm tra cuối — bước người mới hay bỏ qua — bắt lỗi trước khi con số đến tay quản lý.",
+      "explanationEn": "A clear question decides the grain, the grain decides how the query is built, and the final check — the step beginners skip — catches mistakes before the number reaches a manager."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Analyst ghi chú lại khi review query báo cáo thanh toán tháng 6. Chọn MỘT câu sai.",
+      "promptEn": "An analyst noted these points while reviewing the June payments report query. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú review query — thanh toán theo thiết bị, tháng 6/2026:",
+      "contextEn": "Query review notes — payments by device, June 2026:",
+      "statements": [
+        "Khoảng thời gian: `created_at >= '2026-05-31 17:00:00' AND created_at < '2026-06-30 17:00:00'` (tháng 6 giờ VN).",
+        "Đã đi qua = `success` + `refunded`; `pending` bị loại khỏi mẫu số.",
+        "Các tỷ lệ dùng `100.0 * …` để tránh phép chia nguyên.",
+        "`device` lấy trực tiếp từ `payments`, không cần join sang `checkout_events`.",
+        "Bucket tuần bắt đầu 29/6 (chỉ 2 ngày) được vẽ cạnh các tuần đủ để thể hiện mức sụt cuối tháng."
+      ],
+      "statementsEn": [
+        "Window: `created_at >= '2026-05-31 17:00:00' AND created_at < '2026-06-30 17:00:00'` (June, VN time).",
+        "Went through = `success` + `refunded`; `pending` is excluded from the denominator.",
+        "Rates use `100.0 * …` to avoid integer division.",
+        "`device` comes straight from `payments`; no join to `checkout_events` is needed.",
+        "The week starting 29 June (only 2 days) is plotted next to full weeks to show the end-of-month drop."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Tuần bắt đầu 29/6 chỉ có hai ngày nên “mức sụt” là giả; bucket không đầy đủ phải được ghi chú, bỏ đi hoặc so sánh theo ngày. Các câu còn lại đúng, kể cả việc không join `checkout_events` để tránh fan-out.",
+      "explanationEn": "The week starting 29 June has only two days, so the “drop” is not real; a partial bucket must be labelled, dropped or compared per day. The rest is correct, including avoiding the `checkout_events` join and its fan-out."
+    }
+  ]
+}

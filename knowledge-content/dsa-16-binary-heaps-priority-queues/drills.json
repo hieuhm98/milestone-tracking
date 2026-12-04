@@ -152,6 +152,117 @@
       "explanation": "Đưa phần tử cuối lên root giữ cây luôn đầy đủ; sink down sau đó khôi phục tính chất heap trong O(log n). Nhớ kiểm tra trường hợp heap chỉ còn một phần tử trước khi đặt lại root.",
       "explanationEn": "Moving the last element to the root keeps the tree complete; the sink down that follows restores the heap property in O(log n). Remember to handle a one-element heap before writing the root back.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong heapify từ dưới lên, vòng lặp bỏ qua khoảng nửa sau của mảng vì các phần tử đó là lá, vốn đã là những heap một node hợp lệ.",
+      "promptEn": "In bottom-up heapify, the loop skips roughly the second half of the array because those elements are leaves, already valid one-node heaps.",
+      "answer": true,
+      "explanation": "Đúng. Vì vậy vòng lặp bắt đầu ở `Math.floor(n / 2) - 1`, node cha cuối cùng, rồi lùi về root.",
+      "explanationEn": "True. That is why the loop starts at `Math.floor(n / 2) - 1`, the last parent, and works back to the root."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong thực tế heap sort thường nhanh hơn quick sort, vì nó luôn O(n log n) và chỉ cần O(1) bộ nhớ phụ.",
+      "promptEn": "In practice heap sort is usually faster than quick sort, because it is always O(n log n) and needs only O(1) extra space.",
+      "answer": false,
+      "explanation": "Sai. Heap sort có đảm bảo tốt hơn về worst case, nhưng nó nhảy khắp mảng và dùng CPU cache kém, nên thực tế thường chậm hơn quick sort.",
+      "explanationEn": "False. Heap sort has the better worst-case guarantee, but it jumps around the array and uses the CPU cache poorly, so it is often slower than quick sort in practice."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Để theo dõi trung vị của một luồng số, có thể dùng một max heap cho nửa dưới và một min heap cho nửa trên.",
+      "promptEn": "To track the running median of a stream, you can keep a max heap for the lower half and a min heap for the upper half.",
+      "answer": true,
+      "explanation": "Đúng. Root của max heap là giá trị lớn nhất nửa dưới, root của min heap là giá trị nhỏ nhất nửa trên; trung vị đọc được từ hai root đó.",
+      "explanationEn": "True. The max heap's root is the largest of the lower half and the min heap's root the smallest of the upper half; the median is read from those two roots."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "So sánh các cách hiện thực priority queue.",
+      "promptEn": "Compare priority-queue implementations.",
+      "text": "Với mảng đã sắp xếp, enqueue tốn [[1]] còn dequeue tốn [[2]]; với binary heap, cả enqueue lẫn dequeue đều tốn [[3]].",
+      "textEn": "With a sorted array, enqueue costs [[1]] and dequeue costs [[2]]; with a binary heap, both enqueue and dequeue cost [[3]].",
+      "options": [
+        "O(1)",
+        "O(n log n)",
+        "O(n²)",
+        "O(log n)",
+        "O(n)"
+      ],
+      "optionsEn": [
+        "O(1)",
+        "O(n log n)",
+        "O(n²)",
+        "O(log n)",
+        "O(n)"
+      ],
+      "answers": [
+        4,
+        0,
+        3
+      ],
+      "explanation": "Mảng đã sắp xếp phải dịch phần tử để chèn đúng chỗ nhưng lấy phần tử tốt nhất ở cuối trong O(1). Heap cân bằng hai thao tác: mỗi thao tác chỉ đi tối đa chiều cao log n.",
+      "explanationEn": "A sorted array must shift elements to insert in place but pops the best item from the end in O(1). A heap balances both: each operation travels at most the log n height."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Heap lưu trong mảng 10 phần tử, index bắt đầu từ 0.",
+      "promptEn": "A heap stored in a 10-element array, indices starting at 0.",
+      "text": "Heapify từ dưới lên bắt đầu gọi siftDown tại index [[1]]; con trái của node ở index 3 nằm ở index [[2]].",
+      "textEn": "Bottom-up heapify starts calling siftDown at index [[1]]; the left child of the node at index 3 is at index [[2]].",
+      "options": [
+        "9",
+        "5",
+        "4",
+        "7",
+        "8"
+      ],
+      "optionsEn": [
+        "9",
+        "5",
+        "4",
+        "7",
+        "8"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Node cha cuối cùng ở `Math.floor(10 / 2) - 1 = 4`; con trái của index i là `2i + 1`, nên của 3 là 7 (con phải là 8).",
+      "explanationEn": "The last parent is at `Math.floor(10 / 2) - 1 = 4`; the left child of index i is `2i + 1`, so for 3 it is 7 (the right child is 8)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú thiết kế bộ lập lịch job dùng priority queue:",
+      "contextEn": "Design note for the job scheduler's priority queue:",
+      "statements": [
+        "Job được lưu trong một min heap theo `priority`; số nhỏ hơn được chạy trước.",
+        "Heap nằm trong một mảng thường; con của index i ở `2i + 1` và `2i + 2`.",
+        "Lấy job kế tiếp ra tốn O(log n), còn xem job kế tiếp bằng `peek` chỉ tốn O(1).",
+        "Để các job cùng priority chạy theo thứ tự thêm vào, mỗi job lưu thêm một bộ đếm tăng dần dùng để so sánh khi hoà.",
+        "Huỷ một job theo ID tốn O(log n), vì ở mỗi bước heap cho phép bỏ qua một nửa cây."
+      ],
+      "statementsEn": [
+        "Jobs are kept in a min heap by `priority`; a lower number runs first.",
+        "The heap lives in a plain array; the children of index i are at `2i + 1` and `2i + 2`.",
+        "Taking the next job out costs O(log n), while looking at it with `peek` costs only O(1).",
+        "So that jobs with equal priority run in the order added, each job stores an increasing counter used to break ties.",
+        "Cancelling a job by ID costs O(log n), since at each step the heap lets us skip half of the tree."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Câu “huỷ job theo ID tốn O(log n)” sai: heap chỉ sắp thứ tự cha với con, anh em không có thứ tự, nên không bỏ qua được nửa nào và việc tìm một job bất kỳ là O(n).",
+      "explanationEn": "The claim that cancelling by ID is O(log n) is wrong: a heap only orders parents against children and siblings are unordered, so no half can be skipped and finding an arbitrary job is O(n)."
     }
   ]
 }

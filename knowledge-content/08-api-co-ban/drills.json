@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Cho request `GET /api/products?category=laptop&sort=price&page=3&size=20`. Chọn HAI phát biểu đúng.",
+      "promptEn": "Given the request `GET /api/products?category=laptop&sort=price&page=3&size=20`, pick TWO true statements.",
+      "options": [
+        "`sort=price` loại bỏ các sản phẩm quá đắt",
+        "Response chứa các bản ghi thứ 41 đến 60",
+        "`page=3` nghĩa là mỗi trang có 3 kết quả",
+        "`category=laptop` là bộ lọc chỉ lấy sản phẩm laptop",
+        "Các tham số được nối với nhau bằng dấu `?`"
+      ],
+      "optionsEn": [
+        "`sort=price` removes products that are too expensive",
+        "The response holds records 41 to 60",
+        "`page=3` means 3 results per page",
+        "`category=laptop` is a filter for laptop products only",
+        "The parameters are joined with `?`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Trang 3 với 20 kết quả mỗi trang là bản ghi 41–60, và `category` là bộ lọc. `sort` chỉ sắp xếp chứ không loại bỏ gì; `?` mở đầu query string, còn các tham số nối bằng `&`.",
+      "explanationEn": "Page 3 at 20 per page is records 41–60, and `category` is a filter. `sort` only orders results without removing any; `?` starts the query string, and parameters are joined with `&`."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "BA viết yêu cầu tích hợp với một cổng thanh toán. Chọn HAI câu hỏi nên đặt ra.",
+      "promptEn": "A BA is writing integration requirements for a payment gateway. Pick TWO questions worth asking.",
+      "options": [
+        "Có thể dán API key vào ticket để bên đối tác tự kiểm tra không?",
+        "Hệ thống của họ hỗ trợ webhook hay ta phải polling?",
+        "Vì cổng thanh toán ổn định, có thể bỏ qua xử lý lỗi và timeout không?",
+        "Nếu ta đang sập lúc webhook tới, họ có gửi lại không?",
+        "Server của họ có tự gọi app ta trước mà không cần callback URL không?"
+      ],
+      "optionsEn": [
+        "Can we paste the API key into a ticket so the partner can check it?",
+        "Does their system support webhooks, or must we poll?",
+        "Since the gateway is reliable, can we skip error and timeout handling?",
+        "If we are down when the webhook arrives, do they retry?",
+        "Will their server call our app first without a callback URL?"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Webhook hay polling và cơ chế gửi lại là hai câu hỏi then chốt. API key không bao giờ được dán vào ticket, yêu cầu tích hợp phải nói rõ lúc lỗi/timeout, và server chỉ gọi lại được khi có callback URL.",
+      "explanationEn": "Webhook versus polling, and whether they retry, are the key questions. API keys never go into tickets, integration requirements must cover errors and timeouts, and a server can only call back if it has a callback URL."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Khi VNPAY gọi tới webhook của shop, trong lần gọi đó VNPAY đóng vai client.",
+      "promptEn": "When VNPAY calls the shop's webhook, VNPAY is the client for that call.",
+      "answer": true,
+      "explanation": "Đúng. Callback URL là một endpoint nhỏ do shop chạy; bên nào khởi tạo request thì là client. Quy tắc \"client gọi trước\" vẫn đúng với webhook.",
+      "explanationEn": "True. The callback URL is a small endpoint the shop runs; whoever starts the request is the client. The \"client calls first\" rule still holds for webhooks."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Mã `409 Conflict` thường có nghĩa là server bị crash khi đang lưu dữ liệu.",
+      "promptEn": "A `409 Conflict` usually means the server crashed while saving data.",
+      "answer": false,
+      "explanation": "Sai. 409 là lỗi 4xx: request xung đột với dữ liệu hiện tại, ví dụ đăng ký một email đã có người dùng. Server crash sẽ trả về 5xx như 500.",
+      "explanationEn": "False. 409 is a 4xx error: the request clashes with current data, such as registering an email that is already taken. A server crash returns a 5xx such as 500."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "API key thường dùng để xác định một người dùng cụ thể sau khi đăng nhập, còn bearer token xác định ứng dụng hoặc công ty để tính tiền.",
+      "promptEn": "An API key usually identifies a specific logged-in user, while a bearer token identifies the application or company for billing.",
+      "answer": false,
+      "explanation": "Sai, hai vai trò bị đảo. API key thường xác định ứng dụng/công ty để đếm lượt gọi và tính tiền; bearer token (JWT) là token ngắn hạn cấp sau khi đăng nhập để xác định người dùng.",
+      "explanationEn": "False — the roles are swapped. An API key usually identifies an application or company for counting usage and billing; a bearer token (JWT) is a short-lived token issued after login that identifies a user."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền status code phù hợp.",
+      "promptEn": "Fill in the matching status codes.",
+      "text": "Đăng ký bằng một email đã có người dùng sẽ nhận [[1]]; gọi API quá nhiều lần vượt rate limit sẽ nhận [[2]].",
+      "textEn": "Registering with an email that is already taken returns [[1]]; calling an API too often beyond its rate limit returns [[2]].",
+      "options": [
+        "503",
+        "404",
+        "409",
+        "400",
+        "429"
+      ],
+      "optionsEn": [
+        "503",
+        "404",
+        "409",
+        "400",
+        "429"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "409 Conflict là xung đột với dữ liệu hiện có; 429 Too Many Requests là gọi quá giới hạn. 400 là request sai định dạng, 404 là không có tài nguyên, 503 là server quá tải hoặc bảo trì.",
+      "explanationEn": "409 Conflict means a clash with existing data; 429 Too Many Requests means exceeding the limit. 400 is a malformed request, 404 is no such resource, and 503 is an overloaded or maintained server."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Vì REST là [[1]], mỗi request phải tự mang theo mọi thứ server cần, ví dụ token đăng nhập trong [[2]].",
+      "textEn": "Because REST is [[1]], every request must carry everything the server needs, such as the login token in the [[2]].",
+      "options": [
+        "real-time",
+        "stateless",
+        "body",
+        "query string",
+        "headers"
+      ],
+      "optionsEn": [
+        "real-time",
+        "stateless",
+        "body",
+        "query string",
+        "headers"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Stateless nghĩa là server không nhớ request trước, giống tổng đài mỗi lần gặp một người mới. Token gửi trong header `Authorization`; body dành cho dữ liệu của POST/PUT/PATCH.",
+      "explanationEn": "Stateless means the server remembers nothing from earlier requests, like a call centre where each call reaches someone new. The token goes in the `Authorization` header; the body is for POST/PUT/PATCH data."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi tình huống với loại API được dùng.",
+      "promptEn": "Match each situation to the kind of API used.",
+      "pairs": [
+        {
+          "left": "Ứng dụng gọi xe tính giá cước chuyến đi",
+          "leftEn": "A ride-hailing app calculates the fare",
+          "right": "API định giá nội bộ",
+          "rightEn": "Internal pricing API"
+        },
+        {
+          "left": "Website cho đăng nhập bằng tài khoản mạng xã hội mà không chia sẻ mật khẩu",
+          "leftEn": "A website lets you log in with a social account without sharing your password",
+          "right": "OAuth",
+          "rightEn": "OAuth"
+        },
+        {
+          "left": "Cổng thanh toán báo kết quả về cho shop",
+          "leftEn": "The payment gateway reports the result back to the shop",
+          "right": "Webhook (Callback URL)",
+          "rightEn": "Webhook (Callback URL)"
+        },
+        {
+          "left": "Gửi mã OTP qua tin nhắn điện thoại",
+          "leftEn": "Sending an OTP code by phone message",
+          "right": "SMS API như Twilio",
+          "rightEn": "An SMS API such as Twilio"
+        }
+      ],
+      "explanation": "Một lần thanh toán có thể chạm tới nhiều API liên tiếp: API nội bộ, OAuth, cổng thanh toán, webhook, SMS. Chỉ một cuộc gọi lỗi là người dùng gặp vấn đề.",
+      "explanationEn": "One checkout can touch several APIs in a row: internal APIs, OAuth, payment, webhook, SMS. If any single call fails, the user sees a problem."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước khi bạn bấm \"Đặt hàng\" trong app, theo đúng thứ tự.",
+      "promptEn": "Put the steps after you tap \"Place order\" in the app in the correct order.",
+      "items": [
+        {
+          "text": "App dựng request `POST /api/orders` với headers và body JSON",
+          "textEn": "The app builds `POST /api/orders` with headers and a JSON body"
+        },
+        {
+          "text": "Request đi qua Internet, được mã hoá bằng HTTPS",
+          "textEn": "The request travels over the Internet, encrypted with HTTPS"
+        },
+        {
+          "text": "Server xác thực người dùng, kiểm tra tồn kho và lưu đơn",
+          "textEn": "The server authenticates you, checks stock and saves the order"
+        },
+        {
+          "text": "Server trả về status code kèm body JSON",
+          "textEn": "The server answers with a status code and a JSON body"
+        },
+        {
+          "text": "App hiển thị \"Đặt hàng thành công!\" hoặc thông báo lỗi",
+          "textEn": "The app shows \"Order confirmed!\" or an error message"
+        }
+      ],
+      "explanation": "Client luôn khởi tạo: dựng request, gửi đi; server xử lý rồi mới trả response; app dựa vào status code và body để hiển thị kết quả.",
+      "explanationEn": "The client always starts: build the request and send it; the server processes it and then responds; the app uses the status code and body to show the result."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA viết đặc tả API sau. Chọn HAI câu sai.",
+      "promptEn": "A BA wrote this API specification. Pick the TWO wrong statements.",
+      "context": "Đặc tả API quản lý đơn hàng:",
+      "contextEn": "Order management API specification:",
+      "statements": [
+        "Màn hình danh sách gọi `GET /api/orders?page=1&size=20`, mặc định sắp xếp mới nhất trước.",
+        "Tạo đơn: `POST /api/orders`; thành công trả `201 Created` kèm `orderId` mới.",
+        "Chỉ sửa địa chỉ giao hàng: gửi `PUT /api/orders/{id}` chỉ với trường địa chỉ, các trường khác giữ nguyên.",
+        "Trạng thái thanh toán: cổng thanh toán gọi Callback URL của ta khi đơn đã được trả tiền.",
+        "Nếu request thiếu token đăng nhập, API trả `403 Forbidden`.",
+        "API key lưu trên server, không bao giờ dán vào ticket hay ảnh chụp màn hình."
+      ],
+      "statementsEn": [
+        "The list screen calls `GET /api/orders?page=1&size=20`, sorted newest first by default.",
+        "Create order: `POST /api/orders`; success returns `201 Created` with the new `orderId`.",
+        "Changing only the delivery address: send `PUT /api/orders/{id}` with just the address field; other fields stay unchanged.",
+        "Payment status: the gateway calls our Callback URL when the order has been paid.",
+        "If a request has no login token, the API returns `403 Forbidden`.",
+        "The API key is kept on the server and never pasted into tickets or screenshots."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Sửa một phần phải dùng `PATCH`; với `PUT`, các trường bỏ trống có thể bị xoá hoặc đặt lại. Thiếu token là chưa xác thực nên trả `401`; `403` dành cho người đã đăng nhập nhưng không có quyền.",
+      "explanationEn": "A partial change should use `PATCH`; with `PUT`, omitted fields may be wiped or reset. A missing token means not authenticated, so `401`; `403` is for a logged-in user lacking permission."
+    }
+  ]
+}

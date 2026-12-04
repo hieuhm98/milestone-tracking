@@ -151,6 +151,115 @@
       "explanation": "Với n = 1000: 1, ~10, 1.000, ~10.000, 1.000.000, và 2ⁿ ≈ 10³⁰¹. Mỗi bậc thang là một khoảng cách rất lớn khi n tăng.",
       "explanationEn": "At n = 1000: 1, ~10, 1,000, ~10,000, 1,000,000, and 2ⁿ ≈ 10³⁰¹. Every rung is a huge gap once n grows.",
       "id": "d6"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Binary search viết bằng đệ quy, mỗi lần gọi chia đôi đầu vào, dùng O(log n) auxiliary space.",
+      "promptEn": "A recursive binary search, which halves its input on every call, uses O(log n) auxiliary space.",
+      "answer": true,
+      "explanation": "Đúng. Đệ quy sâu log n tầng nên có log n stack frame cùng chờ trên call stack, dù không tạo mảng nào.",
+      "explanationEn": "True. The recursion goes log n levels deep, so log n frames wait on the call stack at once, even though no array is created.",
+      "id": "d7"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Nhìn chung `arr.push()` là O(n), vì thỉnh thoảng vùng nhớ bên dưới phải được cấp phát lại.",
+      "promptEn": "In general `arr.push()` is O(n), because the underlying storage occasionally has to be resized.",
+      "answer": false,
+      "explanation": "Sai. Một lần push riêng lẻ có thể tốn O(n) khi resize, nhưng chia đều trên một chuỗi nhiều lần push thì chi phí là amortized O(1).",
+      "explanationEn": "False. A single push can cost O(n) when resizing, but averaged over a sequence of pushes the cost is amortized O(1).",
+      "id": "d8"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Nói một thuật toán tuyến tính là O(n²) là sai về mặt kỹ thuật.",
+      "promptEn": "Saying a linear algorithm is O(n²) is technically false.",
+      "answer": false,
+      "explanation": "Sai. Big O là cận trên, nên thuật toán tuyến tính về mặt kỹ thuật cũng là O(n²). Ta luôn nêu cận chặt nhất, O(n), vì đó mới là thông tin hữu ích.",
+      "explanationEn": "False. Big O is an upper bound, so a linear algorithm is technically also O(n²). We quote the tightest bound, O(n), because that is the useful one.",
+      "id": "d9"
+    },
+    {
+      "type": "fill",
+      "prompt": "Quy tắc phân tích code. Điền vào chỗ trống.",
+      "promptEn": "Rules for analysing code. Fill in the blanks.",
+      "text": "Các khối code chạy nối tiếp thì độ phức tạp được [[1]]; các khối lồng nhau thì độ phức tạp được [[2]].",
+      "textEn": "The complexities of sequential blocks [[1]]; the complexities of nested blocks [[2]].",
+      "options": [
+        "nhân",
+        "chia",
+        "cộng",
+        "triệt tiêu"
+      ],
+      "optionsEn": [
+        "multiply",
+        "divide",
+        "add",
+        "cancel out"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Hai vòng lặp O(n) nối tiếp cho O(n) + O(n) = O(n); một vòng O(n) nằm trong vòng O(n) cho O(n · n) = O(n²).",
+      "explanationEn": "Two O(n) loops in sequence give O(n) + O(n) = O(n); an O(n) loop inside an O(n) loop gives O(n · n) = O(n²).",
+      "id": "d10"
+    },
+    {
+      "type": "fill",
+      "prompt": "Hai mảng đầu vào arrA (độ dài a) và arrB (độ dài b). Điền vào chỗ trống.",
+      "promptEn": "Two input arrays, arrA (length a) and arrB (length b). Fill in the blanks.",
+      "text": "Một vòng lặp qua arrB lồng trong vòng lặp qua arrA là [[1]], còn hai vòng lặp riêng rẽ qua từng mảng là [[2]].",
+      "textEn": "A loop over arrB nested inside a loop over arrA is [[1]], while two separate loops over each array are [[2]].",
+      "options": [
+        "O(2n)",
+        "O(n²)",
+        "O(n)",
+        "O(a + b)",
+        "O(a · b)"
+      ],
+      "optionsEn": [
+        "O(2n)",
+        "O(n²)",
+        "O(n)",
+        "O(a + b)",
+        "O(a · b)"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Đầu vào khác nhau dùng biến khác nhau: lồng nhau thì nhân (a · b), nối tiếp thì cộng (a + b). Không thể bỏ b hay viết thành n vì không biết mảng nào lớn hơn.",
+      "explanationEn": "Different inputs get different variables: nested loops multiply (a · b), sequential loops add (a + b). You cannot drop b or call it n because you don't know which array is larger.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một đồng nghiệp để lại các nhận xét code review sau. Chọn HAI nhận xét sai.",
+      "promptEn": "A teammate left these code-review comments. Pick the TWO comments that are wrong.",
+      "context": "Nhận xét review cho module xử lý dữ liệu:",
+      "contextEn": "Review comments on the data-processing module:",
+      "statements": [
+        "`hasDuplicate` trông như chỉ có một vòng lặp, nhưng `slice` + `includes` khiến nó thành O(n²).",
+        "Viết lại bằng một `Set` cho thời gian O(n), đổi lại tốn O(n) bộ nhớ phụ.",
+        "`sumTo(n)` dùng đệ quy và không tạo mảng nào, nên auxiliary space là O(1).",
+        "`fib(n)` bản đệ quy thô xấp xỉ O(2ⁿ) vì mỗi lời gọi rẽ thành hai lời gọi.",
+        "Với n = 10⁵, lời giải O(n²) cần khoảng 10¹⁰ phép tính, gần như tức thì trên máy hiện đại."
+      ],
+      "statementsEn": [
+        "`hasDuplicate` looks like a single loop, but `slice` + `includes` make it O(n²).",
+        "Rewriting it with a `Set` gives O(n) time, at the cost of O(n) extra space.",
+        "`sumTo(n)` is recursive and creates no arrays, so its auxiliary space is O(1).",
+        "Naive recursive `fib(n)` is roughly O(2ⁿ) because each call branches into two.",
+        "With n = 10⁵, an O(n²) solution needs about 10¹⁰ operations, practically instant on a modern machine."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "`sumTo(n)` giữ n stack frame chờ trên call stack nên dùng O(n) space. Máy hiện đại làm khoảng 10⁸ phép tính mỗi giây, nên 10¹⁰ phép tính là quá chậm, không phải tức thì.",
+      "explanationEn": "`sumTo(n)` keeps n frames waiting on the call stack, so it uses O(n) space. Modern machines do about 10⁸ operations a second, so 10¹⁰ operations is far too slow, not instant.",
+      "id": "d12"
     }
   ]
 }

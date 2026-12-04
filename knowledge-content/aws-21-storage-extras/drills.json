@@ -144,6 +144,113 @@
       "explanation": "Đề thi thường cho sẵn dung lượng và băng thông rồi hỏi cách nhanh nhất. Mẹo: tính thử thời gian truyền qua mạng — quá một tuần thì gần như chắc chắn đáp án là Snow Family.",
       "explanationEn": "The exam usually gives you a volume and a bandwidth and asks for the fastest route. The trick is to do the division — if the transfer takes more than about a week, the answer is almost certainly a Snow device.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "FSx for Lustre ở chế độ Scratch sao chép dữ liệu trong một AZ và tự phục hồi, nên hợp cho lưu trữ lâu dài.",
+      "promptEn": "FSx for Lustre in Scratch mode replicates data within one AZ and self-heals, so it suits long-lived storage.",
+      "answer": false,
+      "explanation": "Sai. Đó là chế độ Persistent. Scratch là tạm thời, hiệu năng cao, rẻ và không sao chép dữ liệu.",
+      "explanationEn": "False. That describes Persistent mode. Scratch is temporary, high-performance, cheap and does not replicate data."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với Volume Gateway chế độ cached, dữ liệu chính nằm trên S3 và chỉ phần hay dùng được cache tại chỗ.",
+      "promptEn": "With Volume Gateway in cached mode, the primary data lives on S3 and only frequently used data is cached on-premises.",
+      "answer": true,
+      "explanation": "Đúng. Cached mode tiết kiệm dung lượng tại chỗ; ngược lại stored mode giữ toàn bộ dataset tại chỗ và backup không đồng bộ lên S3.",
+      "explanationEn": "True. Cached mode saves local capacity; stored mode instead keeps the whole dataset on-premises with async backup to S3."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong AWS Transfer Family, endpoint FTP thuần có thể mở ra Internet cho đối tác giống như SFTP.",
+      "promptEn": "In AWS Transfer Family, a plain FTP endpoint can be exposed to partners on the Internet just like SFTP.",
+      "answer": false,
+      "explanation": "Sai. FTP thuần không mã hoá nên chỉ dùng được trong VPC. Đối tác bên ngoài nên dùng SFTP hoặc FTPS.",
+      "explanationEn": "False. Plain FTP is unencrypted and is VPC-only. External partners should use SFTP or FTPS."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền loại Storage Gateway phù hợp.",
+      "promptEn": "Fill in the matching Storage Gateway types.",
+      "text": "Ứng dụng tại chỗ truy cập qua NFS/SMB và file được lưu thành object trong S3 thì dùng [[1]]; phần mềm backup ghi ra băng ảo qua iSCSI VTL thì dùng [[2]].",
+      "textEn": "On-prem apps accessing over NFS/SMB with files stored as S3 objects use [[1]]; backup software writing to virtual tape over iSCSI VTL uses [[2]].",
+      "options": [
+        "Volume Gateway",
+        "Transfer Family",
+        "File Gateway",
+        "Tape Gateway"
+      ],
+      "optionsEn": [
+        "Volume Gateway",
+        "Transfer Family",
+        "File Gateway",
+        "Tape Gateway"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "File Gateway dùng NFS/SMB và lưu vào S3; Tape Gateway thay thư viện băng từ, lưu vào S3/Glacier. Volume Gateway là block iSCSI, không phải băng ảo.",
+      "explanationEn": "File Gateway speaks NFS/SMB and stores in S3; Tape Gateway replaces tape libraries, storing in S3/Glacier. Volume Gateway is iSCSI block storage, not virtual tape."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền thành phần của AWS Backup.",
+      "promptEn": "Fill in the AWS Backup components.",
+      "text": "Trong AWS Backup, [[1]] quy định tần suất, thời gian giữ và lifecycle, còn bản backup được cất trong [[2]] — nơi có thể bật Vault Lock kiểu WORM.",
+      "textEn": "In AWS Backup, the [[1]] sets frequency, retention and lifecycle, while the backups themselves sit in the [[2]], where Vault Lock (WORM) can be enabled.",
+      "options": [
+        "EBS snapshot",
+        "tag policy",
+        "backup vault",
+        "backup plan"
+      ],
+      "optionsEn": [
+        "EBS snapshot",
+        "tag policy",
+        "backup vault",
+        "backup plan"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Backup plan là chính sách; backup vault là nơi lưu trữ và có thể khoá để chống xoá. Tag chỉ dùng để gán tài nguyên vào plan.",
+      "explanationEn": "The backup plan is the policy; the backup vault is the storage location and can be locked against deletion. Tags only assign resources to a plan."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết kế hoạch di chuyển sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this migration plan. Pick the TWO wrong statements.",
+      "context": "Kế hoạch đóng cửa trung tâm dữ liệu cũ:",
+      "contextEn": "Plan for closing the old data center:",
+      "statements": [
+        "Kho lưu trữ 3 PB sẽ được chuyển lên AWS bằng một thiết bị Snowcone.",
+        "Ở xưởng xa không có mạng ổn định, Snowball Edge Compute Optimized chạy EC2 xử lý dữ liệu tại chỗ.",
+        "File share Windows đang dùng Active Directory chuyển sang FSx for Windows File Server.",
+        "DataSync agent đồng bộ hằng đêm NAS lên EFS, chấp nhận mất owner và timestamp của file.",
+        "AWS Backup sao chép bản backup sang region khác để phục vụ DR."
+      ],
+      "statementsEn": [
+        "The 3 PB archive will be moved to AWS with one Snowcone device.",
+        "At the remote plant with no stable network, Snowball Edge Compute Optimized runs EC2 to process data on site.",
+        "The Windows file share using Active Directory moves to FSx for Windows File Server.",
+        "A DataSync agent syncs the NAS to EFS nightly, accepting that file owners and timestamps will be lost.",
+        "AWS Backup copies backups to another region for DR."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Snowcone chỉ chứa khoảng 8–14 TB; 3 PB cần nhiều thiết bị Snowball (Snowmobile cho cỡ ~100 PB). DataSync giữ nguyên metadata như owner, timestamp và quyền, nên không cần chấp nhận mất chúng.",
+      "explanationEn": "A Snowcone holds only about 8–14 TB; 3 PB needs multiple Snowball devices (Snowmobile is for ~100 PB). DataSync preserves metadata such as owners, timestamps and permissions, so nothing needs to be lost."
     }
   ]
 }

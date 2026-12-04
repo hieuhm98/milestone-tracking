@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI tình huống là lỗi authorization (không phải authentication).",
+      "promptEn": "Pick TWO situations that are authorization problems (not authentication).",
+      "options": [
+        "Nhân viên đăng nhập đúng mật khẩu nhưng bị báo \"Không có quyền truy cập\" ở trang bảng lương",
+        "Đổi order id trên URL từ 1001 sang 1002 thì xem được đơn hàng của khách khác",
+        "Kẻ gian dùng email và mật khẩu bị lộ từ một trang khác để đăng nhập",
+        "Người dùng không nhận được mã OTP nên không đăng nhập được",
+        "Form đăng nhập cho vào hệ thống khi nhập `' OR '1'='1` thay cho mật khẩu"
+      ],
+      "optionsEn": [
+        "An employee logs in with the right password but gets \"Access denied\" on the payroll page",
+        "Changing the order id in the URL from 1001 to 1002 shows another customer's order",
+        "An attacker logs in using an email and password leaked from another site",
+        "A user cannot log in because the OTP code never arrives",
+        "The login form lets someone in when they type `' OR '1'='1` instead of a password"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Hai tình huống đầu xảy ra sau khi đã biết người dùng là ai: hệ thống quyết định họ được xem gì (từ chối đúng, hoặc quên kiểm tra đơn có phải của mình không). Các tình huống còn lại đều là chuyện chứng minh danh tính — đánh cắp, thiếu yếu tố thứ hai, hay vượt qua bước kiểm tra mật khẩu.",
+      "explanationEn": "The first two happen after the system already knows who the user is: it is deciding what they may see (correctly refusing, or forgetting to check the order is theirs). The others are all about proving identity — stolen credentials, a missing second factor, or bypassing the password check."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Một trang web bạn từng dùng vừa bị lộ dữ liệu. Chọn HAI thói quen giúp các tài khoản khác của bạn không bị mở bằng mật khẩu bị lộ đó.",
+      "promptEn": "A website you once used has just been breached. Pick TWO habits that stop the leaked password from opening your other accounts.",
+      "options": [
+        "Dùng mật khẩu khác nhau cho mỗi tài khoản",
+        "Thay chữ cái bằng ký hiệu, ví dụ `P@ssw0rd!`",
+        "Để password manager tạo mật khẩu riêng cho từng trang",
+        "Cài phần mềm antivirus trên máy tính",
+        "Chỉ đăng nhập trên các trang có biểu tượng ổ khóa"
+      ],
+      "optionsEn": [
+        "Use a different password for every account",
+        "Swap letters for symbols, e.g. `P@ssw0rd!`",
+        "Let a password manager generate a separate password for each site",
+        "Install antivirus software on your computer",
+        "Only log in on sites that show the padlock icon"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Kẻ gian thử email + mật khẩu bị lộ trên các dịch vụ khác (credential stuffing), nên chỉ mật khẩu riêng cho từng tài khoản mới chặn được. Ký hiệu thay chữ vẫn là mật khẩu bị lộ; antivirus và ổ khóa HTTPS không liên quan tới việc dùng lại mật khẩu.",
+      "explanationEn": "Criminals replay the leaked email + password on other services (credential stuffing), so only a unique password per account stops it. Symbol swaps are still the leaked password; antivirus and the HTTPS padlock do nothing about reuse."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Khi bạn quên mật khẩu, một website xây dựng đúng cách có thể gửi lại mật khẩu cũ qua email vì nó giải mã được bản hash.",
+      "promptEn": "When you forget your password, a well-built website can email you your old password because it can decrypt the stored hash.",
+      "answer": false,
+      "explanation": "Sai. Hashing là xáo trộn một chiều — không thể biến bản hash trở lại mật khẩu. Vì vậy trang làm đúng chỉ có thể cho bạn đặt lại (reset) mật khẩu; trang gửi được mật khẩu cũ là trang đang lưu plain text.",
+      "explanationEn": "False. Hashing is a one-way scramble — the hash cannot be turned back into the password. That is why a well-built site can only let you reset it; a site that can send your old password is storing it in plain text."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Ở màn hình \"Quên mật khẩu\", hiện cùng một thông báo dù email có tồn tại hay không là một yêu cầu bảo mật có chủ đích.",
+      "promptEn": "On a \"Forgot password\" screen, showing the same message whether or not the email exists is a deliberate security requirement.",
+      "answer": true,
+      "explanation": "Đúng. Nếu thông báo khác nhau, kẻ tấn công có thể dò xem email nào đã có tài khoản. Câu chung như \"Nếu email này đã đăng ký, chúng tôi đã gửi link\" chặn việc dò đó.",
+      "explanationEn": "True. If the messages differed, attackers could test which emails have accounts. A neutral line such as \"If this email is registered, we have sent a link\" blocks that probing."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Mã OTP gửi qua SMS được xem là yếu hơn mã từ authenticator app, vì SIM điện thoại có thể bị chiếm đoạt.",
+      "promptEn": "An OTP sent by SMS is considered weaker than one from an authenticator app, because a phone's SIM can be hijacked.",
+      "answer": true,
+      "explanation": "Đúng. SMS vẫn tốt hơn không có gì, nhưng mã đi qua mạng di động và SIM có thể bị chiếm. Authenticator app tạo mã ngay trên điện thoại (chạy cả khi offline) nên mạnh hơn; passkey mạnh nhất.",
+      "explanationEn": "True. SMS is better than nothing, but the code travels over the mobile network and a SIM can be hijacked. An authenticator app generates the code on the phone (even offline), so it is stronger; a passkey is strongest."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Ghép mỗi lỗ hổng với cách phòng chống chính.",
+      "promptEn": "Pair each vulnerability with its main defence.",
+      "text": "Chống SQL Injection bằng [[1]], chống XSS bằng [[2]], và chống CSRF bằng [[3]].",
+      "textEn": "SQL Injection is prevented with [[1]], XSS with [[2]], and CSRF with [[3]].",
+      "options": [
+        "escape output",
+        "Prepared Statements",
+        "VPN",
+        "CSRF token",
+        "hash mật khẩu"
+      ],
+      "optionsEn": [
+        "output escaping",
+        "Prepared Statements",
+        "a VPN",
+        "CSRF tokens",
+        "password hashing"
+      ],
+      "answers": [
+        1,
+        0,
+        3
+      ],
+      "explanation": "Prepared Statements coi dữ liệu người dùng là dữ liệu, không phải lệnh SQL; escape output hiển thị code chèn vào thành chữ vô hại; CSRF token (cùng SameSite cookie) chặn request giả từ trang khác. Hash mật khẩu và VPN bảo vệ những thứ khác.",
+      "explanationEn": "Prepared Statements keep user input as data rather than SQL instructions; output escaping shows injected code as harmless text; CSRF tokens (with SameSite cookies) block forged requests from other sites. Hashing and VPNs protect other things."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Database chỉ nên lưu [[1]] của mật khẩu, còn dữ liệu đang truyền qua mạng (in transit) được bảo vệ bởi [[2]].",
+      "textEn": "The database should store only the [[1]] of a password, while data in transit over the network is protected by [[2]].",
+      "options": [
+        "HTTPS",
+        "audit log",
+        "CSRF token",
+        "bản plain text",
+        "bản hash"
+      ],
+      "optionsEn": [
+        "HTTPS",
+        "audit log",
+        "CSRF token",
+        "plain-text copy",
+        "hash"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "Mật khẩu chỉ được lưu dưới dạng hash (ví dụ bcrypt), không bao giờ plain text. Dữ liệu đang di chuyển qua router, nhà mạng… được HTTPS mã hóa để người nghe lén không đọc được.",
+      "explanationEn": "Passwords are stored only as hashes (e.g. bcrypt), never plain text. Data travelling through routers and providers is encrypted by HTTPS so eavesdroppers cannot read it."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi tình huống với kiểu tấn công tương ứng.",
+      "promptEn": "Match each scenario to the attack it describes.",
+      "pairs": [
+        {
+          "left": "Mọi người xem một bình luận đều chạy code của kẻ tấn công trong browser",
+          "leftEn": "Everyone who views a comment runs the attacker's code in their browser",
+          "right": "XSS",
+          "rightEn": "XSS"
+        },
+        {
+          "left": "Nhập `' OR '1'='1` vào form đăng nhập và vào được mà không cần mật khẩu",
+          "leftEn": "Typing `' OR '1'='1` into a login form gets in without a password",
+          "right": "SQL Injection",
+          "rightEn": "SQL Injection"
+        },
+        {
+          "left": "Một trang bẫy ở tab khác âm thầm gửi lệnh chuyển tiền bằng phiên đăng nhập của bạn",
+          "leftEn": "A booby-trapped page in another tab silently sends a transfer using your logged-in session",
+          "right": "CSRF",
+          "rightEn": "CSRF"
+        },
+        {
+          "left": "SMS báo tài khoản sắp bị khóa, kèm link tới bản sao trang đăng nhập ngân hàng",
+          "leftEn": "An SMS says your account will be locked and links to a copy of the bank's login page",
+          "right": "Phishing",
+          "rightEn": "Phishing"
+        }
+      ],
+      "explanation": "XSS chạy script trong browser nạn nhân; SQL Injection biến dữ liệu nhập thành lệnh SQL; CSRF lợi dụng phiên đăng nhập sẵn có; phishing lừa chính con người nhập bí mật vào trang giả.",
+      "explanationEn": "XSS runs script in the victim's browser; SQL Injection turns input into SQL commands; CSRF abuses an existing logged-in session; phishing tricks the person into typing secrets into a fake page."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước khi người dùng đăng nhập rồi mở một trang theo đúng thứ tự.",
+      "promptEn": "Put the steps of a user logging in and then opening a page in the correct order.",
+      "items": [
+        {
+          "text": "Người dùng gõ mật khẩu vào form đăng nhập",
+          "textEn": "The user types a password into the login form"
+        },
+        {
+          "text": "Hệ thống hash mật khẩu vừa nhập",
+          "textEn": "The system hashes the password that was typed"
+        },
+        {
+          "text": "So sánh bản hash đó với bản hash đã lưu",
+          "textEn": "It compares that hash with the stored hash"
+        },
+        {
+          "text": "Authentication thành công, người dùng được nhận diện",
+          "textEn": "Authentication succeeds and the user is identified"
+        },
+        {
+          "text": "Hệ thống kiểm tra authorization: người này có được xem trang không",
+          "textEn": "The system checks authorization: may this user see the page"
+        }
+      ],
+      "explanation": "Lúc đăng nhập, hệ thống hash thứ bạn gõ và so sánh hai bản hash — không bao giờ cần mật khẩu gốc. Authentication luôn đi trước; chỉ khi biết bạn là ai, hệ thống mới quyết định bạn được làm gì.",
+      "explanationEn": "At login the system hashes what you typed and compares the two hashes — it never needs the original password. Authentication always comes first; only once it knows who you are does it decide what you may do."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "BA viết đặc tả sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A BA wrote this spec. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Đặc tả tính năng \"Quên mật khẩu\":",
+      "contextEn": "Spec for the \"Forgot password\" feature:",
+      "statements": [
+        "Link đặt lại mật khẩu chỉ được gửi tới email đã đăng ký của tài khoản.",
+        "Link có hiệu lực 24 giờ và dùng lại được nếu người dùng chưa đổi xong mật khẩu.",
+        "Màn hình luôn hiện: \"Nếu email này đã đăng ký, chúng tôi đã gửi link\".",
+        "Nếu email không tồn tại, hệ thống báo \"Email chưa được đăng ký\" để người dùng nhập lại.",
+        "Sau khi đặt lại, người dùng bị đăng xuất trên các thiết bị khác và nhận email thông báo.",
+        "Sự kiện đặt lại mật khẩu được ghi vào audit log."
+      ],
+      "statementsEn": [
+        "The reset link is sent only to the account's registered email.",
+        "The link is valid for 24 hours and can be reused if the user has not finished changing the password.",
+        "The screen always shows: \"If this email is registered, we have sent a link\".",
+        "If the email does not exist, the system says \"Email not registered\" so the user can retry.",
+        "After a reset, the user is logged out on other devices and receives a notification email.",
+        "The password reset event is written to the audit log."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Câu \"hiệu lực 24 giờ, dùng lại được\" sai: link phải hết hạn sau thời gian ngắn (khoảng 15–30 phút) và chỉ dùng một lần. Câu báo \"Email chưa được đăng ký\" mâu thuẫn với thông báo chung ngay trước nó và cho kẻ tấn công dò email nào có tài khoản.",
+      "explanationEn": "The \"valid 24 hours, reusable\" line is wrong: the link should expire quickly (about 15–30 minutes) and work only once. The \"Email not registered\" message contradicts the neutral message just before it and lets attackers test which emails have accounts."
+    }
+  ]
+}

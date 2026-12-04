@@ -149,6 +149,119 @@
       "explanation": "Đây là lý do mỗi lần deploy chậm thêm 10 giây và request đang dở bị cắt ngang. Cài handler SIGTERM, dùng exec form, hoặc thêm `--init`.",
       "explanationEn": "This is why every deploy gets 10 seconds slower and in-flight requests are cut off. Install a SIGTERM handler, use exec form, or add `--init`.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Một container dùng vượt quota `--cpus` sẽ bị OOM-kill và thoát với mã 137, giống như khi vượt giới hạn memory.",
+      "promptEn": "A container that goes over its `--cpus` quota is OOM-killed and exits with code 137, just like one that exceeds its memory limit.",
+      "answer": false,
+      "explanation": "Sai. CPU là tài nguyên nén được: vượt quota thì container bị throttle (chạy chậm hơn) chứ không chết. Chỉ memory mới dẫn tới OOM kill và mã 137.",
+      "explanationEn": "False. CPU is compressible: over quota, the container is throttled (runs slower), not killed. Only memory leads to an OOM kill and exit code 137."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Theo mặc định, root bên trong container Docker chính là UID 0 trên kernel của host; chỉ khi bật `userns-remap` hoặc chế độ rootless thì nó mới được ánh xạ sang user không đặc quyền.",
+      "promptEn": "By default, root inside a Docker container is UID 0 on the host kernel; only with `userns-remap` or rootless mode is it mapped to an unprivileged user.",
+      "answer": true,
+      "explanation": "Đúng. Docker không bật user namespace mặc định; root trong container chỉ bị kiềm chế bởi capability bị bỏ bớt, seccomp và AppArmor/SELinux.",
+      "explanationEn": "True. Docker does not enable the user namespace by default; container root is held back only by dropped capabilities, seccomp and AppArmor/SELinux."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Lệnh `COPY` bị coi là cache miss mỗi khi thời gian sửa đổi (mtime) của file thay đổi, kể cả khi nội dung giữ nguyên.",
+      "promptEn": "A `COPY` instruction is treated as a cache miss whenever the copied files' modification times change, even if their contents stay the same.",
+      "answer": false,
+      "explanation": "Sai. Với `COPY`/`ADD`, builder so khớp checksum của nội dung file và bỏ qua mtime. Ngược lại, `RUN` chỉ so khớp chuỗi lệnh.",
+      "explanationEn": "False. For `COPY`/`ADD` the builder matches a checksum of file contents and ignores mtimes. `RUN`, by contrast, is matched on the command string only."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền instruction Dockerfile phù hợp.",
+      "promptEn": "Fill in the matching Dockerfile instruction.",
+      "text": "[[1]] khai báo biến chỉ dùng lúc build (truyền bằng `--build-arg`) và không còn thấy khi chạy, còn [[2]] được lưu vào image và có hiệu lực cả lúc build lẫn lúc chạy.",
+      "textEn": "[[1]] declares a variable used only at build time (passed with `--build-arg`) and not visible at run time, while [[2]] is stored in the image and applies at both build and run time.",
+      "options": [
+        "CMD",
+        "ENV",
+        "WORKDIR",
+        "EXPOSE",
+        "ARG"
+      ],
+      "optionsEn": [
+        "CMD",
+        "ENV",
+        "WORKDIR",
+        "EXPOSE",
+        "ARG"
+      ],
+      "answers": [
+        4,
+        1
+      ],
+      "explanation": "`ARG` chỉ sống trong quá trình build; `ENV` nằm trong image nên tuyệt đối không dùng cho secret. `EXPOSE` chỉ ghi chú cổng, `WORKDIR` đặt thư mục làm việc, `CMD` là lệnh mặc định.",
+      "explanationEn": "`ARG` lives only during the build; `ENV` is baked into the image, so never put secrets in it. `EXPOSE` only documents a port, `WORKDIR` sets the working directory and `CMD` is the default command."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền mã thoát tương ứng.",
+      "promptEn": "Fill in the matching exit codes.",
+      "text": "Container thoát với mã [[1]] khi không tìm thấy lệnh cần chạy, và với mã [[2]] khi bị kết thúc bởi một SIGTERM không được xử lý.",
+      "textEn": "A container exits with code [[1]] when the command to run is not found, and with code [[2]] when it is terminated by an unhandled SIGTERM.",
+      "options": [
+        "125",
+        "137",
+        "126",
+        "127",
+        "143"
+      ],
+      "optionsEn": [
+        "125",
+        "137",
+        "126",
+        "127",
+        "143"
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "127 là command not found; 143 = 128 + 15 (SIGTERM). 137 = 128 + 9 là SIGKILL, 125 là Docker tự lỗi, 126 là lệnh không thực thi được.",
+      "explanationEn": "127 is command not found; 143 = 128 + 15 (SIGTERM). 137 = 128 + 9 is SIGKILL, 125 means Docker itself failed and 126 means the command is not executable."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một kỹ sư viết ghi chú điều tra sự cố sau. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote the following incident notes. Pick the TWO statements that are wrong.",
+      "context": "Sự cố: container `api` không phản hồi sau khi deploy",
+      "contextEn": "Incident: the `api` container stops responding after a deploy",
+      "statements": [
+        "`docker ps -a` cho thấy `api` liên tục restart, mã thoát gần nhất là 137.",
+        "`docker inspect api` hiện `\"OOMKilled\": true`, nên giới hạn memory 256m quá nhỏ cho tải hiện tại.",
+        "`docker logs api` trống vì ứng dụng ghi log vào file `/var/log/app.log` bên trong container.",
+        "Để soi lúc khởi động, chạy `docker run -it --entrypoint sh my-api:2.1.0` rồi gõ lệnh khởi động bằng tay.",
+        "Cách khắc phục: tăng `--cpus` từ 1 lên 2, việc này cũng cho container thêm khoảng trống về memory.",
+        "Đổi tham chiếu image thành `my-api:latest` để mọi node chắc chắn chạy bản build mới nhất."
+      ],
+      "statementsEn": [
+        "`docker ps -a` shows `api` restarting repeatedly, last exit code 137.",
+        "`docker inspect api` shows `\"OOMKilled\": true`, so the 256m memory limit is too small for the current load.",
+        "`docker logs api` is empty because the app writes its logs to `/var/log/app.log` inside the container.",
+        "To inspect startup, we ran `docker run -it --entrypoint sh my-api:2.1.0` and typed the start command by hand.",
+        "Fix: raise `--cpus` from 1 to 2, which also gives the container more memory headroom.",
+        "Switch the image reference to `my-api:latest` so every node is guaranteed to run the newest build."
+      ],
+      "answers": [
+        4,
+        5
+      ],
+      "explanation": "CPU và memory là hai giới hạn cgroup riêng: tăng `--cpus` không thêm memory, phải nâng `--memory` hoặc sửa chỗ rò rỉ. Và `latest` chỉ là tên tag mặc định, có thể đổi — muốn mọi node chạy cùng code thì pin theo digest hoặc tag bất biến.",
+      "explanationEn": "CPU and memory are separate cgroup limits: raising `--cpus` adds no memory — raise `--memory` or fix the leak. And `latest` is just the default, mutable tag name — to run identical code everywhere, pin a digest or an immutable tag."
     }
   ]
 }

@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI phát hiện thuộc chiều Timeliness.",
+      "promptEn": "Pick TWO findings that belong to the Timeliness dimension.",
+      "options": [
+        "Một payment vẫn `pending` sau 349 ngày",
+        "Thành phố được ghi là “HN” thay vì “Hanoi”",
+        "Bảng `payments` dừng nạp dữ liệu từ ba ngày trước ngày snapshot",
+        "Số dư lưu của ví 801 thấp hơn tổng giao dịch 50.000 VND",
+        "Thu nhập tháng được nhập là 999.999.999 VND"
+      ],
+      "optionsEn": [
+        "A payment still `pending` after 349 days",
+        "City written as “HN” instead of “Hanoi”",
+        "The `payments` table stopped loading three days before the snapshot date",
+        "Wallet 801's stored balance is 50,000 VND below its transactions",
+        "Monthly income entered as 999,999,999 VND"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Timeliness hỏi dữ liệu có mới không và quy trình đã xong chưa: payment kẹt `pending` và bảng ngừng cập nhật. “HN” là consistency, chênh lệch số dư là accuracy, còn 999.999.999 là validity.",
+      "explanationEn": "Timeliness asks whether data is fresh and processes have finished: a stuck `pending` payment and a table that stopped loading. “HN” is consistency, the balance gap is accuracy, and 999,999,999 is validity."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "232 khách không khai thu nhập. Chọn HAI cách xử lý được bài coi là an toàn.",
+      "promptEn": "232 customers did not declare an income. Pick TWO ways of handling this that the article treats as safe.",
+      "options": [
+        "Báo cáo tỷ lệ khách thiếu thu nhập kèm con số trung bình",
+        "Thay NULL bằng 0 để công thức chạy cho đủ mọi khách",
+        "Tách nhóm khách thiếu thu nhập thành một phân khúc riêng",
+        "Xoá các khách này khỏi bảng `customers` gốc",
+        "Điền giá trị trung bình vào chỗ trống mà không thêm cột đánh dấu"
+      ],
+      "optionsEn": [
+        "Report the share of customers missing income alongside the average",
+        "Replace NULL with 0 so formulas cover every customer",
+        "Segment the customers with missing income as their own group",
+        "Delete these customers from the source `customers` table",
+        "Fill the blanks with the average without adding a flag column"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Cách an toàn nhất là báo tỷ lệ thiếu và tách thành nhóm riêng. Đổi NULL thành 0 bịa ra người không có thu nhập, sửa bảng gốc phá huỷ bằng chứng, còn impute chỉ được làm theo quy tắc đã thống nhất và có cột cờ.",
+      "explanationEn": "The safest options are reporting the share missing and segmenting them. NULL→0 invents people with no income, editing the source destroys evidence, and imputing is allowed only under an agreed rule with a flag column."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Khách có thu nhập 74,2 triệu/tháng nên bị loại khỏi bản sạch vì là outlier làm lệch trung bình.",
+      "promptEn": "The customer earning 74.2 million a month should be dropped from the clean copy, since this outlier skews the average.",
+      "answer": false,
+      "explanation": "Sai. 74,2 triệu là giá trị tin được của một khách thật; xoá nó là xoá dữ liệu thật. Chỉ loại các giá trị không thể xảy ra hoặc đã xác nhận sai, như 999.999.999.",
+      "explanationEn": "False. 74.2 million is a believable value from a real customer; dropping it erases real data. Only impossible or confirmed-wrong values, such as 999,999,999, are excluded."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Nếu đối chiếu số dư ví mà quên lọc `t.status = 'success'`, hơn một nghìn ví sẽ trông như bị lệch.",
+      "promptEn": "If a wallet reconciliation forgets to filter `t.status = 'success'`, more than a thousand wallets will look broken.",
+      "answer": true,
+      "explanation": "Đúng. Khi đó giao dịch thất bại bị tính như tiền đã dịch chuyển, và 1.035 ví trông như lệch thay vì 6 ví thật sự có break.",
+      "explanationEn": "True. Failed transactions are then counted as money that moved, and 1,035 wallets look broken instead of the 6 real breaks."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi tìm ra một ví có break, analyst nên quyết định bên nào đúng rồi sửa lại số dư cho khớp.",
+      "promptEn": "When a wallet break is found, the analyst should decide which side is right and correct the balance to match.",
+      "answer": false,
+      "explanation": "Sai. Analyst tìm và đo kích thước break rồi gửi bằng chứng; finance quyết định bên nào đúng. Bảng gốc giữ nguyên.",
+      "explanationEn": "False. The analyst finds and sizes the break and sends the evidence; finance decides which side is right. The source table stays unchanged."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về validity rule.",
+      "promptEn": "Fill in the blanks about validity rules.",
+      "text": "Hãy viết validity rule sao cho nó trả về các dòng [[1]] quy tắc; kết quả rỗng nghĩa là kiểm tra đã [[2]].",
+      "textEn": "Write a validity rule so it returns the rows that [[1]] the rule; an empty result means the check [[2]].",
+      "options": [
+        "không đạt",
+        "vi phạm",
+        "đạt",
+        "tuân thủ"
+      ],
+      "optionsEn": [
+        "failed",
+        "break",
+        "passed",
+        "follow"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Rule trả về dòng xấu, nên 0 dòng là bằng chứng kiểm tra đạt. Nên giữ cả các kiểm tra đang đạt để bắt được ngày một bản release làm hỏng dữ liệu.",
+      "explanationEn": "The rule returns the bad rows, so zero rows is evidence the check passed. Keep passing checks too: they catch the day a release breaks something."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Gọi tên chiều chất lượng dữ liệu. Điền vào chỗ trống.",
+      "promptEn": "Name the data-quality dimension. Fill in the blanks.",
+      "text": "Một lần mua bị ghi hai lần trong `payments` là vấn đề về [[1]]; số dư ví không khớp với giao dịch của nó là vấn đề về [[2]].",
+      "textEn": "One purchase recorded twice in `payments` is a problem of [[1]]; a wallet balance that disagrees with its transactions is a problem of [[2]].",
+      "options": [
+        "accuracy",
+        "uniqueness",
+        "completeness",
+        "timeliness",
+        "consistency"
+      ],
+      "optionsEn": [
+        "accuracy",
+        "uniqueness",
+        "completeness",
+        "timeliness",
+        "consistency"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Uniqueness hỏi mỗi sự kiện thật có được ghi đúng một lần không; accuracy hỏi dữ liệu có khớp với thực tế hoặc một nguồn tin cậy không.",
+      "explanationEn": "Uniqueness asks whether each real event is recorded once; accuracy asks whether the data matches reality or a trusted source."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi biểu thức SQL với việc làm sạch mà nó phục vụ.",
+      "promptEn": "Match each SQL expression to the cleaning job it does.",
+      "pairs": [
+        {
+          "left": "`NULLIF(monthly_income, 999999999)`",
+          "leftEn": "`NULLIF(monthly_income, 999999999)`",
+          "right": "Biến một lỗi gõ đã biết thành “không rõ”",
+          "rightEn": "Turn a known typo into “unknown”"
+        },
+        {
+          "left": "`LOWER(TRIM(city))`",
+          "leftEn": "`LOWER(TRIM(city))`",
+          "right": "Bỏ khoảng trắng thừa và chuẩn hoá chữ hoa thường",
+          "rightEn": "Strip stray spaces and normalise letter case"
+        },
+        {
+          "left": "`ROW_NUMBER() OVER (PARTITION BY session_id …)`",
+          "leftEn": "`ROW_NUMBER() OVER (PARTITION BY session_id …)`",
+          "right": "Đánh số để giữ lại lần thanh toán đầu tiên",
+          "rightEn": "Number rows to keep only the first payment"
+        },
+        {
+          "left": "`COALESCE(SUM(t.amount), 0)`",
+          "leftEn": "`COALESCE(SUM(t.amount), 0)`",
+          "right": "Ví không có giao dịch nào vẫn hiện số 0",
+          "rightEn": "Wallets with no transactions still show zero"
+        }
+      ],
+      "explanation": "`NULLIF` coi typo là không rõ để `AVG` bỏ qua; `LOWER(TRIM())` gom các biến thể tên; `ROW_NUMBER()` giữ lần thanh toán đầu trong mỗi session; `COALESCE` giữ các ví trống trong phép đối chiếu.",
+      "explanationEn": "`NULLIF` treats the typo as unknown so `AVG` skips it; `LOWER(TRIM())` merges name variants; `ROW_NUMBER()` keeps the first payment per session; `COALESCE` keeps empty wallets in the reconciliation."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước làm sạch dữ liệu theo đúng thứ tự.",
+      "promptEn": "Put the data-cleaning steps in the correct order.",
+      "items": [
+        {
+          "text": "Profile dữ liệu gốc: đếm dòng, NULL, min, max, giá trị khác nhau",
+          "textEn": "Profile the raw data: counts, NULLs, min, max, distinct values"
+        },
+        {
+          "text": "Tìm vấn đề theo sáu chiều chất lượng",
+          "textEn": "Find problems across the six quality dimensions"
+        },
+        {
+          "text": "Thống nhất quy tắc xử lý với business",
+          "textEn": "Agree a handling rule with the business"
+        },
+        {
+          "text": "Tạo bản sạch bằng view, CTE hoặc sheet mới",
+          "textEn": "Build a clean copy as a view, CTE or new sheet"
+        },
+        {
+          "text": "Chạy phân tích trên bản sạch",
+          "textEn": "Run the analysis on the clean copy"
+        }
+      ],
+      "explanation": "Dữ liệu gốc không bao giờ bị sửa: profile trước, tìm vấn đề, thống nhất quy tắc, áp quy tắc trong một lớp sạch phía trên, rồi mới phân tích.",
+      "explanationEn": "Raw data is never edited: profile it, find problems, agree a rule, apply the rule in a clean layer on top, and only then analyse."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một analyst mới viết cleaning log sau. Chọn HAI dòng sai hoặc mâu thuẫn.",
+      "promptEn": "A new analyst wrote this cleaning log. Pick the TWO entries that are wrong or inconsistent.",
+      "context": "Cleaning log — dữ liệu khách hàng và thanh toán, snapshot 2026-06-30:",
+      "contextEn": "Cleaning log — customer and payment data, snapshot 2026-06-30:",
+      "statements": [
+        "`customers.city`: 11 biến thể của 3 thành phố được map bằng trim, lower-case và bảng mapping; giữ nguyên cột gốc.",
+        "`customers.monthly_income`: 3 dòng 999.999.999 và 232 dòng NULL đều đổi thành 0 để trung bình tính đủ mọi khách.",
+        "`payments`: 37 lần thành công thứ hai trong cùng session bị loại ở lớp sạch; danh sách gửi đi để hoàn tiền.",
+        "Để chắc ăn, khoá trùng được nới thành “cùng khách, merchant và số tiền”, loại 40 payment.",
+        "`wallets.balance`: 6 break giữ nguyên; bằng chứng gửi cho Finance."
+      ],
+      "statementsEn": [
+        "`customers.city`: 11 variants of 3 cities mapped with trim, lower-case and a mapping table; raw column kept.",
+        "`customers.monthly_income`: the 3 rows of 999,999,999 and the 232 NULLs all set to 0 so the average covers everyone.",
+        "`payments`: 37 second successes within a session excluded in the clean layer; list sent for refunds.",
+        "To be safe, the duplicate key was widened to “same customer, merchant and amount”, removing 40 payments.",
+        "`wallets.balance`: 6 breaks left unchanged; evidence sent to Finance."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Đổi typo và NULL thành 0 biến “không biết” thành “bằng không” và kéo trung bình xuống; typo nên thành NULL có cờ, còn NULL giữ nguyên và báo tỷ lệ. Khoá lỏng hơn bắt thêm 3 lần mua lại thật cách nhau nhiều ngày, mâu thuẫn với con số 37 theo session.",
+      "explanationEn": "Setting typos and NULLs to 0 turns “unknown” into “zero” and drags the average down; typos should become flagged NULLs, and NULLs stay with the share reported. The looser key also catches 3 genuine repeat purchases days apart, contradicting the 37 found by session."
+    }
+  ]
+}

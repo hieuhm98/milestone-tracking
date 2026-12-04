@@ -132,6 +132,116 @@
       "explanation": "Chuỗi này giải thích vì sao scale-out mất vài phút chứ không phải vài giây khi node đã đầy: HPA phản ứng nhanh, nhưng tạo node, pull image và chờ readiness mới là phần chậm.",
       "explanationEn": "This chain is why scale-out takes minutes rather than seconds when nodes are full: the HPA reacts quickly, but launching nodes, pulling images and waiting for readiness are the slow part.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Scale một StatefulSet từ 3 xuống 2 sẽ xoá pod `db-2`, nhưng mặc định PVC `data-db-2` vẫn được giữ lại.",
+      "promptEn": "Scaling a StatefulSet from 3 replicas down to 2 removes pod `db-2`, but by default its PVC `data-db-2` is kept.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi pod của StatefulSet có PVC riêng từ `volumeClaimTemplates`; khi scale down, PVC được giữ mặc định để scale lên lại thì `db-2` gắn lại đúng dữ liệu cũ.",
+      "explanationEn": "True. Each StatefulSet pod has its own PVC from `volumeClaimTemplates`; on scale-down the PVC is kept by default, so scaling back up re-attaches `db-2` to its old data."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "`kubectl rollout undo` cũng hoàn nguyên một ConfigMap đã bị sửa trực tiếp trong lần release lỗi.",
+      "promptEn": "`kubectl rollout undo` also reverts a ConfigMap that was edited in place during the faulty release.",
+      "answer": false,
+      "explanation": "Sai. Rollback chỉ khôi phục pod template của Deployment — không đụng tới ConfigMap sửa tại chỗ hay migration database. `helm rollback` mới hoàn nguyên mọi resource của release.",
+      "explanationEn": "False. A rollback restores only the Deployment's pod template — not a ConfigMap edited in place, nor a DB migration. `helm rollback` is what reverts every resource in a release."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trên một CNI không hỗ trợ NetworkPolicy, lệnh apply NetworkPolicy vẫn thành công nhưng policy không có tác dụng gì.",
+      "promptEn": "On a CNI that does not support NetworkPolicy, applying a NetworkPolicy still succeeds, but the policy has no effect.",
+      "answer": true,
+      "explanation": "Đúng. NetworkPolicy do CNI thực thi (Calico, Cilium, AWS VPC CNI đã bật policy). Không có CNI hỗ trợ thì API server vẫn nhận object nhưng lưu lượng không bị chặn — một cảm giác an toàn giả.",
+      "explanationEn": "True. NetworkPolicy is enforced by the CNI (Calico, Cilium, AWS VPC CNI with policy enabled). Without support the API server accepts the object but no traffic is blocked — a false sense of security."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền giá trị mặc định của liveness probe.",
+      "promptEn": "Fill in the liveness probe defaults.",
+      "text": "Với cấu hình mặc định, liveness probe chạy mỗi [[1]] giây và container bị restart sau [[2]] lần thất bại liên tiếp — khoảng 30 giây với một tiến trình bị treo.",
+      "textEn": "With default settings, a liveness probe runs every [[1]] seconds and the container is restarted after [[2]] consecutive failures — about 30 seconds for a hung process.",
+      "options": [
+        "3",
+        "5",
+        "10",
+        "30",
+        "1"
+      ],
+      "optionsEn": [
+        "3",
+        "5",
+        "10",
+        "30",
+        "1"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Mặc định `periodSeconds: 10`, `failureThreshold: 3`, nên 10 × 3 ≈ 30 giây. Số 1 là `timeoutSeconds` mặc định — khá ngắn với JVM đang GC.",
+      "explanationEn": "The defaults are `periodSeconds: 10` and `failureThreshold: 3`, so 10 × 3 ≈ 30 seconds. 1 is the default `timeoutSeconds` — short for a JVM in a GC pause."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền thứ tự gộp values của Helm.",
+      "promptEn": "Fill in Helm's values merge order.",
+      "text": "Helm gộp values từ `values.yaml`, sau đó tới các file truyền bằng [[1]], cuối cùng là các giá trị truyền bằng [[2]]; nguồn đến sau thắng.",
+      "textEn": "Helm merges values from `values.yaml`, then from files passed with [[1]], and finally from values passed with [[2]]; the later source wins.",
+      "options": [
+        "`--wait`",
+        "`--namespace`",
+        "`--timeout`",
+        "`--set`",
+        "`-f`"
+      ],
+      "optionsEn": [
+        "`--wait`",
+        "`--namespace`",
+        "`--timeout`",
+        "`--set`",
+        "`-f`"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Thứ tự là `values.yaml` → `-f` → `--set`, nên `--set image.tag=1.5.0` ghi đè tag trong `values-prod.yaml`. `--wait` và `--timeout` điều khiển việc chờ, không cung cấp values.",
+      "explanationEn": "The order is `values.yaml` → `-f` → `--set`, so `--set image.tag=1.5.0` overrides the tag in `values-prod.yaml`. `--wait` and `--timeout` control waiting, not values."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là kế hoạch rollout cho Deployment `payments-api` (10 replica). Chọn MỘT câu sai.",
+      "promptEn": "This is the rollout plan for the `payments-api` Deployment (10 replicas). Pick the ONE statement that is wrong.",
+      "context": "Kế hoạch release `payments-api` 1.5.0:",
+      "contextEn": "Release plan for `payments-api` 1.5.0:",
+      "statements": [
+        "Strategy RollingUpdate với `maxSurge: 25%` và `maxUnavailable: 0`: tối đa 13 pod, không lúc nào dưới 10 pod sẵn sàng.",
+        "Readiness probe `/ready` kiểm soát rollout: pod mới chỉ được tính là available sau khi probe đạt.",
+        "`progressDeadlineSeconds: 600` — nếu rollout đứng yên 10 phút, Kubernetes tự rollback về revision trước.",
+        "Một PDB `minAvailable: 8` bảo vệ service trong đợt nâng cấp node chạy cùng đêm.",
+        "Nếu bản mới lỗi, chạy `kubectl rollout undo deployment/payments-api`; migration database phải được đảo ngược riêng."
+      ],
+      "statementsEn": [
+        "RollingUpdate with `maxSurge: 25%` and `maxUnavailable: 0`: at most 13 pods, never fewer than 10 ready.",
+        "The `/ready` readiness probe gates the rollout: a new pod counts as available only once it passes.",
+        "`progressDeadlineSeconds: 600` — if the rollout stalls for 10 minutes, Kubernetes rolls back to the previous revision automatically.",
+        "A PDB with `minAvailable: 8` protects the service during the node upgrade running the same night.",
+        "If the new version misbehaves, run `kubectl rollout undo deployment/payments-api`; the database migration must be reversed separately."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Quá `progressDeadlineSeconds` thì rollout chỉ bị đánh dấu thất bại — Kubernetes KHÔNG tự rollback; người hoặc pipeline phải chạy `rollout undo`. Các câu khác đúng: 25% của 10 làm tròn lên là 3 pod surge.",
+      "explanationEn": "Past `progressDeadlineSeconds` the rollout is only marked failed — Kubernetes does NOT roll back automatically; a person or pipeline must run `rollout undo`. The rest is correct: 25% of 10 rounds up to a surge of 3 pods."
     }
   ]
 }

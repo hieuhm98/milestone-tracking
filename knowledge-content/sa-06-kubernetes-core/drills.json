@@ -140,6 +140,117 @@
       "explanation": "Mỗi bước là một controller watch API server và phản ứng với object do bước trước tạo ra — không thành phần nào gọi thẳng thành phần kế tiếp.",
       "explanationEn": "Each step is a controller watching the API server and reacting to the object the previous step created — no component calls the next one directly.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Gỡ label `app=web` khỏi một Pod sẽ khiến Pod đó bị xoá, vì ReplicaSet không còn sở hữu nó.",
+      "promptEn": "Removing the `app=web` label from a Pod causes that Pod to be deleted, because its ReplicaSet no longer owns it.",
+      "answer": false,
+      "explanation": "Sai. Pod bị gỡ label trở thành mồ côi nhưng vẫn chạy (tiện để debug); ReplicaSet chỉ đếm thấy thiếu một Pod khớp selector nên tạo Pod mới thay thế.",
+      "explanationEn": "False. The unlabelled Pod is orphaned but keeps running (handy for debugging); the ReplicaSet simply counts one matching Pod short and creates a replacement."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Một ConfigMap được mount dạng volume bằng `subPath` sẽ không nhận được thay đổi sau này của ConfigMap đó.",
+      "promptEn": "A ConfigMap mounted as a volume through `subPath` does not pick up later changes to that ConfigMap.",
+      "answer": true,
+      "explanation": "Đúng. Volume mount thường được kubelet cập nhật sau một chu kỳ đồng bộ, nhưng mount bằng `subPath` thì không; còn biến môi trường chỉ được đọc lúc container khởi động.",
+      "explanationEn": "True. A normal volume mount is refreshed after a kubelet sync, but a `subPath` mount is not; environment variables are read only when the container starts."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Service kiểu `LoadBalancer` (cách triển khai cổ điển) không có ClusterIP, vì lưu lượng đi vào từ load balancer của cloud.",
+      "promptEn": "A Service of type `LoadBalancer` (classic implementation) has no ClusterIP, because traffic comes in through the cloud load balancer.",
+      "answer": false,
+      "explanation": "Sai. Các kiểu Service xếp chồng: LoadBalancer cổ điển có cả NodePort, và NodePort có cả ClusterIP. Cloud LB gửi tới NodePort trên node, rồi từ đó tới ClusterIP và Pod.",
+      "explanationEn": "False. Service types stack: a classic LoadBalancer also has a NodePort, and a NodePort also has a ClusterIP. The cloud LB sends to the NodePort on a node, then on to the ClusterIP and Pods."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Service `web` nằm trong namespace `shop`. Điền tên DNS ngắn nhất dùng được.",
+      "promptEn": "Service `web` lives in namespace `shop`. Fill in the shortest DNS name that works.",
+      "text": "Từ một Pod trong namespace `billing`, gọi Service bằng [[1]]; từ một Pod trong chính `shop`, chỉ cần [[2]].",
+      "textEn": "From a Pod in namespace `billing`, call the Service as [[1]]; from a Pod inside `shop` itself, [[2]] is enough.",
+      "options": [
+        "`web.shop`",
+        "`shop.web`",
+        "`web.billing`",
+        "`web`",
+        "`shop`"
+      ],
+      "optionsEn": [
+        "`web.shop`",
+        "`shop.web`",
+        "`web.billing`",
+        "`web`",
+        "`shop`"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Tên đầy đủ là `<service>.<namespace>.svc.cluster.local`. Cùng namespace thì `web` là đủ; khác namespace cần thêm namespace: `web.shop`. Thứ tự là service trước, namespace sau.",
+      "explanationEn": "The full name is `<service>.<namespace>.svc.cluster.local`. In the same namespace `web` is enough; from another namespace add it: `web.shop`. The service comes first, then the namespace."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền trạng thái Pod khớp với triệu chứng.",
+      "promptEn": "Fill in the Pod status that matches each symptom.",
+      "text": "Pod kẹt ở [[1]] thường là vì không node nào đủ CPU/memory theo request, còn [[2]] nghĩa là tiến trình khởi động rồi cứ thoát lặp đi lặp lại.",
+      "textEn": "A Pod stuck in [[1]] usually means no node fits its CPU/memory requests, while [[2]] means the process starts and keeps exiting.",
+      "options": [
+        "`Terminating`",
+        "`Running`",
+        "`Pending`",
+        "`CrashLoopBackOff`",
+        "`ImagePullBackOff`"
+      ],
+      "optionsEn": [
+        "`Terminating`",
+        "`Running`",
+        "`Pending`",
+        "`CrashLoopBackOff`",
+        "`ImagePullBackOff`"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "`Pending` là chưa được xếp lịch (thiếu tài nguyên, affinity hoặc volume không thoả). `CrashLoopBackOff` là app thoát liên tục — cấu hình sai, thiếu biến môi trường, dependency sập. `ImagePullBackOff` là sai tag hoặc thiếu pull Secret.",
+      "explanationEn": "`Pending` means not scheduled yet (no resources, or an affinity or volume rule fails). `CrashLoopBackOff` means the app keeps exiting — bad config, missing env var, dependency down. `ImagePullBackOff` is a wrong tag or missing pull Secret."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cách expose service trên EKS. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note on exposing services on EKS. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế networking cho cluster `shop`:",
+      "contextEn": "Networking design for the `shop` cluster:",
+      "statements": [
+        "Mỗi API trong 12 API public có một Service `type: LoadBalancer` riêng, nhờ vậy cả 12 dùng chung một ALB.",
+        "Service nội bộ như `pricing` dùng `ClusterIP` và được gọi qua `pricing.shop.svc.cluster.local`.",
+        "Đưa IP các Pod của Deployment `pricing` vào allow-list firewall của đối tác, vì IP Pod giữ nguyên qua các lần restart.",
+        "Postgres chạy bằng StatefulSet sau một headless Service (`clusterIP: None`), nên DNS trả thẳng IP của Pod.",
+        "Trên EKS, AWS Load Balancer Controller tạo một ALB cho Ingress dùng chung."
+      ],
+      "statementsEn": [
+        "Each of the 12 public APIs gets its own `type: LoadBalancer` Service, so all 12 share a single ALB.",
+        "Internal services such as `pricing` use `ClusterIP` and are called at `pricing.shop.svc.cluster.local`.",
+        "Put the Pod IPs of the `pricing` Deployment on the partner's firewall allow-list, since Pod IPs stay the same across restarts.",
+        "Postgres runs as a StatefulSet behind a headless Service (`clusterIP: None`), so DNS returns Pod IPs directly.",
+        "On EKS, the AWS Load Balancer Controller provisions one ALB for the shared Ingress."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Mỗi Service `LoadBalancer` tạo một cloud LB riêng (trên EKS là NLB) — muốn dùng chung một ALB thì phải đi qua Ingress. Và Pod là tạm thời: Pod thay thế có IP mới, nên không bao giờ hard-code IP Pod.",
+      "explanationEn": "Every `LoadBalancer` Service gets its own cloud LB (an NLB on EKS) — sharing one ALB requires an Ingress. And Pods are ephemeral: a replacement Pod has a new IP, so never hard-code Pod IPs."
     }
   ]
 }

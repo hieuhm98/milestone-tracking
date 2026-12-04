@@ -146,6 +146,115 @@
       "explanation": "Bước cuối là toàn bộ giá trị của CloudFront: người dùng tiếp theo ở cùng khu vực được phục vụ ngay tại edge, origin không phải làm gì cả.",
       "explanationEn": "That last step is the entire value of CloudFront: the next user in that region is served at the edge and the origin never hears about it.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Origin Request Policy có thể chuyển tiếp một header tới origin mà không đưa header đó vào cache key.",
+      "promptEn": "An Origin Request Policy can forward a header to the origin without making that header part of the cache key.",
+      "answer": true,
+      "explanation": "Đúng. Cache key do Cache Policy định nghĩa; Origin Request Policy quyết định riêng những gì được gửi tới origin.",
+      "explanationEn": "True. The cache key is defined by the Cache Policy; the Origin Request Policy separately decides what is forwarded to the origin."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Lambda@Edge chạy ngay tại các edge location, còn CloudFront Functions chạy tại Regional Edge Caches.",
+      "promptEn": "Lambda@Edge runs at the edge locations themselves, while CloudFront Functions run at Regional Edge Caches.",
+      "answer": false,
+      "explanation": "Sai, bị đảo ngược. CloudFront Functions (JavaScript nhẹ, sub-millisecond) chạy tại edge location; Lambda@Edge mạnh hơn và chạy tại Regional Edge Caches.",
+      "explanationEn": "False — it is reversed. CloudFront Functions (lightweight JavaScript, sub-millisecond) run at edge locations; the more powerful Lambda@Edge runs at Regional Edge Caches."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Signed Cookie yêu cầu client hỗ trợ cookie, nhưng đổi lại URL gốc của từng file vẫn giữ nguyên.",
+      "promptEn": "Signed Cookies require a cookie-capable client, but in return each file's original URL stays the same.",
+      "answer": true,
+      "explanation": "Đúng. Với Signed URL, URL được ký lại cho từng file; với Signed Cookie, quyền nằm trong cookie nên URL không đổi.",
+      "explanationEn": "True. With a Signed URL, each file's URL is re-signed; with Signed Cookies the permission lives in the cookie, so URLs do not change."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền dịch vụ bảo vệ tích hợp với CloudFront.",
+      "promptEn": "Fill in the protection services used with CloudFront.",
+      "text": "CloudFront tích hợp sẵn AWS [[1]] để chống DDoS, và bạn có thể gắn thêm AWS [[2]] để lọc traffic ở Layer 7.",
+      "textEn": "CloudFront comes with AWS [[1]] built in for DDoS mitigation, and you can attach AWS [[2]] to filter traffic at Layer 7.",
+      "options": [
+        "Global Accelerator",
+        "WAF",
+        "OAC",
+        "Shield",
+        "Certificate Manager"
+      ],
+      "optionsEn": [
+        "Global Accelerator",
+        "WAF",
+        "OAC",
+        "Shield",
+        "Certificate Manager"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Shield giảm thiểu DDoS; WAF lọc request ở tầng ứng dụng. ACM cấp chứng chỉ TLS, OAC khóa S3 origin, Global Accelerator là dịch vụ định tuyến riêng.",
+      "explanationEn": "Shield mitigates DDoS; WAF filters requests at the application layer. ACM issues TLS certificates, OAC locks down an S3 origin, and Global Accelerator is a separate routing service."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền loại protocol policy cho từng chặng HTTPS.",
+      "promptEn": "Fill in the protocol policy for each HTTPS hop.",
+      "text": "[[1]] protocol policy áp dụng cho chặng giữa người dùng và CloudFront, còn [[2]] protocol policy áp dụng cho chặng từ CloudFront tới backend.",
+      "textEn": "The [[1]] protocol policy governs the hop between users and CloudFront, while the [[2]] protocol policy governs the hop from CloudFront to the backend.",
+      "options": [
+        "Viewer",
+        "Edge",
+        "Cache",
+        "Origin"
+      ],
+      "optionsEn": [
+        "viewer",
+        "edge",
+        "cache",
+        "origin"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "HTTPS đầu-cuối gồm hai chặng: viewer protocol policy (viewer ↔ CloudFront, ví dụ `Redirect HTTP to HTTPS`) và origin protocol policy (CloudFront ↔ origin).",
+      "explanationEn": "End-to-end HTTPS has two hops: the viewer protocol policy (viewer ↔ CloudFront, e.g. `Redirect HTTP to HTTPS`) and the origin protocol policy (CloudFront ↔ origin)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế CDN sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this CDN design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế CDN cho nền tảng video trả phí:",
+      "contextEn": "CDN design note for the paid video platform:",
+      "statements": [
+        "Asset tĩnh lấy từ S3 origin được khóa bằng OAC và bucket policy cho phép service principal của CloudFront.",
+        "Mỗi thuê bao nhận một Signed URL mở khóa toàn bộ thư viện video, nên không cần ký cho từng file.",
+        "Chứng chỉ TLS cho `cdn.example.com` được cấp bởi ACM ở eu-west-1, cùng Region với origin.",
+        "Viewer protocol policy đặt là `Redirect HTTP to HTTPS`.",
+        "Khi phát hành, bundle JS được đặt tên có phiên bản như `app.v2.js` thay vì chạy invalidation."
+      ],
+      "statementsEn": [
+        "Static assets come from an S3 origin locked down with OAC and a bucket policy allowing the CloudFront service principal.",
+        "Each subscriber gets a Signed URL that unlocks the whole video library, so we never sign per file.",
+        "The TLS certificate for `cdn.example.com` is issued by ACM in eu-west-1, in the same Region as the origin.",
+        "The viewer protocol policy is set to `Redirect HTTP to HTTPS`.",
+        "On release, JS bundles get versioned names like `app.v2.js` instead of running an invalidation."
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Signed URL chỉ cấp quyền cho một file; để mở cả thư viện cần Signed Cookie. Chứng chỉ ACM cho CloudFront phải nằm ở `us-east-1`, bất kể origin ở đâu.",
+      "explanationEn": "A Signed URL grants access to a single file; unlocking a whole library needs Signed Cookies. The ACM certificate for CloudFront must be in `us-east-1`, wherever the origin lives."
     }
   ]
 }

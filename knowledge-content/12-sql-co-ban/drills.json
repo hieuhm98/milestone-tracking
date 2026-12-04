@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Trên dữ liệu mẫu (Le Dung: email NULL, 41 tuổi, DaNang), chọn HAI điều kiện WHERE trả về dòng của Le Dung.",
+      "promptEn": "On the sample data (Le Dung: email NULL, age 41, DaNang), pick the TWO WHERE conditions that return Le Dung's row.",
+      "options": [
+        "`WHERE email = NULL`",
+        "`WHERE age BETWEEN 30 AND 41`",
+        "`WHERE city IN ('Hanoi', 'HCM')`",
+        "`WHERE email IS NULL`",
+        "`WHERE name LIKE 'Nguyen%'`"
+      ],
+      "optionsEn": [
+        "`WHERE email = NULL`",
+        "`WHERE age BETWEEN 30 AND 41`",
+        "`WHERE city IN ('Hanoi', 'HCM')`",
+        "`WHERE email IS NULL`",
+        "`WHERE name LIKE 'Nguyen%'`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "BETWEEN bao gồm cả hai đầu nên 41 khớp; NULL phải kiểm tra bằng `IS NULL`. Viết `= NULL` không khớp dòng nào vì NULL nghĩa là \"chưa biết\".",
+      "explanationEn": "BETWEEN includes both ends, so 41 matches; NULL must be tested with `IS NULL`. Writing `= NULL` matches nothing, because NULL means \"unknown\"."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI câu lệnh thuộc nhóm DDL.",
+      "promptEn": "Pick the TWO statements that belong to DDL.",
+      "options": [
+        "`CREATE TABLE products (...)`",
+        "`DELETE FROM users WHERE id = 5`",
+        "`GRANT SELECT ON orders TO analyst`",
+        "`DROP TABLE users`",
+        "`UPDATE users SET age = 26 WHERE id = 1`"
+      ],
+      "optionsEn": [
+        "`CREATE TABLE products (...)`",
+        "`DELETE FROM users WHERE id = 5`",
+        "`GRANT SELECT ON orders TO analyst`",
+        "`DROP TABLE users`",
+        "`UPDATE users SET age = 26 WHERE id = 1`"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "DDL định nghĩa cấu trúc (CREATE, ALTER, DROP) — như đóng hay vứt cả ngăn tủ. DELETE và UPDATE là DML (thao tác với từng dòng); GRANT là DCL (quản lý quyền).",
+      "explanationEn": "DDL defines structure (CREATE, ALTER, DROP) — building or throwing away whole drawers. DELETE and UPDATE are DML (working on rows); GRANT is DCL (permissions)."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "`DELETE FROM users;` xóa toàn bộ các dòng và cả cấu trúc của bảng users.",
+      "promptEn": "`DELETE FROM users;` removes every row and also the structure of the users table.",
+      "answer": false,
+      "explanation": "Sai. DELETE không có WHERE xóa mọi dòng nhưng bảng vẫn còn, chỉ trống. Muốn xóa cả bảng và cấu trúc thì dùng `DROP TABLE users;` (DDL).",
+      "explanationEn": "False. DELETE without WHERE removes every row, but the table still exists, just empty. Removing the table and its structure is `DROP TABLE users;` (DDL)."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trên dữ liệu mẫu, `SELECT COUNT(*) FROM orders WHERE status = 'paid';` trả về 4.",
+      "promptEn": "On the sample data, `SELECT COUNT(*) FROM orders WHERE status = 'paid';` returns 4.",
+      "answer": true,
+      "explanation": "Đúng. Các đơn paid là 101, 102, 104 và 106; đơn 103 bị cancelled và 105 đang pending nên bị WHERE loại trước khi đếm.",
+      "explanationEn": "True. The paid orders are 101, 102, 104 and 106; order 103 is cancelled and 105 is pending, so WHERE removes them before counting."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một lệnh INSERT không liệt kê cột city sẽ báo lỗi nếu schema đánh dấu city là cột bắt buộc.",
+      "promptEn": "An INSERT that leaves out the city column fails with an error if the schema marks city as required.",
+      "answer": true,
+      "explanation": "Đúng. Cột bị bỏ qua thường nhận NULL, trừ khi schema có giá trị mặc định hoặc bắt buộc cột đó — khi bắt buộc mà không có mặc định, INSERT thất bại.",
+      "explanationEn": "True. A column left out normally becomes NULL, unless the schema gives it a default or marks it required — if it is required with no default, the INSERT fails."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Viết truy vấn tìm khách hàng chưa từng đặt hàng.",
+      "promptEn": "Write a query that finds customers who have never ordered.",
+      "text": "Lấy users [[1]] orders theo user_id, rồi chỉ giữ các dòng có orders.id [[2]].",
+      "textEn": "Take users [[1]] orders on user_id, then keep only the rows where orders.id [[2]].",
+      "options": [
+        "IS NULL",
+        "LEFT JOIN",
+        "IS NOT NULL",
+        "= NULL",
+        "INNER JOIN"
+      ],
+      "optionsEn": [
+        "IS NULL",
+        "LEFT JOIN",
+        "IS NOT NULL",
+        "= NULL",
+        "INNER JOIN"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "LEFT JOIN giữ mọi khách, và khách không có đơn sẽ có cột của orders bằng NULL; lọc `IS NULL` để lấy đúng những khách đó. INNER JOIN sẽ loại họ ngay từ đầu, còn `= NULL` không bao giờ khớp.",
+      "explanationEn": "LEFT JOIN keeps every customer, and those without orders get NULL in the orders columns; filtering `IS NULL` picks exactly them. INNER JOIN drops them from the start, and `= NULL` never matches."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Dựa vào dữ liệu mẫu, điền số đúng.",
+      "promptEn": "Using the sample data, fill in the right numbers.",
+      "text": "Doanh thu tháng 2026-08 là [[1]] nếu tính mọi đơn, nhưng chỉ còn [[2]] khi thêm điều kiện status = 'paid'.",
+      "textEn": "Revenue for 2026-08 is [[1]] if every order counts, but only [[2]] once you add the condition status = 'paid'.",
+      "options": [
+        "2100000",
+        "950000",
+        "250000",
+        "900000",
+        "1150000"
+      ],
+      "optionsEn": [
+        "2100000",
+        "950000",
+        "250000",
+        "900000",
+        "1150000"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Tháng 8 có đơn 101 (250000, paid) và 103 (900000, cancelled), tổng 1150000. Báo cáo doanh thu thật phải loại đơn bị hủy, nên chỉ còn 250000 — luôn hỏi \"những dòng nào nên được tính?\".",
+      "explanationEn": "August has order 101 (250000, paid) and 103 (900000, cancelled), totalling 1150000. A real revenue report must exclude the cancelled order, leaving 250000 — always ask \"which rows should count?\"."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi nhóm lệnh SQL với một việc thuộc nhóm đó.",
+      "promptEn": "Match each SQL command family to a task that belongs to it.",
+      "pairs": [
+        {
+          "left": "DQL",
+          "leftEn": "DQL",
+          "right": "Xem danh sách khách ở Hanoi",
+          "rightEn": "List the customers in Hanoi"
+        },
+        {
+          "left": "DML",
+          "leftEn": "DML",
+          "right": "Sửa email của khách có id 1",
+          "rightEn": "Change the email of customer id 1"
+        },
+        {
+          "left": "DDL",
+          "leftEn": "DDL",
+          "right": "Thêm một cột mới vào bảng users",
+          "rightEn": "Add a new column to the users table"
+        },
+        {
+          "left": "DCL",
+          "leftEn": "DCL",
+          "right": "Cấp cho BA quyền chỉ đọc",
+          "rightEn": "Give the BA read-only access"
+        }
+      ],
+      "explanation": "DQL đọc dữ liệu (SELECT), DML thay đổi từng dòng (UPDATE), DDL đổi cấu trúc bảng (ALTER), DCL quản lý ai có quyền gì (GRANT).",
+      "explanationEn": "DQL reads data (SELECT), DML changes rows (UPDATE), DDL reshapes tables (ALTER), DCL controls who may do what (GRANT)."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các mệnh đề theo thứ tự nên đọc để hiểu một truy vấn báo cáo.",
+      "promptEn": "Put the clauses in the order you should read them to understand a report query.",
+      "items": [
+        {
+          "text": "FROM — lấy từ bảng nào",
+          "textEn": "FROM — which table"
+        },
+        {
+          "text": "JOIN — nối với bảng nào",
+          "textEn": "JOIN — which tables to link"
+        },
+        {
+          "text": "WHERE — lọc những dòng nào",
+          "textEn": "WHERE — which rows to filter"
+        },
+        {
+          "text": "GROUP BY — nhóm theo gì",
+          "textEn": "GROUP BY — what to group by"
+        },
+        {
+          "text": "SELECT — hiển thị cột nào",
+          "textEn": "SELECT — which columns to show"
+        },
+        {
+          "text": "ORDER BY / LIMIT — sắp xếp và giới hạn",
+          "textEn": "ORDER BY / LIMIT — sort and cap"
+        }
+      ],
+      "explanation": "Đọc theo thứ tự nghiệp vụ: nguồn dữ liệu, liên kết, lọc dòng, nhóm, rồi mới tới cột hiển thị và cách sắp xếp — dù SELECT được viết đầu tiên.",
+      "explanationEn": "Read in business order: data source, links, row filter, grouping, then the columns shown and the sorting — even though SELECT is written first."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "BA viết đặc tả báo cáo sau. Chọn HAI câu sai.",
+      "promptEn": "A BA wrote this report spec. Pick the TWO statements that are wrong.",
+      "context": "Đặc tả báo cáo doanh thu theo khách hàng:",
+      "contextEn": "Spec for the revenue-by-customer report:",
+      "statements": [
+        "Doanh thu là `SUM(amount)` trên mọi đơn, kể cả đơn cancelled, để khớp doanh thu thực tế.",
+        "Số khách đã mua hàng dùng `COUNT(DISTINCT user_id)`, không dùng `COUNT(*)`.",
+        "Dùng `AS` để đặt tên cột dễ đọc như \"Total spend\".",
+        "Top 5 khách chi nhiều nhất: `GROUP BY user_id`, `ORDER BY total DESC`, `LIMIT 5`.",
+        "Để chỉ giữ khách có tổng trên 500000, đặt điều kiện `SUM(amount) > 500000` trong WHERE.",
+        "BA chạy truy vấn bằng tài khoản read-only trên môi trường báo cáo."
+      ],
+      "statementsEn": [
+        "Revenue is `SUM(amount)` over every order, including cancelled ones, to match real revenue.",
+        "The number of buying customers uses `COUNT(DISTINCT user_id)`, not `COUNT(*)`.",
+        "`AS` gives columns readable names such as \"Total spend\".",
+        "Top 5 spenders: `GROUP BY user_id`, `ORDER BY total DESC`, `LIMIT 5`.",
+        "To keep only customers whose total exceeds 500000, put `SUM(amount) > 500000` in the WHERE clause.",
+        "The BA runs the queries with a read-only account on the reporting environment."
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Tính cả đơn cancelled làm doanh thu bị thổi phồng — cần `WHERE status = 'paid'`. Điều kiện trên tổng phải đặt trong HAVING, vì WHERE lọc dòng trước khi nhóm nên chưa có tổng để so.",
+      "explanationEn": "Counting cancelled orders inflates revenue — it needs `WHERE status = 'paid'`. A condition on a total belongs in HAVING, because WHERE filters rows before grouping, when no total exists yet."
+    }
+  ]
+}

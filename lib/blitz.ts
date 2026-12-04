@@ -37,13 +37,20 @@ export const SPEED_BONUS = 0.5;
  */
 export const BASE_POINTS: Record<BlitzItemFormat, number> = {
   mcq: 10,
+  // Two buttons: half the answers are a coin flip, so it pays least.
+  truefalse: 5,
   multi: 20,
+  fill: 20,
   recall: 25,
+  spot: 25,
   order: 30,
   match: 30,
 };
 
 export type BlitzItemFormat = "mcq" | DrillType;
+
+/** Every format, in the order the setup screen lists them. */
+export const BLITZ_FORMATS: BlitzItemFormat[] = ["mcq", "truefalse", "multi", "fill", "recall", "match", "order", "spot"];
 
 /** One thing the runner can put on screen. */
 export type BlitzItem =

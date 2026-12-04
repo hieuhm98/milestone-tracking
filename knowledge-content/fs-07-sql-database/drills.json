@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Theo data dictionary của app, chọn HAI quy tắc CHỈ được kiểm tra trong code route, database không tự chặn.",
+      "promptEn": "According to the app's data dictionary, pick the TWO rules that are checked ONLY in the route code, not by the database.",
+      "options": [
+        "Mật khẩu có ít nhất 8 ký tự",
+        "Tiêu đề to-do tối đa 200 ký tự",
+        "Hai tài khoản không trùng email",
+        "To-do phải có tiêu đề",
+        "To-do phải thuộc về một user có thật"
+      ],
+      "optionsEn": [
+        "The password has at least 8 characters",
+        "A to-do title has at most 200 characters",
+        "No two accounts share an email",
+        "A to-do must have a title",
+        "A to-do must belong to an existing user"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Độ dài mật khẩu và giới hạn 200 ký tự (`MAX_TITLE`) chỉ nằm trong route. Ba quy tắc còn lại còn được schema giữ bằng `UNIQUE`, `NOT NULL` và foreign key, nên vẫn bị chặn kể cả khi code có bug.",
+      "explanationEn": "Password length and the 200-character limit (`MAX_TITLE`) live only in the routes. The other three are also enforced by the schema through `UNIQUE`, `NOT NULL` and the foreign key, so they hold even if the code has a bug."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Một dev đề xuất lưu to-do trong file `todos.json` thay cho database. Chọn HAI vấn đề của cách này.",
+      "promptEn": "A developer proposes storing to-dos in a `todos.json` file instead of a database. Pick the TWO problems with that.",
+      "options": [
+        "Hai request ghi cùng lúc có thể ghi đè lên nhau",
+        "Không gì ngăn một to-do thiếu tiêu đề hoặc trỏ tới user không tồn tại",
+        "Dữ liệu mất mỗi lần server khởi động lại",
+        "Chỉ trình duyệt hiện tại mới thấy dữ liệu",
+        "Node.js không đọc được file JSON"
+      ],
+      "optionsEn": [
+        "Two requests writing at once can overwrite each other",
+        "Nothing stops a to-do with no title or pointing to a user who does not exist",
+        "The data is lost on every server restart",
+        "Only the current browser can see the data",
+        "Node.js cannot read JSON files"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "File JSON gặp lost update khi ghi đồng thời và không có constraint nào. Mất dữ liệu khi khởi động lại là vấn đề của mảng trong bộ nhớ; chỉ thấy trong một trình duyệt là vấn đề của `localStorage`.",
+      "explanationEn": "A JSON file suffers lost updates under concurrent writes and has no constraints. Losing data on restart is the in-memory array's problem; being visible in one browser only is `localStorage`'s problem."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Với `INTEGER PRIMARY KEY AUTOINCREMENT`, sau khi xoá to-do id 5, một to-do mới có thể được cấp lại id 5.",
+      "promptEn": "With `INTEGER PRIMARY KEY AUTOINCREMENT`, after to-do id 5 is deleted, a new to-do may be given id 5 again.",
+      "answer": false,
+      "explanation": "Sai. `AUTOINCREMENT` cấp id 1, 2, 3… và không bao giờ dùng lại một số, kể cả sau khi xoá.",
+      "explanationEn": "False. `AUTOINCREMENT` hands out ids 1, 2, 3… and never reuses a number, even after a delete."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Ràng buộc `UNIQUE` trên cột `email` cũng giúp tra cứu khi đăng nhập nhanh, vì SQLite tự tạo index cho nó.",
+      "promptEn": "The `UNIQUE` constraint on `email` also makes login lookups fast, because SQLite builds an index for it automatically.",
+      "answer": true,
+      "explanation": "Đúng. Để kiểm tra trùng, SQLite tạo sẵn một index trên `email`, nên `SELECT * FROM users WHERE email = ?` khi đăng nhập không phải quét cả bảng.",
+      "explanationEn": "True. To check for duplicates, SQLite builds an index on `email`, so the login query `SELECT * FROM users WHERE email = ?` does not scan the whole table."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "`Lan@Example.com` và `lan@example.com` có thể đăng ký thành hai tài khoản riêng, vì `UNIQUE` phân biệt chữ hoa và chữ thường.",
+      "promptEn": "`Lan@Example.com` and `lan@example.com` can sign up as two separate accounts, because `UNIQUE` is case-sensitive.",
+      "answer": false,
+      "explanation": "Sai. Route đổi email sang chữ thường trước khi lưu, nên cả hai thành `lan@example.com`; lần đăng ký thứ hai nhận 409. Đây là quy tắc nên ghi vào data dictionary.",
+      "explanationEn": "False. The route lowercases emails before saving, so both become `lan@example.com` and the second sign-up gets 409. That rule belongs in the data dictionary."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Ba phương thức của `better-sqlite3` sau `db.prepare(sql)`.",
+      "promptEn": "The three `better-sqlite3` methods after `db.prepare(sql)`.",
+      "text": "`.get()` trả về [[1]], `.all()` trả về [[2]], còn `.run()` thực hiện lệnh ghi và báo [[3]].",
+      "textEn": "`.get()` returns [[1]], `.all()` returns [[2]], and `.run()` performs a write and reports [[3]].",
+      "options": [
+        "`changes` và `lastInsertRowid`",
+        "danh sách tên cột",
+        "một Promise cần `await`",
+        "một dòng hoặc `undefined`",
+        "một mảng các dòng"
+      ],
+      "optionsEn": [
+        "`changes` and `lastInsertRowid`",
+        "the list of column names",
+        "a Promise to `await`",
+        "one row or `undefined`",
+        "an array of rows"
+      ],
+      "answers": [
+        3,
+        4,
+        0
+      ],
+      "explanation": "`findOwnTodo` dùng `.get()`, danh sách dùng `.all()`, còn INSERT/DELETE dùng `.run()`: route DELETE trả 404 khi `changes` bằng 0. `better-sqlite3` đồng bộ, Promise chỉ xuất hiện khi chuyển sang `pg` hoặc `mysql2`.",
+      "explanationEn": "`findOwnTodo` uses `.get()`, the list uses `.all()`, and INSERT/DELETE use `.run()`: DELETE returns 404 when `changes` is 0. `better-sqlite3` is synchronous; Promises only appear with `pg` or `mysql2`."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Cổng mặc định của hai database server.",
+      "promptEn": "The default ports of the two database servers.",
+      "text": "MySQL chạy như một server riêng ở cổng [[1]], còn PostgreSQL ở cổng [[2]].",
+      "textEn": "MySQL runs as a separate server on port [[1]], and PostgreSQL on port [[2]].",
+      "options": [
+        "4000",
+        "5173",
+        "5432",
+        "8080",
+        "3306"
+      ],
+      "optionsEn": [
+        "4000",
+        "5173",
+        "5432",
+        "8080",
+        "3306"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "MySQL dùng 3306, Postgres dùng 5432 (lệnh `docker run` dùng `-p 3306:3306` và `-p 5432:5432`). 4000 và 5173 là cổng của Express và Vite; SQLite thì không có cổng nào vì chỉ là một file.",
+      "explanationEn": "MySQL uses 3306 and Postgres 5432 (the `docker run` commands map `-p 3306:3306` and `-p 5432:5432`). 4000 and 5173 are Express and Vite; SQLite has no port at all because it is just a file."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi dòng trong `schema.sql` với quy tắc nghiệp vụ mà nó thể hiện.",
+      "promptEn": "Match each line of `schema.sql` to the business rule it expresses.",
+      "pairs": [
+        {
+          "left": "`email TEXT NOT NULL UNIQUE`",
+          "leftEn": "`email TEXT NOT NULL UNIQUE`",
+          "right": "Hai tài khoản không bao giờ dùng chung một địa chỉ",
+          "rightEn": "Two accounts can never share an address"
+        },
+        {
+          "left": "`title TEXT NOT NULL`",
+          "leftEn": "`title TEXT NOT NULL`",
+          "right": "Việc cần làm phải có tên",
+          "rightEn": "A task must have a name"
+        },
+        {
+          "left": "`done INTEGER NOT NULL DEFAULT 0`",
+          "leftEn": "`done INTEGER NOT NULL DEFAULT 0`",
+          "right": "Mục mới bắt đầu ở trạng thái chưa xong",
+          "rightEn": "New items start as not finished"
+        },
+        {
+          "left": "`CREATE INDEX … ON todos(user_id)`",
+          "leftEn": "`CREATE INDEX … ON todos(user_id)`",
+          "right": "Lấy nhanh các mục của một người",
+          "rightEn": "Fetch one person's items quickly"
+        }
+      ],
+      "explanation": "Mỗi constraint là một quy tắc nghiệp vụ viết bằng SQL: `UNIQUE` chống trùng, `NOT NULL` bắt buộc có giá trị, `DEFAULT` đặt giá trị ban đầu, còn index giúp mọi truy vấn lọc theo `user_id` không phải quét cả bảng.",
+      "explanationEn": "Each constraint is a business rule written in SQL: `UNIQUE` prevents duplicates, `NOT NULL` requires a value, `DEFAULT` sets the starting value, and the index spares every `user_id` query a full table scan."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp những gì server làm khi nhận `PATCH /api/todos/7` theo đúng thứ tự.",
+      "promptEn": "Put what the server does on `PATCH /api/todos/7` in the correct order.",
+      "items": [
+        {
+          "text": "`requireAuth` lấy user id từ cookie và gán vào `req.userId`",
+          "textEn": "`requireAuth` takes the user id from the cookie into `req.userId`"
+        },
+        {
+          "text": "`SELECT * FROM todos WHERE id = ? AND user_id = ?`",
+          "textEn": "`SELECT * FROM todos WHERE id = ? AND user_id = ?`"
+        },
+        {
+          "text": "Không có dòng nào thì trả 404; có thì tiếp tục",
+          "textEn": "No row means 404; otherwise continue"
+        },
+        {
+          "text": "`UPDATE todos SET title = ?, done = ? WHERE id = ?`",
+          "textEn": "`UPDATE todos SET title = ?, done = ? WHERE id = ?`"
+        },
+        {
+          "text": "Trả 200 kèm to-do đã cập nhật",
+          "textEn": "Answer 200 with the updated to-do"
+        }
+      ],
+      "explanation": "Quyền sở hữu được kiểm tra trong câu SELECT trước; vì thế câu UPDATE chỉ cần lọc theo `id` mà vẫn an toàn. User id luôn đến từ cookie, không bao giờ từ body.",
+      "explanationEn": "Ownership is checked by the SELECT first, which is why the UPDATE can filter by `id` alone and stay safe. The user id always comes from the cookie, never from the body."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA viết nháp data dictionary cho app To-do. Chọn HAI câu không khớp với schema và code.",
+      "promptEn": "A BA drafted a data dictionary for the To-do app. Pick the TWO statements that do not match the schema and code.",
+      "context": "Data dictionary (bản nháp):",
+      "contextEn": "Data dictionary (draft):",
+      "statements": [
+        "`todos.title`: bắt buộc, cắt khoảng trắng, dài 1–200 ký tự.",
+        "`users.name`: bắt buộc, tối đa 100 ký tự, kiểm tra ở route.",
+        "`todos.user_id`: lấy từ cookie đăng nhập, không bao giờ lấy từ body.",
+        "`todos.done`: mặc định là chưa xong (`DEFAULT 0`).",
+        "`created_at`: database tự điền theo giờ Việt Nam (UTC+7)."
+      ],
+      "statementsEn": [
+        "`todos.title`: required, trimmed, 1–200 characters.",
+        "`users.name`: required, at most 100 characters, checked in the route.",
+        "`todos.user_id`: taken from the login cookie, never from the body.",
+        "`todos.done`: defaults to not done (`DEFAULT 0`).",
+        "`created_at`: filled in by the database in Vietnam time (UTC+7)."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "`users.name` hiện không có giới hạn độ dài nào, đây là câu hỏi BA nên nêu ra chứ không phải quy tắc có sẵn. `CURRENT_TIMESTAMP` lưu giờ UTC, chậm hơn giờ Việt Nam 7 tiếng.",
+      "explanationEn": "`users.name` currently has no maximum length; that is a question for the BA to raise, not an existing rule. `CURRENT_TIMESTAMP` stores UTC, 7 hours behind Vietnam time."
+    }
+  ]
+}

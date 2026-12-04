@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "`netstat` trên laptop của bạn hiện dòng `192.168.1.25:54321   142.250.66.78:443   ESTABLISHED`. Chọn HAI cách hiểu đúng.",
+      "promptEn": "`netstat` on your laptop shows `192.168.1.25:54321   142.250.66.78:443   ESTABLISHED`. Pick TWO correct readings.",
+      "options": [
+        "54321 là cổng đã được trình duyệt đăng ký với IANA",
+        "54321 là cổng tạm thời mà hệ điều hành cho laptop mượn",
+        "Laptop của bạn đang lắng nghe trên cổng 443",
+        "Phía bên phải là một web server phục vụ HTTPS",
+        "Cổng 54321 sẽ thuộc về trình duyệt vĩnh viễn"
+      ],
+      "optionsEn": [
+        "54321 is a port the browser registered with IANA",
+        "54321 is a temporary port the OS lent to your laptop",
+        "Your laptop is listening on port 443",
+        "The right-hand side is a web server serving HTTPS",
+        "Port 54321 now belongs to the browser permanently"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Bên trái là laptop với cổng tạm thời (thuộc dải dynamic 49152–65535), bên phải là server ở cổng 443 (HTTPS). Khi kết nối đóng, cổng tạm được trả lại cho hệ điều hành.",
+      "explanationEn": "The left is your laptop on a temporary port (in the dynamic range 49152–65535); the right is a server on port 443 (HTTPS). When the connection closes, the temporary port goes back to the OS."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Bạn cấu hình firewall cho server web có kèm database. Chọn HAI rule tuân theo nguyên tắc least privilege.",
+      "promptEn": "You are configuring the firewall of a web server with a database. Pick TWO rules that follow the principle of least privilege.",
+      "options": [
+        "Cho phép cổng 5432 từ mọi nơi để analyst truy vấn tiện hơn",
+        "Cho phép cổng 22 chỉ từ IP văn phòng",
+        "Mở toàn bộ cổng incoming để tránh lỗi kết nối",
+        "Cho phép cổng 443 incoming từ mọi nơi",
+        "Cho phép cổng 22 từ mọi nơi vì SSH đã được mã hoá"
+      ],
+      "optionsEn": [
+        "Allow port 5432 from anywhere so analysts can query easily",
+        "Allow port 22 only from the office IP",
+        "Open every incoming port to avoid connection errors",
+        "Allow incoming port 443 from anyone",
+        "Allow port 22 from anyone because SSH is encrypted"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Least privilege: chỉ mở đúng thứ cần, cho đúng người cần. Website công khai cần 443 cho mọi người; SSH chỉ cần cho văn phòng; database chỉ nên nhận kết nối từ app server. Mỗi cổng mở thêm là một cánh cửa cho kẻ tấn công.",
+      "explanationEn": "Least privilege: open only what is needed, to only who needs it. A public site needs 443 for everyone; SSH only for the office; the database only for the app server. Every extra open port is a door for attackers."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Cổng 53 trên TCP và cổng 53 trên UDP về mặt kỹ thuật là cùng một cổng.",
+      "promptEn": "Port 53 on TCP and port 53 on UDP are technically the same port.",
+      "answer": false,
+      "explanation": "Sai. TCP và UDP mỗi bên có bộ 65.536 cổng riêng, nên đó là hai \"phòng\" khác nhau — dù DNS dùng cả hai cho cùng một dịch vụ.",
+      "explanationEn": "False. TCP and UDP each have their own set of 65,536 ports, so these are two different \"rooms\" — even though DNS uses both for the same service."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "\"Connection refused\" thường có nghĩa là firewall đã âm thầm chặn và bỏ gói tin.",
+      "promptEn": "\"Connection refused\" usually means a firewall silently dropped the traffic.",
+      "answer": false,
+      "explanation": "Sai. \"Refused\" nghĩa là máy có trả lời nhưng không có chương trình nào lắng nghe ở cổng đó. Firewall âm thầm bỏ gói tin thường gây ra \"Connection timed out\".",
+      "explanationEn": "False. \"Refused\" means the machine answered but nothing is listening on that port. A firewall silently dropping traffic usually causes \"Connection timed out\"."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "WebSocket dạng `wss://` mặc định dùng cổng 443, nên đi qua cùng \"cửa\" firewall với HTTPS.",
+      "promptEn": "A `wss://` WebSocket uses port 443 by default, so it passes through the same firewall door as HTTPS.",
+      "answer": true,
+      "explanation": "Đúng. `ws://` mặc định cổng 80 và `wss://` mặc định cổng 443; WebSocket bắt đầu bằng một HTTP request xin \"upgrade\" nên dùng chung cửa với web thường.",
+      "explanationEn": "True. `ws://` defaults to port 80 and `wss://` to 443; a WebSocket starts as an HTTP request asking to \"upgrade\", so it shares the doors of normal web traffic."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Số cổng được lưu bằng [[1]] bit, nên giá trị lớn nhất có thể là [[2]].",
+      "textEn": "A port number is stored in [[1]] bits, so the largest possible value is [[2]].",
+      "options": [
+        "49151",
+        "32",
+        "16",
+        "8",
+        "65535",
+        "1023"
+      ],
+      "optionsEn": [
+        "49,151",
+        "32",
+        "16",
+        "8",
+        "65535",
+        "1,023"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "16 bit chứa được 65.536 giá trị, từ 0 đến 65535. 1023 là giới hạn trên của nhóm well-known, 49151 là giới hạn trên của nhóm registered.",
+      "explanationEn": "16 bits hold 65,536 values, from 0 to 65535. 1,023 is the top of the well-known range and 49,151 the top of the registered range."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền dải cổng phù hợp.",
+      "promptEn": "Fill in the matching port ranges.",
+      "text": "Các dịch vụ chuẩn như web, SSH, DNS dùng cổng trong dải [[1]], còn client được hệ điều hành cho mượn cổng tạm trong dải [[2]].",
+      "textEn": "Standard services such as web, SSH and DNS use ports in [[1]], while clients borrow temporary ports from the OS in [[2]].",
+      "options": [
+        "1024–49151",
+        "49152–65535",
+        "0–255",
+        "0–1023"
+      ],
+      "optionsEn": [
+        "1024–49151",
+        "49152–65535",
+        "0–255",
+        "0–1023"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "0–1023 là well-known port do IANA cấp cho dịch vụ cốt lõi; 49152–65535 là dynamic/ephemeral port. 1024–49151 là registered port như 3306 của MySQL.",
+      "explanationEn": "0–1023 are well-known ports IANA assigns to core services; 49152–65535 are dynamic/ephemeral ports. 1024–49151 are registered ports such as MySQL's 3306."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Trong ví dụ toà nhà văn phòng, ghép mỗi khái niệm với hình ảnh tương ứng.",
+      "promptEn": "In the office-building analogy, match each concept to its image.",
+      "pairs": [
+        {
+          "left": "Port",
+          "leftEn": "Port",
+          "right": "Số phòng bên trong toà nhà",
+          "rightEn": "The room number inside the building"
+        },
+        {
+          "left": "Firewall",
+          "leftEn": "Firewall",
+          "right": "Bảo vệ ở cổng cầm danh sách khách được vào",
+          "rightEn": "The guard at the entrance with a visitor list"
+        },
+        {
+          "left": "Socket",
+          "leftEn": "Socket",
+          "right": "Ống nghe điện thoại đang kết nối cuộc gọi",
+          "rightEn": "The telephone handset connected to a call"
+        },
+        {
+          "left": "Ephemeral port",
+          "leftEn": "Ephemeral port",
+          "right": "Bàn làm việc dùng tạm rồi trả lại",
+          "rightEn": "A hot desk used briefly and then freed"
+        }
+      ],
+      "explanation": "Port chỉ chương trình nào nhận dữ liệu, firewall quyết định ai được vào cổng nào, socket là một đầu của kết nối (IP + port + protocol), còn ephemeral port là cổng tạm cho client.",
+      "explanationEn": "A port says which program gets the data, a firewall decides who may reach which port, a socket is one end of a connection (IP + port + protocol), and an ephemeral port is a client's temporary port."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước khi trình duyệt kết nối tới một web server HTTPS, theo đúng thứ tự.",
+      "promptEn": "Put the steps of a browser connecting to an HTTPS web server in the correct order.",
+      "items": [
+        {
+          "text": "Web server xin hệ điều hành lắng nghe trên cổng 443",
+          "textEn": "The web server asks the OS to listen on port 443"
+        },
+        {
+          "text": "Hệ điều hành của client chọn một cổng tạm trống, ví dụ 54321",
+          "textEn": "The client's OS picks a free temporary port, e.g. 54321"
+        },
+        {
+          "text": "Hai bên bắt tay TCP: SYN, SYN-ACK, ACK",
+          "textEn": "The two sides run the TCP handshake: SYN, SYN-ACK, ACK"
+        },
+        {
+          "text": "Dữ liệu được gửi và nhận qua cặp socket",
+          "textEn": "Data is sent and received through the socket pair"
+        },
+        {
+          "text": "Kết nối đóng và cổng 54321 trở về kho cổng trống",
+          "textEn": "The connection closes and port 54321 returns to the pool"
+        }
+      ],
+      "explanation": "Server phải lắng nghe trước thì mới có người kết nối; client nhận cổng tạm, bắt tay TCP, trao đổi dữ liệu, rồi trả cổng khi xong.",
+      "explanationEn": "The server must be listening before anyone can connect; the client gets a temporary port, runs the TCP handshake, exchanges data, then returns the port when done."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú triển khai sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this deployment note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Ghi chú triển khai môi trường staging:",
+      "contextEn": "Deployment note for the staging environment:",
+      "statements": [
+        "App lắng nghe cổng 8080; Security Group cho phép 8080 incoming để tester bên ngoài truy cập.",
+        "PostgreSQL ở cổng 5432 chỉ nhận kết nối từ app server.",
+        "Vì 5432 là registered port nên về kỹ thuật không chương trình nào khác dùng được cổng này.",
+        "Thông báo dùng WebSocket qua `wss://`, bắt đầu bằng một HTTP request xin upgrade.",
+        "Vì WebSocket giữ một kết nối mở, trình duyệt vẫn hỏi server mỗi 5 giây xem có thông báo mới không.",
+        "Nếu SSH cổng 22 bị timeout khi làm ở nhà, kiểm tra rule chỉ cho phép SSH từ IP văn phòng."
+      ],
+      "statementsEn": [
+        "The app listens on 8080; the Security Group allows incoming 8080 so outside testers can reach it.",
+        "PostgreSQL on 5432 only accepts connections from the app server.",
+        "Because 5432 is a registered port, no other program can technically use it.",
+        "Notifications use a WebSocket over `wss://`, started by an HTTP request asking to upgrade.",
+        "Because the WebSocket keeps a connection open, the browser still asks the server every 5 seconds for new notifications.",
+        "If SSH on port 22 times out from home, check the rule that allows SSH only from the office IP."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Registered port chỉ là quy ước, không phải ổ khoá — chương trình khác vẫn có thể dùng 5432. Và với WebSocket, server tự đẩy thông báo ngay khi có; hỏi lại mỗi 5 giây là polling, đúng thứ WebSocket thay thế.",
+      "explanationEn": "A registered port is a convention, not a lock — another program can still use 5432. And with a WebSocket the server pushes notifications instantly; asking every 5 seconds is polling, exactly what WebSockets replace."
+    }
+  ]
+}

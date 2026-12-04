@@ -7,6 +7,7 @@ import { useLang } from "@/context/lang";
 import ArticleRenderer from "@/components/knowledge/ArticleRenderer";
 import BilingualArticle from "@/components/knowledge/BilingualArticle";
 import QuizBlock, { type Question } from "@/components/knowledge/QuizBlock";
+import PracticeBlock from "@/components/knowledge/PracticeBlock";
 import { getGroup } from "@/lib/groups";
 import { PageError, PageLoading } from "@/components/learn/PageState";
 
@@ -108,6 +109,8 @@ export default function ArticlePage() {
       )}
 
       <QuizBlock questions={questions} title={`${t("quiz.title")} — ${title}`} slug={slug} />
+
+      <PracticeBlock slug={slug} />
     </div>
   );
 }

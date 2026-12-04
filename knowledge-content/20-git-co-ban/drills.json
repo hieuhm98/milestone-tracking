@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Trong daily standup, một developer nói: “Login xong rồi, PR đã tạo, nhưng đang chờ review.” Chọn HAI kết luận đúng của PM.",
+      "promptEn": "In the daily standup a developer says: “Login is done, PR is up, but I'm waiting on review.” Pick the TWO correct conclusions for the PM.",
+      "options": [
+        "Người dùng vẫn chưa thể dùng tính năng login",
+        "Có thể chuyển ticket sang Done",
+        "Việc nên làm tiếp theo là giúp tìm người review",
+        "Code login đã nằm trên branch main",
+        "Code login đã chạy trên production"
+      ],
+      "optionsEn": [
+        "Users still cannot use the login feature",
+        "The ticket can be moved to Done",
+        "The next step is to help find a reviewer",
+        "The login code is already on the main branch",
+        "The login code is already running in production"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "PR đang chờ review nghĩa là code chưa được merge vào main, nên càng chưa lên production — người dùng chưa dùng được. PM nên gỡ vướng bằng cách tìm reviewer, không phải đánh dấu Done.",
+      "explanationEn": "A PR waiting for review means the code is not merged into main yet, let alone in production — users cannot use it. The PM should unblock it by finding a reviewer, not mark it Done."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Trong Gitflow, chọn HAI branch tồn tại lâu dài, không bị xoá sau khi merge.",
+      "promptEn": "In Gitflow, pick the TWO branches that live permanently instead of ending after a merge.",
+      "options": [
+        "main",
+        "develop",
+        "feature/login",
+        "release/1.0",
+        "hotfix/bug123"
+      ],
+      "optionsEn": [
+        "main",
+        "develop",
+        "feature/login",
+        "release/1.0",
+        "hotfix/bug123"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "main (code trên production) và develop (branch tích hợp) sống mãi. feature, release và hotfix là branch tạm, chỉ tồn tại tới khi được merge vào đích của chúng.",
+      "explanationEn": "main (production code) and develop (the integration branch) live forever. feature, release and hotfix branches are temporary and last only until they are merged into their targets."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Sau khi commit trên feature branch rồi chuyển về main mà chưa merge, file trên main vẫn chưa có thay đổi vừa commit đó.",
+      "promptEn": "After committing on a feature branch and switching back to main without merging, the file on main does not yet contain that committed change.",
+      "answer": true,
+      "explanation": "Đúng. Branch là một hướng phát triển độc lập — thay đổi chỉ xuất hiện trên main sau khi merge, như trong bài tập notes.txt khi “Milk” chỉ hiện ra sau `git merge`.",
+      "explanationEn": "True. A branch is an independent line of development — the change only appears on main after a merge, as in the notes.txt exercise where “Milk” shows up only after `git merge`."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong Gitflow, branch hotfix được tạo từ develop rồi merge vào main để sửa lỗi production.",
+      "promptEn": "In Gitflow, a hotfix branch is created from develop and then merged into main to fix production.",
+      "answer": false,
+      "explanation": "Sai. Hotfix được tạo trực tiếp từ main — code đang chạy thật — rồi merge vào cả main (để sửa production) lẫn develop (để lỗi không quay lại ở bản sau).",
+      "explanationEn": "False. A hotfix branches straight from main — the live code — and is merged into both main (to fix production) and develop (so the bug doesn't return in the next release)."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khác với Google Docs, trong Git mỗi developer giữ bản sao đầy đủ của toàn bộ project cùng lịch sử thay đổi trên máy mình.",
+      "promptEn": "Unlike Google Docs, in Git every developer keeps a full copy of the whole project and its history on their own computer.",
+      "answer": true,
+      "explanation": "Đúng. Google Docs cho mọi người sửa chung một bản trực tiếp; còn với Git, mỗi người làm việc riêng trên local repo rồi chủ động kết hợp công việc với nhau qua remote repo.",
+      "explanationEn": "True. Google Docs has everyone editing one shared copy live; with Git each person works separately in a local repo and deliberately combines work through the remote repo."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền tiền tố commit message phù hợp.",
+      "promptEn": "Fill in the matching commit message prefix.",
+      "text": "Commit sửa lỗi tính sai tổng tiền khi áp voucher nên bắt đầu bằng [[1]], còn commit chỉ cập nhật hướng dẫn cài đặt nên bắt đầu bằng [[2]].",
+      "textEn": "A commit fixing a wrong total when a voucher is applied should start with [[1]], while a commit that only updates the setup guide should start with [[2]].",
+      "options": [
+        "`docs:`",
+        "`main:`",
+        "`hotfix:`",
+        "`feat:`",
+        "`fix:`"
+      ],
+      "optionsEn": [
+        "`docs:`",
+        "`main:`",
+        "`hotfix:`",
+        "`feat:`",
+        "`fix:`"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "`fix:` dành cho sửa bug, `docs:` cho thay đổi chỉ liên quan tài liệu, `feat:` cho tính năng mới. hotfix và main là tên branch, không phải tiền tố commit.",
+      "explanationEn": "`fix:` is for bug fixes, `docs:` for documentation-only changes, `feat:` for new features. hotfix and main are branch names, not commit prefixes."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thao tác Git phù hợp.",
+      "promptEn": "Fill in the matching Git operation.",
+      "text": "Ngày đầu tiên, developer mới [[1]] repo để tải toàn bộ project và lịch sử về máy; từ đó, mỗi sáng họ [[2]] để lấy thay đổi mới nhất của đồng đội.",
+      "textEn": "On day one, a new developer runs [[1]] to download the whole project and its history; from then on, each morning they run [[2]] to get teammates' latest changes.",
+      "options": [
+        "push",
+        "merge",
+        "pull",
+        "commit",
+        "clone"
+      ],
+      "optionsEn": [
+        "push",
+        "merge",
+        "pull",
+        "commit",
+        "clone"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Clone tạo bản sao local từ remote repo lần đầu; pull tải thay đổi mới từ remote về. Push thì ngược lại — đẩy thay đổi của mình lên remote.",
+      "explanationEn": "Clone creates the first local copy of the remote repo; pull downloads new changes from the remote. Push goes the other way — it uploads your own changes."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi câu developer hay nói với ý nghĩa thực tế của nó.",
+      "promptEn": "Match each thing a developer says to what it actually means.",
+      "pairs": [
+        {
+          "left": "“Tôi push hôm qua rồi.”",
+          "leftEn": "“I pushed it yesterday.”",
+          "right": "Code đã lên server chung, người khác thấy được",
+          "rightEn": "The work is on the shared server; others can see it"
+        },
+        {
+          "left": "“Nó vẫn nằm trên branch của tôi.”",
+          "leftEn": "“It's still on my branch.”",
+          "right": "Xong phía mình nhưng chưa gộp vào bản chính",
+          "rightEn": "Done on my side but not combined with the main version"
+        },
+        {
+          "left": "“Tôi bị merge conflict.”",
+          "leftEn": "“I had merge conflicts.”",
+          "right": "Người khác sửa cùng dòng, phải tự chọn bản giữ lại",
+          "rightEn": "Someone changed the same lines; I chose by hand"
+        },
+        {
+          "left": "“Làm hotfix thôi.”",
+          "leftEn": "“Let's do a hotfix.”",
+          "right": "Có bug gấp trên hệ thống live, sửa ngoài lịch thường",
+          "rightEn": "Urgent live bug, fixed outside the normal schedule"
+        }
+      ],
+      "explanation": "Push là tải lên remote; “trên branch của tôi” là chưa merge; conflict là hai thay đổi cùng dòng cần người quyết định; hotfix là sửa gấp lỗi production.",
+      "explanationEn": "Push means uploaded to the remote; “on my branch” means not merged yet; a conflict is two changes to the same lines needing a human decision; a hotfix is an urgent production fix."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước của một quy trình Pull Request điển hình theo đúng thứ tự.",
+      "promptEn": "Put the steps of a typical Pull Request workflow in the correct order.",
+      "items": [
+        {
+          "text": "Tạo branch feature/add-payment",
+          "textEn": "Create the branch feature/add-payment"
+        },
+        {
+          "text": "Code và commit",
+          "textEn": "Code and commit"
+        },
+        {
+          "text": "Push lên remote repo",
+          "textEn": "Push to the remote repo"
+        },
+        {
+          "text": "Tạo Pull Request",
+          "textEn": "Open a Pull Request"
+        },
+        {
+          "text": "Đồng nghiệp review code, BA kiểm tra acceptance criteria",
+          "textEn": "A colleague reviews the code and the BA checks the acceptance criteria"
+        },
+        {
+          "text": "Approve và merge vào main",
+          "textEn": "Approve and merge into main"
+        }
+      ],
+      "explanation": "Phải có branch và commit trước, push lên remote thì mới tạo PR được; review (cả code lẫn AC) diễn ra trên PR, và chỉ sau khi approve mới merge vào main.",
+      "explanationEn": "You need a branch and commits first, and must push before opening a PR; review (of both code and AC) happens on the PR, and only after approval is it merged into main."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Tech lead viết kế hoạch phát hành sau. Chọn MỘT câu sai với Gitflow.",
+      "promptEn": "The tech lead wrote this release plan. Pick the ONE statement that goes against Gitflow.",
+      "context": "Kế hoạch phát hành v1.0 theo Gitflow:",
+      "contextEn": "Release plan for v1.0 using Gitflow:",
+      "statements": [
+        "feature/login và feature/cart được merge vào develop sau khi PR được duyệt.",
+        "Trong lúc test release/1.0, team sẽ thêm luôn tính năng wishlist vào branch này cho kịp đợt phát hành.",
+        "Khi test pass, release/1.0 được merge vào main và deploy.",
+        "release/1.0 cũng được merge ngược về develop để các bản sửa lỗi không bị mất.",
+        "Nếu production có bug gấp, tạo hotfix từ main rồi merge vào cả main lẫn develop."
+      ],
+      "statementsEn": [
+        "feature/login and feature/cart are merged into develop once their PRs are approved.",
+        "While release/1.0 is being tested, the team will also add the wishlist feature to that branch to make the release.",
+        "When testing passes, release/1.0 is merged into main and deployed.",
+        "release/1.0 is also merged back into develop so its bug fixes are not lost.",
+        "If production has an urgent bug, a hotfix is created from main and merged into both main and develop."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Branch release chỉ dành cho test lần cuối và sửa lỗi nhỏ — không thêm tính năng mới. Wishlist phải đi qua feature branch, merge vào develop và chờ đợt release sau.",
+      "explanationEn": "A release branch is only for final testing and small fixes — no new features. Wishlist must go through a feature branch into develop and wait for a later release."
+    }
+  ]
+}

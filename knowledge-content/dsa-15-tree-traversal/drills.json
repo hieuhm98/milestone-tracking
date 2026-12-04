@@ -153,6 +153,113 @@
       "explanation": "Đưa con trái vào trước con phải giữ cho mỗi tầng được đọc từ trái sang phải; vòng lặp kết thúc khi queue rỗng, lúc đó mọi node đã được thăm đúng một lần.",
       "explanationEn": "Enqueuing the left child before the right keeps each level reading left to right; the loop ends when the queue is empty, by which point every node has been visited exactly once.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong pre-order dạng lặp, push con trái vào stack trước rồi mới push con phải vẫn cho kết quả theo thứ tự N → L → R.",
+      "promptEn": "In iterative pre-order, pushing the left child onto the stack before the right child still produces N → L → R order.",
+      "answer": false,
+      "explanation": "Sai. Stack là LIFO nên con được push sau sẽ bị pop trước; push trái trước sẽ cho N → R → L. Phải push con phải trước để con trái được thăm trước.",
+      "explanationEn": "False. A stack is LIFO, so the child pushed last is popped first; pushing left first yields N → R → L. Push right first so that left is visited first."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Chạy vòng lặp pre-order với thứ tự push hoán đổi (cho ra N → R → L) rồi đảo ngược mảng kết quả sẽ được post-order.",
+      "promptEn": "Running the pre-order loop with the push order swapped (giving N → R → L) and then reversing the result array gives post-order.",
+      "answer": true,
+      "explanation": "Đúng. Đảo ngược N → R → L được L → R → N, chính là post-order; đây là cách phổ biến để viết post-order dạng lặp.",
+      "explanationEn": "True. Reversing N → R → L gives L → R → N, which is post-order; it is a common way to write post-order iteratively."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Giống pre-order và post-order, in-order cũng áp dụng trực tiếp được cho cây mà mỗi node có nhiều con, như cây thư mục.",
+      "promptEn": "Like pre-order and post-order, in-order applies directly to trees whose nodes have many children, such as a folder tree.",
+      "answer": false,
+      "explanation": "Sai. In-order chỉ được định nghĩa cho cây nhị phân: với node có nhiều con thì không có một vị trí “ở giữa” duy nhất để thăm node.",
+      "explanationEn": "False. In-order is defined for binary trees only: a node with many children has no single “between” position at which to visit it."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Dùng cây ví dụ (10; 6 với các con 3, 8; 15 với con phải 20).",
+      "promptEn": "Use the example tree (10; 6 with children 3, 8; 15 with right child 20).",
+      "text": "`[10, 6, 3, 8, 15, 20]` là kết quả của [[1]], còn `[3, 8, 6, 20, 15, 10]` là kết quả của [[2]].",
+      "textEn": "`[10, 6, 3, 8, 15, 20]` is the output of [[1]], while `[3, 8, 6, 20, 15, 10]` is the output of [[2]].",
+      "options": [
+        "pre-order",
+        "in-order",
+        "post-order",
+        "BFS"
+      ],
+      "optionsEn": [
+        "pre-order",
+        "in-order",
+        "post-order",
+        "BFS"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Pre-order ghi node trước hai cây con nên 10 đứng đầu; post-order ghi node sau cùng nên root 10 đứng cuối. In-order cho dãy tăng dần, BFS cho `[10, 6, 15, 3, 8, 20]`.",
+      "explanationEn": "Pre-order records a node before its subtrees, so 10 comes first; post-order records it last, so the root 10 ends the list. In-order gives the sorted list and BFS gives `[10, 6, 15, 3, 8, 20]`."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về in-order dạng lặp.",
+      "promptEn": "Fill in the blanks about iterative in-order.",
+      "text": "Đi sang [[1]] hết mức, push từng node vào stack; pop một node, thăm nó, rồi chuyển sang con [[2]] của nó.",
+      "textEn": "Slide [[1]] as far as possible, pushing each node onto the stack; pop one, visit it, then move to its [[2]] child.",
+      "options": [
+        "phải",
+        "gốc",
+        "cha",
+        "trái"
+      ],
+      "optionsEn": [
+        "right",
+        "root",
+        "parent",
+        "left"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "Đi trái hết mức đảm bảo mọi node nhỏ hơn (cây con trái) được thăm trước node; sau khi thăm node mới xử lý cây con phải — đúng L → N → R.",
+      "explanationEn": "Sliding left first ensures the whole left subtree is visited before the node; the right subtree is handled after the node — exactly L → N → R."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết mô tả PR sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this PR description. Pick the TWO statements that are wrong.",
+      "context": "PR: các hàm tiện ích cho cây nhị phân danh mục sản phẩm",
+      "contextEn": "PR: utility functions for the binary product-category tree",
+      "statements": [
+        "`deleteTree` giải phóng các node theo in-order để đảm bảo con luôn được xoá trước cha.",
+        "`exportTree` duyệt pre-order và ghi `#` cho mỗi con null, nên có thể dựng lại đúng hình dạng cây.",
+        "`findShallowest` dùng BFS và dừng ở node khớp đầu tiên, nên trả về node khớp gần gốc nhất.",
+        "Vì dùng queue, `findShallowest` chỉ tốn bộ nhớ phụ O(h), bằng với DFS đệ quy.",
+        "Cây có thể lệch rất sâu, nên `countNodes` dùng DFS với stack tường minh thay cho đệ quy."
+      ],
+      "statementsEn": [
+        "`deleteTree` frees nodes in in-order so that children are always deleted before their parent.",
+        "`exportTree` walks in pre-order and writes `#` for every null child, so the exact shape can be rebuilt.",
+        "`findShallowest` uses BFS and stops at the first match, so it returns the matching node closest to the root.",
+        "Because it uses a queue, `findShallowest` needs only O(h) auxiliary space, the same as recursive DFS.",
+        "The tree can be very deep and skewed, so `countNodes` uses DFS with an explicit stack instead of recursion."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Xoá cây phải dùng post-order (L → R → N) mới bảo đảm con đi trước cha; in-order xoá node trước cây con phải của nó. BFS tốn O(w) bộ nhớ phụ theo chiều rộng lớn nhất, không phải O(h).",
+      "explanationEn": "Deleting a tree needs post-order (L → R → N) to guarantee children go before the parent; in-order deletes a node before its right subtree. BFS uses O(w) auxiliary space, the maximum width, not O(h)."
     }
   ]
 }

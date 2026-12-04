@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI câu hỏi mà median là con số phù hợp nhất để trả lời.",
+      "promptEn": "Pick TWO questions best answered with the median.",
+      "options": [
+        "Một khách hàng điển hình vay bao nhiêu?",
+        "Tổng số tiền đã giải ngân là bao nhiêu để finance lập sổ?",
+        "Một giao dịch BNPL điển hình có giá trị bao nhiêu?",
+        "Ngưỡng nào chỉ 1% giao dịch vượt qua, để đặt hạn mức chống gian lận?",
+        "Doanh thu phí MDR trong quý là bao nhiêu?"
+      ],
+      "optionsEn": [
+        "How much does a typical customer borrow?",
+        "How much money was disbursed in total, for finance's books?",
+        "How much is a typical BNPL purchase?",
+        "Above what level do only 1% of payments fall, to set a fraud limit?",
+        "What was MDR fee revenue for the quarter?"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Câu hỏi về giá trị “điển hình” dùng median vì nó không bị đuôi dài kéo lên. Tổng tiền và doanh thu phí cần sum, còn hạn mức gian lận nằm ở đuôi nên dùng P99.",
+      "explanationEn": "Questions about the “typical” value use the median because the long tail does not pull it. Totals and fee revenue need a sum, and a fraud limit lives in the tail, so use P99."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Ví nhận cashback có nhiều giao dịch hơn. Chọn HAI cách kiểm tra xem cashback có thực sự là nguyên nhân hay không.",
+      "promptEn": "Wallets that got cashback make more payments. Pick TWO ways to check whether cashback actually causes this.",
+      "options": [
+        "Tách so sánh theo tuổi ví (mở trước và sau tháng 10/2025)",
+        "Báo cáo trung bình với nhiều chữ số thập phân hơn",
+        "Cho cashback ngẫu nhiên một nửa số ví tương tự rồi so với nhóm còn lại",
+        "Gấp đôi số ví nhận cashback rồi đếm lại tổng giao dịch",
+        "Đổi biểu đồ cột thành biểu đồ đường"
+      ],
+      "optionsEn": [
+        "Split the comparison by wallet age (opened before vs after October 2025)",
+        "Report the averages with more decimal places",
+        "Give cashback to a random half of similar wallets and compare with the rest",
+        "Double the number of cashback wallets and recount total payments",
+        "Switch the bar chart to a line chart"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Tách theo tuổi ví kiểm soát confounder (ví cũ có nhiều tháng hơn để vừa nhận cashback vừa thanh toán), và chỉ thí nghiệm ngẫu nhiên mới chứng minh được nhân quả. Các lựa chọn còn lại không loại trừ được confounder hay selection.",
+      "explanationEn": "Splitting by wallet age controls the confounder (older wallets had more months both to get cashback and to pay), and only a randomised experiment proves cause. The other options do nothing about confounders or selection."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Với dư nợ gốc của các khoản vay, mean cao hơn median là điều dự đoán được vì dữ liệu tiền trong fintech thường lệch phải.",
+      "promptEn": "For loan principal, a mean above the median is expected, because fintech money data is usually right-skewed.",
+      "answer": true,
+      "explanation": "Đúng. Phần lớn giá trị nhỏ và một đuôi dài giá trị lớn kéo mean lên: dư nợ gốc có mean khoảng 11,0 triệu nhưng median chỉ 8,0 triệu.",
+      "explanationEn": "True. Most values are small and a long tail of big ones pulls the mean up: principal has a mean of about 11.0 million but a median of only 8.0 million."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Số lần nạp ví tăng từ 16 lên 47 trong tháng thứ hai (+194%) là bằng chứng mạnh rằng khách ngày càng gắn bó với ví.",
+      "promptEn": "Top-ups rising from 16 to 47 in the wallet's second month (+194%) is strong evidence that customers are growing more engaged.",
+      "answer": false,
+      "explanation": "Sai. Đây là base effect: xuất phát từ con số rất nhỏ thì phần trăm tăng trông khổng lồ nhưng gần như không nói lên gì. Cần chuẩn hoá, ví dụ số lần nạp trên mỗi ví.",
+      "explanationEn": "False. This is the base effect: from a tiny start, growth percentages look huge but mean almost nothing. Normalise first, e.g. top-ups per wallet."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong bảng thanh toán theo ngành hàng, ngành có nhiều giao dịch nhất cũng là ngành mang lại nhiều tiền nhất.",
+      "promptEn": "In the payments-by-category table, the category with the most payments also brings in the most money.",
+      "answer": false,
+      "explanation": "Sai. Food delivery dẫn đầu về số lượng (26,4% giao dịch) nhưng chỉ chiếm 4,8% giá trị; electronics dẫn đầu về giá trị (39,1%) chỉ với 8,8% giao dịch.",
+      "explanationEn": "False. Food delivery leads by count (26.4% of payments) but carries only 4.8% of value; electronics leads by value (39.1%) with just 8.8% of payments."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Refund rate tăng từ 2,0% lên 3,0%. Điền vào chỗ trống.",
+      "promptEn": "The refund rate went from 2.0% to 3.0%. Fill in the blanks.",
+      "text": "Refund rate tăng 1 [[1]], tức là cao hơn 50 [[2]] theo tương đối.",
+      "textEn": "The refund rate rose by 1 [[1]], which is 50 [[2]] higher in relative terms.",
+      "options": [
+        "điểm phần trăm (pp)",
+        "triệu VND",
+        "lần",
+        "%"
+      ],
+      "optionsEn": [
+        "percentage point (pp)",
+        "million VND",
+        "times",
+        "%"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Hiệu số trực tiếp giữa hai tỷ lệ là 3,0 − 2,0 = 1 pp; thay đổi tương đối là 1 ÷ 2,0 = 50%. Dùng “pp” cho khoảng cách giữa hai tỷ lệ và “%” cho thay đổi tương đối.",
+      "explanationEn": "The plain gap between the two rates is 3.0 − 2.0 = 1 pp; the relative change is 1 ÷ 2.0 = 50%. Use “pp” for the gap between rates and “%” for relative change."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Mẹo SQLite khi tính tỷ lệ. Điền vào chỗ trống.",
+      "promptEn": "SQLite tricks for computing rates. Fill in the blanks.",
+      "text": "`SUM(status = 'refunded')` đếm được số dòng vì một phép so sánh trả về [[1]] hoặc 0, còn nhân với [[2]] buộc phép chia ra số thập phân.",
+      "textEn": "`SUM(status = 'refunded')` counts rows because a comparison returns [[1]] or 0, and multiplying by [[2]] forces decimal division.",
+      "options": [
+        "100",
+        "-1",
+        "100.0",
+        "0.5",
+        "1"
+      ],
+      "optionsEn": [
+        "100",
+        "-1",
+        "100.0",
+        "0.5",
+        "1"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Phép so sánh đúng cho 1, sai cho 0, nên `SUM` đếm số dòng khớp. Phải là `100.0` chứ không phải `100`: nhân với số nguyên vẫn để phép chia là chia nguyên.",
+      "explanationEn": "A true comparison gives 1 and a false one 0, so `SUM` counts the matching rows. It must be `100.0`, not `100`: multiplying by an integer leaves the division as integer division."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi câu hỏi mô tả với công cụ phù hợp.",
+      "promptEn": "Match each descriptive question to the right tool.",
+      "pairs": [
+        {
+          "left": "Bao nhiêu?",
+          "leftEn": "How many?",
+          "right": "`COUNT(*)`, `COUNT(DISTINCT …)`",
+          "rightEn": "`COUNT(*)`, `COUNT(DISTINCT …)`"
+        },
+        {
+          "left": "Phân tán ra sao?",
+          "leftEn": "How spread out?",
+          "right": "Min, max, percentile, histogram",
+          "rightEn": "Min, max, percentiles, histogram"
+        },
+        {
+          "left": "Nhóm nào khác biệt?",
+          "leftEn": "Which groups differ?",
+          "right": "`GROUP BY` hoặc pivot table",
+          "rightEn": "`GROUP BY` or a pivot table"
+        },
+        {
+          "left": "Đang thay đổi thế nào?",
+          "leftEn": "How is it changing?",
+          "right": "Tăng trưởng MoM, YoY",
+          "rightEn": "MoM and YoY growth"
+        }
+      ],
+      "explanation": "Đếm trả lời “bao nhiêu”; percentile và histogram mô tả độ phân tán; segmentation bằng `GROUP BY` hay pivot tìm khác biệt giữa nhóm; MoM và YoY mô tả xu hướng.",
+      "explanationEn": "Counts answer “how many”; percentiles and histograms describe spread; segmentation with `GROUP BY` or a pivot finds group differences; MoM and YoY describe change."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bậc phân tích từ nền tảng nhất lên cao nhất.",
+      "promptEn": "Put the levels of analysis in order, from the foundation upwards.",
+      "items": [
+        {
+          "text": "Descriptive: chuyện gì đã xảy ra, bao nhiêu?",
+          "textEn": "Descriptive: what happened, how much?"
+        },
+        {
+          "text": "Diagnostic: vì sao nó xảy ra?",
+          "textEn": "Diagnostic: why did it happen?"
+        },
+        {
+          "text": "Predictive: điều gì sẽ xảy ra tiếp theo?",
+          "textEn": "Predictive: what will happen next?"
+        },
+        {
+          "text": "Prescriptive: ta nên làm gì?",
+          "textEn": "Prescriptive: what should we do?"
+        }
+      ],
+      "explanation": "Mỗi bậc đứng trên bậc dưới: phải mô tả đúng trước khi giải thích, giải thích trước khi dự báo, và dự báo trước khi khuyến nghị. Một con số sai ở bậc 1 làm hỏng mọi thứ phía trên.",
+      "explanationEn": "Each level stands on the one below: describe correctly before explaining, explain before forecasting, and forecast before recommending. A wrong level-1 number ruins everything above it."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết đặc tả cho báo cáo thanh toán. Chọn HAI câu sai.",
+      "promptEn": "A colleague drafted a payments report spec. Pick the TWO statements that are wrong.",
+      "context": "Đặc tả báo cáo thanh toán theo ngành hàng:",
+      "contextEn": "Spec for the payments-by-category report:",
+      "statements": [
+        "Giá trị thanh toán = tổng `amount` của các payment có status `success` hoặc `refunded`.",
+        "Giao dịch điển hình hiển thị bằng median (334.000 VND), kèm mean (733.060) bên cạnh.",
+        "Refund rate = số payment `refunded` / mọi dòng payment, kể cả `failed` và `pending`.",
+        "Mỗi dòng ngành hàng hiển thị số giao dịch bên cạnh các tỷ lệ.",
+        "Tổng các dòng ngành hàng phải khớp tổng công ty là 6.991 payment.",
+        "Khi so QR (94,9%) với thẻ (89,3%), slide sẽ ghi “QR tốt hơn 5,6%”."
+      ],
+      "statementsEn": [
+        "Payment value = sum of `amount` for payments with status `success` or `refunded`.",
+        "The typical payment is shown as the median (334,000 VND), with the mean (733,060) alongside.",
+        "Refund rate = `refunded` payments / all payment rows, including `failed` and `pending`.",
+        "Each category row shows its payment count next to its rates.",
+        "Category rows must add up to the company total of 6,991 payments.",
+        "Comparing QR (94.9%) with card (89.3%), the slide will say “QR is 5.6% better”."
+      ],
+      "answers": [
+        2,
+        5
+      ],
+      "explanation": "Payment thất bại hoặc đang chờ không thể bị hoàn tiền, nên mẫu số refund rate chỉ gồm các payment đã thành công (`success` + `refunded`). Khoảng cách 94,9% − 89,3% là 5,6 điểm phần trăm, tức khoảng 6,3% theo tương đối, không phải “5,6%”.",
+      "explanationEn": "A failed or pending payment cannot be refunded, so the refund-rate denominator is only payments that went through (`success` + `refunded`). The gap 94.9% − 89.3% is 5.6 percentage points, about 6.3% relative, not “5.6%”."
+    }
+  ]
+}

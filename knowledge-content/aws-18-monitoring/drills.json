@@ -143,6 +143,115 @@
       "explanation": "Lưu ý bước đầu: metric cơ bản của EC2 là 5 phút một lần. Muốn 1 phút phải bật detailed monitoring và trả thêm tiền — đây là chi tiết bị hỏi thẳng.",
       "explanationEn": "Note the first step: basic EC2 metrics arrive every 5 minutes. One-minute granularity needs detailed monitoring and costs extra — the exam asks this outright.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "CloudWatch Logs giữ log vô thời hạn trừ khi bạn đặt retention cho log group.",
+      "promptEn": "CloudWatch Logs keeps log data forever unless you set a retention period on the log group.",
+      "answer": true,
+      "explanation": "Đúng. Mặc định log không bao giờ hết hạn; nên đặt retention (từ 1 ngày tới 10 năm) để tiết kiệm chi phí.",
+      "explanationEn": "True. By default logs never expire; set a retention period (1 day to 10 years) to save cost."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Dù chưa tạo trail nào, Event history của CloudTrail vẫn cho xem management event của 90 ngày gần nhất.",
+      "promptEn": "Even with no trail created, CloudTrail's Event history still shows the last 90 days of management events.",
+      "answer": true,
+      "explanation": "Đúng. CloudTrail bật sẵn với Event history 90 ngày; muốn lưu lâu hơn hoặc liên tục thì tạo Trail gửi log vào S3.",
+      "explanationEn": "True. CloudTrail is on by default with 90 days of Event history; to keep events longer or continuously, create a Trail that delivers logs to S3."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Bật AWS Config ở một region là đủ để nó ghi nhận tài nguyên ở mọi region của tài khoản.",
+      "promptEn": "Enabling AWS Config in one region is enough for it to record resources in every region of the account.",
+      "answer": false,
+      "explanation": "Sai. Config hoạt động theo từng region; muốn bao phủ cả tài khoản phải bật ở mỗi region, rồi có thể gom lại bằng aggregator.",
+      "explanationEn": "False. Config works per region; to cover the whole account you enable it in each region, and can then combine them with an aggregator."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền tần suất gửi metric của EC2.",
+      "promptEn": "Fill in how often EC2 metrics are sent.",
+      "text": "Standard monitoring gửi metric EC2 mỗi [[1]] và miễn phí, còn detailed monitoring gửi mỗi [[2]] và tính phí.",
+      "textEn": "Standard monitoring sends EC2 metrics every [[1]] for free, while detailed monitoring sends them every [[2]] for a fee.",
+      "options": [
+        "1 phút",
+        "1 giây",
+        "15 phút",
+        "5 phút"
+      ],
+      "optionsEn": [
+        "1 minute",
+        "1 second",
+        "15 minutes",
+        "5 minutes"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "EC2 mặc định 5 phút (standard), bật detailed monitoring thì 1 phút. Độ phân giải 1 giây là high resolution dành cho custom metric.",
+      "explanationEn": "EC2 defaults to 5 minutes (standard); enabling detailed monitoring gives 1 minute. 1-second granularity is high resolution, for custom metrics."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền thiết lập của CloudWatch Alarm.",
+      "promptEn": "Fill in the CloudWatch Alarm settings.",
+      "text": "[[1]] là khoảng thời gian đánh giá metric, còn [[2]] là số chu kỳ liên tiếp phải vượt ngưỡng trước khi alarm chuyển sang `ALARM`.",
+      "textEn": "The [[1]] is the window over which the metric is evaluated, while the [[2]] setting is how many consecutive windows must breach before the alarm goes to `ALARM`.",
+      "options": [
+        "Retention",
+        "Namespace",
+        "Period",
+        "Dimension",
+        "Evaluation periods"
+      ],
+      "optionsEn": [
+        "retention",
+        "namespace",
+        "period",
+        "dimension",
+        "evaluation periods"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Period (ví dụ 60s, 300s) là cửa sổ đánh giá; evaluation periods quyết định cần bao nhiêu cửa sổ liên tiếp. Dimension và namespace dùng để định danh metric.",
+      "explanationEn": "The period (e.g. 60s, 300s) is the evaluation window; evaluation periods set how many consecutive windows are needed. Dimensions and namespaces identify metrics."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là bản tóm tắt sau sự cố bảo mật. Chọn HAI câu sai.",
+      "promptEn": "This is a post-incident summary. Pick the TWO statements that are wrong.",
+      "context": "Tóm tắt sự cố: cổng 22 bị mở ra Internet",
+      "contextEn": "Incident summary: port 22 opened to the Internet",
+      "statements": [
+        "CloudWatch Agent đã được cài trên mọi EC2 để thu thập mức dùng memory và disk.",
+        "Để biết IAM user nào đã mở cổng 22, chúng tôi tra AWS Config, nơi ghi lại ai thực hiện từng API call.",
+        "Một Config rule đánh dấu security group mở cổng 22 cho `0.0.0.0/0`, và SSM Automation tự đóng lại.",
+        "Log được stream sang Kinesis Data Firehose qua subscription filter để lưu trữ trong S3.",
+        "Từ nay Config Rules đã bật, nên không ai có thể mở cổng 22 ra Internet được nữa."
+      ],
+      "statementsEn": [
+        "The CloudWatch Agent was installed on every EC2 instance to collect memory and disk usage.",
+        "To find which IAM user opened port 22, we checked AWS Config, which records who made each API call.",
+        "A Config rule flags security groups with port 22 open to `0.0.0.0/0`, and SSM Automation closes it.",
+        "Logs are streamed to Kinesis Data Firehose through a subscription filter for archiving in S3.",
+        "Now that Config Rules are active, nobody can open port 22 to the Internet any more."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "\"Ai đã gọi API nào\" là việc của CloudTrail, không phải Config. Config chỉ ghi nhận và đánh giá sau khi thay đổi xảy ra (có thể tự sửa), chứ không ngăn hành động như IAM/SCP.",
+      "explanationEn": "\"Who called which API\" is CloudTrail's job, not Config's. Config only records and evaluates after a change happens (and can remediate); it does not prevent actions the way IAM/SCP do."
     }
   ]
 }

@@ -143,6 +143,117 @@
       "explanation": "Cập nhật key đã có phải xảy ra trước khi push để tránh key trùng lặp, và kiểm tra load factor đến sau cùng vì nó phụ thuộc vào số cặp vừa tăng.",
       "explanationEn": "Updating an existing key must come before pushing so keys never duplicate, and the load factor check comes last because it depends on the count that was just incremented.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Với object thường trong JavaScript, `obj[1]` và `obj[\"1\"]` là cùng một key, vì key của object bị chuyển thành chuỗi.",
+      "promptEn": "With a plain JavaScript object, `obj[1]` and `obj[\"1\"]` are the same key, because object keys are coerced to strings.",
+      "answer": true,
+      "explanation": "Đúng. Đây là một lý do nên dùng `Map` làm dictionary: `Map` nhận key thuộc mọi kiểu, không có key kế thừa như `\"constructor\"`, và `size` là O(1).",
+      "explanationEn": "True. It is one reason to prefer `Map` as a dictionary: `Map` accepts keys of any type, has no inherited keys such as `\"constructor\"`, and its `size` is O(1)."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Giới hạn hàm băm chỉ đọc tối đa 100 ký tự đầu của key giúp giảm xung đột giữa các key có chung một tiền tố dài.",
+      "promptEn": "Capping the hash at the first 100 characters of a key reduces collisions between keys that share a long prefix.",
+      "answer": false,
+      "explanation": "Sai. Giới hạn này để hàm băm chạy gần O(1); cái giá phải trả là xung đột NHIỀU hơn, vì các key giống nhau ở 100 ký tự đầu sẽ băm ra cùng index.",
+      "explanationEn": "False. The cap keeps the hash effectively O(1); the price is MORE collisions, since keys identical in their first 100 characters hash to the same index."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Hash flooding là hiện tượng load factor liên tục vượt ngưỡng, khiến hash table phải resize sau gần như mọi lần chèn.",
+      "promptEn": "Hash flooding is when the load factor keeps crossing its threshold, forcing the hash table to resize after almost every insert.",
+      "answer": false,
+      "explanation": "Sai. Hash flooding là kiểu tấn công gửi các key được chế tạo để xung đột, đẩy thao tác về worst case O(n); vì vậy các runtime dùng hàm băm có seed.",
+      "explanationEn": "False. Hash flooding is an attack that sends keys crafted to collide, pushing operations to the O(n) worst case; that is why runtimes use seeded hash functions."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "So sánh `Map` với object thường khi dùng làm dictionary.",
+      "promptEn": "Compare `Map` with a plain object used as a dictionary.",
+      "text": "`map.size` tốn [[1]], còn `Object.keys(obj).length` tốn [[2]].",
+      "textEn": "`map.size` costs [[1]], while `Object.keys(obj).length` costs [[2]].",
+      "options": [
+        "O(n²)",
+        "O(n)",
+        "O(1)",
+        "O(n + m)",
+        "O(log n)"
+      ],
+      "optionsEn": [
+        "O(n²)",
+        "O(n)",
+        "O(1)",
+        "O(n + m)",
+        "O(log n)"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`Map` lưu sẵn số phần tử, còn `Object.keys` phải tạo một mảng chứa mọi key rồi mới lấy độ dài.",
+      "explanationEn": "A `Map` keeps its element count, while `Object.keys` has to build an array of every key before its length can be read."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền ngưỡng load factor điển hình.",
+      "promptEn": "Fill in the typical load-factor thresholds.",
+      "text": "Separate chaining thường resize khi α vượt khoảng [[1]] (như `HashMap` của Java), còn linear probing giữ α dưới khoảng [[2]].",
+      "textEn": "Separate chaining usually resizes when α passes about [[1]] (as Java's `HashMap` does), while linear probing keeps α below about [[2]].",
+      "options": [
+        "2",
+        "0,75",
+        "0,5–0,7",
+        "0,1–0,2",
+        "1,5"
+      ],
+      "optionsEn": [
+        "2",
+        "0.75",
+        "0.5–0.7",
+        "0.1–0.2",
+        "1.5"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Với linear probing α phải nhỏ hơn 1 và hiệu năng sụp đổ khi α tiến gần 1, nên ngưỡng thấp hơn chaining — vốn vẫn chạy được (chậm dần) cả khi α > 1.",
+      "explanationEn": "With linear probing α must stay below 1 and performance collapses as it nears 1, so its limit is lower than chaining's — which still works, just slower, even when α > 1."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú code review sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote these code-review notes. Pick the TWO statements that are wrong.",
+      "context": "Review hash table tự viết cho cache của dịch vụ rút gọn link:",
+      "contextEn": "Review of the hand-written hash table behind the link-shortener cache:",
+      "statements": [
+        "Bảng dùng linear probing, kích thước ban đầu là số nguyên tố 53.",
+        "Ta chỉ resize khi α vượt 0,9 để tiết kiệm bộ nhớ; với probing hiệu năng gần như không đổi cho đến khi bảng đầy.",
+        "Khi resize, mọi cặp được băm lại vì index phụ thuộc vào độ dài mảng.",
+        "Xoá một key thì đặt tombstone tại ô đó để các lần tìm sau tiếp tục probe qua nó.",
+        "API `listKeys` trả về key theo thứ tự chèn, vì nó duyệt các ô lần lượt từ index 0."
+      ],
+      "statementsEn": [
+        "The table uses linear probing with an initial prime size of 53.",
+        "We only resize when α passes 0.9 to save memory; with probing, performance barely changes until the table is full.",
+        "On resize every pair is rehashed, because the index depends on the array length.",
+        "Deleting a key leaves a tombstone in its slot so later lookups keep probing past it.",
+        "The `listKeys` API returns keys in insertion order, since it walks the slots from index 0."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Với linear probing, hiệu năng sụp đổ khi α tiến gần 1 do clustering, nên ngưỡng nên ở khoảng 0,5–0,7. Duyệt các ô từ index 0 cho thứ tự theo vị trí ô — trông như ngẫu nhiên, không phải thứ tự chèn.",
+      "explanationEn": "With linear probing, performance collapses as α nears 1 because of clustering, so the limit should be about 0.5–0.7. Walking slots from index 0 gives slot order — effectively random, not insertion order."
     }
   ]
 }

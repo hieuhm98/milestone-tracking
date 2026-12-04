@@ -147,6 +147,113 @@
       "explanation": "swapIdx đếm số giá trị nhỏ hơn pivot trong lúc duyệt; khi duyệt xong, đó chính là vị trí cuối cùng của pivot. Chỉ sau vòng lặp mới hoán đổi pivot vào chỗ, rồi trả về chỉ số để quickSort đệ quy hai phía.",
       "explanationEn": "swapIdx counts the values smaller than the pivot during the scan; once the scan ends, that is the pivot's final position. Only after the loop is the pivot swapped into place, and its index is returned so quickSort can recurse on both sides.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Đệ quy vào phía nhỏ hơn và dùng vòng lặp cho phía lớn hơn giữ stack của quick sort ở mức O(log n), kể cả trong worst case.",
+      "promptEn": "Recursing into the smaller side and looping on the larger one keeps quick sort's stack at O(log n), even in the worst case.",
+      "answer": true,
+      "explanation": "Đúng. Phía được đệ quy luôn có tối đa một nửa số phần tử, nên độ sâu stack không vượt quá log n; thời gian worst case vẫn có thể là O(n²), nhưng không còn nguy cơ tràn stack.",
+      "explanationEn": "True. The side that recurses always holds at most half the elements, so the stack depth cannot exceed log n; worst-case time can still be O(n²), but the stack no longer risks overflowing."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Hoare partition quét đoạn một lượt từ trái sang phải, còn Lomuto partition quét từ hai đầu vào giữa và hoán đổi ít hơn.",
+      "promptEn": "Hoare partitioning scans the range once from left to right, while Lomuto partitioning scans in from both ends and does fewer swaps.",
+      "answer": false,
+      "explanation": "Sai, hai tên bị đảo. Pivot helper quét một chiều trong bài là biến thể của Lomuto; Hoare mới là cách quét từ hai đầu vào và hoán đổi ít hơn.",
+      "explanationEn": "False, the names are swapped. The single left-to-right pivot helper in the article is a Lomuto variant; Hoare is the one that scans from both ends and does fewer swaps."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trên mảng trong bộ nhớ, quick sort thường nhanh hơn merge sort một phần vì nó duyệt bộ nhớ tuần tự và hoán đổi tại chỗ.",
+      "promptEn": "On in-memory arrays, quick sort is usually faster than merge sort partly because it scans memory sequentially and swaps in place.",
+      "answer": true,
+      "explanation": "Đúng. Quét tuần tự thân thiện với cache, hoán đổi tại chỗ tránh cấp phát buffer, và hằng số nhỏ; cả hai đều O(n log n) trung bình nhưng quick sort thường thắng trong thực tế.",
+      "explanationEn": "True. Sequential scans are cache-friendly, in-place swaps avoid allocating buffers, and the constant factor is small; both are O(n log n) on average, but quick sort usually wins in practice."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Hai thuật toán đặt phần việc khó ở đâu?",
+      "promptEn": "Where does each algorithm put the hard work?",
+      "text": "Merge sort dồn phần việc khó vào bước [[1]], còn quick sort dồn phần việc khó vào bước [[2]].",
+      "textEn": "Merge sort puts the hard work in the [[1]] step, while quick sort puts it in the [[2]] step.",
+      "options": [
+        "chia đôi theo index",
+        "swap",
+        "merge",
+        "partition"
+      ],
+      "optionsEn": [
+        "split-by-index",
+        "swap",
+        "merge",
+        "partition"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Merge sort chia mù quáng (cắt đôi theo index) rồi merge cẩn thận; quick sort phân hoạch cẩn thận quanh pivot và không cần bước kết hợp nào.",
+      "explanationEn": "Merge sort splits blindly (cutting in half by index) and merges carefully; quick sort partitions carefully around a pivot and needs no combine step at all."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Chọn chiến lược pivot phù hợp với mô tả.",
+      "promptEn": "Pick the pivot strategy that fits each description.",
+      "text": "Pivot [[1]] cho O(n log n) kỳ vọng trên mọi input, còn pivot [[2]] rẻ và xử lý tốt input đã sắp xếp nhờ xét đầu, giữa và cuối đoạn.",
+      "textEn": "A [[1]] pivot gives expected O(n log n) on every input, while a [[2]] pivot is cheap and handles sorted input well by looking at the first, middle and last elements.",
+      "options": [
+        "phần tử đầu",
+        "median of three",
+        "ngẫu nhiên",
+        "phần tử cuối"
+      ],
+      "optionsEn": [
+        "first-element",
+        "median-of-three",
+        "random",
+        "last-element"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Pivot ngẫu nhiên làm O(n²) gần như không thể xảy ra với bất kỳ input nào; median of three rẻ và tránh được bẫy dữ liệu đã sắp xếp. Pivot đầu hoặc cuối chính là nguyên nhân gây worst case trên dữ liệu đã sắp xếp.",
+      "explanationEn": "A random pivot makes O(n²) astronomically unlikely on any input; median-of-three is cheap and avoids the sorted-data trap. First- or last-element pivots are exactly what cause the worst case on sorted data."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho job xuất đơn hàng. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for the order-export job. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế: sắp xếp đơn hàng trong job export",
+      "contextEn": "Design note: sorting orders in the export job",
+      "statements": [
+        "Đơn hàng đã xếp theo khách hàng phải giữ thứ tự đó khi xếp lại theo ngày, nên ta cần một thuật toán stable.",
+        "Quick sort phù hợp: nó sắp xếp tại chỗ và vẫn stable miễn là pivot helper dùng phép so sánh `<`.",
+        "Hầu hết các ngày input đã được xếp sẵn theo ngày, nên quick sort với pivot là phần tử đầu sẽ chạy nhanh nhất.",
+        "Kho lưu trữ 50 GB không vừa bộ nhớ, nên ta sắp xếp từng khối vừa RAM, ghi ra đĩa rồi merge các file tuần tự.",
+        "Buffer O(n) của merge sort chấp nhận được trên app server, và O(n log n) của nó đúng trong mọi trường hợp."
+      ],
+      "statementsEn": [
+        "Orders already sorted by customer must keep that order when re-sorted by date, so we need a stable algorithm.",
+        "Quick sort fits: it sorts in place and stays stable as long as the pivot helper compares with `<`.",
+        "Most days the input already arrives sorted by date, so quick sort with a first-element pivot will run at its fastest.",
+        "The 50 GB archive does not fit in memory, so we sort chunks that fit in RAM, write them to disk and merge the files sequentially.",
+        "Merge sort's O(n) buffer is acceptable on the app servers, and its O(n log n) holds in every case."
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Quick sort không stable dù dùng `<`: các swap đường dài có thể đẩy 5a ra sau 5b. Và input đã sắp xếp cộng pivot phần tử đầu chính là worst case O(n²) với stack O(n), không phải trường hợp nhanh nhất.",
+      "explanationEn": "Quick sort is not stable even with `<`: long-distance swaps can throw 5a behind 5b. And sorted input with a first-element pivot is exactly the O(n²) worst case with an O(n) stack, not the fastest case."
     }
   ]
 }

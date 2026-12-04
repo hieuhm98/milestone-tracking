@@ -143,6 +143,119 @@
       "explanation": "Hiểu trước, rồi mới khám phá, quyết định, truyền đạt và dẫn dắt. Bước cuối quay lại bước đầu: số đo thật trên production kiểm chứng lại các giả định ban đầu.",
       "explanationEn": "Understand first, then explore, decide, communicate and guide. The last step feeds back into the first: real production measurements re-test the original assumptions.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Hai replica độc lập, mỗi cái sẵn sàng 99%, chạy song song (chỉ cần một cái sống) cho độ sẵn sàng tổng khoảng 99,99%.",
+      "promptEn": "Two independent replicas at 99% each, running in parallel (either one is enough), give a combined availability of about 99.99%.",
+      "answer": true,
+      "explanation": "Đúng. Song song thì tính 1 − xác suất cả hai cùng hỏng: 1 − 0,01² = 99,99%. Điều này chỉ đúng khi lỗi của chúng thực sự độc lập.",
+      "explanationEn": "True. In parallel you compute 1 − the chance both fail: 1 − 0.01² = 99.99%. This holds only if their failures are truly independent."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong sơ đồ C4 mức container, mũi tên có thể để trống nhãn miễn là mỗi box đã ghi tên, loại và công nghệ.",
+      "promptEn": "In a C4 container diagram, arrows may be left unlabelled as long as every box states its name, type and technology.",
+      "answer": false,
+      "explanation": "Sai. Mỗi mũi tên phải một chiều và có nhãn ghi ý định, và từ mức 2 trở lên ghi cả giao thức, ví dụ “publishes OrderPlaced [AMQP]”. Một đường không nhãn chỉ là phỏng đoán.",
+      "explanationEn": "False. Every arrow must be one-directional and labelled with its intent and, from level 2 up, its protocol — e.g. “publishes OrderPlaced [AMQP]”. An unlabelled line is a guess."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Một lần tham chiếu RAM nhanh hơn khoảng một nghìn lần so với một lần đọc ngẫu nhiên trên SSD.",
+      "promptEn": "A main-memory reference is roughly a thousand times faster than an SSD random read.",
+      "answer": true,
+      "explanation": "Đúng. Theo thang độ trễ, RAM khoảng 100 ns còn đọc ngẫu nhiên SSD khoảng 0,1 ms (100 µs) — chênh khoảng 1.000 lần.",
+      "explanationEn": "True. On the latency ladder a RAM reference is ~100 ns and an SSD random read ~0.1 ms (100 µs) — about a 1,000× gap."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Đặt từng phần vào đúng mục của quality attribute scenario.",
+      "promptEn": "Place each part into the right field of a quality attribute scenario.",
+      "text": "Trong kịch bản checkout, “cao điểm Black Friday, 3.000 request/s” là [[1]], còn “p95 < 400 ms, tỉ lệ lỗi < 0,1%” là [[2]].",
+      "textEn": "In the checkout scenario, “Black Friday peak, 3,000 requests/s” is the [[1]], while “p95 < 400 ms, error rate < 0.1%” is the [[2]].",
+      "options": [
+        "Response measure",
+        "Source",
+        "Environment",
+        "Stimulus",
+        "Artifact"
+      ],
+      "optionsEn": [
+        "Response measure",
+        "Source",
+        "Environment",
+        "Stimulus",
+        "Artifact"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Environment mô tả điều kiện lúc kích thích xảy ra (cao điểm), Response measure là con số kiểm thử được. Stimulus là hành động “submit checkout”, Artifact là checkout API, Source là khách hàng di động.",
+      "explanationEn": "Environment describes the conditions when the stimulus arrives (peak load); Response measure is the testable number. The stimulus is “submit checkout”, the artifact is the checkout API and the source is mobile customers."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Đổi các mức sẵn sàng sang thời gian ngừng cho phép.",
+      "promptEn": "Convert these availability targets into allowed downtime.",
+      "text": "99,9% cho phép khoảng [[1]] ngừng mỗi tháng 30 ngày, còn 99,99% cho phép khoảng [[2]] ngừng mỗi năm.",
+      "textEn": "99.9% allows about [[1]] of downtime per 30-day month, while 99.99% allows about [[2]] of downtime per year.",
+      "options": [
+        "4,3 phút",
+        "8,76 giờ",
+        "43 phút",
+        "7,2 giờ",
+        "52 phút"
+      ],
+      "optionsEn": [
+        "4.3 minutes",
+        "8.76 hours",
+        "43 minutes",
+        "7.2 hours",
+        "52 minutes"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "99,9% ≈ 43,2 phút/tháng (≈ 8,76 giờ/năm); 99,99% ≈ 52,6 phút/năm (≈ 4,3 phút/tháng). Stakeholder cảm nhận phút, không cảm nhận số chín.",
+      "explanationEn": "99.9% ≈ 43.2 minutes/month (≈ 8.76 hours/year); 99.99% ≈ 52.6 minutes/year (≈ 4.3 minutes/month). Stakeholders feel minutes, not nines."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp gửi bản ước tính dung lượng sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate sent this capacity estimate. Pick the TWO statements that are wrong.",
+      "context": "Ước tính nhanh cho tính năng đăng bài mới:",
+      "contextEn": "Back-of-the-envelope estimate for the new posting feature:",
+      "statements": [
+        "Giả định: 10 triệu DAU, mỗi người đăng 2 bài và xem 40 bài mỗi ngày.",
+        "Ghi: 20 triệu bài/ngày ÷ 10⁵ s ≈ 200 ghi/s; dự trù cao điểm gấp 3, khoảng 600/s.",
+        "Metadata khoảng 1 KB mỗi bài, tức database tăng khoảng 20 MB mỗi ngày.",
+        "Đọc: 400 triệu lượt xem/ngày ≈ 4.000/s, tỉ lệ đọc:ghi 20:1 nên metadata nóng được đưa vào cache.",
+        "Ảnh (10% số bài, mỗi ảnh ~1 MB) lưu ở object storage, khoảng 2 TB mỗi ngày.",
+        "Luồng đăng bài gọi tuần tự ba service, mỗi cái 99,9%, nên cả luồng vẫn đạt 99,9%."
+      ],
+      "statementsEn": [
+        "Assumptions: 10 million DAU, each posting 2 items and viewing 40 items per day.",
+        "Writes: 20 million posts/day ÷ 10⁵ s ≈ 200 writes/s; we plan peak at 3×, about 600/s.",
+        "Metadata is ~1 KB per post, so the database grows by about 20 MB per day.",
+        "Reads: 400 million views/day ≈ 4,000/s, a 20:1 read:write ratio, so hot metadata goes into a cache.",
+        "Photos (10% of posts, ~1 MB each) go to object storage, about 2 TB per day.",
+        "The posting path calls three services in series at 99.9% each, so the whole path still reaches 99.9%."
+      ],
+      "answers": [
+        2,
+        5
+      ],
+      "explanation": "20 triệu bài × 1 KB là khoảng 20 GB/ngày, không phải 20 MB — đúng kiểu sai lệch 1.000 lần mà bài cảnh báo. Và các thành phần nối tiếp phải nhân độ sẵn sàng: 0,999³ ≈ 99,7%, thấp hơn từng thành phần.",
+      "explanationEn": "20 million posts × 1 KB is about 20 GB/day, not 20 MB — exactly the 1,000× slip the article warns about. And components in series multiply: 0.999³ ≈ 99.7%, lower than any single one."
     }
   ]
 }

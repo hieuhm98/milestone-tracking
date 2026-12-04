@@ -145,6 +145,117 @@
       "explanation": "Chi phí tăng đúng theo chiều RTO giảm. Đây là một trong những thang dễ nhớ nhất trong đề SAA-C03, và cũng là một trong những thang bị hỏi nhiều nhất.",
       "explanationEn": "Cost rises in exact step with falling RTO. It is one of the easiest ladders in SAA-C03 to remember, and one of the most frequently examined.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Khi DMS di chuyển từ Oracle sang Oracle, vẫn phải chạy AWS SCT trước để chuyển đổi schema.",
+      "promptEn": "When DMS migrates Oracle to Oracle, AWS SCT must still be run first to convert the schema.",
+      "answer": false,
+      "explanation": "Sai. Oracle → Oracle là di chuyển homogeneous, DMS tự xử lý. SCT chỉ cần khi đổi engine (heterogeneous), ví dụ Oracle → Aurora PostgreSQL.",
+      "explanationEn": "False. Oracle to Oracle is a homogeneous migration that DMS handles alone. SCT is only needed when changing engines (heterogeneous), e.g. Oracle to Aurora PostgreSQL."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nhờ CDC, DMS tiếp tục sao chép các thay đổi đang diễn ra ở nguồn, nên có thể cutover với RPO rất thấp.",
+      "promptEn": "Thanks to CDC, DMS keeps replicating ongoing changes at the source, enabling cutover with a very low RPO.",
+      "answer": true,
+      "explanation": "Đúng. Change Data Capture giữ đích bắt kịp nguồn trong khi nguồn vẫn phục vụ, nên lúc cutover gần như không mất dữ liệu.",
+      "explanationEn": "True. Change Data Capture keeps the target in step while the source stays live, so almost no data is lost at cutover."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Muốn giảm RTO thì phải duy trì thêm hạ tầng dự phòng, còn muốn giảm RPO thì phải backup hoặc replicate thường xuyên hơn.",
+      "promptEn": "Lowering RTO requires more standby infrastructure, while lowering RPO requires more frequent backup or replication.",
+      "answer": true,
+      "explanation": "Đúng. RTO đo thời gian ngừng hoạt động nên phụ thuộc vào thứ đã chạy sẵn; RPO đo lượng dữ liệu mất nên phụ thuộc vào tần suất sao lưu/sao chép.",
+      "explanationEn": "True. RTO measures downtime, so it depends on what is already running; RPO measures data loss, so it depends on how often data is backed up or replicated."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền chiến lược trong khung 7 Rs.",
+      "promptEn": "Fill in the strategies from the 7 Rs.",
+      "text": "Chuyển database tự quản lên RDS mà không viết lại lõi là [[1]]; bỏ CRM cũ để mua giải pháp SaaS là [[2]]; giữ hệ thống tại chỗ vì ràng buộc tuân thủ là [[3]].",
+      "textEn": "Moving a self-managed database to RDS without rewriting the core is [[1]]; dropping the old CRM to buy a SaaS product is [[2]]; keeping a system on-premises for compliance is [[3]].",
+      "options": [
+        "Retire",
+        "Replatform",
+        "Retain",
+        "Repurchase",
+        "Relocate",
+        "Refactor"
+      ],
+      "optionsEn": [
+        "Retire",
+        "Replatform",
+        "Retain",
+        "Repurchase",
+        "Relocate",
+        "Refactor"
+      ],
+      "answers": [
+        1,
+        3,
+        2
+      ],
+      "explanation": "Replatform là tối ưu nhẹ; Repurchase là chuyển sang SaaS; Retain là giữ lại on-prem. Refactor là viết lại cloud-native, Retire là ngừng hẳn ứng dụng.",
+      "explanationEn": "Replatform is light optimisation; Repurchase is switching to SaaS; Retain is staying on-premises. Refactor rewrites cloud-native, Retire decommissions the app."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền công cụ migration phù hợp.",
+      "promptEn": "Fill in the matching migration tools.",
+      "text": "[[1]] lift-and-shift cả máy chủ lên EC2 bằng sao chép liên tục ở mức block, và là công cụ thay thế cho [[2]] cùng CloudEndure.",
+      "textEn": "[[1]] lift-and-shifts whole servers to EC2 with continuous block-level replication, and it replaced [[2]] and CloudEndure.",
+      "options": [
+        "AWS SCT",
+        "AWS SMS",
+        "AWS DMS",
+        "AWS MGN"
+      ],
+      "optionsEn": [
+        "AWS SCT",
+        "AWS SMS",
+        "AWS DMS",
+        "AWS MGN"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Application Migration Service (MGN) là công cụ rehost chuẩn hiện nay, thay cho Server Migration Service (SMS) và CloudEndure. DMS và SCT dành cho database, không phải máy chủ.",
+      "explanationEn": "Application Migration Service (MGN) is today's standard rehost tool, replacing Server Migration Service (SMS) and CloudEndure. DMS and SCT are for databases, not servers."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết thiết kế DR sau. Chọn MỘT câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this DR design. Pick the ONE statement that is wrong or inconsistent.",
+      "context": "Thiết kế DR cho hệ thống đặt vé — chiến lược Pilot Light:",
+      "contextEn": "DR design for the booking system — Pilot Light strategy:",
+      "statements": [
+        "Yêu cầu: RPO 5 phút, RTO khoảng 30 phút, ngân sách hạn chế.",
+        "Database được sao chép liên tục sang Region dự phòng.",
+        "Ở Region dự phòng, một bản sao đầy đủ thu nhỏ của tầng ứng dụng chạy 24/7, khi có sự cố chỉ cần scale up.",
+        "Khi có sự cố, khởi động tầng compute từ AMI rồi chuyển traffic sang bằng Route 53.",
+        "Chi phí thấp hơn Warm Standby vì tầng ứng dụng không chạy sẵn."
+      ],
+      "statementsEn": [
+        "Requirements: RPO 5 minutes, RTO about 30 minutes, limited budget.",
+        "The database is replicated continuously to the standby Region.",
+        "In the standby Region a full scaled-down copy of the app tier runs 24/7, so a disaster only needs a scale-up.",
+        "On a disaster, the compute tier is started from AMIs and traffic is moved over with Route 53.",
+        "It costs less than Warm Standby because the app tier is not already running."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Bản sao đầy đủ thu nhỏ chạy 24/7 là Warm Standby, mâu thuẫn với chiến lược Pilot Light và với các câu nói compute được khởi động khi có sự cố. Pilot Light chỉ giữ database/lõi chạy sẵn.",
+      "explanationEn": "A full scaled-down copy running 24/7 is Warm Standby, which contradicts the Pilot Light strategy and the statements that compute is started on a disaster. Pilot Light keeps only the database/core running."
     }
   ]
 }

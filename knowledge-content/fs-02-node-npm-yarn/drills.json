@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "`package.json` ghi `\"some-lib\": \"^0.2.3\"`. Chọn HAI phiên bản npm được phép cài.",
+      "promptEn": "`package.json` says `\"some-lib\": \"^0.2.3\"`. Pick the TWO versions npm may install.",
+      "options": [
+        "0.2.9",
+        "0.2.4",
+        "0.3.0",
+        "1.0.0",
+        "0.1.9"
+      ],
+      "optionsEn": [
+        "0.2.9",
+        "0.2.4",
+        "0.3.0",
+        "1.0.0",
+        "0.1.9"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Với bản `0.x`, dấu mũ chặt hơn: `^0.2.3` chỉ nhận 0.2.x từ 0.2.3 trở lên, không nhận 0.3.0, vì trước 1.0 mỗi bản MINOR đều có thể phá vỡ code. 0.1.9 thấp hơn mức tối thiểu.",
+      "explanationEn": "For `0.x` versions the caret is stricter: `^0.2.3` accepts only 0.2.x from 0.2.3 up, not 0.3.0, because before 1.0 every MINOR release may break things. 0.1.9 is below the minimum."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI việc mà `npm ci` làm, giúp nó hợp với build server (CI).",
+      "promptEn": "Pick the TWO things `npm ci` does that make it suit a build server (CI).",
+      "options": [
+        "Xoá `node_modules` trước khi cài",
+        "Báo lỗi nếu `package.json` và lock file không khớp",
+        "Tự nâng mọi package lên MINOR mới nhất",
+        "Bỏ qua toàn bộ `devDependencies`",
+        "Tự chạy `npm audit fix` sau khi cài"
+      ],
+      "optionsEn": [
+        "Deletes `node_modules` before installing",
+        "Fails if `package.json` and the lock file disagree",
+        "Upgrades every package to its newest MINOR",
+        "Skips all `devDependencies`",
+        "Runs `npm audit fix` after installing"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`npm ci` xoá `node_modules`, cài đúng từng phiên bản trong lock file và thất bại nếu hai file lệch nhau. Nó không nâng cấp gì; bỏ dev dependencies là việc của `--omit=dev`, còn `npm audit fix` là lệnh riêng.",
+      "explanationEn": "`npm ci` deletes `node_modules`, installs exactly what the lock file says and fails if the two files disagree. It upgrades nothing; skipping dev dependencies is `--omit=dev`, and `npm audit fix` is a separate command."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "`npm start` chạy được mà không cần chữ `run`, còn script `dev` thì phải gọi bằng `npm run dev`.",
+      "promptEn": "`npm start` works without the word `run`, while the `dev` script must be called as `npm run dev`.",
+      "answer": true,
+      "explanation": "Đúng. `start` (và `test`) là hai tên script mà npm cho gọi tắt; các script tự đặt tên như `dev` hay `db:reset` phải dùng `npm run <tên>`. Với yarn thì `yarn dev` là đủ.",
+      "explanationEn": "True. `start` (and `test`) are script names npm lets you call directly; custom names such as `dev` or `db:reset` need `npm run <name>`. With yarn, `yarn dev` is enough."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "`npm audit fix --force` có thể nâng package lên MAJOR mới, nên sau khi chạy cần test lại ứng dụng.",
+      "promptEn": "`npm audit fix --force` may move packages to a new MAJOR version, so the app needs retesting afterwards.",
+      "answer": true,
+      "explanation": "Đúng. `npm audit fix` chỉ áp dụng các bản nâng cấp an toàn, còn `--force` được phép nhảy MAJOR, tức có thể có breaking change làm hỏng app.",
+      "explanationEn": "True. `npm audit fix` only applies safe upgrades, while `--force` may jump MAJOR versions, which can bring breaking changes that break the app."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu mọi dependency đều viết với dấu `^`, mọi máy sẽ cài cùng một phiên bản nên không cần commit lock file.",
+      "promptEn": "If every dependency is written with a `^`, every machine installs the same version, so there is no need to commit the lock file.",
+      "answer": false,
+      "explanation": "Sai. `^5.1.0` là một khoảng: tháng này có thể ra 5.2.1, tháng sau 5.3.0. Chỉ lock file mới ghi đúng phiên bản và checksum để laptop, CI và production cài giống hệt nhau.",
+      "explanationEn": "False. `^5.1.0` is a range: it may resolve to 5.2.1 this month and 5.3.0 next month. Only the lock file records the exact version and checksum so laptops, CI and production install identical code."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Chuyển các lệnh npm sang yarn (Yarn 1).",
+      "promptEn": "Translate the npm commands into yarn (Yarn 1).",
+      "text": "`npm install dayjs` tương ứng `yarn [[1]] dayjs`, còn `npm uninstall dayjs` tương ứng `yarn [[2]] dayjs`.",
+      "textEn": "`npm install dayjs` becomes `yarn [[1]] dayjs`, and `npm uninstall dayjs` becomes `yarn [[2]] dayjs`.",
+      "options": [
+        "add",
+        "dlx",
+        "install",
+        "run",
+        "remove"
+      ],
+      "optionsEn": [
+        "add",
+        "dlx",
+        "install",
+        "run",
+        "remove"
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Yarn dùng `yarn add` để thêm và `yarn remove` để gỡ package. `yarn` không kèm tên package là cài mọi thứ, còn `yarn dlx` (Yarn 2+) chạy lệnh của package mà không cài.",
+      "explanationEn": "Yarn uses `yarn add` to add and `yarn remove` to remove a package. Plain `yarn` installs everything, and `yarn dlx` (Yarn 2+) runs a package's command without installing it."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Mỗi package manager ghi lock file với tên riêng.",
+      "promptEn": "Each package manager writes its own lock file.",
+      "text": "npm ghi [[1]], yarn ghi [[2]], còn pnpm ghi [[3]].",
+      "textEn": "npm writes [[1]], yarn writes [[2]], and pnpm writes [[3]].",
+      "options": [
+        "`package-lock.json`",
+        "`pnpm-lock.yaml`",
+        "`.gitignore`",
+        "`package.json`",
+        "`node_modules`",
+        "`yarn.lock`"
+      ],
+      "optionsEn": [
+        "`package-lock.json`",
+        "`pnpm-lock.yaml`",
+        "`.gitignore`",
+        "`package.json`",
+        "`node_modules`",
+        "`yarn.lock`"
+      ],
+      "answers": [
+        0,
+        5,
+        1
+      ],
+      "explanation": "Ba lock file cùng một việc (ghi chính xác phiên bản đã cài), khác định dạng. Nhìn lock file đã commit là biết dự án dùng công cụ nào; `package.json` chỉ ghi khoảng phiên bản.",
+      "explanationEn": "The three lock files do the same job (record the exact installed versions) in different formats. The committed lock file tells you which tool a project uses; `package.json` only states version ranges."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi package của server với việc nó làm.",
+      "promptEn": "Match each server package to its job.",
+      "pairs": [
+        {
+          "left": "`express`",
+          "leftEn": "`express`",
+          "right": "Nhận HTTP request và điều hướng chúng",
+          "rightEn": "Receives HTTP requests and routes them"
+        },
+        {
+          "left": "`better-sqlite3`",
+          "leftEn": "`better-sqlite3`",
+          "right": "Đọc và ghi file `todo.db`",
+          "rightEn": "Reads and writes the `todo.db` file"
+        },
+        {
+          "left": "`bcryptjs`",
+          "leftEn": "`bcryptjs`",
+          "right": "Băm mật khẩu một chiều",
+          "rightEn": "Hashes passwords one-way"
+        },
+        {
+          "left": "`jsonwebtoken`",
+          "leftEn": "`jsonwebtoken`",
+          "right": "Ký và kiểm tra JWT đăng nhập",
+          "rightEn": "Signs and checks the login JWT"
+        }
+      ],
+      "explanation": "Mỗi package làm đúng một việc, như mua nguyên liệu thay vì tự làm. Đặc biệt không bao giờ tự viết mã hoá: việc băm mật khẩu giao cho `bcryptjs`.",
+      "explanationEn": "Each package does one job, like buying ingredients instead of making them. In particular, never write your own cryptography: password hashing is left to `bcryptjs`."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước của bài thực hành dayjs theo đúng thứ tự.",
+      "promptEn": "Put the steps of the dayjs exercise in the correct order.",
+      "items": [
+        {
+          "text": "Tạo thư mục rồi chạy `npm init -y`",
+          "textEn": "Create a folder and run `npm init -y`"
+        },
+        {
+          "text": "Chạy `npm install dayjs`",
+          "textEn": "Run `npm install dayjs`"
+        },
+        {
+          "text": "Chạy `npm pkg set type=module` để dùng cú pháp `import`",
+          "textEn": "Run `npm pkg set type=module` to use `import` syntax"
+        },
+        {
+          "text": "Tạo `index.js` import dayjs và in ngày hôm nay",
+          "textEn": "Create `index.js` that imports dayjs and prints today's date"
+        },
+        {
+          "text": "Chạy `node index.js`",
+          "textEn": "Run `node index.js`"
+        }
+      ],
+      "explanation": "Phải có `package.json` trước thì npm mới ghi dependency vào được; cài package và bật ES module trước khi viết code `import`, rồi mới chạy bằng Node.",
+      "explanationEn": "`package.json` must exist before npm can record a dependency; install the package and enable ES modules before writing `import` code, then run it with Node."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết hướng dẫn cài đặt cho người mới. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote setup notes for newcomers. Pick the ONE statement that is wrong.",
+      "context": "Hướng dẫn cài backend của app To-do:",
+      "contextEn": "Setup notes for the To-do app backend:",
+      "statements": [
+        "Cài Node.js bản LTS, từ 22 trở lên, vì trường `engines` yêu cầu `>=22`.",
+        "Vào thư mục `server/` rồi chạy `npm install`, lệnh này đọc `package.json` và lock file.",
+        "Gặp lỗi lạ khi cài thì xoá `node_modules` rồi cài lại; thư mục này luôn dựng lại được.",
+        "Trên server production có thể chạy `npm install --omit=dev` để bỏ các devDependencies.",
+        "Đừng commit `package-lock.json` vì máy tự sinh ra nó; chỉ cần commit `package.json`."
+      ],
+      "statementsEn": [
+        "Install Node.js LTS, version 22 or newer, because the `engines` field requires `>=22`.",
+        "Go into `server/` and run `npm install`, which reads `package.json` and the lock file.",
+        "If the install fails strangely, delete `node_modules` and reinstall; that folder can always be rebuilt.",
+        "On a production server you can run `npm install --omit=dev` to skip devDependencies.",
+        "Don't commit `package-lock.json` because the machine generates it; committing `package.json` is enough."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Câu “đừng commit `package-lock.json`” sai: lock file phải luôn được commit để mọi máy cài đúng cùng phiên bản; thứ không commit là `node_modules`.",
+      "explanationEn": "“Don't commit `package-lock.json`” is wrong: the lock file must always be committed so every machine installs the same versions; what stays out of Git is `node_modules`."
+    }
+  ]
+}

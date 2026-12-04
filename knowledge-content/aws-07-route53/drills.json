@@ -144,6 +144,114 @@
       "explanation": "Route 53 nằm ở bước cuối: nó là name server có thẩm quyền cho zone của bạn. TTL quyết định mỗi bước trong chuỗi này được bỏ qua trong bao lâu ở lần hỏi tiếp theo.",
       "explanationEn": "Route 53 sits at the last step: it is the authoritative name server for your zone. TTL is what decides how much of this chain gets skipped next time.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Với Simple routing, nếu một bản ghi chứa nhiều giá trị, Route 53 dùng health check để loại bỏ các giá trị không healthy.",
+      "promptEn": "With Simple routing, when one record holds several values, Route 53 uses health checks to drop the unhealthy ones.",
+      "answer": false,
+      "explanation": "Sai. Simple routing không hỗ trợ health check: Route 53 trả về tất cả giá trị và client chọn ngẫu nhiên. Cần lọc giá trị healthy thì dùng Multi-Value Answer.",
+      "explanationEn": "False. Simple routing does not support health checks: Route 53 returns every value and the client picks one at random. To return only healthy values, use Multi-Value Answer."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong Weighted routing, đặt weight của một tài nguyên về 0 sẽ tạm ngừng gửi traffic tới tài nguyên đó.",
+      "promptEn": "In Weighted routing, setting a resource's weight to 0 temporarily stops sending traffic to it.",
+      "answer": true,
+      "explanation": "Đúng. Weighted chia traffic theo tỉ lệ weight; weight 0 nghĩa là tài nguyên đó không nhận phần nào cho đến khi bạn tăng lại.",
+      "explanationEn": "True. Weighted routing splits traffic by weight; a weight of 0 means that resource gets no share until you raise it again."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Routing policy của Route 53 chuyển tiếp traffic mạng thực tế của client tới endpoint được chọn, giống như một load balancer.",
+      "promptEn": "A Route 53 routing policy forwards the client's actual network traffic to the chosen endpoint, much like a load balancer.",
+      "answer": false,
+      "explanation": "Sai. Routing policy chỉ quyết định giá trị (IP/hostname) nào được trả về cho truy vấn DNS; sau đó client tự kết nối tới giá trị đó.",
+      "explanationEn": "False. A routing policy only decides which value (IP/hostname) to return for a DNS query; the client then connects to that value itself."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền loại bản ghi DNS phù hợp.",
+      "promptEn": "Fill in the matching DNS record types.",
+      "text": "Mail server của domain được khai báo bằng bản ghi [[1]], còn xác minh domain như SPF hay DKIM dùng bản ghi [[2]].",
+      "textEn": "A domain's mail servers are declared with [[1]] records, while domain verification such as SPF or DKIM uses [[2]] records.",
+      "options": [
+        "TXT",
+        "NS",
+        "AAAA",
+        "MX",
+        "CNAME"
+      ],
+      "optionsEn": [
+        "TXT",
+        "NS",
+        "AAAA",
+        "MX",
+        "CNAME"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "MX chỉ ra mail server; TXT chứa chuỗi văn bản dùng cho xác minh domain, SPF, DKIM. NS liệt kê nameserver, CNAME trỏ sang hostname khác, AAAA trỏ tới IPv6.",
+      "explanationEn": "MX names the mail servers; TXT holds text used for domain verification, SPF and DKIM. NS lists nameservers, CNAME points to another hostname, and AAAA maps to IPv6."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào quy trình thay đổi bản ghi DNS lớn.",
+      "promptEn": "Fill in the procedure for a big DNS record change.",
+      "text": "Trước thay đổi lớn, hãy [[1]] TTL, áp dụng thay đổi, chờ ổn định, rồi [[2]] TTL trở lại để giảm số truy vấn tới Route 53.",
+      "textEn": "Before a big change, [[1]] the TTL, apply the change, let it stabilize, then [[2]] the TTL again to cut queries to Route 53.",
+      "options": [
+        "khóa",
+        "hạ",
+        "tăng",
+        "xóa"
+      ],
+      "optionsEn": [
+        "lock",
+        "lower",
+        "raise",
+        "remove"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "TTL thấp giúp thay đổi lan truyền nhanh nhưng tốn nhiều truy vấn; khi đã ổn định thì tăng TTL lại để rẻ hơn.",
+      "explanationEn": "A low TTL makes the change propagate quickly but costs more queries; once things are stable, raise the TTL again to save money."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là runbook DNS của một nhóm. Chọn MỘT câu sai.",
+      "promptEn": "This is a team's DNS runbook. Pick the ONE statement that is wrong.",
+      "context": "Runbook DNS cho example.com:",
+      "contextEn": "DNS runbook for example.com:",
+      "statements": [
+        "Root domain `example.com` dùng bản ghi Alias kiểu `A` trỏ tới CloudFront distribution.",
+        "`www.example.com` là một `CNAME` trỏ tới `example.com`.",
+        "Chúng tôi đặt TTL của bản ghi Alias là 300 giây để thay đổi lan truyền trong năm phút.",
+        "`api.example.com` dùng Failover routing với health check gắn trên ALB primary.",
+        "Tên dịch vụ nội bộ nằm trong private hosted zone liên kết với VPC production."
+      ],
+      "statementsEn": [
+        "The root domain `example.com` uses an Alias `A` record pointing to the CloudFront distribution.",
+        "`www.example.com` is a `CNAME` pointing to `example.com`.",
+        "We set the Alias record's TTL to 300 seconds so changes propagate within five minutes.",
+        "`api.example.com` uses Failover routing with a health check attached to the primary ALB.",
+        "Internal service names live in a private hosted zone associated with the production VPC."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Bản ghi Alias không cho đặt TTL — Route 53 tự quản lý. Các câu còn lại đúng: Alias dùng được ở zone apex, CNAME hợp lệ cho subdomain, Failover cần health check trên primary.",
+      "explanationEn": "An Alias record has no settable TTL — Route 53 manages it. The rest are correct: Alias works at the zone apex, CNAME is fine for a subdomain, and Failover needs a health check on the primary."
     }
   ]
 }

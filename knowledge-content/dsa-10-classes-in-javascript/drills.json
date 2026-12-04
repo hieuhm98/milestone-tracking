@@ -140,6 +140,115 @@
       "explanation": "Vì prototype được nối trước khi constructor chạy, các method như `fullName` đã dùng được ngay trong constructor và trên `s` sau đó.",
       "explanationEn": "Because the prototype is linked before the constructor runs, methods such as `fullName` are already usable inside the constructor and on `s` afterwards.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Với `static enrollStudents(...students)`, lời gọi `Student.enrollStudents([a, b])` làm `students` trở thành `[[a, b]]`.",
+      "promptEn": "With `static enrollStudents(...students)`, the call `Student.enrollStudents([a, b])` makes `students` equal to `[[a, b]]`.",
+      "answer": true,
+      "explanation": "Đúng. Rest parameter gom từng đối số thành một mảng, mà ở đây chỉ có một đối số là mảng `[a, b]`. Muốn truyền từng sinh viên thì spread: `enrollStudents(...list)`.",
+      "explanationEn": "True. A rest parameter collects each argument into an array, and here the single argument is the array `[a, b]`. To pass each student, spread it: `enrollStudents(...list)`."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Bên trong một instance method, callback viết bằng `function () {}` dùng chung `this` của method, còn arrow function thì có `this` riêng.",
+      "promptEn": "Inside an instance method, a callback written as `function () {}` shares the method's `this`, while an arrow function gets its own `this`.",
+      "answer": false,
+      "explanation": "Sai, ngược lại. `function () {}` lồng bên trong có `this` riêng (thường là `undefined` trong class), còn arrow function không có `this` riêng nên dùng `this` của method bao ngoài.",
+      "explanationEn": "False, it is the other way round. A nested `function () {}` has its own `this` (usually `undefined` in a class), while an arrow function has no `this` of its own and uses the enclosing method's."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Class `Queue` dùng object cùng hai private field `#head` và `#tail` có `dequeue` O(1), vì nó không bao giờ phải đánh lại index các phần tử còn lại.",
+      "promptEn": "The `Queue` class built on an object with private fields `#head` and `#tail` has an O(1) `dequeue`, because it never re-indexes the remaining items.",
+      "answer": true,
+      "explanation": "Đúng. `dequeue` chỉ đọc `#items[#head]`, xoá key đó và tăng `#head`; khác với `shift()` trên mảng, không phần tử nào phải dịch chỗ.",
+      "explanationEn": "True. `dequeue` just reads `#items[#head]`, deletes that key and increments `#head`; unlike `shift()` on an array, no element has to move."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điều kiện để gọi nối chuỗi `list.push(\"A\").push(\"B\")`.",
+      "promptEn": "What chaining `list.push(\"A\").push(\"B\")` requires.",
+      "text": "Để gọi nối chuỗi được, `push` phải kết thúc bằng `return` [[1]]; nếu không, lời gọi thứ hai sẽ lỗi vì lời gọi đầu đã trả về [[2]].",
+      "textEn": "For chaining to work, `push` must end with `return` [[1]]; otherwise the second call fails because the first one returned [[2]].",
+      "options": [
+        "`undefined`",
+        "`this`",
+        "`null`",
+        "`node`",
+        "`this.length`"
+      ],
+      "optionsEn": [
+        "`undefined`",
+        "`this`",
+        "`null`",
+        "`node`",
+        "`this.length`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Trả về chính instance giúp lời gọi tiếp theo chạy trên cùng danh sách. Hàm không có `return` trả về `undefined`, nên `.push(\"B\")` thành `undefined.push` và ném TypeError.",
+      "explanationEn": "Returning the instance lets the next call run on the same list. A method without `return` gives `undefined`, so `.push(\"B\")` becomes `undefined.push` and throws a TypeError."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Mỗi loại method nằm ở đâu?",
+      "promptEn": "Where does each kind of method live?",
+      "text": "Static method như `Array.from` nằm trên [[1]], còn instance method như `fullName` chỉ tồn tại một bản trên [[2]] và được mọi instance dùng chung.",
+      "textEn": "Static methods such as `Array.from` live on [[1]], while instance methods such as `fullName` exist once on [[2]] and are shared by every instance.",
+      "options": [
+        "từng instance",
+        "global object",
+        "prototype của class",
+        "chính class"
+      ],
+      "optionsEn": [
+        "each instance",
+        "the global object",
+        "the class's prototype",
+        "the class itself"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Vì static nằm trên class nên gọi `Student.enrollStudents()`, còn instance thì không thấy nó. Instance method nằm trên `Student.prototype`, nên `a.fullName === b.fullName` là `true`.",
+      "explanationEn": "Because statics live on the class you call `Student.enrollStudents()`, and instances cannot see them. Instance methods sit on `Student.prototype`, so `a.fullName === b.fullName` is `true`."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết nhận xét review cho class `SinglyLinkedList`. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote review comments for a `SinglyLinkedList` class. Pick the TWO statements that are wrong.",
+      "context": "Review PR: class `SinglyLinkedList` và `Node`",
+      "contextEn": "PR review: `SinglyLinkedList` and `Node` classes",
+      "statements": [
+        "Khi danh sách rỗng, `push` viết `head = node` không có `this.`; không sao, vì strict mode sẽ coi đó là biến cục bộ.",
+        "`push` kết thúc bằng `return this`, nên các lời gọi nối chuỗi được.",
+        "`get size()` duyệt từ `head` đến cuối để đếm node, nhờ vậy lấy kích thước là O(1).",
+        "`Node` dùng prototype method cho `toString` thay vì arrow field, để không tạo một hàm cho mỗi node.",
+        "Nơi gọi truyền push vào `forEach` qua arrow wrapper `(v) => list.push(v)`, nên `this` không bị mất."
+      ],
+      "statementsEn": [
+        "When the list is empty, `push` writes `head = node` without `this.`; that is fine because strict mode treats it as a local variable.",
+        "`push` ends with `return this`, so calls can be chained.",
+        "`get size()` walks from `head` to the end counting nodes, which keeps getting the size O(1).",
+        "`Node` uses a prototype method for `toString` instead of an arrow field, so no function is created per node.",
+        "The caller passes push to `forEach` through the arrow wrapper `(v) => list.push(v)`, so `this` is not lost."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Trong class (strict mode), `head = node` thiếu `this.` ném `ReferenceError: head is not defined` chứ không tạo biến cục bộ. Duyệt node để đếm là O(n); muốn O(1) phải lưu `length` thành field và cập nhật trong mọi method.",
+      "explanationEn": "In a class (strict mode), `head = node` without `this.` throws `ReferenceError: head is not defined` rather than creating a local. Walking nodes to count is O(n); for O(1) store `length` as a field and update it in every method."
     }
   ]
 }

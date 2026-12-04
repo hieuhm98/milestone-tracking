@@ -146,6 +146,117 @@
       "explanation": "Giá lưu trữ giảm dần đúng bằng mức độ khó lấy dữ liệu ra. Nhớ rằng lớp càng rẻ thì phí LẤY RA càng đắt — dữ liệu đọc thường xuyên để ở Glacier có thể tốn hơn để ở Standard.",
       "explanationEn": "Storage price falls in exact step with how hard the data is to get back. Remember the retrieval fee moves the other way — frequently read data can cost *more* in Glacier than in Standard.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Tên bucket S3 nằm trong namespace toàn cầu, nhưng dữ liệu của bucket nằm trong một Region cụ thể mà bạn chọn.",
+      "promptEn": "S3 bucket names live in a global namespace, yet a bucket's data resides in the specific Region you choose.",
+      "answer": true,
+      "explanation": "Đúng. Tên bucket phải duy nhất trên mọi tài khoản AWS, nhưng bucket được định nghĩa ở cấp Region và dữ liệu nằm ở Region đó.",
+      "explanationEn": "True. A bucket name must be unique across all AWS accounts, but the bucket is defined at the Region level and its data stays in that Region."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với `s3://media/2024/videos/intro.mp4`, key của object là `intro.mp4`, còn `2024/videos/` là một thư mục thật chứa nó.",
+      "promptEn": "For `s3://media/2024/videos/intro.mp4`, the object key is `intro.mp4`, and `2024/videos/` is a real folder that contains it.",
+      "answer": false,
+      "explanation": "Sai. Key là toàn bộ đường dẫn `2024/videos/intro.mp4`; S3 không có thư mục thật, \"folder\" chỉ là prefix trong key.",
+      "explanationEn": "False. The key is the full path `2024/videos/intro.mp4`; S3 has no real folders — a \"folder\" is just a prefix within the key."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Storage Class Analysis gợi ý thời điểm chuyển object từ Standard sang Standard-IA, nhưng không áp dụng cho các lớp Glacier.",
+      "promptEn": "Storage Class Analysis suggests when to move objects from Standard to Standard-IA, but it does not cover the Glacier classes.",
+      "answer": true,
+      "explanation": "Đúng. Công cụ này phân tích access pattern để khuyến nghị chuyển từ Standard sang Standard-IA; nó không đưa ra khuyến nghị cho Glacier.",
+      "explanationEn": "True. It analyses access patterns to recommend transitions from Standard to Standard-IA; it gives no recommendations for Glacier."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền mức lấy dữ liệu (retrieval tier) của Glacier Flexible Retrieval.",
+      "promptEn": "Fill in the Glacier Flexible Retrieval retrieval tiers.",
+      "text": "Glacier Flexible Retrieval có mức [[1]] lấy dữ liệu trong 1–5 phút, còn mức [[2]] mất 5–12 giờ nhưng miễn phí.",
+      "textEn": "In Glacier Flexible Retrieval, the [[1]] tier returns data in 1–5 minutes, while the [[2]] tier takes 5–12 hours but is free.",
+      "options": [
+        "Instant",
+        "Accelerated",
+        "Bulk",
+        "Standard",
+        "Expedited"
+      ],
+      "optionsEn": [
+        "Instant",
+        "Accelerated",
+        "Bulk",
+        "Standard",
+        "Expedited"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Ba mức là Expedited (1–5 phút), Standard (3–5 giờ) và Bulk (5–12 giờ, miễn phí). \"Instant\" là một lớp Glacier khác, không phải mức lấy dữ liệu.",
+      "explanationEn": "The three tiers are Expedited (1–5 minutes), Standard (3–5 hours) and Bulk (5–12 hours, free). \"Instant\" is a separate Glacier class, not a retrieval tier."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền công cụ S3 phù hợp cho việc gắn lại tag trên hàng triệu object.",
+      "promptEn": "Fill in the S3 tools for re-tagging millions of objects.",
+      "text": "Dùng [[1]] để xuất danh sách object và metadata theo lịch, rồi đưa danh sách đó vào [[2]] để đổi tag hàng loạt.",
+      "textEn": "Use [[1]] to export a scheduled list of objects and metadata, then feed that list to [[2]] to change tags in bulk.",
+      "options": [
+        "Transfer Acceleration",
+        "S3 Batch Operations",
+        "Storage Class Analysis",
+        "S3 Inventory",
+        "Requester Pays"
+      ],
+      "optionsEn": [
+        "Transfer Acceleration",
+        "S3 Batch Operations",
+        "Storage Class Analysis",
+        "S3 Inventory",
+        "Requester Pays"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "S3 Inventory tạo báo cáo liệt kê object; S3 Batch Operations thực hiện thao tác hàng loạt và thường lấy báo cáo Inventory làm đầu vào.",
+      "explanationEn": "S3 Inventory produces the object listing; S3 Batch Operations performs bulk actions and commonly takes an Inventory report as its input."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế lưu trữ sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this storage design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế bucket lưu video gốc:",
+      "contextEn": "Design note for the raw-video bucket:",
+      "statements": [
+        "File video gốc (tới 20 GB mỗi file) được upload bằng một request PUT duy nhất để client đơn giản.",
+        "Một lifecycle rule chuyển object dưới prefix `raw/` sang Standard-IA sau 30 ngày và sang Glacier sau 90 ngày.",
+        "Rule đó cũng xóa các multipart upload dang dở sau 7 ngày để các phần bỏ dở không tốn phí.",
+        "Bucket bật versioning và replicate sang một bucket ở Region khác; bucket đích cũng bật versioning.",
+        "Nếu sau này không muốn giữ version nữa, chúng tôi sẽ disable versioning trên bucket nguồn."
+      ],
+      "statementsEn": [
+        "Raw video files (up to 20 GB each) are uploaded with a single PUT request to keep the client simple.",
+        "A lifecycle rule moves objects under the `raw/` prefix to Standard-IA after 30 days and to Glacier after 90 days.",
+        "The same rule deletes incomplete multipart uploads after 7 days so abandoned parts stop costing money.",
+        "The bucket has versioning on and replicates to a bucket in another Region; the destination also has versioning on.",
+        "If we later stop wanting versions, we will disable versioning on the source bucket."
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Object lớn hơn 5 GB bắt buộc dùng multipart upload, nên file 20 GB không thể upload bằng một PUT. Versioning đã bật thì chỉ có thể suspend, không thể disable.",
+      "explanationEn": "Objects larger than 5 GB require multipart upload, so a 20 GB file cannot go up in a single PUT. Once enabled, versioning can only be suspended, not disabled."
     }
   ]
 }

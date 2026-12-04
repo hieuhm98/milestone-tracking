@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Tester báo: \"Xuất báo cáo lớn thì cả app treo 30 giây, Windows ghi Not Responding\". Chọn HAI nhận định đúng.",
+      "promptEn": "A tester reports: \"Exporting a large report freezes the whole app for 30 seconds; Windows says Not Responding\". Pick TWO correct statements.",
+      "options": [
+        "Việc xuất đang chạy trên main (UI) thread nên cửa sổ không vẽ lại được",
+        "Chuyển việc xuất sang một background thread sẽ giữ cho giao diện phản hồi",
+        "Driver màn hình bị lỗi nên cửa sổ đứng hình",
+        "Kernel đã bị lỗi, giống như màn hình xanh",
+        "Máy hết dung lượng disk nên scheduler dừng app lại"
+      ],
+      "optionsEn": [
+        "The export runs on the main (UI) thread, so the window cannot redraw",
+        "Moving the export to a background thread will keep the interface responsive",
+        "The graphics driver is buggy, so the window freezes",
+        "The kernel has crashed, like a blue screen",
+        "The disk is full, so the scheduler pauses the app"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Main thread là thread vẽ lại màn hình; khi nó bận xuất file, cửa sổ không phản hồi và Windows ghi \"Not Responding\". Cách sửa là đưa việc nặng sang background thread. Lỗi kernel hay driver sẽ làm sập cả máy, không chỉ treo một app.",
+      "explanationEn": "The main thread is the one that redraws the screen; while it is busy exporting, the window cannot respond and Windows shows \"Not Responding\". The fix is to move heavy work to a background thread. A kernel or driver fault would take down the whole machine, not freeze one app."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI thành phần chạy với quyền của kernel mode.",
+      "promptEn": "Pick TWO components that run with kernel-mode rights.",
+      "options": [
+        "Kernel của hệ điều hành",
+        "Trình duyệt Chrome",
+        "Driver card đồ họa",
+        "Terminal nơi bạn gõ lệnh",
+        "Microsoft Word"
+      ],
+      "optionsEn": [
+        "The operating system's kernel",
+        "The Chrome browser",
+        "The graphics card driver",
+        "The terminal where you type commands",
+        "Microsoft Word"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Kernel chạy ở kernel mode, và driver cũng chạy với quyền kernel — vì thế một driver lỗi có thể gây màn hình xanh. Ứng dụng như Chrome, Word hay terminal chạy ở user mode và phải đi qua system call.",
+      "explanationEn": "The kernel runs in kernel mode, and drivers run with kernel rights too — which is why a buggy driver can cause a blue screen. Apps such as Chrome, Word or the terminal run in user mode and must go through system calls."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Nhờ virtual memory, một máy thiếu RAM vẫn chạy nhanh như bình thường vì OS chuyển dữ liệu ít dùng sang disk.",
+      "promptEn": "Thanks to virtual memory, a machine short on RAM still runs as fast as usual because the OS moves rarely used data to disk.",
+      "answer": false,
+      "explanation": "Sai. Virtual memory giúp máy không bị sập khi RAM đầy, nhưng disk (page file/swap) chậm hơn RAM rất nhiều, nên máy trở nên ì ạch.",
+      "explanationEn": "False. Virtual memory stops the machine from crashing when RAM is full, but the disk (page file/swap) is much slower than RAM, so the computer becomes sluggish."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trên macOS với thiết lập mặc định, `Report.pdf` và `report.pdf` được coi là cùng một file.",
+      "promptEn": "On macOS with default settings, `Report.pdf` and `report.pdf` are treated as the same file.",
+      "answer": true,
+      "explanation": "Đúng. File system mặc định của macOS (như Windows) không phân biệt hoa thường. Linux thì phân biệt, nên trên Linux đó là hai file khác nhau.",
+      "explanationEn": "True. macOS's default file system (like Windows) is case-insensitive. Linux is case-sensitive, so there they would be two different files."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Chrome hiện đại chạy mọi tab như các thread trong cùng một process, nên một trang lỗi sẽ làm sập toàn bộ trình duyệt.",
+      "promptEn": "Modern Chrome runs every tab as a thread inside a single process, so one broken page crashes the whole browser.",
+      "answer": false,
+      "explanation": "Sai. Chrome hiện đại chủ yếu cho mỗi tab một child process riêng để cô lập, nên trang lỗi chỉ hiện \"Aw, Snap!\" còn các tab khác vẫn chạy.",
+      "explanationEn": "False. Modern Chrome mostly gives tabs their own child processes for isolation, so a broken page shows \"Aw, Snap!\" while the other tabs keep working."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Ứng dụng chạy ở [[1]] nên không tự chạm vào disk; nó gửi một [[2]] để kernel, vốn chạy ở [[3]], làm thay.",
+      "textEn": "Apps run in [[1]], so they cannot touch the disk themselves; they ask through the [[2]] interface so the kernel, running in [[3]], does it for them.",
+      "options": [
+        "system call",
+        "user mode",
+        "scheduler",
+        "kernel mode",
+        "driver"
+      ],
+      "optionsEn": [
+        "system call",
+        "user mode",
+        "scheduler",
+        "kernel mode",
+        "driver"
+      ],
+      "answers": [
+        1,
+        0,
+        3
+      ],
+      "explanation": "CPU tách hai mức quyền: ứng dụng ở user mode (bị giới hạn), kernel ở kernel mode (toàn quyền). System call giống tờ phiếu ở quầy ngân hàng — ứng dụng yêu cầu, kernel kiểm tra rồi thực hiện.",
+      "explanationEn": "The CPU enforces two levels: apps in user mode (restricted), the kernel in kernel mode (full rights). A system call is like the form at a bank counter — the app asks, the kernel checks and carries it out."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Thành phần quyết định process nào được dùng CPU tiếp theo là [[1]]; khi RAM đầy, Windows chuyển dữ liệu ít dùng vào [[2]].",
+      "textEn": "The component that decides which process uses the CPU next is the [[1]]; when RAM is full, Windows moves rarely used data into the [[2]].",
+      "options": [
+        "page file",
+        "firewall",
+        "scheduler",
+        "driver",
+        "bootloader"
+      ],
+      "optionsEn": [
+        "page file",
+        "firewall",
+        "scheduler",
+        "driver",
+        "bootloader"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Scheduler chia lát thời gian CPU cho từng process, nên một app treo không chặn các app khác. Page file (swap trên macOS/Linux) là phần disk dùng làm RAM tràn.",
+      "explanationEn": "The scheduler hands out CPU time slices, so one hung app does not block the others. The page file (swap on macOS/Linux) is disk space used as overflow RAM."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi thông báo thường gặp với ý nghĩa của nó theo góc nhìn OS.",
+      "promptEn": "Match each common message to what it means in OS terms.",
+      "pairs": [
+        {
+          "left": "\"Permission denied\"",
+          "leftEn": "\"Permission denied\"",
+          "right": "Tài khoản người dùng thiếu quyền cần thiết",
+          "rightEn": "The user account lacks the needed rights"
+        },
+        {
+          "left": "\"Program is Not Responding\"",
+          "leftEn": "\"Program is Not Responding\"",
+          "right": "Main thread của process đang bị kẹt",
+          "rightEn": "The process's main thread is stuck"
+        },
+        {
+          "left": "\"Low on memory\", máy rất chậm",
+          "leftEn": "\"Low on memory\", very slow machine",
+          "right": "RAM đầy, OS đang swap ra disk",
+          "rightEn": "RAM is full and the OS is swapping to disk"
+        },
+        {
+          "left": "\"Please update your driver\"",
+          "leftEn": "\"Please update your driver\"",
+          "right": "Phần mềm phiên dịch giữa OS và thiết bị đã cũ",
+          "rightEn": "The OS-to-device translator software is outdated"
+        }
+      ],
+      "explanation": "Mỗi thông báo trỏ tới một chức năng của OS: quyền truy cập, scheduling/thread, quản lý bộ nhớ và quản lý thiết bị qua driver.",
+      "explanationEn": "Each message points to one OS function: access permissions, scheduling/threads, memory management, and device management through drivers."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước sau khi bạn bấm Ctrl + S trong Word theo đúng thứ tự.",
+      "promptEn": "Put the steps that follow pressing Ctrl + S in Word in the correct order.",
+      "items": [
+        {
+          "text": "Word gửi system call: \"ghi các byte này vào report.docx\"",
+          "textEn": "Word makes a system call: \"write these bytes to report.docx\""
+        },
+        {
+          "text": "CPU chuyển sang kernel mode và trao quyền điều khiển cho kernel",
+          "textEn": "The CPU switches to kernel mode and hands control to the kernel"
+        },
+        {
+          "text": "Kernel kiểm tra người dùng có quyền ghi vào thư mục đó không",
+          "textEn": "The kernel checks whether the user may write to that folder"
+        },
+        {
+          "text": "Kernel hỏi file system vị trí lưu rồi bảo disk driver ghi dữ liệu",
+          "textEn": "The kernel asks the file system where to store it and tells the disk driver to write"
+        },
+        {
+          "text": "Kernel trả kết quả cho Word và CPU quay lại user mode",
+          "textEn": "The kernel returns the result to Word and the CPU switches back to user mode"
+        }
+      ],
+      "explanation": "Ứng dụng không tự chạm phần cứng: nó gọi system call, CPU chuyển mode, kernel kiểm tra quyền trước rồi mới nhờ file system và driver ghi, cuối cùng trả \"done\" hoặc \"access denied\".",
+      "explanationEn": "The app never touches hardware itself: it makes a system call, the CPU switches mode, the kernel checks permissions first, then uses the file system and driver to write, and finally returns \"done\" or \"access denied\"."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú bàn giao sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this handover note. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú bàn giao server web của dự án:",
+      "contextEn": "Handover note for the project's web server:",
+      "statements": [
+        "Server chạy Ubuntu, một distribution của Linux.",
+        "Server không cài GUI để tiết kiệm tài nguyên; muốn xem log thì SSH vào và dùng CLI.",
+        "File cấu hình nằm ở `/etc/app/config.yml`.",
+        "Code gọi `Logo.png` vẫn tải được file `logo.png`, vì server cũng không phân biệt hoa thường như laptop Windows của dev.",
+        "Khi cần cập nhật cả cụm server, dùng script chạy từ xa để mọi máy được làm giống hệt nhau."
+      ],
+      "statementsEn": [
+        "The server runs Ubuntu, a Linux distribution.",
+        "The server has no GUI to save resources; to read logs, SSH in and use the CLI.",
+        "The config file lives at `/etc/app/config.yml`.",
+        "Code requesting `Logo.png` still loads the file `logo.png`, because the server is case-insensitive like the devs' Windows laptops.",
+        "To update the whole server fleet, run a script remotely so every machine is changed identically."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Câu về `Logo.png` sai: Linux phân biệt hoa thường, nên server sẽ báo \"file not found\" — đúng là lý do kinh điển của \"chạy trên máy tôi nhưng lỗi trên server\". Các câu còn lại mô tả đúng server Linux.",
+      "explanationEn": "The `Logo.png` line is wrong: Linux is case-sensitive, so the server answers \"file not found\" — the classic cause of \"works on my machine, fails on the server\". The rest correctly describe a Linux server."
+    }
+  ]
+}

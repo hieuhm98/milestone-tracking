@@ -138,6 +138,11 @@ export interface ProgressData {
   blitz: Record<string, BlitzProgress>;
   /** SQL challenge results, keyed by challenge id. */
   sqlChallenges: Record<string, SqlChallengeProgress>;
+  /**
+   * When each course's lesson warm-up was last finished, keyed by **group id**.
+   * The warm-up runs once per course per local day (see `warmupDoneToday`).
+   */
+  warmups: Record<string, string>;
 }
 
 /** A check test at or above this score marks the mini-lesson complete. */
@@ -154,6 +159,7 @@ export function emptyProgress(): ProgressData {
     exams: {},
     blitz: {},
     sqlChallenges: {},
+    warmups: {},
   };
 }
 
@@ -315,6 +321,14 @@ export function normalize(raw: unknown): ProgressData {
     }
   }
 
+  const warmups: Record<string, string> = {};
+
+  if (isRecord(raw.warmups)) {
+    for (const [group, value] of Object.entries(raw.warmups)) {
+      if (typeof value === "string" && !Number.isNaN(Date.parse(value))) warmups[group] = isoOr(value, epoch);
+    }
+  }
+
   return {
     version: PROGRESS_VERSION,
     updatedAt: isoOr(raw.updatedAt, epoch),
@@ -325,6 +339,7 @@ export function normalize(raw: unknown): ProgressData {
     exams,
     blitz,
     sqlChallenges,
+    warmups,
   };
 }
 
@@ -399,6 +414,7 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
     exams,
     blitz,
     sqlChallenges: union(a.sqlChallenges, b.sqlChallenges, mergeSqlChallenge),
+    warmups: union(a.warmups, b.warmups, laterIso),
   };
 }
 
@@ -598,6 +614,11 @@ function union<T>(a: Record<string, T>, b: Record<string, T>, reconcile: (x: T, 
   }
 
   return out;
+}
+
+/** The later of two ISO timestamps. */
+function laterIso(a: string, b: string): string {
+  return a >= b ? a : b;
 }
 
 /** The first time something was completed, ignoring nulls. */
@@ -838,6 +859,7 @@ export function mergeImport(local: ProgressData, imported: ProgressData, groups:
     exams: union(local.exams, imported.exams, (x, y) => mergeExam(x, y)),
     blitz: union(local.blitz, imported.blitz, (x, y) => mergeBlitz(x, y)),
     sqlChallenges: union(local.sqlChallenges, imported.sqlChallenges, mergeSqlChallenge),
+    warmups: union(local.warmups, imported.warmups, laterIso),
   };
 
   return { data, courses: diffCourses(local, imported, data, groups), newReviews: added.length };
@@ -1074,7 +1096,9 @@ export function recordLessonPhase(
   key: string,
   phase: "warmup" | "check",
   pct: number,
-  answered: AnsweredQuestion[]
+  answered: AnsweredQuestion[],
+  /** The lesson's course (group id); a finished warm-up marks it done for today. */
+  course?: string
 ): ProgressData {
   const now = new Date().toISOString();
   const existing = prev.lessons[key];
@@ -1095,7 +1119,15 @@ export function recordLessonPhase(
     updatedAt: now,
     lessons: { ...prev.lessons, [key]: lesson },
     recall: applyRecall(prev.recall, answered, now),
+    warmups: phase === "warmup" && course ? { ...prev.warmups, [course]: now } : prev.warmups,
   };
+}
+
+/** Whether this course's warm-up was already finished today (local calendar day). */
+export function warmupDoneToday(data: ProgressData, course: string, now: Date = new Date()): boolean {
+  const last = data.warmups[course];
+
+  return last !== undefined && dayKey(last) === dayKey(now.toISOString());
 }
 
 /**
@@ -1104,6 +1136,19 @@ export function recordLessonPhase(
  * score or completion, so English never gates the IT material.
  */
 export function recordVocab(prev: ProgressData, answered: AnsweredQuestion[]): ProgressData {
+  if (answered.length === 0) return prev;
+
+  const now = new Date().toISOString();
+
+  return { ...prev, updatedAt: now, recall: applyRecall(prev.recall, answered, now) };
+}
+
+/**
+ * Record answers from a topic's mixed-format practice block. Like vocab, it
+ * only feeds recall (keyed `${slug}#d…`, the same keys Blitz writes) — never
+ * the topic's quiz score, attempts or lesson completion.
+ */
+export function recordDrills(prev: ProgressData, answered: AnsweredQuestion[]): ProgressData {
   if (answered.length === 0) return prev;
 
   const now = new Date().toISOString();

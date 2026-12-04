@@ -147,6 +147,117 @@
       "explanation": "Verifier không bao giờ rời app cho tới bước đổi token, nên kẻ chặn được `code` ở bước redirect vẫn không đổi được token. API ở bước cuối chỉ nhận access token, không nhận ID token.",
       "explanationEn": "The verifier never leaves the app until the token exchange, so anyone who intercepts the `code` on the redirect still cannot redeem it. The API in the final step accepts only the access token, never the ID token.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong Protobuf, đổi tên một field nhưng giữ nguyên số field vẫn tương thích ở mức dữ liệu trên dây với client cũ.",
+      "promptEn": "In Protobuf, renaming a field while keeping its field number stays wire-compatible with old clients.",
+      "answer": true,
+      "explanation": "Đúng. Encoding nhị phân dùng số field chứ không dùng tên, nên số field mới là hợp đồng trên dây. Điều nguy hiểm là dùng lại số của field đã xoá.",
+      "explanationEn": "True. The binary encoding uses field numbers, not names, so the numbers are the wire contract. The danger is reusing the number of a removed field."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Giống PUT, PATCH được HTTP đảm bảo là idempotent, nên client có thể tự động retry mọi request PATCH khi timeout.",
+      "promptEn": "Like PUT, PATCH is guaranteed idempotent by HTTP, so a client can automatically retry any PATCH request on timeout.",
+      "answer": false,
+      "explanation": "Sai. PUT và DELETE idempotent theo định nghĩa, còn PATCH thì không được đảm bảo: một patch kiểu “tăng số lượng thêm 1” chạy hai lần sẽ cho kết quả khác.",
+      "explanationEn": "False. PUT and DELETE are idempotent by definition, but PATCH is not guaranteed: a patch like “increase quantity by 1” applied twice gives a different result."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Sliding window counter giới hạn 100 request/phút: đang ở giây thứ 20 của phút hiện tại, phút trước có 90 request và phút này đã có 35, nên request kế tiếp vẫn được chấp nhận.",
+      "promptEn": "A sliding window counter limits 100 requests/min: 20 seconds into the current minute, the previous minute had 90 and this one has 35, so the next request is still allowed.",
+      "answer": true,
+      "explanation": "Đúng. Ước tính = 90 × (40/60) + 35 = 60 + 35 = 95, vẫn dưới 100. Phần còn lại của phút trước được tính theo tỉ lệ thời gian chồng lấn.",
+      "explanationEn": "True. Estimate = 90 × (40/60) + 35 = 60 + 35 = 95, still under 100. The previous minute is weighted by how much of it still overlaps the window."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về mã trạng thái mà API gateway trả về.",
+      "promptEn": "Fill in the blanks about the status codes an API gateway returns.",
+      "text": "Gateway trả [[1]] khi upstream không phản hồi kịp trong thời gian chờ, và trả [[2]] khi request mang access token đã hết hạn.",
+      "textEn": "The gateway returns [[1]] when the upstream does not answer within the timeout, and [[2]] when a request carries an expired access token.",
+      "options": [
+        "401",
+        "504",
+        "403",
+        "503",
+        "502"
+      ],
+      "optionsEn": [
+        "401",
+        "504",
+        "403",
+        "503",
+        "502"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "504 là upstream timeout (502 là upstream trả về phản hồi hỏng, 503 là quá tải). Token hết hạn nghĩa là chưa xác thực được, nên là 401; 403 dành cho người đã xác thực nhưng không có quyền.",
+      "explanationEn": "504 is an upstream timeout (502 is a bad upstream response, 503 is overload). An expired token means not authenticated, so 401; 403 is for authenticated callers lacking permission."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Một feed đơn hàng dùng keyset pagination, sắp xếp mới nhất trước. Điền vào chỗ trống.",
+      "promptEn": "An orders feed uses keyset pagination, newest first. Fill in the blanks.",
+      "text": "Mệnh đề `ORDER BY` sắp theo [[1]] giảm dần, rồi thêm [[2]] làm tiebreaker duy nhất để các dòng trùng thời điểm không bị mất giữa hai trang.",
+      "textEn": "The `ORDER BY` sorts by [[1]] descending, then adds [[2]] as a unique tiebreaker so rows with equal timestamps do not vanish between pages.",
+      "options": [
+        "`total_minor`",
+        "`created_at`",
+        "`status`",
+        "`id`"
+      ],
+      "optionsEn": [
+        "`total_minor`",
+        "`created_at`",
+        "`status`",
+        "`id`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Cursor mã hoá cặp (`created_at`, `id`) của dòng cuối. Nếu chỉ dùng `created_at`, các dòng cùng timestamp có thể bị bỏ qua; `id` là duy nhất nên phá được thế hoà.",
+      "explanationEn": "The cursor encodes the last row's (`created_at`, `id`). With `created_at` alone, rows sharing a timestamp can be skipped; `id` is unique, so it breaks the tie."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết đặc tả API sau. Chọn HAI câu sai so với thực hành tốt trong bài.",
+      "promptEn": "A teammate wrote this API spec. Pick the TWO statements that go against the good practice in the article.",
+      "context": "Đặc tả REST API cho dịch vụ orders, phiên bản v2:",
+      "contextEn": "REST API spec for the orders service, version v2:",
+      "statements": [
+        "`POST /orders` trả 201 kèm header `Location` trỏ tới đơn vừa tạo.",
+        "Số tiền trả về dạng số thực, ví dụ `\"total\": 49.90`, để client dễ hiển thị.",
+        "`GET /orders` dùng cursor pagination với cursor opaque, server giới hạn `limit` tối đa 100.",
+        "Lỗi dùng `application/problem+json` theo RFC 9457 và có `traceId` để hỗ trợ tra cứu.",
+        "v1 chỉ bị tắt khi số liệu gateway cho thấy không còn client gọi, kèm header `Sunset` báo trước ngày tắt.",
+        "Lỗi validate nghiệp vụ trả 200 với `\"success\": false` để client không retry."
+      ],
+      "statementsEn": [
+        "`POST /orders` returns 201 with a `Location` header pointing to the new order.",
+        "Amounts are returned as floats, for example `\"total\": 49.90`, so clients can display them easily.",
+        "`GET /orders` uses cursor pagination with opaque cursors, and the server caps `limit` at 100.",
+        "Errors use `application/problem+json` per RFC 9457 and include a `traceId` for support.",
+        "v1 is switched off only when gateway metrics show no remaining callers, with a `Sunset` header announcing the date.",
+        "Business validation errors return 200 with `\"success\": false` so clients do not retry."
+      ],
+      "answers": [
+        1,
+        5
+      ],
+      "explanation": "Tiền phải là số nguyên đơn vị nhỏ nhất kèm mã tiền tệ (ví dụ `total_minor: 4990`), không dùng số thực. Lỗi validate nên trả 422; không bao giờ trả 200 kèm `success: false`, vì 4xx đã đủ báo client không retry mù quáng.",
+      "explanationEn": "Money should be integer minor units plus a currency (e.g. `total_minor: 4990`), never floats. Validation errors should return 422; never 200 with `success: false`, since a 4xx already tells clients not to retry blindly."
     }
   ]
 }

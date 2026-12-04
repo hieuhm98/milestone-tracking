@@ -144,6 +144,117 @@
       "explanation": "Lazy Loading chỉ cache những gì thực sự được đọc, nên không lãng phí bộ nhớ — đổi lại lần đọc đầu tiên luôn chậm và dữ liệu có thể cũ. Write-Through thì ngược lại.",
       "explanationEn": "Lazy Loading only ever caches what is actually read, so it wastes no memory — at the cost of a slow first read and possibly stale data. Write-Through is the opposite trade.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Một Read Replica đặt ở AZ khác (cùng region) với database chính sẽ phát sinh phí truyền dữ liệu cho việc sao chép.",
+      "promptEn": "A Read Replica placed in a different AZ (same region) from the primary incurs data transfer charges for replication.",
+      "answer": true,
+      "explanation": "Đúng. Sao chép trong cùng AZ là miễn phí, còn sao chép cross-AZ hoặc cross-region đều bị tính phí truyền dữ liệu.",
+      "explanationEn": "True. Replication within the same AZ is free, but cross-AZ or cross-region replication incurs data transfer charges."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Aurora Backtrack hoạt động bằng cách khôi phục một cluster mới từ bản backup gần nhất.",
+      "promptEn": "Aurora Backtrack works by restoring a new cluster from the most recent backup.",
+      "answer": false,
+      "explanation": "Sai. Backtrack \"tua lại\" chính database về một thời điểm trước đó mà không cần khôi phục từ backup.",
+      "explanationEn": "False. Backtrack \"rewinds\" the database itself to an earlier point in time without restoring from a backup."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong hai engine của ElastiCache, Memcached là engine đa luồng (multi-threaded), còn Redis thì không.",
+      "promptEn": "Of the two ElastiCache engines, Memcached is the multi-threaded one, while Redis is not.",
+      "answer": true,
+      "explanation": "Đúng. Memcached đa luồng và dễ scale ngang nhưng không có persistence hay replication; Redis đổi lại có HA, persistence và cấu trúc dữ liệu phong phú.",
+      "explanationEn": "True. Memcached is multi-threaded and scales out easily but has no persistence or replication; Redis instead offers HA, persistence and rich data structures."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Với Lazy Loading, dữ liệu chỉ được nạp vào cache khi có [[1]], nên có thể bị cũ; đặt [[2]] giúp các mục cache tự hết hạn.",
+      "textEn": "With Lazy Loading, data enters the cache only on a [[1]], so it can go stale; setting a [[2]] makes cache entries expire on their own.",
+      "options": [
+        "TTL",
+        "read miss",
+        "lần ghi vào database",
+        "failover",
+        "replica lag"
+      ],
+      "optionsEn": [
+        "TTL",
+        "read miss",
+        "database write",
+        "failover",
+        "replica lag"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Lazy Loading nạp dữ liệu khi đọc bị miss; nạp khi ghi là Write-Through. TTL thường được kết hợp với Lazy Loading để giảm dữ liệu cũ.",
+      "explanationEn": "Lazy Loading loads data on a read miss; loading on write is Write-Through. A TTL is commonly paired with Lazy Loading to limit stale data."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về RDS Proxy.",
+      "promptEn": "Fill in the blanks about RDS Proxy.",
+      "text": "Ngoài việc gộp kết nối, RDS Proxy có thể bắt buộc xác thực qua [[1]] và lưu credential của database trong [[2]].",
+      "textEn": "Besides pooling connections, RDS Proxy can enforce authentication through [[1]] and keep the database credentials in [[2]].",
+      "options": [
+        "CloudWatch",
+        "Performance Insights",
+        "Secrets Manager",
+        "IAM",
+        "ElastiCache"
+      ],
+      "optionsEn": [
+        "CloudWatch",
+        "Performance Insights",
+        "Secrets Manager",
+        "IAM",
+        "ElastiCache"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "RDS Proxy có thể ép dùng IAM authentication và lấy credential từ Secrets Manager. CloudWatch và Performance Insights dùng để giám sát, còn ElastiCache là cache.",
+      "explanationEn": "RDS Proxy can enforce IAM authentication and pull credentials from Secrets Manager. CloudWatch and Performance Insights are for monitoring, and ElastiCache is a cache."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Ghi chú thiết kế database cho hệ thống đặt hàng:",
+      "contextEn": "Database design note for the ordering system:",
+      "statements": [
+        "Database chính RDS PostgreSQL chạy Multi-AZ để tự động failover khi mất một AZ.",
+        "Sau khi failover, ứng dụng cần chuyển sang connection string riêng của standby.",
+        "Báo cáo hằng đêm đọc từ một Read Replica ở AZ khác; chấp nhận replica lag nhỏ.",
+        "Vì replica ở AZ khác nên việc sao chép dữ liệu sang đó không tốn phí.",
+        "Session người dùng lưu trong ElastiCache for Redis bật Multi-AZ để cache sống sót khi một node lỗi."
+      ],
+      "statementsEn": [
+        "The primary RDS PostgreSQL database runs Multi-AZ so it fails over automatically if an AZ is lost.",
+        "After a failover, the application must switch to the standby's own connection string.",
+        "Nightly reports read from a Read Replica in another AZ; a small replica lag is acceptable.",
+        "Because the replica is in another AZ, replicating data to it costs nothing.",
+        "User sessions live in ElastiCache for Redis with Multi-AZ so the cache survives a node failure."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Multi-AZ dùng một DNS name duy nhất, tự trỏ sang standby nên không phải đổi connection string. Sao chép cross-AZ bị tính phí; chỉ sao chép trong cùng AZ mới miễn phí.",
+      "explanationEn": "Multi-AZ uses a single DNS name that re-points to the standby, so no connection string change is needed. Cross-AZ replication is charged; only same-AZ replication is free."
     }
   ]
 }

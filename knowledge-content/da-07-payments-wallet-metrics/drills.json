@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Khi đếm active wallets trong một tháng, chọn HAI loại giao dịch cần loại ra.",
+      "promptEn": "When counting active wallets for a month, pick TWO transaction types to leave out.",
+      "options": [
+        "`top_up`",
+        "`cashback`",
+        "`withdraw`",
+        "`refund`",
+        "`payment`"
+      ],
+      "optionsEn": [
+        "`top_up`",
+        "`cashback`",
+        "`withdraw`",
+        "`refund`",
+        "`payment`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Active wallet cần ít nhất một giao dịch thành công do chính khách khởi tạo. Cashback và refund do hệ thống kích hoạt, nên một ví chỉ nhận chúng không phải là ví đang hoạt động.",
+      "explanationEn": "An active wallet needs at least one successful transaction the customer initiated. Cashback and refunds are triggered by the system, so a wallet that only receives them is not active."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI hiện tượng là tín hiệu gian lận đáng theo dõi.",
+      "promptEn": "Pick TWO patterns that are fraud signals worth watching.",
+      "options": [
+        "Nhiều lượt thanh toán từ cùng một thiết bị chỉ trong vài phút",
+        "Một đơn thời trang bị hoàn tiền vì sai cỡ",
+        "Nhiều giao dịch thẻ nhỏ thất bại rồi tới một giao dịch lớn",
+        "Số giao dịch tăng vọt lúc 12:00 trưa",
+        "Một khách lâu năm thanh toán QR cho cửa hàng tạp hoá quen"
+      ],
+      "optionsEn": [
+        "Many payment attempts from one device within minutes",
+        "A fashion order refunded because of the wrong size",
+        "Many small failed card payments followed by a big one",
+        "A spike in payments at 12:00 noon",
+        "A long-time customer paying their usual grocery shop by QR"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Nhiều lượt trong vài phút là velocity, còn chuỗi giao dịch nhỏ thất bại rồi một giao dịch lớn là card testing. Hoàn tiền vì sai cỡ là bình thường với ngành thời trang, và cao điểm trưa là nhịp mua sắm thông thường.",
+      "explanationEn": "Many attempts in minutes is velocity, and small failed payments followed by a big one is card testing. A wrong-size refund is normal in fashion, and the noon peak is ordinary shopping rhythm."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Với một ví điện tử, TPV thường lớn hơn GMV vì nó còn gồm cả nạp tiền và chuyển tiền không phải là mua hàng.",
+      "promptEn": "For an e-wallet, TPV is usually larger than GMV because it also includes top-ups and transfers that are not purchases.",
+      "answer": true,
+      "explanation": "Đúng. GMV chỉ là giá trị hàng hoá, dịch vụ bán qua nền tảng; TPV là mọi khoản thanh toán được xử lý. Với kinh doanh checkout thuần hai số gần bằng nhau, nhưng ví còn có nạp và chuyển tiền.",
+      "explanationEn": "True. GMV is only the value of goods and services sold; TPV is all payment volume processed. For pure checkout they are almost equal, but a wallet also processes top-ups and transfers."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong bảng thanh toán thẻ Android theo ngày, việc không có dòng cho ngày 15/5 nghĩa là hôm đó không có giao dịch nào thất bại.",
+      "promptEn": "In the daily Android card table, having no row for 15 May means there were no failed payments that day.",
+      "answer": false,
+      "explanation": "Sai. Thiếu dòng nghĩa là không có lượt thử nào, không phải không có thất bại. Một ngày có lượt thử nhưng không thất bại vẫn hiện dòng với `failed` = 0.",
+      "explanationEn": "False. A missing row means zero attempts, not zero failures. A day with attempts but no failures would still show a row with `failed` = 0."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Vì tiền nạp vào ví lớn hơn nhiều so với tiền rút ra cộng chi tiêu tại merchant, float của ví đang giảm dần.",
+      "promptEn": "Since cash-in is much larger than cash-out plus merchant spend, the wallet float is shrinking.",
+      "answer": false,
+      "explanation": "Sai. Tiền vào nhiều hơn tiền ra nghĩa là tiền đang tích luỹ trong ví, nên float tăng — có lợi cho doanh nghiệp nhưng là tiền của khách phải được bảo vệ và đối chiếu.",
+      "explanationEn": "False. More money coming in than going out means money is accumulating in wallets, so the float is growing — useful for the business, but customer money that must be safeguarded and reconciled."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Khi GMV thay đổi, hãy xem vế nào đã thay đổi. Điền vào chỗ trống.",
+      "promptEn": "When GMV moves, check which part moved. Fill in the blanks.",
+      "text": "GMV = số [[1]] × [[2]].",
+      "textEn": "GMV = number of [[1]] × [[2]].",
+      "options": [
+        "payment thành công",
+        "người mua",
+        "AOV",
+        "take rate",
+        "MDR"
+      ],
+      "optionsEn": [
+        "successful payments",
+        "buyers",
+        "AOV",
+        "take rate",
+        "MDR"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "AOV = GMV ÷ số payment thành công, nên GMV là tích của hai vế. Tháng 4/2026 số payment giảm nhưng AOV tăng, nên GMV gần như không đổi.",
+      "explanationEn": "AOV = GMV ÷ successful payments, so GMV is the product of the two. In April 2026 the payment count fell but AOV rose, so GMV barely changed."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Các KPI của ví điện tử. Điền vào chỗ trống.",
+      "promptEn": "E-wallet KPIs. Fill in the blanks.",
+      "text": "Tiền vào ví từ tài khoản ngân hàng liên kết là [[1]]; tiền rút từ ví ra tài khoản ngân hàng là [[2]].",
+      "textEn": "Money entering the wallet from a linked bank account is [[1]]; money leaving the wallet to a bank account is [[2]].",
+      "options": [
+        "spend",
+        "chuyển P2P",
+        "cash-in",
+        "float",
+        "cash-out"
+      ],
+      "optionsEn": [
+        "spend",
+        "P2P transfer",
+        "cash-in",
+        "float",
+        "cash-out"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Nạp tiền (`top_up`) là cash-in, rút tiền (`withdraw`) là cash-out. Spend là thanh toán tại merchant, P2P là chuyển giữa người dùng, còn float là tổng số dư khách giữ trong ví.",
+      "explanationEn": "A top-up (`top_up`) is cash-in and a withdrawal (`withdraw`) is cash-out. Spend is merchant payments, P2P is user-to-user transfers, and float is the total balance customers keep."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi lý do thất bại với bên có thể xử lý nó.",
+      "promptEn": "Match each failure reason to who can act on it.",
+      "pairs": [
+        {
+          "left": "`bank_declined`",
+          "leftEn": "`bank_declined`",
+          "right": "Ngân hàng phát hành; hỏi acquirer mã phản hồi chi tiết",
+          "rightEn": "The issuer; ask the acquirer for response codes"
+        },
+        {
+          "left": "`otp_timeout`",
+          "leftEn": "`otp_timeout`",
+          "right": "Đội product cùng nhà cung cấp SMS/OTP",
+          "rightEn": "Product together with the SMS/OTP provider"
+        },
+        {
+          "left": "`network_error`",
+          "leftEn": "`network_error`",
+          "right": "Kỹ thuật; thường có thể thử lại",
+          "rightEn": "Engineering; usually retryable"
+        },
+        {
+          "left": "`fraud_blocked`",
+          "leftEn": "`fraud_blocked`",
+          "right": "Đội rủi ro; chặn quá tay sẽ mất khách tốt",
+          "rightEn": "Risk team; over-blocking loses good customers"
+        }
+      ],
+      "explanation": "Nhóm lý do theo người có thể sửa: issuer quyết định từ chối, OTP thuộc về product và nhà cung cấp tin nhắn, lỗi mạng thuộc kỹ thuật, còn chặn gian lận thuộc đội rủi ro.",
+      "explanationEn": "Group reasons by who can fix them: the issuer makes declines, OTP belongs to product and the SMS provider, network errors to engineering, and fraud blocks to the risk team."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước điều tra sự cố tỷ lệ thành công thẻ tháng 5/2026 theo đúng thứ tự.",
+      "promptEn": "Put the steps of the May 2026 card-success investigation in the correct order.",
+      "items": [
+        {
+          "text": "Xem xu hướng theo tuần thay vì trung bình cả năm",
+          "textEn": "Look at a weekly trend instead of the yearly average"
+        },
+        {
+          "text": "Cắt theo thiết bị để thấy chỉ Android bị ảnh hưởng",
+          "textEn": "Slice by device to see only Android is affected"
+        },
+        {
+          "text": "Cắt theo lý do thất bại để thấy toàn `otp_timeout`",
+          "textEn": "Slice by failure reason to see it is all `otp_timeout`"
+        },
+        {
+          "text": "Tìm chính xác các ngày bắt đầu và kết thúc",
+          "textEn": "Find the exact start and end days"
+        },
+        {
+          "text": "Ước lượng số payment và GMV bị mất",
+          "textEn": "Size the lost payments and GMV"
+        }
+      ],
+      "explanation": "Đi từ rộng đến hẹp: xu hướng tuần lộ ra tuần bất thường, cắt theo thiết bị rồi lý do để khoanh vùng, xác định ngày chính xác, rồi mới ước lượng thiệt hại so với tỷ lệ nền.",
+      "explanationEn": "Go from broad to narrow: the weekly trend exposes the odd week, device and then reason slices narrow it down, the exact days pin it, and only then is the impact sized against the baseline."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một analyst mới viết bản tóm tắt sự cố. Chọn HAI câu sai.",
+      "promptEn": "A new analyst drafted the incident summary. Pick the TWO statements that are wrong.",
+      "context": "Sự cố thanh toán thẻ, 11–17/5/2026 (giờ Việt Nam):",
+      "contextEn": "Card payment incident, 11–17 May 2026 (Vietnam time):",
+      "statements": [
+        "Tỷ lệ thành công thẻ trên Android giảm từ khoảng 92% xuống khoảng 41% trong tuần đó.",
+        "Tác động: khoảng 11 payment bị mất, tương đương khoảng 7,6 triệu VND phí MDR bị mất.",
+        "Thanh toán thẻ trên iOS và web vẫn bình thường.",
+        "Ví điện tử và QR trên Android cũng thất bại với tỷ lệ cao tương tự, nên nguyên nhân là bản phát hành app Android.",
+        "Khuyến nghị: xác nhận dòng thời gian với nhà cung cấp OTP/SMS và thêm cảnh báo hằng ngày theo thiết bị."
+      ],
+      "statementsEn": [
+        "Android card success fell from about 92% to about 41% that week.",
+        "Impact: about 11 lost payments, roughly 7.6 million VND of lost MDR fees.",
+        "Card payments on iOS and web stayed normal.",
+        "Android e-wallet and QR payments failed at a similarly high rate, so the Android app release is the cause.",
+        "Recommendation: confirm the timeline with the OTP/SMS provider and add a daily alert by device."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "7,6 triệu VND là GMV bị mất; phí MDR chỉ khoảng 115.000 VND ở take rate ~1,5%. Ví và QR trên Android vẫn ổn (2/24 và 0/22 thất bại), nên lỗi nằm ở bước OTP của thẻ chứ không phải app.",
+      "explanationEn": "7.6 million VND is the lost GMV; MDR fees are only about 115,000 VND at a ~1.5% take rate. Android e-wallet and QR were fine (2 of 24 and 0 of 22 failed), so the fault is the card OTP step, not the app."
+    }
+  ]
+}

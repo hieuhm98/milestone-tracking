@@ -144,6 +144,113 @@
       "explanation": "Ingest → catalog → query → visualise. Nhớ đúng bốn bước này là trả lời được phần lớn câu hỏi kiến trúc dữ liệu trong đề SAA-C03.",
       "explanationEn": "Ingest, catalog, query, visualise. Those four steps answer most of the data-architecture questions on the SAA-C03 paper.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Athena Federated Query dùng Lambda connector để truy vấn các nguồn ngoài S3 như RDS hay DynamoDB.",
+      "promptEn": "Athena Federated Query uses Lambda connectors to query sources outside S3, such as RDS or DynamoDB.",
+      "answer": true,
+      "explanation": "Đúng. Federated Query mở rộng Athena ra RDS, DynamoDB, thậm chí on-premises, thông qua các Lambda connector.",
+      "explanationEn": "True. Federated Query extends Athena to RDS, DynamoDB and even on-premises sources through Lambda connectors."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Concurrency Scaling của Redshift tăng kích thước cluster vĩnh viễn khi có nhiều truy vấn chạy đồng thời.",
+      "promptEn": "Redshift Concurrency Scaling permanently enlarges the cluster when many queries run at once.",
+      "answer": false,
+      "explanation": "Sai. Concurrency Scaling tự động thêm năng lực tạm thời khi nhiều truy vấn chạy đồng thời, chứ không thay đổi cluster vĩnh viễn.",
+      "explanationEn": "False. Concurrency Scaling automatically adds temporary capacity while many queries run concurrently; it does not permanently change the cluster."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Kinesis Data Streams nhận được message lớn hơn MSK, nên phù hợp hơn cho payload lớn.",
+      "promptEn": "Kinesis Data Streams accepts larger messages than MSK, so it suits big payloads better.",
+      "answer": false,
+      "explanation": "Sai, ngược lại. Message của Kinesis giới hạn khoảng 1 MB, còn MSK (Kafka) có thể cấu hình message lớn hơn.",
+      "explanationEn": "False — it is the other way round. Kinesis messages are limited to about 1 MB, while MSK (Kafka) can be configured for larger messages."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền engine phía sau từng dịch vụ.",
+      "promptEn": "Fill in the engine behind each service.",
+      "text": "QuickSight dùng engine in-memory [[1]] để hiển thị nhanh, còn Athena chạy trên engine [[2]].",
+      "textEn": "QuickSight uses the in-memory [[1]] engine for fast rendering, while Athena runs on the [[2]] engine.",
+      "options": [
+        "Presto/Trino",
+        "SPICE",
+        "Apache Flink",
+        "Hadoop MapReduce"
+      ],
+      "optionsEn": [
+        "Presto/Trino",
+        "SPICE",
+        "Apache Flink",
+        "Hadoop MapReduce"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "SPICE là engine tính toán in-memory của QuickSight; Athena là SQL serverless xây trên Presto/Trino. Flink dùng cho streaming analytics, Hadoop chạy trên EMR.",
+      "explanationEn": "SPICE is QuickSight's in-memory calculation engine; Athena is serverless SQL built on Presto/Trino. Flink is for streaming analytics, and Hadoop runs on EMR."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền công cụ Glue phù hợp.",
+      "promptEn": "Fill in the matching Glue tools.",
+      "text": "Để làm sạch dữ liệu bằng giao diện trực quan không cần code, dùng Glue [[1]]; để dựng pipeline ETL bằng kéo-thả, dùng Glue [[2]].",
+      "textEn": "To clean data visually with no code, use Glue [[1]]; to build ETL pipelines by drag-and-drop, use Glue [[2]].",
+      "options": [
+        "Studio",
+        "Crawlers",
+        "DataBrew",
+        "Data Catalog"
+      ],
+      "optionsEn": [
+        "Studio",
+        "Crawlers",
+        "DataBrew",
+        "Data Catalog"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "DataBrew làm sạch/chuẩn hóa dữ liệu trực quan; Glue Studio dựng ETL kéo-thả. Crawlers suy ra schema, còn Data Catalog lưu metadata.",
+      "explanationEn": "DataBrew cleans and normalizes data visually; Glue Studio builds drag-and-drop ETL. Crawlers infer schemas, and the Data Catalog stores metadata."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế nền tảng dữ liệu. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this data platform design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế data lake trên S3:",
+      "contextEn": "Design note for the S3 data lake:",
+      "statements": [
+        "Log thô được đưa vào data lake trên S3, phân vùng theo ngày và chuyển sang Parquet.",
+        "Một Glue Crawler suy ra schema và cập nhật Glue Data Catalog.",
+        "Analyst chạy truy vấn ad-hoc bằng Athena; chi phí phụ thuộc lượng dữ liệu mỗi truy vấn quét.",
+        "Báo cáo BI phức tạp chạy lặp lại hằng giờ của bộ phận tài chính cũng dùng Athena, vì Athena nhanh hơn Redshift cho loại truy vấn này.",
+        "Quyền theo cột và theo dòng cho dữ liệu PII được xử lý bằng nhiều bucket policy S3, vì Lake Formation chỉ phân quyền đến cấp bảng."
+      ],
+      "statementsEn": [
+        "Raw logs land in the S3 data lake, partitioned by date and converted to Parquet.",
+        "A Glue Crawler infers the schema and updates the Glue Data Catalog.",
+        "Analysts run ad-hoc queries with Athena; cost depends on how much data each query scans.",
+        "Finance's complex BI reports, rerun every hour, also use Athena because it beats Redshift on this kind of query.",
+        "Column- and row-level access to PII is handled with many S3 bucket policies, because Lake Formation only grants permissions down to table level."
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "Với truy vấn phức tạp lặp lại, Redshift nhanh hơn Athena tới khoảng 10 lần vì dữ liệu đã được load và index. Lake Formation hỗ trợ phân quyền chi tiết tới cột, dòng và bảng.",
+      "explanationEn": "For complex repeated queries, Redshift is up to about 10x faster than Athena because data is already loaded and indexed. Lake Formation supports fine-grained permissions down to column, row and table."
     }
   ]
 }

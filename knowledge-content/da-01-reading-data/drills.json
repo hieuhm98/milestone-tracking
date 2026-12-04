@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Bạn đặc tả một file export khách hàng. Chọn HAI cột nên được đánh dấu là kiểu Text.",
+      "promptEn": "You are specifying a customer export. Pick TWO columns that should be marked as Text.",
+      "options": [
+        "Số điện thoại (ví dụ 0912345678)",
+        "Số dư nợ gốc tính bằng VND",
+        "Số CCCD 12 chữ số",
+        "Lãi suất năm tính bằng phần trăm",
+        "Số tiền trả góp hằng tháng"
+      ],
+      "optionsEn": [
+        "Phone number (e.g. 0912345678)",
+        "Outstanding principal in VND",
+        "12-digit citizen ID (CCCD)",
+        "Annual interest rate in percent",
+        "Monthly installment amount"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Số điện thoại và CCCD là nhãn viết bằng chữ số, không phải đại lượng: để dạng số thì mất số 0 đầu hoặc biến thành ký hiệu khoa học. Dư nợ, lãi suất và tiền trả góp là đại lượng thật nên cần giữ kiểu số.",
+      "explanationEn": "Phone numbers and CCCD are labels written in digits, not quantities: stored as numbers they lose the leading zero or turn into scientific notation. Principal, rate and installment are real quantities and should stay numeric."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI trường hợp mà NULL là giá trị đúng, không phải lỗi thiếu dữ liệu.",
+      "promptEn": "Pick TWO cases where NULL is the correct value, not a missing-data bug.",
+      "options": [
+        "`paid_date` của một kỳ trả góp đến tháng sau mới tới hạn",
+        "`amount` của một payment thành công",
+        "`failure_reason` của một payment có status `success`",
+        "`annual_rate_pct` của một khoản BNPL không tính lãi",
+        "`payment_id` của một lần thanh toán bị lỗi"
+      ],
+      "optionsEn": [
+        "`paid_date` of an installment that is not due until next month",
+        "`amount` of a successful payment",
+        "`failure_reason` of a payment whose status is `success`",
+        "`annual_rate_pct` of an interest-free BNPL loan",
+        "`payment_id` of a failed payment attempt"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Kỳ chưa tới hạn thì chưa có ngày trả, và `failure_reason` chỉ được điền cho payment thất bại. BNPL không lãi là số 0 thật đã biết, còn `amount` và `payment_id` không bao giờ được NULL.",
+      "explanationEn": "An installment not yet due has no paid date, and `failure_reason` is filled only on failed payments. Interest-free BNPL is a real, known 0, while `amount` and `payment_id` must never be NULL."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Vì cùng là chữ `pending`, có thể gộp số hồ sơ vay `pending` và số payment `pending` thành một chỉ số “đang chờ xử lý”.",
+      "promptEn": "Since both use the word `pending`, pending loan applications and pending payments can be added into one “awaiting processing” metric.",
+      "answer": false,
+      "explanation": "Sai. Cùng một từ mang nghĩa khác nhau ở mỗi bảng: trong `loan_applications` là chưa có quyết định, trong `payments` là kết quả chưa được xác nhận. Không so sánh hay cộng status giữa các bảng chỉ vì chữ giống nhau.",
+      "explanationEn": "False. The same word means different things per table: in `loan_applications` it is “no decision yet”, in `payments` “result not confirmed”. Never compare or add statuses across tables just because the words match."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Nhóm payment theo giờ UTC cho thấy 13:00 là giờ cao điểm, trong khi theo giờ Việt Nam cao điểm thực sự rơi vào buổi tối.",
+      "promptEn": "Grouping payments by UTC hour makes 13:00 the peak, while in Vietnam time the real peak falls in the evening.",
+      "answer": true,
+      "explanation": "Đúng. 13:00 UTC là 20:00 ở Việt Nam; sau khi cộng 7 giờ, các giờ đông nhất là 20:00, 21:00 và 22:00 — cao điểm mua sắm buổi tối.",
+      "explanationEn": "True. 13:00 UTC is 20:00 in Vietnam; after adding 7 hours the busiest hours are 20:00, 21:00 and 22:00 — the evening shopping peak."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một payment lưu lúc `2026-05-31 16:30:00` (UTC) vẫn thuộc ngày 31/5 theo giờ Việt Nam.",
+      "promptEn": "A payment stored at `2026-05-31 16:30:00` (UTC) still falls on 31 May in Vietnam time.",
+      "answer": true,
+      "explanation": "Đúng. 16:30 UTC cộng 7 giờ là 23:30 cùng ngày. Chỉ từ 17:00 UTC trở đi thì ở Việt Nam mới sang ngày hôm sau.",
+      "explanationEn": "True. 16:30 UTC plus 7 hours is 23:30 the same day. Only from 17:00 UTC onwards is it already the next day in Vietnam."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "`COUNT(*)` đếm mọi [[1]], còn `COUNT(monthly_income)` chỉ đếm các giá trị [[2]].",
+      "textEn": "`COUNT(*)` counts every [[1]], while `COUNT(monthly_income)` counts only the [[2]] values.",
+      "options": [
+        "bằng NULL",
+        "dòng",
+        "khác nhau",
+        "dương",
+        "khác NULL"
+      ],
+      "optionsEn": [
+        "NULL",
+        "row",
+        "distinct",
+        "positive",
+        "non-NULL"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Trên `customers`, `COUNT(*)` ra 4.000 dòng còn `COUNT(monthly_income)` ra 3.768, vì 232 khách không khai thu nhập (NULL) bị bỏ qua.",
+      "explanationEn": "On `customers`, `COUNT(*)` gives 4,000 rows while `COUNT(monthly_income)` gives 3,768, because the 232 customers with no declared income (NULL) are skipped."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền grain đúng vào chỗ trống.",
+      "promptEn": "Fill in the correct grains.",
+      "text": "`principal` nằm ở grain một dòng mỗi [[1]]; join sang `repayment_schedule` sẽ lặp nó một lần cho mỗi [[2]], gọi là fan-out.",
+      "textEn": "`principal` lives at the grain of one row per [[1]]; joining to `repayment_schedule` repeats it once per [[2]], which is called fan-out.",
+      "options": [
+        "khoản vay",
+        "hồ sơ vay",
+        "kỳ trả góp",
+        "payment",
+        "khách hàng"
+      ],
+      "optionsEn": [
+        "loan",
+        "application",
+        "installment",
+        "payment",
+        "customer"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Mỗi khoản vay có nhiều kỳ trả góp, nên sau khi join, dư nợ gốc bị cộng một lần cho mỗi kỳ — tổng lớn hơn hơn mười một lần.",
+      "explanationEn": "Each loan has many installments, so after the join its principal is summed once per installment — a total more than eleven times too big."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi cột với đơn vị và ý nghĩa của nó.",
+      "promptEn": "Match each column to its unit and meaning.",
+      "pairs": [
+        {
+          "left": "`loans.annual_rate_pct`",
+          "leftEn": "`loans.annual_rate_pct`",
+          "right": "24.0 nghĩa là 24% một năm",
+          "rightEn": "24.0 means 24% a year"
+        },
+        {
+          "left": "`merchants.mdr_pct`",
+          "leftEn": "`merchants.mdr_pct`",
+          "right": "1.5 nghĩa là phí 1,5% trên mỗi giao dịch thanh toán",
+          "rightEn": "1.5 means a 1.5% fee on each payment"
+        },
+        {
+          "left": "`wallet_transactions.amount`",
+          "leftEn": "`wallet_transactions.amount`",
+          "right": "VND có dấu: tiền ra là số âm",
+          "rightEn": "Signed VND: money out is negative"
+        },
+        {
+          "left": "`payments.amount`",
+          "leftEn": "`payments.amount`",
+          "right": "VND, luôn dương",
+          "rightEn": "VND, always positive"
+        }
+      ],
+      "explanation": "Đọc đơn vị trước giá trị: lãi suất là phần trăm mỗi năm, MDR là phần trăm trên mỗi giao dịch, số tiền ví có dấu, còn số tiền payment luôn dương.",
+      "explanationEn": "Read the unit before the value: the rate is percent per year, MDR a percent of each payment, wallet amounts are signed, and payment amounts are always positive."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước mở một file export CSV an toàn theo đúng thứ tự.",
+      "promptEn": "Put the steps for safely opening a CSV export in the correct order.",
+      "items": [
+        {
+          "text": "Import file qua Data → From Text/CSV thay vì nhấp đúp",
+          "textEn": "Import the file via Data → From Text/CSV instead of double-clicking"
+        },
+        {
+          "text": "Đặt các cột ID, mã tham chiếu và số điện thoại thành Text",
+          "textEn": "Set ID, reference and phone columns to Text"
+        },
+        {
+          "text": "Kiểm tra ngày và tháng trên vài dòng",
+          "textEn": "Confirm day and month on a couple of rows"
+        },
+        {
+          "text": "Đối chiếu số dòng và một tổng với nguồn",
+          "textEn": "Compare the row count and one total with the source"
+        },
+        {
+          "text": "Bắt đầu xây phân tích",
+          "textEn": "Start building the analysis"
+        }
+      ],
+      "explanation": "Kiểu cột phải được đặt ngay khi import, trước khi Excel làm hỏng ID; sau đó kiểm tra định dạng ngày, đối chiếu với nguồn, và chỉ khi khớp mới xây phân tích.",
+      "explanationEn": "Column types must be set during import, before Excel mangles IDs; then check date formats, reconcile with the source, and only once it matches build the analysis."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết đặc tả báo cáo thanh toán. Chọn HAI câu sai.",
+      "promptEn": "A colleague wrote this payments report spec. Pick the TWO statements that are wrong.",
+      "context": "Đặc tả báo cáo doanh số thanh toán tháng 6/2026:",
+      "contextEn": "Spec for the June 2026 payments sales report:",
+      "statements": [
+        "Một dòng cho mỗi payment, duy nhất theo `payment_id`.",
+        "Tổng theo ngày được cắt theo giờ Việt Nam: `date(created_at, '+7 hours')`.",
+        "Lọc tháng 6: `created_at >= '2026-06-01' AND created_at <= '2026-06-30'`.",
+        "Payment bị hoàn tiền sau đó vẫn giữ status `success`, nên số payment thành công theo tháng là đáng tin.",
+        "Số tiền tính bằng VND, tiêu đề cột ghi rõ “triệu VND” sau khi chia cho 1.000.000."
+      ],
+      "statementsEn": [
+        "One row per payment, unique by `payment_id`.",
+        "Daily totals are cut in Vietnam time: `date(created_at, '+7 hours')`.",
+        "June filter: `created_at >= '2026-06-01' AND created_at <= '2026-06-30'`.",
+        "A payment refunded later keeps status `success`, so monthly success counts are reliable.",
+        "Amounts are in VND, with headers labelled “million VND” after dividing by 1,000,000."
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Lọc `<= '2026-06-30'` bỏ sót các payment trong ngày 30/6 vì `created_at` có cả giờ; phải dùng `< '2026-07-01'`. Status chỉ giữ trạng thái mới nhất, nên payment bị hoàn tiền hiện là `refunded` và biến mất khỏi số đếm `success`.",
+      "explanationEn": "Filtering `<= '2026-06-30'` drops payments made during 30 June because `created_at` includes a time; use `< '2026-07-01'`. Status keeps only the latest state, so a refunded payment now reads `refunded` and drops out of `success` counts."
+    }
+  ]
+}

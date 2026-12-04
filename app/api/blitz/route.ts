@@ -3,12 +3,12 @@ import fs from "fs";
 import path from "path";
 import { DEFAULT_GROUP, GROUPS } from "@/lib/groups";
 import { parseDrill, type Drill } from "@/lib/drills";
-import { buildDeck, DECK_SIZE, type BlitzItemFormat, type BlitzTopic } from "@/lib/blitz";
+import { BLITZ_FORMATS, buildDeck, DECK_SIZE, type BlitzItemFormat, type BlitzTopic } from "@/lib/blitz";
 import { type Question } from "@/components/knowledge/QuizBlock";
 
 const CONTENT_DIR = path.join(process.cwd(), "knowledge-content");
 
-const ALL_FORMATS: BlitzItemFormat[] = ["mcq", "multi", "recall", "match", "order"];
+const ALL_FORMATS = BLITZ_FORMATS;
 
 interface LoadedTopic extends BlitzTopic {
   group: string;
@@ -70,7 +70,7 @@ function loadTopics(): LoadedTopic[] {
 function poolStats(topics: LoadedTopic[]) {
   return GROUPS.map((group) => {
     const mine = topics.filter((t) => t.group === group.id);
-    const byFormat: Record<string, number> = { mcq: 0, multi: 0, recall: 0, match: 0, order: 0 };
+    const byFormat: Record<string, number> = Object.fromEntries(ALL_FORMATS.map((f) => [f, 0]));
 
     for (const topic of mine) {
       byFormat.mcq += topic.questions.length;
@@ -82,7 +82,7 @@ function poolStats(topics: LoadedTopic[]) {
       group: group.id,
       topics: mine.length,
       questions: byFormat.mcq,
-      drills: byFormat.multi + byFormat.recall + byFormat.match + byFormat.order,
+      drills: mine.reduce((sum, t) => sum + t.drills.length, 0),
       byFormat,
     };
   });

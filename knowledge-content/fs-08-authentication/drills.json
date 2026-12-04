@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thuộc tính mà cookie `token` của app mẫu LUÔN có, kể cả khi chạy trên localhost.",
+      "promptEn": "Pick the TWO attributes the sample's `token` cookie ALWAYS has, even on localhost.",
+      "options": [
+        "`HttpOnly`",
+        "`SameSite=Lax`",
+        "`Secure`",
+        "`Max-Age=900` (15 phút)",
+        "`SameSite=None`"
+      ],
+      "optionsEn": [
+        "`HttpOnly`",
+        "`SameSite=Lax`",
+        "`Secure`",
+        "`Max-Age=900` (15 minutes)",
+        "`SameSite=None`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`HttpOnly` và `SameSite=Lax` luôn bật. `Secure` chỉ bật khi `NODE_ENV=production` vì localhost không có HTTPS, và cookie sống 7 ngày (`Max-Age=604800`), không phải 15 phút.",
+      "explanationEn": "`HttpOnly` and `SameSite=Lax` are always on. `Secure` is only set when `NODE_ENV=production` because localhost has no HTTPS, and the cookie lives 7 days (`Max-Age=604800`), not 15 minutes."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI kết quả đúng khi test các edge case đăng ký trên app mẫu.",
+      "promptEn": "Pick the TWO results that are correct when testing sign-up edge cases on the sample.",
+      "options": [
+        "Mật khẩu đúng 8 ký tự được chấp nhận (201)",
+        "Khoảng trắng quanh email bị cắt và đăng ký vẫn thành công",
+        "Khoảng trắng cuối mật khẩu bị cắt bỏ trước khi băm",
+        "Tên chỉ gồm khoảng trắng được chấp nhận",
+        "Mật khẩu 7 ký tự được chấp nhận nhưng kèm cảnh báo"
+      ],
+      "optionsEn": [
+        "A password of exactly 8 characters is accepted (201)",
+        "Spaces around the email are trimmed and sign-up still works",
+        "A trailing space in the password is trimmed before hashing",
+        "A name of only spaces is accepted",
+        "A 7-character password is accepted with a warning"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "8 ký tự là đủ và email được trim. Mật khẩu không bao giờ bị trim vì khoảng trắng là một phần của nó; tên toàn khoảng trắng nhận 400 “Name is required.”; 7 ký tự bị từ chối hẳn.",
+      "explanationEn": "8 characters is enough and the email is trimmed. The password is never trimmed because a space is part of it; a name of only spaces gets 400 “Name is required.”; 7 characters is rejected outright."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Giống như mã hoá, một hash bcrypt có thể được giải ngược lại thành mật khẩu nếu có đúng khoá.",
+      "promptEn": "Like encryption, a bcrypt hash can be turned back into the password if you hold the right key.",
+      "answer": false,
+      "explanation": "Sai. Mã hoá là hai chiều, còn hashing là một chiều: không có “unhash”. Khi đăng nhập, `bcrypt.compareSync` băm mật khẩu vừa gõ với cùng salt rồi so sánh hai hash.",
+      "explanationEn": "False. Encryption is two-way, but hashing is one-way: there is no “unhash”. At login, `bcrypt.compareSync` hashes the typed password with the same salt and compares the two hashes."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Tăng cost của bcrypt từ 10 lên 11 làm khối lượng tính toán cho mỗi lần băm tăng gấp đôi.",
+      "promptEn": "Raising bcrypt's cost from 10 to 11 doubles the work for each hash.",
+      "answer": true,
+      "explanation": "Đúng. Cost 10 nghĩa là 2^10 = 1.024 vòng; cost 11 là 2.048 vòng. Một lần đăng nhập không cảm nhận được, nhưng kẻ thử hàng tỉ mật khẩu thì chậm đi rõ rệt.",
+      "explanationEn": "True. Cost 10 means 2^10 = 1,024 rounds; cost 11 means 2,048. One login barely notices, but an attacker trying billions of guesses slows down a lot."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Mở app ở hai tab rồi đăng xuất ở một tab, tab kia vẫn hiện danh sách cho tới khi request tiếp theo của nó nhận 401.",
+      "promptEn": "With the app open in two tabs, logging out in one leaves the other showing the list until its next request gets 401.",
+      "answer": true,
+      "explanation": "Đúng. Đăng xuất xoá cookie trong trình duyệt nhưng tab kia không được báo; màn hình chỉ chuyển về form đăng nhập khi request tiếp theo không có cookie và `handleError` nhận 401.",
+      "explanationEn": "True. Logging out deletes the cookie in the browser, but the other tab is not told; it only returns to the login form when its next request has no cookie and `handleError` sees the 401."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Các claim trong payload JWT của app mẫu.",
+      "promptEn": "Claims in the sample's JWT payload.",
+      "text": "Claim [[1]] chứa user id, còn [[2]] là thời điểm hết hạn, bằng thời điểm phát hành cộng 7 ngày.",
+      "textEn": "The [[1]] claim holds the user id, and [[2]] is the expiry time, equal to the issue time plus 7 days.",
+      "options": [
+        "`iat`",
+        "`exp`",
+        "`sub`",
+        "`alg`",
+        "`email`"
+      ],
+      "optionsEn": [
+        "`iat`",
+        "`exp`",
+        "`sub`",
+        "`alg`",
+        "`email`"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`sub` (subject) là user id mà `requireAuth` gán vào `req.userId`; `exp` = `iat` + 604.800 giây. `iat` là lúc phát hành, còn `alg` nằm ở header chứ không ở payload.",
+      "explanationEn": "`sub` (subject) is the user id that `requireAuth` copies into `req.userId`; `exp` = `iat` + 604,800 seconds. `iat` is the issue time, and `alg` sits in the header, not the payload."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Status code cho hai loại thất bại.",
+      "promptEn": "Status codes for the two kinds of failure.",
+      "text": "Thất bại authentication trả [[1]]; thất bại authorization thường trả [[2]], nhưng app mẫu trả 404 để không thừa nhận dòng dữ liệu tồn tại.",
+      "textEn": "An authentication failure returns [[1]]; an authorization failure usually returns [[2]], but the sample returns 404 so it never admits the row exists.",
+      "options": [
+        "401",
+        "500",
+        "403",
+        "400",
+        "409"
+      ],
+      "optionsEn": [
+        "401",
+        "500",
+        "403",
+        "400",
+        "409"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "401 Unauthorized nghĩa là server không biết bạn là ai; 403 Forbidden nghĩa là biết bạn nhưng bạn không có quyền. App mẫu chọn 404 cho to-do của người khác để không lộ thông tin.",
+      "explanationEn": "401 Unauthorized means the server does not know who you are; 403 Forbidden means it knows you but you lack permission. The sample uses 404 for other users' to-dos so nothing leaks."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi tính năng còn thiếu trước khi lên production với mục đích của nó.",
+      "promptEn": "Match each feature missing before production to its purpose.",
+      "pairs": [
+        {
+          "left": "Rate limiting / khoá tài khoản",
+          "leftEn": "Rate limiting / lockout",
+          "right": "Chặn việc đoán mật khẩu hàng loạt",
+          "rightEn": "Stops guessing passwords at scale"
+        },
+        {
+          "left": "Xác minh email",
+          "leftEn": "Email verification",
+          "right": "Không tạo tài khoản cho địa chỉ người khác sở hữu",
+          "rightEn": "No accounts for addresses people do not own"
+        },
+        {
+          "left": "Đặt lại mật khẩu",
+          "leftEn": "Password reset",
+          "right": "Link dùng một lần, hết hạn nhanh",
+          "rightEn": "A one-time, short-lived link"
+        },
+        {
+          "left": "MFA",
+          "leftEn": "MFA",
+          "right": "Lộ mật khẩu thôi thì chưa đủ để vào",
+          "rightEn": "A stolen password alone is not enough"
+        }
+      ],
+      "explanation": "App mẫu cố ý bỏ các phần này; mỗi phần là một user story mà BA cần viết trước khi go-live, kèm acceptance criteria riêng.",
+      "explanationEn": "The sample leaves these out on purpose; each is a user story a BA should write before go-live, with its own acceptance criteria."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước server làm khi xử lý `POST /api/auth/signup` thành công.",
+      "promptEn": "Put the steps the server takes for a successful `POST /api/auth/signup` in order.",
+      "items": [
+        {
+          "text": "Trim tên, trim và đổi email sang chữ thường, rồi validate",
+          "textEn": "Trim the name, trim and lowercase the email, then validate"
+        },
+        {
+          "text": "`SELECT id FROM users WHERE email = ?` để kiểm tra trùng",
+          "textEn": "`SELECT id FROM users WHERE email = ?` to check for a duplicate"
+        },
+        {
+          "text": "`bcrypt.hashSync(password, 10)`",
+          "textEn": "`bcrypt.hashSync(password, 10)`"
+        },
+        {
+          "text": "`INSERT INTO users` với hash mật khẩu",
+          "textEn": "`INSERT INTO users` with the password hash"
+        },
+        {
+          "text": "`signToken(user)` tạo JWT",
+          "textEn": "`signToken(user)` creates the JWT"
+        },
+        {
+          "text": "Trả 201 kèm `Set-Cookie: token=…`",
+          "textEn": "Answer 201 with `Set-Cookie: token=…`"
+        }
+      ],
+      "explanation": "Kiểm tra rẻ đi trước: validate rồi kiểm tra trùng (409) trước khi chạy bcrypt chậm, nên 409 chỉ mất 0 ms còn 201 mất khoảng 86 ms. Token chỉ được tạo sau khi user đã có id.",
+      "explanationEn": "Cheap checks come first: validation, then the duplicate check (409), before the slow bcrypt step, which is why a 409 takes 0 ms and a 201 about 86 ms. The token is only signed once the user has an id."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một developer viết ghi chú bảo mật cho phần đăng nhập. Chọn MỘT câu sai.",
+      "promptEn": "A developer wrote security notes for the login feature. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú bảo mật – đăng nhập của app To-do:",
+      "contextEn": "Security notes – To-do app login:",
+      "statements": [
+        "Mật khẩu chỉ được lưu dưới dạng hash bcrypt có salt, cost 10.",
+        "Sai mật khẩu và email không tồn tại đều trả 401 với cùng một câu thông báo.",
+        "Cookie `token` luôn có `Secure`, kể cả trên localhost, để không bị nghe lén.",
+        "Token nằm trong cookie HttpOnly, nên `document.cookie` trong Console không hiện nó.",
+        "`localStorage` chỉ giữ email gần nhất và bộ lọc, không bao giờ giữ token hay mật khẩu."
+      ],
+      "statementsEn": [
+        "Passwords are stored only as salted bcrypt hashes, cost 10.",
+        "A wrong password and an unknown email both return 401 with the same message.",
+        "The `token` cookie always has `Secure`, even on localhost, so it cannot be sniffed.",
+        "The token lives in an HttpOnly cookie, so `document.cookie` in the Console does not show it.",
+        "`localStorage` holds only the last email and the filter, never the token or the password."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về `Secure` sai: thuộc tính này chỉ bật khi `NODE_ENV=production`, khi trang chạy qua HTTPS; trên localhost không có HTTPS nên nó được tắt. Các câu còn lại đều đúng với app mẫu.",
+      "explanationEn": "The `Secure` statement is wrong: it is only set when `NODE_ENV=production`, where the site runs over HTTPS; localhost has no HTTPS, so it is off there. The other statements all match the sample."
+    }
+  ]
+}

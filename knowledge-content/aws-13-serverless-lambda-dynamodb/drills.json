@@ -143,6 +143,114 @@
       "explanation": "Đây là mẫu event-driven đơn giản nhất và bị hỏi nhiều nhất. Lưu ý Lambda nhận được KEY của object chứ không nhận cả file — nó phải tự gọi GetObject.",
       "explanationEn": "The simplest and most frequently examined event-driven pattern. Note that Lambda receives the object *key*, not the file itself — it has to call GetObject for the bytes.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Một RCU tương ứng với một lần đọc strongly consistent mỗi giây cho item tới 4 KB, hoặc hai lần đọc eventually consistent.",
+      "promptEn": "One RCU covers one strongly consistent read per second for an item up to 4 KB, or two eventually consistent reads.",
+      "answer": true,
+      "explanation": "Đúng. Đọc eventually consistent chỉ tốn một nửa nên 1 RCU đủ cho 2 lần đọc như vậy; còn 1 WCU là 1 lần ghi/giây cho item tới 1 KB.",
+      "explanationEn": "True. Eventually consistent reads cost half, so 1 RCU covers two of them; by contrast, 1 WCU is one write per second for items up to 1 KB."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Cache phản hồi của API Gateway dùng được cho cả REST API lẫn HTTP API.",
+      "promptEn": "API Gateway response caching is available for both REST APIs and HTTP APIs.",
+      "answer": false,
+      "explanation": "Sai. Caching ở tầng stage chỉ có ở REST API; HTTP API rẻ hơn và nhanh nhưng tối giản, không có caching, API key hay WAF.",
+      "explanationEn": "False. Stage-level caching exists only on REST APIs; HTTP APIs are cheaper and faster but minimal, without caching, API keys or WAF."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "File ghi vào `/tmp` của Lambda được giữ lại giữa các lần gọi, nên có thể dùng làm nơi lưu trạng thái bền vững nhỏ.",
+      "promptEn": "Files written to Lambda's `/tmp` are kept between invocations, so it can serve as durable storage for small state.",
+      "answer": false,
+      "explanation": "Sai. `/tmp` chỉ là bộ nhớ tạm (512 MB mặc định, tối đa 10 GB) và không bền vững giữa các lần gọi; trạng thái cần lưu nên đặt ở DynamoDB hoặc S3.",
+      "explanationEn": "False. `/tmp` is only scratch space (512 MB by default, up to 10 GB) and is not durable across invocations; state worth keeping belongs in DynamoDB or S3."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền thành phần của primary key trong DynamoDB.",
+      "promptEn": "Fill in the parts of a DynamoDB primary key.",
+      "text": "Khóa tổng hợp gồm [[1]], quyết định phân vùng vật lý lưu item, và [[2]], giúp sắp xếp item và truy vấn theo range.",
+      "textEn": "A composite key combines the [[1]], which decides the physical partition an item lives in, with the [[2]], which orders items and enables range queries.",
+      "options": [
+        "sort key",
+        "partition key",
+        "TTL attribute",
+        "GSI",
+        "LSI"
+      ],
+      "optionsEn": [
+        "sort key",
+        "partition key",
+        "TTL attribute",
+        "GSI",
+        "LSI"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Partition key chọn phân vùng (nên có độ phân tán cao để tránh hot partition); sort key cho phép nhiều item trong một partition, có thứ tự và truy vấn range.",
+      "explanationEn": "The partition key picks the partition (use a high-cardinality key to avoid hot partitions); the sort key allows many ordered items per partition with range queries."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền mã HTTP phù hợp.",
+      "promptEn": "Fill in the matching HTTP status code.",
+      "text": "Khi tốc độ request vượt ngưỡng throttling (rate + burst) của API Gateway, client nhận mã [[1]].",
+      "textEn": "When requests exceed the API Gateway throttling limit (rate + burst), clients receive status code [[1]].",
+      "options": [
+        "403",
+        "500",
+        "429",
+        "503"
+      ],
+      "optionsEn": [
+        "403",
+        "500",
+        "429",
+        "503"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Throttling của API Gateway trả về `429 Too Many Requests` để bảo vệ backend khỏi bị quá tải.",
+      "explanationEn": "API Gateway throttling returns `429 Too Many Requests` to protect the backend from overload."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là ghi chú thiết kế backend serverless cho đơn hàng. Chọn HAI câu sai.",
+      "promptEn": "This is a design note for a serverless orders backend. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế backend đơn hàng (Lambda + DynamoDB):",
+      "contextEn": "Design note for the orders backend (Lambda + DynamoDB):",
+      "statements": [
+        "HTTP API đứng trước Lambda backend vì chúng ta không cần caching hay API key.",
+        "Job xuất dữ liệu hằng đêm chạy khoảng 40 phút nên được chuyển sang Step Functions/Fargate thay vì một lần gọi Lambda.",
+        "Bảng `Orders` sẽ được thêm một LSI trên `customerEmail` ở sprint sau, khi bảng đã chạy production.",
+        "Bảng dùng chế độ On-Demand vì traffic tăng đột biến khó đoán trong các đợt sale.",
+        "Dashboard đọc qua GSI trên `status` với strong consistency, nên không bao giờ thấy trạng thái cũ."
+      ],
+      "statementsEn": [
+        "An HTTP API fronts the Lambda backend because we need no caching or API keys.",
+        "The nightly export job runs about 40 minutes, so it moves to Step Functions/Fargate instead of a single Lambda invocation.",
+        "An LSI on `customerEmail` will be added to the `Orders` table next sprint, once the table is live in production.",
+        "The table uses On-Demand mode because traffic spikes unpredictably during sales.",
+        "The dashboard reads through a GSI on `status` with strong consistency, so it never shows stale status."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "LSI chỉ tạo được lúc tạo bảng — muốn thêm index sau phải dùng GSI. GSI chỉ hỗ trợ eventually consistent, nên đọc qua GSI vẫn có thể thấy dữ liệu hơi cũ.",
+      "explanationEn": "An LSI can only be created with the table — an index added later must be a GSI. A GSI is eventually consistent only, so reads through it can still be slightly stale."
     }
   ]
 }

@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { LANGS } from "@/lib/i18n";
 import { isValidPassword, MAX_PASSWORD, MIN_PASSWORD } from "@/lib/password";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/Logo";
 
 /**
  * Whether the site is closed to visitors. Set NEXT_PUBLIC_REQUIRE_LOGIN=0 to
@@ -43,6 +44,7 @@ function Splash() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950">
       <div className="text-center">
+        <Logo className="h-12 w-12 mx-auto mb-3" />
         <div className="font-bold text-lg tracking-tight">Milestone Tracking</div>
         <div className="mt-3 text-sm text-zinc-500" role="status">
           <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" aria-hidden="true" />
@@ -199,6 +201,7 @@ function GateFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-zinc-50 dark:bg-zinc-950 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <header className="text-center">
+        <Logo className="h-14 w-14 mx-auto mb-3" />
         <h1 className="font-bold text-2xl tracking-tight">Milestone Tracking</h1>
         <p className="text-sm text-zinc-500 mt-1">IT · AWS · English</p>
       </header>

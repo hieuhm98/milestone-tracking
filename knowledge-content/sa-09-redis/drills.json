@@ -132,6 +132,115 @@
       "explanation": "Quorum chỉ quyết định việc xác nhận primary down; để thực sự failover vẫn cần đa số Sentinel — vì vậy cần ít nhất 3 Sentinel ở các vùng lỗi độc lập.",
       "explanationEn": "The quorum only decides that the primary is down; actually failing over still needs a majority of Sentinels — which is why you run at least 3 in independent failure domains.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Các lệnh gửi trong cùng một pipeline được thực thi nguyên tử, nên lệnh của client khác không thể chen vào giữa.",
+      "promptEn": "Commands sent in one pipeline execute atomically, so no other client's command can run in between them.",
+      "answer": false,
+      "explanation": "Sai. Pipelining chỉ gom nhiều lệnh vào một round trip để giảm độ trễ mạng; lệnh của client khác vẫn có thể xen giữa. Muốn không bị xen thì dùng `MULTI`/`EXEC`, Lua script hoặc Functions.",
+      "explanationEn": "False. Pipelining only batches commands into one round trip to save network latency; other clients' commands can still interleave. For no interleaving use `MULTI`/`EXEC`, a Lua script or Functions."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nếu một lệnh trong khối `MULTI`/`EXEC` lỗi lúc chạy, các lệnh đã thực thi trước đó trong khối sẽ không bị rollback.",
+      "promptEn": "If one command inside a `MULTI`/`EXEC` block fails at run time, the commands already executed in that block are not rolled back.",
+      "answer": true,
+      "explanation": "Đúng. `MULTI`/`EXEC` đảm bảo các lệnh chạy liền một mạch không bị xen, nhưng không có rollback. Logic đọc-sửa-ghi cần điều kiện thì nên viết bằng Lua script.",
+      "explanationEn": "True. `MULTI`/`EXEC` guarantees the queued commands run without interleaving, but there is no rollback. Conditional read-modify-write logic belongs in a Lua script."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Replica không tự xoá key hết hạn; nó chỉ gỡ key khi nhận lệnh `DEL` tương ứng từ primary.",
+      "promptEn": "A replica does not expire keys on its own; it removes them only when it receives the matching `DEL` from the primary.",
+      "answer": true,
+      "explanation": "Đúng. Việc hết hạn (lười khi truy cập và chủ động bằng vòng quét nền) diễn ra trên primary; replica chỉ áp dụng `DEL` mà primary gửi sang để giữ dữ liệu nhất quán.",
+      "explanationEn": "True. Expiry (lazy on access and active via the background cycle) happens on the primary; replicas just apply the `DEL` the primary sends, keeping data consistent."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền thông số cổng của Redis Cluster.",
+      "promptEn": "Fill in the Redis Cluster port details.",
+      "text": "Các node trong Redis Cluster trao đổi gossip qua cluster bus ở cổng dữ liệu cộng thêm [[1]], tức cổng [[2]] với node chạy trên 6379.",
+      "textEn": "Redis Cluster nodes gossip over the cluster bus on the data port plus [[1]], which is port [[2]] for a node serving on 6379.",
+      "options": [
+        "7379",
+        "10000",
+        "16379",
+        "1000",
+        "26379"
+      ],
+      "optionsEn": [
+        "7379",
+        "10000",
+        "16379",
+        "1000",
+        "26379"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Cluster bus = cổng dữ liệu + 10000, nên 6379 đi kèm 16379 — cả hai đều phải mở giữa các node. 26379 là cổng mặc định của Sentinel, không liên quan tới Cluster.",
+      "explanationEn": "The cluster bus is the data port + 10000, so 6379 pairs with 16379 — both must be open between nodes. 26379 is Sentinel's default port, unrelated to Cluster."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền giá trị `appendfsync` phù hợp.",
+      "promptEn": "Fill in the matching `appendfsync` value.",
+      "text": "Với AOF, `appendfsync` mặc định là [[1]] và có thể mất khoảng 1 giây dữ liệu khi crash, còn [[2]] an toàn nhất nhưng chậm nhất.",
+      "textEn": "With AOF, the default `appendfsync` is [[1]] and can lose about 1 second of data on a crash, while [[2]] is the safest but slowest.",
+      "options": [
+        "`auto`",
+        "`always`",
+        "`everysec`",
+        "`no`"
+      ],
+      "optionsEn": [
+        "`auto`",
+        "`always`",
+        "`everysec`",
+        "`no`"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`everysec` là mặc định, cân bằng giữa độ bền và thông lượng. `always` fsync mỗi lần ghi nên an toàn nhất nhưng chậm; `no` để hệ điều hành tự quyết lúc nào ghi xuống đĩa.",
+      "explanationEn": "`everysec` is the default, balancing durability and throughput. `always` fsyncs on every write — safest but slow; `no` lets the OS decide when to flush."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế tính năng game dùng Redis Cluster. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for a game feature on Redis Cluster. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế leaderboard và thông báo thành tích:",
+      "contextEn": "Design for the leaderboard and achievement notifications:",
+      "statements": [
+        "Leaderboard là một sorted set; `ZREVRANK` lấy hạng của người chơi trong O(1) nhờ bảng băm đi kèm.",
+        "Điểm được cập nhật bằng `ZINCRBY`, nên các sự kiện điểm đồng thời không bao giờ làm mất cập nhật.",
+        "Dữ liệu người chơi dùng key `{user:42}:cart` và `{user:42}:profile` để `MULTI` trên cả hai chạy được trong Cluster.",
+        "Rate limiter cửa sổ trượt dùng một sorted set cho mỗi người: `ZREMRANGEBYSCORE`, `ZADD`, rồi `ZCARD`.",
+        "Thông báo thành tích gửi qua Pub/Sub; người chơi đang offline sẽ nhận được khi kết nối lại."
+      ],
+      "statementsEn": [
+        "The leaderboard is a sorted set; `ZREVRANK` returns a player's rank in O(1) thanks to the companion hash table.",
+        "Scores are updated with `ZINCRBY`, so concurrent score events never lose an update.",
+        "Player data uses the keys `{user:42}:cart` and `{user:42}:profile` so `MULTI` across both works in Cluster.",
+        "The sliding-window rate limiter uses one sorted set per user: `ZREMRANGEBYSCORE`, `ZADD`, then `ZCARD`.",
+        "Achievement notifications go over Pub/Sub; players who are offline receive them when they reconnect."
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Bảng băm chỉ cho tra điểm O(1); hạng đến từ skiplist nên `ZREVRANK` là O(log N). Và Pub/Sub không lưu gì — subscriber offline bỏ lỡ tin; muốn đọc bù phải dùng Streams với consumer group.",
+      "explanationEn": "The hash table only gives O(1) score lookup; rank comes from the skiplist, so `ZREVRANK` is O(log N). And Pub/Sub stores nothing — offline subscribers miss messages; catching up requires Streams with consumer groups."
     }
   ]
 }

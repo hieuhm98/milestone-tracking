@@ -144,6 +144,114 @@
       "explanation": "Chú ý bước cuối: Lambda KHÔNG dùng danh tính của người dùng để gọi DynamoDB — nó dùng execution role của chính nó. Phân quyền theo từng người dùng phải viết trong code.",
       "explanationEn": "Note the last step: Lambda does not use the *user's* identity to reach DynamoDB — it uses its own execution role. Per-user authorisation has to be written in the code.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Standard workflow của Step Functions tính tiền theo số state transition, còn Express workflow tính theo số lần chạy, thời gian và bộ nhớ.",
+      "promptEn": "Step Functions Standard workflows are billed per state transition, while Express workflows are billed by number of runs, duration and memory.",
+      "answer": true,
+      "explanation": "Đúng. Hai mô hình giá khác nhau là lý do Express rẻ hơn nhiều cho các sự kiện ngắn với lượng rất lớn.",
+      "explanationEn": "True. The different pricing models are why Express is much cheaper for very high volumes of short events."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Express workflow lưu lịch sử thực thi trong console Step Functions giống như Standard workflow.",
+      "promptEn": "Express workflows keep their execution history in the Step Functions console, just like Standard workflows.",
+      "answer": false,
+      "explanation": "Sai. Chỉ Standard lưu lịch sử để xem trong console; Express ghi lịch sử qua `CloudWatch Logs`.",
+      "explanationEn": "False. Only Standard stores history viewable in the console; Express writes its history through `CloudWatch Logs`."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Identity Pool kiểm soát quyền bằng IAM role, và có thể có một role riêng cho người dùng khách chưa đăng nhập.",
+      "promptEn": "An Identity Pool controls permissions with IAM roles, and it can have a separate role for unauthenticated guest users.",
+      "answer": true,
+      "explanation": "Đúng. Identity Pool cấp credentials tạm thời qua `STS` theo hai loại role: authenticated và unauthenticated (guest).",
+      "explanationEn": "True. An Identity Pool issues temporary credentials via `STS` under two kinds of role: authenticated and unauthenticated (guest)."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền loại state trong Step Functions.",
+      "promptEn": "Fill in the Step Functions state types.",
+      "text": "Dùng state [[1]] để rẽ nhánh theo một giá trị, và state [[2]] để chạy cùng các bước cho từng phần tử trong một danh sách.",
+      "textEn": "Use a [[1]] state to branch on a value, and a [[2]] state to run the same steps for every item in a list.",
+      "options": [
+        "Task",
+        "Wait",
+        "Map",
+        "Parallel",
+        "Choice"
+      ],
+      "optionsEn": [
+        "Task",
+        "Wait",
+        "Map",
+        "Parallel",
+        "Choice"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Choice dùng để rẽ nhánh, Map lặp qua danh sách. Parallel chạy các nhánh khác nhau song song, Wait chờ, Task gọi Lambda hoặc dịch vụ AWS.",
+      "explanationEn": "Choice branches and Map iterates over a list. Parallel runs different branches side by side, Wait pauses, and Task invokes Lambda or another AWS service."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền mô hình giao tiếp của SNS và SQS.",
+      "promptEn": "Fill in the delivery models of SNS and SQS.",
+      "text": "SNS dùng mô hình [[1]] để fan-out tới subscriber, còn SQS dùng mô hình [[2]] để consumer tự lấy message theo nhịp của mình.",
+      "textEn": "SNS uses a [[1]] model to fan out to subscribers, while SQS uses a [[2]] model where consumers fetch messages at their own pace.",
+      "options": [
+        "push",
+        "batch",
+        "pull",
+        "streaming"
+      ],
+      "optionsEn": [
+        "push",
+        "batch",
+        "pull",
+        "streaming"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "SNS là pub/sub kiểu push tới nhiều subscriber; SQS là queue kiểu pull nên đệm được tải và tách rời producer với consumer.",
+      "explanationEn": "SNS is push-based pub/sub to many subscribers; SQS is a pull-based queue, so it buffers load and decouples producer from consumer."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là mô tả kiến trúc app chia sẻ ảnh. Chọn MỘT câu sai.",
+      "promptEn": "This is the architecture description of a photo-sharing app. Pick the ONE statement that is wrong.",
+      "context": "Kiến trúc serverless của app chia sẻ ảnh:",
+      "contextEn": "Serverless architecture of the photo-sharing app:",
+      "statements": [
+        "Người dùng đăng nhập qua Cognito User Pool, kể cả đăng nhập bằng tài khoản Google.",
+        "API Gateway dùng Cognito authorizer để kiểm tra JWT do User Pool phát hành.",
+        "Để upload ảnh thẳng lên S3, app đổi token tại Identity Pool lấy credentials AWS tạm thời.",
+        "S3 Event Notification kích hoạt Lambda ghi thumbnail vào một prefix riêng.",
+        "Quy trình duyệt ảnh kéo dài vài ngày chạy bằng Express workflow để lịch sử được lưu phục vụ audit."
+      ],
+      "statementsEn": [
+        "Users sign in through a Cognito User Pool, including sign-in with their Google account.",
+        "API Gateway uses a Cognito authorizer to check the JWT issued by the User Pool.",
+        "To upload photos straight to S3, the app exchanges its token at an Identity Pool for temporary AWS credentials.",
+        "An S3 Event Notification triggers a Lambda that writes thumbnails to a separate prefix.",
+        "The multi-day photo approval process runs as an Express workflow so its history is kept for audit."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Express chỉ chạy tối đa 5 phút và không lưu lịch sử trong console; quy trình nhiều ngày cần audit phải dùng Standard workflow (tới 1 năm, exactly-once).",
+      "explanationEn": "Express runs for at most 5 minutes and keeps no console history; a multi-day, auditable process needs a Standard workflow (up to 1 year, exactly-once)."
     }
   ]
 }

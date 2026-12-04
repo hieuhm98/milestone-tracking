@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI địa chỉ IP thuộc dải private (nội bộ).",
+      "promptEn": "Pick TWO IP addresses that are in a private range.",
+      "options": [
+        "11.0.0.1",
+        "10.1.2.3",
+        "192.169.1.10",
+        "172.20.5.9",
+        "172.40.1.1"
+      ],
+      "optionsEn": [
+        "11.0.0.1",
+        "10.1.2.3",
+        "192.169.1.10",
+        "172.20.5.9",
+        "172.40.1.1"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Các dải private phổ biến bắt đầu bằng `10.`, `172.16.`–`172.31.` và `192.168.`. 172.40 nằm ngoài 16–31, còn 192.169 và 11 không thuộc dải nào.",
+      "explanationEn": "The common private ranges start with `10.`, `172.16.`–`172.31.` and `192.168.`. 172.40 is outside 16–31, and 192.169 and 11 belong to none of them."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Ticket báo: \"Tầng 3 mất mạng, tầng 2 vẫn bình thường.\" Chọn HAI nhận định hợp lý.",
+      "promptEn": "A ticket says: \"Floor 3 has no network, floor 2 is fine.\" Pick TWO reasonable conclusions.",
+      "options": [
+        "Modem hỏng nên chỉ riêng tầng 3 mất mạng",
+        "Switch của tầng 3 là nghi phạm đầu tiên",
+        "Cần nâng gói băng thông của ISP",
+        "Router nhiều khả năng vẫn ổn vì tầng 2 vẫn dùng được",
+        "ISP đã đổi IP công khai của riêng tầng 3"
+      ],
+      "optionsEn": [
+        "The modem failed, so only floor 3 is down",
+        "The floor 3 switch is the first suspect",
+        "The ISP bandwidth plan needs upgrading",
+        "The router is probably fine because floor 2 still works",
+        "The ISP changed the public IP of floor 3 only"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Một đoạn LAN chết trong khi đoạn khác vẫn chạy chỉ ra switch của đoạn đó. Nếu router hay modem hỏng thì mọi tầng đều mất Internet; cả toà nhà cũng chỉ dùng chung một IP công khai.",
+      "explanationEn": "One LAN segment down while another works points to that segment's switch. A broken router or modem would cut every floor off; the whole building also shares one public IP."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Nhà bạn và nhà hàng xóm có thể cùng lúc dùng địa chỉ 192.168.1.10 mà không xung đột.",
+      "promptEn": "Your home and your neighbour's home can both use 192.168.1.10 at the same time without a clash.",
+      "answer": true,
+      "explanation": "Đúng. Dải private được tái sử dụng ở hàng triệu nhà; mỗi địa chỉ chỉ có nghĩa bên trong LAN của nó, còn ra Internet thì router dùng IP công khai riêng của mỗi nhà.",
+      "explanationEn": "True. Private ranges are reused in millions of homes; each address only means something inside its own LAN, and on the Internet each router uses its own public IP."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Khi tải file mà một vài gói tin bị mất, toàn bộ file phải được gửi lại từ đầu.",
+      "promptEn": "When a few packets are lost during a file download, the whole file must be sent again from the start.",
+      "answer": false,
+      "explanation": "Sai. Chỉ những gói bị mất mới được yêu cầu gửi lại, nên tải file chỉ chậm hơn một chút — đây chính là một lợi ích của việc chia dữ liệu thành gói.",
+      "explanationEn": "False. Only the lost packets are requested again, so the download is just slightly slower — that is one of the benefits of splitting data into packets."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Website bạn truy cập nhìn thấy IP nội bộ của laptop, ví dụ 192.168.1.25.",
+      "promptEn": "The websites you visit see your laptop's private IP, for example 192.168.1.25.",
+      "answer": false,
+      "explanation": "Sai. Nhờ NAT, router thay IP nội bộ bằng IP công khai của cả nhà trước khi gói tin ra Internet; website chỉ thấy IP công khai dùng chung đó.",
+      "explanationEn": "False. With NAT the router swaps the private IP for the home's public IP before packets leave; websites only see that shared public IP."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Khi laptop vào mạng nhà, [[1]] tự động cấp cho nó một IP nội bộ; khi gói tin đi ra Internet, router dùng [[2]] để thay IP đó bằng IP công khai.",
+      "textEn": "When a laptop joins the home network, [[1]] automatically hands it a private IP; when packets go out to the Internet, the router uses [[2]] to swap that IP for the public one.",
+      "options": [
+        "WPA3",
+        "DHCP",
+        "RJ45",
+        "NAT",
+        "ISP"
+      ],
+      "optionsEn": [
+        "WPA3",
+        "DHCP",
+        "RJ45",
+        "NAT",
+        "ISP"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "DHCP cấp IP tự động khi thiết bị tham gia LAN; NAT đổi IP nội bộ sang IP công khai và ghi nhớ thiết bị nào đã hỏi. WPA3 là mã hoá WiFi, RJ45 là đầu cắm cáp, ISP là nhà cung cấp.",
+      "explanationEn": "DHCP hands out IPs automatically when a device joins the LAN; NAT swaps private for public IPs and remembers who asked. WPA3 is WiFi encryption, RJ45 is a cable plug, an ISP is the provider."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền đơn vị phù hợp.",
+      "promptEn": "Fill in the right units.",
+      "text": "Kết quả speed test có tốc độ download tính bằng [[1]], còn ping tính bằng [[2]].",
+      "textEn": "A speed test reports download speed in [[1]] and ping in [[2]].",
+      "options": [
+        "GHz",
+        "ms",
+        "Mbps",
+        "MB",
+        "GB"
+      ],
+      "optionsEn": [
+        "GHz",
+        "ms",
+        "Mbps",
+        "MB",
+        "GB"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Băng thông là lượng bit mỗi giây (Mbps), còn latency/ping là thời gian một vòng đi–về, tính bằng mili giây (ms). MB và GB là đơn vị kích thước file, GHz là tốc độ CPU.",
+      "explanationEn": "Bandwidth is bits per second (Mbps); latency/ping is round-trip time in milliseconds (ms). MB and GB measure file size, GHz measures CPU speed."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Trong ví dụ toà chung cư, ghép mỗi thiết bị mạng với vai trò tương ứng.",
+      "promptEn": "In the apartment-building analogy, match each network device to its role.",
+      "pairs": [
+        {
+          "left": "Switch",
+          "leftEn": "Switch",
+          "right": "Người chuyển thư giữa các căn hộ",
+          "rightEn": "The clerk carrying letters between flats"
+        },
+        {
+          "left": "Router",
+          "leftEn": "Router",
+          "right": "Phòng thư gửi và nhận thư với thành phố",
+          "rightEn": "The mail room exchanging letters with the city"
+        },
+        {
+          "left": "Modem",
+          "leftEn": "Modem",
+          "right": "Người phiên dịch định dạng bưu chính",
+          "rightEn": "The translator of postal formats"
+        },
+        {
+          "left": "Access point",
+          "leftEn": "Access point",
+          "right": "Loa liên lạc ở mỗi hành lang",
+          "rightEn": "The intercom speakers in every corridor"
+        }
+      ],
+      "explanation": "Switch chuyển dữ liệu bên trong LAN, router nối LAN với mạng bên ngoài, modem chuyển tín hiệu của nhà cung cấp thành tín hiệu số, access point phát WiFi để thiết bị nối không dây.",
+      "explanationEn": "A switch moves data inside the LAN, a router connects the LAN to outside networks, a modem converts the provider's signal to digital, and an access point broadcasts WiFi."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các loại mạng theo phạm vi bao phủ, từ nhỏ nhất đến lớn nhất.",
+      "promptEn": "Put the network types in order of area covered, from smallest to largest.",
+      "items": [
+        {
+          "text": "PAN – điện thoại nối tai nghe Bluetooth",
+          "textEn": "PAN – a phone connected to Bluetooth earbuds"
+        },
+        {
+          "text": "LAN – mạng của một văn phòng nhiều tầng",
+          "textEn": "LAN – the network of a multi-floor office"
+        },
+        {
+          "text": "MAN – các cơ sở của một trường đại học trong cùng thành phố",
+          "textEn": "MAN – a university's campuses across one city"
+        },
+        {
+          "text": "WAN – mạng nối chi nhánh ngân hàng giữa các thành phố",
+          "textEn": "WAN – a bank's branch network across cities"
+        }
+      ],
+      "explanation": "PAN bao quanh một người, LAN gói trong một toà nhà, MAN phủ một thành phố, còn WAN nối nhiều thành phố, quốc gia — lớn nhất là Internet.",
+      "explanationEn": "A PAN surrounds one person, a LAN stays within a building, a MAN covers a city, and a WAN links cities and countries — the Internet being the largest."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một kỹ thuật viên IT viết ghi chú xử lý sự cố sau. Chọn MỘT câu sai.",
+      "promptEn": "An IT technician wrote this troubleshooting note. Pick the ONE wrong statement.",
+      "context": "Ticket: Zoom bị giật ở phòng họp tầng 5.",
+      "contextEn": "Ticket: Zoom is choppy in the floor 5 meeting room.",
+      "statements": [
+        "Speed test trên laptop báo download 200 Mbps.",
+        "Ping tới router mất 3 ms, nhưng `ping google.com` báo 8% packet loss.",
+        "Vì băng thông cao thì latency chắc chắn cũng thấp, nên loại trừ nguyên nhân do mạng.",
+        "`tracert` cho thấy hop đầu tiên là 192.168.1.1, tức router của văn phòng.",
+        "Bước tiếp theo: cắm cáp Ethernet cho máy phòng họp rồi đo lại."
+      ],
+      "statementsEn": [
+        "A speed test on the laptop shows 200 Mbps download.",
+        "Ping to the router takes 3 ms, but `ping google.com` shows 8% packet loss.",
+        "Since bandwidth is high, latency must also be low, so the network is ruled out.",
+        "`tracert` shows the first hop is 192.168.1.1, the office router.",
+        "Next step: plug the meeting-room machine into Ethernet and retest."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Băng thông cao không đảm bảo latency thấp, và 8% packet loss là vấn đề mạng rõ ràng — rất ảnh hưởng tới video call. Dùng cáp cho thiết bị cố định cần ổn định là hướng xử lý hợp lý.",
+      "explanationEn": "High bandwidth does not guarantee low latency, and 8% packet loss is clearly a network problem that hurts video calls. Wiring a fixed device that needs stability is a sound next step."
+    }
+  ]
+}

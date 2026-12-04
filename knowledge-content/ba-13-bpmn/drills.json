@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI điều BPMN thể hiện được mà flowchart thông thường thiếu ký hiệu.",
+      "promptEn": "Pick TWO things BPMN can express that an ordinary flowchart has no notation for.",
+      "options": [
+        "Thông điệp trao đổi giữa công ty và ngân hàng",
+        "Một bước quyết định có/không",
+        "“Nếu sau 48 giờ khách chưa xác nhận thì tự huỷ”",
+        "Thứ tự các bước công việc",
+        "Điểm bắt đầu của quy trình"
+      ],
+      "optionsEn": [
+        "Messages exchanged between the company and a bank",
+        "A yes/no decision step",
+        "“If the customer hasn't confirmed after 48 hours, cancel automatically”",
+        "The order of work steps",
+        "The starting point of the process"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Flowchart thể hiện được bước, quyết định và luồng, nhưng thiếu ký hiệu cho thông điệp giữa các bên và sự kiện thời gian. BPMN dùng message flow giữa các pool và boundary timer event để diễn đạt timeout.",
+      "explanationEn": "Flowcharts handle steps, decisions and flow, but lack notation for inter-party messages and time events. BPMN uses message flows between pools and a boundary timer event for timeouts."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Một BA vẽ quy trình nhận đơn có pool Công ty (lane Kinh doanh, Kho) và pool Nhà cung cấp. Chọn HAI cách vẽ đúng.",
+      "promptEn": "A BA models order intake with a Company pool (Sales and Warehouse lanes) and a Supplier pool. Pick TWO correct modelling choices.",
+      "options": [
+        "Nối bước của lane Kinh doanh sang lane Kho bằng sequence flow nét liền",
+        "Nối pool Công ty với pool Nhà cung cấp bằng sequence flow nét liền",
+        "Vẽ pool Nhà cung cấp dạng black box, chỉ thể hiện thông điệp trao đổi",
+        "Cho một quy trình con trải dài từ pool Công ty sang pool Nhà cung cấp",
+        "Vẽ chi tiết quy trình nội bộ của nhà cung cấp dù chỉ cần biết thông điệp"
+      ],
+      "optionsEn": [
+        "Link a Sales-lane step to a Warehouse-lane step with a solid sequence flow",
+        "Link the Company pool to the Supplier pool with a solid sequence flow",
+        "Draw the Supplier pool as a black box, showing only the messages exchanged",
+        "Let a subprocess span from the Company pool into the Supplier pool",
+        "Detail the supplier's internal process even though only messages matter"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Lane nằm trong cùng pool nên nối bằng sequence flow; với nhà cung cấp khi chỉ quan tâm thông điệp, black box pool là cách đúng nhất. Giữa hai pool chỉ dùng message flow nét đứt, và quy trình con không được vượt ranh giới pool.",
+      "explanationEn": "Lanes share one pool, so sequence flow links them; for a supplier where only messages matter, a black box pool is the correct choice. Between pools use only dashed message flow, and a subprocess may never cross a pool boundary."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Khi tách luồng bằng parallel gateway (AND) mà hợp lại bằng một gateway khác loại hoặc không hợp, quy trình có thể chạy tiếp trước khi mọi nhánh xong.",
+      "promptEn": "If you split with a parallel (AND) gateway but merge with a different gateway type or not at all, the process may continue before all branches finish.",
+      "answer": true,
+      "explanation": "Đúng. Đây là một trong ba lỗi gateway phổ biến nhất: tách bằng AND thì phải hợp bằng AND, vì gateway AND hợp nhánh mới chờ tất cả các nhánh hoàn thành.",
+      "explanationEn": "True. This is one of the three most common gateway errors: split with AND, merge with AND, because only the merging AND gateway waits for every branch to finish."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Một gateway XOR với hai điều kiện “đơn trên 50 triệu” và “đơn dưới 50 triệu” đã phủ đủ mọi kết quả có thể.",
+      "promptEn": "An XOR gateway with the conditions “order above 50 million” and “order below 50 million” covers every possible outcome.",
+      "answer": false,
+      "explanation": "Sai. Đơn đúng bằng 50 triệu không khớp nhánh nào. Mọi XOR phải có nhánh cho mọi kết quả, kể cả nhánh mặc định khi không điều kiện nào khớp — như ví dụ “từ 50 triệu trở xuống”.",
+      "explanationEn": "False. An order of exactly 50 million matches neither branch. Every XOR needs a branch for every outcome, including a default when no condition matches — as in the “50 million or less” example."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi thiết kế to-be, một bước tồn tại chỉ vì hạn chế của cách làm cũ nên được tự động hoá để chạy nhanh hơn.",
+      "promptEn": "When designing the to-be, a step that exists only because of a limitation of the old way should be automated so it runs faster.",
+      "answer": false,
+      "explanation": "Sai. Câu hỏi then chốt là bước này tồn tại vì nhu cầu nghiệp vụ hay vì hạn chế của cách làm cũ; nếu là lý do thứ hai, đừng tự động hoá mà hãy loại bỏ nó.",
+      "explanationEn": "False. The key question is whether the step exists for a business need or an old limitation; if the latter, don't automate it — eliminate it."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về ký hiệu event.",
+      "promptEn": "Fill in the blanks about event notation.",
+      "text": "Event “khi tồn kho xuống dưới ngưỡng” là loại [[1]]; event “xử lý thất bại, chuyển sang luồng khắc phục” là loại [[2]].",
+      "textEn": "The event “when stock falls below a threshold” is an event of type [[1]]; the event “processing failed, switch to a recovery path” is an event of type [[2]].",
+      "options": [
+        "Conditional",
+        "None",
+        "Timer",
+        "Error",
+        "Message"
+      ],
+      "optionsEn": [
+        "Conditional",
+        "None",
+        "Timer",
+        "Error",
+        "Message"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Conditional event (ký hiệu danh sách) kích hoạt khi một điều kiện trở nên đúng; Error event (tia sét) chuyển sang luồng khắc phục khi xử lý thất bại. Timer dùng cho thời hạn, Message cho thông điệp.",
+      "explanationEn": "A Conditional event (list symbol) fires when a condition becomes true; an Error event (lightning bolt) switches to recovery on failure. Timer is for deadlines, Message for messages."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về hình dạng các flow object.",
+      "promptEn": "Fill in the blanks about flow object shapes.",
+      "text": "Activity được vẽ bằng [[1]], còn gateway được vẽ bằng [[2]].",
+      "textEn": "An activity is drawn as [[1]], and a gateway is drawn as [[2]].",
+      "options": [
+        "mũi tên nét đứt",
+        "hình phong bì",
+        "hình tròn",
+        "hình thoi",
+        "hình chữ nhật bo góc"
+      ],
+      "optionsEn": [
+        "a dashed arrow",
+        "an envelope",
+        "a circle",
+        "a diamond",
+        "a rounded rectangle"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Ba flow object: event là hình tròn, activity là hình chữ nhật bo góc, gateway là hình thoi. Mũi tên nét đứt là message flow, còn phong bì là ký hiệu bên trong message event.",
+      "explanationEn": "The three flow objects: an event is a circle, an activity a rounded rectangle, a gateway a diamond. A dashed arrow is a message flow, and an envelope is the symbol inside a message event."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi phần tử trong mô hình to-be với câu hỏi BA nên đặt ra để rút ra yêu cầu.",
+      "promptEn": "Match each to-be model element to the question the BA should ask to derive requirements.",
+      "pairs": [
+        {
+          "left": "Timer event",
+          "leftEn": "Timer event",
+          "right": "Hạn bao lâu, tính từ mốc nào, hết hạn thì sao?",
+          "rightEn": "How long, measured from when, and what happens on expiry?"
+        },
+        {
+          "left": "Error event",
+          "leftEn": "Error event",
+          "right": "Ai được báo, dữ liệu dở dang xử lý thế nào?",
+          "rightEn": "Who is notified, and what happens to partial data?"
+        },
+        {
+          "left": "Lane",
+          "leftEn": "Lane",
+          "right": "Ai thuộc vai trò này và cần quyền gì?",
+          "rightEn": "Who belongs to this role and what permissions are needed?"
+        },
+        {
+          "left": "Activity",
+          "leftEn": "Activity",
+          "right": "Chức năng nào hỗ trợ, dữ liệu vào ra là gì?",
+          "rightEn": "What functionality supports it, and what data goes in and out?"
+        }
+      ],
+      "explanation": "Mỗi ký hiệu trong mô hình to-be sinh ra những câu hỏi cụ thể, và mỗi câu trả lời là một yêu cầu không bị bỏ sót — đó là giá trị thật của mô hình.",
+      "explanationEn": "Every symbol in the to-be model generates concrete questions, and every answer is a requirement that didn't get missed — that's the model's real value."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước dùng mô hình quy trình trong một dự án cải tiến theo đúng thứ tự.",
+      "promptEn": "Put the steps of using process models in an improvement project in the correct order.",
+      "items": [
+        {
+          "text": "Vẽ as-is đủ để hiểu vấn đề và đo lường",
+          "textEn": "Draw the as-is just enough to understand and measure the problem"
+        },
+        {
+          "text": "Chỉ ra lãng phí: bước lặp, chờ đợi, chuyển giao thừa",
+          "textEn": "Identify waste: repeated steps, waiting, unnecessary handoffs"
+        },
+        {
+          "text": "Thiết kế to-be, bắt đầu từ kết quả mong muốn",
+          "textEn": "Design the to-be, starting from the desired outcome"
+        },
+        {
+          "text": "Đặt câu hỏi cho từng phần tử của mô hình to-be",
+          "textEn": "Ask questions about each element of the to-be model"
+        },
+        {
+          "text": "Ghi các câu trả lời thành yêu cầu cụ thể",
+          "textEn": "Record the answers as concrete requirements"
+        }
+      ],
+      "explanation": "As-is giúp hiểu và tạo mốc đo lường, nhưng không nên sa đà; lãng phí lộ ra từ as-is định hướng thiết kế to-be; rồi mỗi phần tử to-be được chất vấn để sinh yêu cầu.",
+      "explanationEn": "The as-is builds understanding and a measurement baseline but shouldn't absorb the project; waste it exposes guides the to-be design; then each to-be element is questioned to produce requirements."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA mô tả sơ đồ BPMN quy trình giao hàng. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A BA described a BPMN diagram for the delivery process. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Mô tả sơ đồ to-be “Chuẩn bị giao hàng”:",
+      "contextEn": "Description of the to-be diagram “Prepare delivery”:",
+      "statements": [
+        "Quy trình bắt đầu bằng message start event khi nhận đơn từ pool Khách hàng.",
+        "Đơn có thể cần cả xe lạnh và đóng gói đặc biệt, nên dùng exclusive gateway (XOR) để rẽ hai nhánh này.",
+        "Một timer event gắn viền activity “Chờ khách xác nhận” để tự huỷ sau 48 giờ.",
+        "Pool Khách hàng vẽ dạng black box, nối với pool Công ty bằng message flow nét đứt.",
+        "Activity “Giao cho đơn vị vận chuyển” nối sang pool Đơn vị vận chuyển bằng sequence flow nét liền."
+      ],
+      "statementsEn": [
+        "The process starts with a message start event when an order arrives from the Customer pool.",
+        "An order may need both a refrigerated vehicle and special packaging, so an exclusive (XOR) gateway splits these two branches.",
+        "A timer event on the edge of “Wait for customer confirmation” cancels after 48 hours.",
+        "The Customer pool is a black box, linked to the Company pool by a dashed message flow.",
+        "The “Hand over to carrier” activity links to the Carrier pool with a solid sequence flow."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Dùng XOR cho hai nhánh có thể cùng xảy ra là sai: XOR chỉ đi đúng một nhánh, phải dùng inclusive gateway (OR). Nối sang pool Đơn vị vận chuyển bằng nét liền cũng sai: giữa hai pool chỉ dùng message flow nét đứt.",
+      "explanationEn": "Using XOR for branches that can co-occur is wrong: XOR takes exactly one branch, so use an inclusive (OR) gateway. A solid arrow to the Carrier pool is also wrong: between pools use only dashed message flow."
+    }
+  ]
+}

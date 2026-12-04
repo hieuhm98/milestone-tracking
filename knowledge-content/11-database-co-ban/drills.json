@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Dev hỏi nên thêm index cho cột nào. Chọn HAI cột phù hợp.",
+      "promptEn": "A developer asks which columns deserve an index. Pick the TWO good candidates.",
+      "options": [
+        "Cột `email` mà màn hình đăng nhập tìm theo",
+        "Cột `user_id` của bảng orders, thường dùng để nối với users",
+        "Cột `note` chứa ghi chú dài, hầu như không ai tìm theo",
+        "Cột `id` khóa chính, cần tạo thêm index thủ công",
+        "Tất cả các cột, để mọi truy vấn đều nhanh"
+      ],
+      "optionsEn": [
+        "The `email` column that the login screen searches by",
+        "The `user_id` column in orders, often used to join with users",
+        "A long `note` column that almost nobody searches",
+        "The `id` primary key, which needs an index added by hand",
+        "Every column, so every query is fast"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Index dành cho cột hay được tìm, lọc hoặc nối (email, user_id…). Khóa chính đã tự có index; còn index mọi cột thì tốn dung lượng và làm mọi thao tác ghi chậm đi.",
+      "explanationEn": "Index the columns people often search, filter or join by (email, user_id…). The primary key is indexed automatically, and indexing every column wastes space and slows down every write."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI cặp ghép đúng giữa loại NoSQL và cách dùng.",
+      "promptEn": "Pick the TWO correct pairings of NoSQL type and use.",
+      "options": [
+        "Redis (key-value) làm cache hoặc lưu session đăng nhập",
+        "Neo4j (graph) cho câu hỏi kiểu \"bạn của bạn\"",
+        "Cassandra (column) cho sổ cái tiền cần cộng khớp tuyệt đối",
+        "MongoDB (document) bắt mọi sản phẩm phải có cùng một bộ trường",
+        "Redis (key-value) cho truy vấn nối nhiều bảng phức tạp"
+      ],
+      "optionsEn": [
+        "Redis (key-value) as a cache or to store login sessions",
+        "Neo4j (graph) for \"friends of friends\" questions",
+        "Cassandra (column) for a money ledger that must add up exactly",
+        "MongoDB (document) forcing every product to have the same fields",
+        "Redis (key-value) for complex queries joining many tables"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Redis giữ dữ liệu trong bộ nhớ nên rất hợp làm cache/session; graph database sinh ra cho quan hệ \"bạn của bạn\". Tiền cần khớp chính xác thì nghiêng về SQL; document database chính là để mỗi bản ghi có trường khác nhau.",
+      "explanationEn": "Redis keeps data in memory, so it suits caches and sessions; graph databases are built for \"friends of friends\". Money that must add up exactly leans towards SQL, and document databases exist precisely so records can have different fields."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Tester xóa một khách hàng vẫn còn đơn hàng và nhận lỗi `violates foreign key constraint` — đây là hành vi đúng của database, không phải bug.",
+      "promptEn": "A tester deletes a customer who still has orders and gets `violates foreign key constraint` — this is correct database behaviour, not a bug.",
+      "answer": true,
+      "explanation": "Đúng. Đây là referential integrity: database giữ các liên kết giữa bảng để không xuất hiện đơn hàng \"mồ côi\" trỏ tới khách không tồn tại.",
+      "explanationEn": "True. This is referential integrity: the database protects the links between tables so no \"orphan\" orders end up pointing at a customer who does not exist."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Vì email của mỗi người dùng là duy nhất, nó là lựa chọn tốt để làm primary key của bảng users.",
+      "promptEn": "Because each user's email is unique, it is a good choice for the primary key of the users table.",
+      "answer": false,
+      "explanation": "Sai. Email có thể thay đổi, còn primary key không nên đổi vì mọi bảng khác trỏ vào nó. Hãy dùng một cột id riêng và đánh dấu email là unique.",
+      "explanationEn": "False. Emails change, and a primary key should never change because other tables point at it. Use a separate id and mark email as unique instead."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Durability nghĩa là nếu server sập giữa một giao dịch chưa commit, các bước đã làm xong vẫn được giữ lại.",
+      "promptEn": "Durability means that if the server crashes in the middle of an uncommitted transaction, the steps already done are kept.",
+      "answer": false,
+      "explanation": "Sai. Giao dịch chưa commit sẽ bị rollback (atomicity: tất cả hoặc không gì cả). Durability chỉ bảo đảm dữ liệu đã commit không bị mất khi có sự cố.",
+      "explanationEn": "False. An uncommitted transaction is rolled back (atomicity: all or nothing). Durability only guarantees that committed data survives a failure."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Chọn kiểu dữ liệu phù hợp cho từng cột.",
+      "promptEn": "Pick the right data type for each column.",
+      "text": "Giá tiền nên dùng [[1]], email dùng [[2]], còn thời điểm tạo dòng `created_at` dùng [[3]].",
+      "textEn": "A price should use [[1]], an email [[2]], and the row's creation time `created_at` [[3]].",
+      "options": [
+        "TIMESTAMP",
+        "BOOLEAN",
+        "số thực dấu phẩy động (float)",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "optionsEn": [
+        "TIMESTAMP",
+        "BOOLEAN",
+        "floating-point (float)",
+        "DECIMAL",
+        "VARCHAR"
+      ],
+      "answers": [
+        3,
+        4,
+        0
+      ],
+      "explanation": "DECIMAL tránh lỗi làm tròn kiểu 0.1 + 0.2 = 0.30000000000000004 của số thực dấu phẩy động; VARCHAR(n) là chuỗi có giới hạn độ dài; TIMESTAMP lưu cả ngày lẫn giờ.",
+      "explanationEn": "DECIMAL avoids floating-point rounding errors such as 0.1 + 0.2 = 0.30000000000000004; VARCHAR(n) is length-limited text; TIMESTAMP holds date and time together."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Khách chưa cung cấp số điện thoại thì cột phone mang giá trị [[1]]; muốn bắt buộc cột phải có giá trị, schema đánh dấu nó là [[2]].",
+      "textEn": "If a customer has not given a phone number, the phone column holds [[1]]; to make the column required, the schema marks it [[2]].",
+      "options": [
+        "NULL",
+        "0",
+        "NOT NULL",
+        "chuỗi rỗng",
+        "UNIQUE"
+      ],
+      "optionsEn": [
+        "NULL",
+        "0",
+        "NOT NULL",
+        "empty text",
+        "UNIQUE"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "NULL nghĩa là \"chưa biết / chưa nhập\" — không phải 0, cũng không phải chuỗi rỗng. `NOT NULL` biến cột thành bắt buộc; `UNIQUE` chỉ cấm trùng lặp, không bắt buộc phải có giá trị.",
+      "explanationEn": "NULL means \"unknown / not entered\" — not zero and not empty text. `NOT NULL` makes a column required; `UNIQUE` only forbids duplicates, it does not require a value."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi tính chất ACID với điều nó bảo đảm trong một lệnh chuyển tiền.",
+      "promptEn": "Match each ACID property to what it guarantees in a money transfer.",
+      "pairs": [
+        {
+          "left": "Atomicity",
+          "leftEn": "Atomicity",
+          "right": "Trừ tiền A và cộng tiền B cùng xảy ra, hoặc không bước nào",
+          "rightEn": "Debiting A and crediting B both happen, or neither does"
+        },
+        {
+          "left": "Consistency",
+          "leftEn": "Consistency",
+          "right": "Số dư không xuống dưới 0 nếu quy tắc cấm điều đó",
+          "rightEn": "A balance cannot drop below zero if a rule forbids it"
+        },
+        {
+          "left": "Isolation",
+          "leftEn": "Isolation",
+          "right": "Hai lệnh chuyển cùng lúc từ A không tiêu trùng một khoản tiền",
+          "rightEn": "Two simultaneous transfers from A cannot spend the same money"
+        },
+        {
+          "left": "Durability",
+          "leftEn": "Durability",
+          "right": "Đã báo \"Chuyển thành công\" thì mất điện cũng không hoàn tác",
+          "rightEn": "After \"Transfer successful\", a power cut cannot undo it"
+        }
+      ],
+      "explanation": "Tất cả hoặc không gì cả (A), quy tắc không bị phá (C), giao dịch đồng thời không giẫm chân nhau (I), đã lưu là giữ lâu dài (D).",
+      "explanationEn": "All or nothing (A), rules never broken (C), simultaneous transactions don't trip over each other (I), once saved it stays saved (D)."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Để trả lời \"Nguyễn An đã mua gì?\" trong database shop cà phê, sắp xếp các bảng theo thứ tự cần tra.",
+      "promptEn": "To answer \"What did Nguyễn An buy?\" in the coffee shop database, put the tables in the order you look them up.",
+      "items": [
+        {
+          "text": "customers: tìm id của Nguyễn An",
+          "textEn": "customers: find Nguyễn An's id"
+        },
+        {
+          "text": "orders: tìm các đơn có customer_id đó",
+          "textEn": "orders: find the orders with that customer_id"
+        },
+        {
+          "text": "order_items: xem mỗi đơn chứa product_id nào, số lượng bao nhiêu",
+          "textEn": "order_items: see which product_ids and quantities each order holds"
+        },
+        {
+          "text": "products: đổi product_id thành tên sản phẩm",
+          "textEn": "products: turn each product_id into a product name"
+        }
+      ],
+      "explanation": "Ta đi theo các foreign key: từ khách sang đơn (one-to-many), qua bảng trung gian order_items (many-to-many) rồi tới sản phẩm. Đây chính là việc một câu SQL JOIN làm tự động.",
+      "explanationEn": "You follow the foreign keys: customer to orders (one-to-many), through the order_items junction table (many-to-many), then to products. This is exactly what a SQL join does for you."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "BA viết ghi chú thiết kế sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A BA wrote this design note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Thiết kế database cho hệ thống đăng ký khóa học:",
+      "contextEn": "Database design for a course enrolment system:",
+      "statements": [
+        "Bảng students và courses đều dùng cột id tự tăng làm primary key.",
+        "Một sinh viên học nhiều khóa và mỗi khóa có nhiều sinh viên, nên đây là quan hệ many-to-many.",
+        "Để lưu việc đăng ký, chỉ cần thêm một cột course_id vào bảng students.",
+        "Học phí lưu bằng kiểu số thực dấu phẩy động (float) cho gọn.",
+        "Cột student_id dùng để nối bảng thường xuyên nên được đánh index."
+      ],
+      "statementsEn": [
+        "Both students and courses use an auto-increment id column as the primary key.",
+        "A student takes many courses and each course has many students, so this is many-to-many.",
+        "To record enrolments, just add one course_id column to the students table.",
+        "Tuition fees are stored as a floating-point (float) number to keep it simple.",
+        "The student_id column is joined on often, so it gets an index."
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Thêm một cột course_id vào students mâu thuẫn với quan hệ many-to-many vừa nêu: một ô chỉ chứa được một khóa, nên cần junction table (ví dụ enrollments). Học phí là tiền, phải dùng DECIMAL để tránh lỗi làm tròn của float.",
+      "explanationEn": "One course_id column on students contradicts the many-to-many relationship just stated: one cell holds only one course, so a junction table (e.g. enrollments) is needed. Tuition is money and must use DECIMAL to avoid float rounding errors."
+    }
+  ]
+}

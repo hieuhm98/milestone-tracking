@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI dữ liệu mà app lưu trong `localStorage`.",
+      "promptEn": "Pick the TWO pieces of data the app keeps in `localStorage`.",
+      "options": [
+        "Email gần nhất người dùng đã gõ",
+        "Bộ lọc danh sách đang chọn (all/active/done)",
+        "JWT đăng nhập",
+        "Hash bcrypt của mật khẩu",
+        "Danh sách to-do của người dùng"
+      ],
+      "optionsEn": [
+        "The last email the user typed",
+        "The selected list filter (all/active/done)",
+        "The login JWT",
+        "The bcrypt hash of the password",
+        "The user's list of to-dos"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`localStorage` chỉ giữ các tuỳ chọn giao diện vô hại (`todo:lastEmail`, `todo:filter`). JWT nằm trong cookie HttpOnly để script trên trang không đọc được; hash mật khẩu và to-do nằm trong `todo.db` để còn sau khi khởi động lại.",
+      "explanationEn": "`localStorage` only holds harmless UI preferences (`todo:lastEmail`, `todo:filter`). The JWT lives in an HttpOnly cookie so page scripts cannot read it; the password hash and to-dos live in `todo.db` so they survive restarts."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Tester gửi năm báo lỗi. Chọn HAI lỗi nhiều khả năng nằm ở backend (Express).",
+      "promptEn": "A tester files five bugs. Pick the TWO most likely to be in the backend (Express).",
+      "options": [
+        "Thêm to-do với tiêu đề trống trả về 201 thay vì 400",
+        "Minh xoá được to-do của Lan và nhận 204",
+        "Nút Delete bị viết sai chính tả thành “Delte”",
+        "Bộ đếm “left” hiển thị sai màu",
+        "Mọi to-do biến mất sau khi khởi động lại máy"
+      ],
+      "optionsEn": [
+        "Adding a to-do with an empty title returns 201 instead of 400",
+        "Minh can delete Lan's to-do and gets 204",
+        "The Delete button is misspelled as “Delte”",
+        "The “left” counter is shown in the wrong colour",
+        "All to-dos vanish after restarting the machine"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Sai status code là dấu hiệu bug backend: validate tiêu đề và kiểm tra quyền sở hữu to-do đều nằm trong route của Express. Sai nhãn chữ hay màu là bug frontend; mất dữ liệu sau khi khởi động lại thì nghi database.",
+      "explanationEn": "A wrong status code points at the backend: title validation and the ownership check both live in Express routes. A wrong label or colour is a frontend bug; data lost after a restart points at the database."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "SQLite chạy như một server database riêng, và Express kết nối tới nó qua mạng ở một cổng khác.",
+      "promptEn": "SQLite runs as a separate database server, and Express connects to it over the network on another port.",
+      "answer": false,
+      "explanation": "Sai. SQLite không phải là server: nó là thư viện (`better-sqlite3`) nằm ngay trong process Express, đọc và ghi trực tiếp file `server/todo.db`, không qua mạng. MySQL và PostgreSQL mới là server riêng.",
+      "explanationEn": "False. SQLite is not a server: it is a library (`better-sqlite3`) inside the Express process that reads and writes `server/todo.db` directly, with no network. MySQL and PostgreSQL are the separate servers."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Khi gửi `POST /api/todos`, code frontend phải tự đọc cookie `token` rồi gắn nó vào header của request.",
+      "promptEn": "When sending `POST /api/todos`, the frontend code must read the `token` cookie itself and add it to the request headers.",
+      "answer": false,
+      "explanation": "Sai. Trình duyệt tự đính kèm cookie `token` vào mọi request tới cùng site; code của app không bao giờ chạm vào nó. Cookie lại là HttpOnly nên JavaScript trên trang cũng không đọc được.",
+      "explanationEn": "False. The browser attaches the `token` cookie to every same-site request by itself; the app's code never touches it. The cookie is HttpOnly, so page JavaScript could not read it anyway."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu request tới `/api/todos` không có cookie hợp lệ, `requireAuth` trả 401 và hàm route của to-do không hề chạy.",
+      "promptEn": "If a request to `/api/todos` has no valid cookie, `requireAuth` answers 401 and the to-do route handler never runs.",
+      "answer": true,
+      "explanation": "Đúng. Middleware chạy trước route theo thứ tự; `requireAuth` kiểm tra token và chặn ngay với 401 nếu thiếu hoặc hỏng, nên bước validate và INSERT không bao giờ được tới.",
+      "explanationEn": "True. Middleware runs before the route, in order; `requireAuth` checks the token and stops the request with 401 if it is missing or bad, so validation and the INSERT are never reached."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền cổng của hai chương trình khi chạy app trên laptop.",
+      "promptEn": "Fill in the ports of the two programs when the app runs on a laptop.",
+      "text": "Trình duyệt chỉ nói chuyện với Vite dev server ở cổng [[1]]; Vite chuyển mọi đường dẫn `/api` sang Express ở cổng [[2]].",
+      "textEn": "The browser only talks to the Vite dev server on port [[1]]; Vite forwards every `/api` path to Express on port [[2]].",
+      "options": [
+        "3000",
+        "8080",
+        "5173",
+        "4000",
+        "5432"
+      ],
+      "optionsEn": [
+        "3000",
+        "8080",
+        "5173",
+        "4000",
+        "5432"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Vite (thư mục `client/`) chạy ở 5173 và có proxy `/api` → `http://localhost:4000`, nơi Express (thư mục `server/`) lắng nghe. Vì thế với trình duyệt, frontend và API trông như một site.",
+      "explanationEn": "Vite (folder `client/`) runs on 5173 and proxies `/api` → `http://localhost:4000`, where Express (folder `server/`) listens. So to the browser, frontend and API look like one site."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền status code theo API contract của app.",
+      "promptEn": "Fill in the status codes from the app's API contract.",
+      "text": "Tạo to-do thành công trả [[1]]; đăng ký bằng email đã có trả [[2]]; sửa to-do của người khác trả [[3]].",
+      "textEn": "Creating a to-do successfully returns [[1]]; signing up with a taken email returns [[2]]; editing someone else's to-do returns [[3]].",
+      "options": [
+        "401",
+        "201",
+        "200",
+        "400",
+        "409",
+        "404"
+      ],
+      "optionsEn": [
+        "401",
+        "201",
+        "200",
+        "400",
+        "409",
+        "404"
+      ],
+      "answers": [
+        1,
+        4,
+        5
+      ],
+      "explanation": "`POST /api/todos` trả 201 Created; email trùng là 409 Conflict; to-do của người khác được báo 404 “To-do not found.” như thể nó không tồn tại, để không lộ dữ liệu của Lan.",
+      "explanationEn": "`POST /api/todos` returns 201 Created; a duplicate email is 409 Conflict; someone else's to-do gets 404 “To-do not found.” as if it did not exist, so nothing about Lan's data leaks."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi file trong dự án với việc nó đảm nhận.",
+      "promptEn": "Match each project file to its job.",
+      "pairs": [
+        {
+          "left": "`client/vite.config.js`",
+          "leftEn": "`client/vite.config.js`",
+          "right": "Cổng dev server và quy tắc chuyển tiếp sang backend",
+          "rightEn": "Dev server port and the forwarding rule to the backend"
+        },
+        {
+          "left": "`client/src/App.jsx`",
+          "leftEn": "`client/src/App.jsx`",
+          "right": "Chọn hiển thị form đăng nhập hay danh sách việc",
+          "rightEn": "Chooses between the login form and the list"
+        },
+        {
+          "left": "`server/src/middleware/requireAuth.js`",
+          "leftEn": "`server/src/middleware/requireAuth.js`",
+          "right": "Chặn request không có cookie hợp lệ bằng 401",
+          "rightEn": "Stops requests without a valid cookie with 401"
+        },
+        {
+          "left": "`server/db/schema.sql`",
+          "leftEn": "`server/db/schema.sql`",
+          "right": "Định nghĩa hai bảng users và todos",
+          "rightEn": "Defines the users and todos tables"
+        }
+      ],
+      "explanation": "`vite.config.js` giữ cổng 5173 và proxy `/api`; `App.jsx` quyết định màn hình; `requireAuth.js` là middleware trả 401; `schema.sql` tạo hai bảng mà `db.js` chạy khi mở `todo.db`.",
+      "explanationEn": "`vite.config.js` holds port 5173 and the `/api` proxy; `App.jsx` decides the screen; `requireAuth.js` is the middleware that returns 401; `schema.sql` creates the two tables that `db.js` runs when opening `todo.db`."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp những gì xảy ra khi Lan bấm Add theo đúng thứ tự.",
+      "promptEn": "Put what happens when Lan clicks Add in the correct order.",
+      "items": [
+        {
+          "text": "`addTodo` chạy và `event.preventDefault()` chặn tải lại trang",
+          "textEn": "`addTodo` runs and `event.preventDefault()` stops the page reload"
+        },
+        {
+          "text": "Trình duyệt gửi `POST /api/todos` tới cổng 5173, tự kèm cookie",
+          "textEn": "The browser sends `POST /api/todos` to port 5173, attaching the cookie"
+        },
+        {
+          "text": "Vite proxy chuyển request sang Express ở cổng 4000",
+          "textEn": "The Vite proxy forwards the request to Express on port 4000"
+        },
+        {
+          "text": "`requireAuth` kiểm tra token, route cắt khoảng trắng và validate tiêu đề",
+          "textEn": "`requireAuth` checks the token, the route trims and validates the title"
+        },
+        {
+          "text": "Câu `INSERT` ghi một dòng vào `todo.db` và server trả 201",
+          "textEn": "An `INSERT` writes a row into `todo.db` and the server answers 201"
+        },
+        {
+          "text": "`setTodos` đưa mục mới lên đầu và React vẽ lại danh sách",
+          "textEn": "`setTodos` puts the new item first and React redraws the list"
+        }
+      ],
+      "explanation": "Request đi từ form → fetch → proxy → middleware và validate → database → response, rồi quay lại cập nhật state và re-render. Mỗi bước có triệu chứng lỗi riêng nên biết thứ tự giúp khoanh vùng bug.",
+      "explanationEn": "The request goes form → fetch → proxy → middleware and validation → database → response, then back to a state update and re-render. Each step has its own failure symptom, so knowing the order helps locate bugs."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA mới viết nháp tiêu chí chấp nhận cho app To-do. Chọn HAI câu mâu thuẫn với yêu cầu của app.",
+      "promptEn": "A new BA drafted acceptance criteria for the To-do app. Pick the TWO statements that contradict the app's requirements.",
+      "context": "Bản nháp acceptance criteria, US-1 đến US-5:",
+      "contextEn": "Draft acceptance criteria, US-1 to US-5:",
+      "statements": [
+        "Mật khẩu ít hơn 8 ký tự bị từ chối với “Password must be at least 8 characters.”",
+        "Email không tồn tại hiển thị “No account with this email.”, còn sai mật khẩu hiển thị “Email or password is incorrect.”",
+        "Tiêu đề chỉ gồm khoảng trắng bị từ chối với “Title is required.” và không có gì được thêm.",
+        "Form đăng nhập tự điền sẵn email và mật khẩu gần nhất để người dùng đăng nhập nhanh hơn.",
+        "Sau khi bấm Log out rồi tải lại trang, người dùng vẫn ở trạng thái đã đăng xuất."
+      ],
+      "statementsEn": [
+        "A password shorter than 8 characters is rejected with “Password must be at least 8 characters.”",
+        "An unknown email shows “No account with this email.”, while a wrong password shows “Email or password is incorrect.”",
+        "A title of only spaces is rejected with “Title is required.” and nothing is added.",
+        "The login form pre-fills the last email and password so the user can log in faster.",
+        "After clicking Log out and refreshing, the user stays logged out."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Thông báo riêng cho email không tồn tại là sai: app dùng cùng một câu “Email or password is incorrect.” để không ai dò được email nào đã có tài khoản. Tự điền mật khẩu cũng sai: form chỉ nhớ email gần nhất, mật khẩu không bao giờ được ghi nhớ.",
+      "explanationEn": "A separate message for an unknown email is wrong: the app uses the same “Email or password is incorrect.” so nobody can probe which emails have accounts. Pre-filling the password is also wrong: the form only remembers the last email, never the password."
+    }
+  ]
+}

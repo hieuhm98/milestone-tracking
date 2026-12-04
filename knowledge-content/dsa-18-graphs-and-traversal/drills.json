@@ -154,6 +154,117 @@
       "explanation": "Điểm hay bị làm sai là thời điểm đánh dấu: đánh dấu ngay khi enqueue, không đợi tới lúc lấy ra, để một đỉnh không bị đưa vào queue nhiều lần.",
       "explanationEn": "The step people get wrong is when to mark: mark on enqueue, not on dequeue, so a vertex is never put in the queue more than once.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trên cùng một đồ thị và cùng đỉnh xuất phát, DFS đệ quy và DFS dùng stack có thể cho ra hai thứ tự khác nhau mà cả hai vẫn là DFS hợp lệ.",
+      "promptEn": "On the same graph and start vertex, recursive DFS and stack-based DFS can produce two different orders and both still be valid DFS.",
+      "answer": true,
+      "explanation": "Đúng. Ví dụ trong bài cho A, B, D, E, C, F và A, C, E, F, D, B: stack là LIFO nên đỉnh kề được push sau cùng được đi tiếp trước. Thứ tự phụ thuộc vào thứ tự các đỉnh kề.",
+      "explanationEn": "True. The article's example gives A, B, D, E, C, F and A, C, E, F, D, B: the stack is LIFO, so the neighbour pushed last is explored next. The output depends on neighbour order."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Thêm một đỉnh mới vào ma trận kề tốn O(1), giống như thêm đỉnh vào danh sách kề.",
+      "promptEn": "Adding a new vertex to an adjacency matrix costs O(1), just like adding one to an adjacency list.",
+      "answer": false,
+      "explanation": "Sai. Ma trận V × V phải dựng lại thành lưới lớn hơn, tốn O(V²). Danh sách kề chỉ thêm một key với mảng rỗng, O(1).",
+      "explanationEn": "False. The V × V matrix has to be rebuilt as a larger grid, costing O(V²). An adjacency list just adds a key with an empty array, O(1)."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong bài “number of islands”, mỗi ô của lưới là một đỉnh và các ô kề là cạnh, nên có thể duyệt trong O(R · C) mà không cần dựng danh sách kề.",
+      "promptEn": "In “number of islands”, each grid cell is a vertex and its adjacent cells are its edges, so it can be traversed in O(R · C) without building an adjacency list.",
+      "answer": true,
+      "explanation": "Đúng. Lưới là đồ thị ngầm: các đỉnh kề của một ô được tính trực tiếp từ toạ độ (trên, dưới, trái, phải).",
+      "explanationEn": "True. A grid is an implicit graph: a cell's neighbours are computed directly from its coordinates (up, down, left, right)."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về đồ thị thưa và dày (V đỉnh, E cạnh).",
+      "promptEn": "Fill in the blanks about sparse and dense graphs (V vertices, E edges).",
+      "text": "Đồ thị thưa có E gần với [[1]], còn đồ thị dày có E gần với [[2]].",
+      "textEn": "A sparse graph has E close to [[1]], while a dense graph has E close to [[2]].",
+      "options": [
+        "2^V",
+        "1",
+        "V",
+        "V²",
+        "log V"
+      ],
+      "optionsEn": [
+        "2^V",
+        "1",
+        "V",
+        "V²",
+        "log V"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Đồ thị thực tế như mạng xã hội thường thưa (E gần V), nên danh sách kề với O(V + E) bộ nhớ là mặc định; ma trận O(V²) hợp với đồ thị dày.",
+      "explanationEn": "Real-world graphs such as social networks are usually sparse (E near V), so an adjacency list with O(V + E) memory is the default; an O(V²) matrix suits dense graphs."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền độ phức tạp của một lần BFS duyệt toàn bộ đồ thị.",
+      "promptEn": "Fill in the cost of a full BFS over the graph.",
+      "text": "Với danh sách kề, BFS toàn bộ tốn [[1]]; với ma trận kề, nó tốn [[2]].",
+      "textEn": "On an adjacency list a full BFS costs [[1]]; on an adjacency matrix it costs [[2]].",
+      "options": [
+        "O(V)",
+        "O(E²)",
+        "O(V²)",
+        "O(V + E)",
+        "O(E log V)"
+      ],
+      "optionsEn": [
+        "O(V)",
+        "O(E²)",
+        "O(V²)",
+        "O(V + E)",
+        "O(E log V)"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Liệt kê đỉnh kề của một đỉnh tốn O(deg) với danh sách nhưng O(V) với ma trận (quét cả hàng); làm vậy cho V đỉnh được O(V + E) và O(V²).",
+      "explanationEn": "Listing a vertex's neighbours costs O(deg) with a list but O(V) with a matrix (a whole row); doing it for V vertices gives O(V + E) and O(V²)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết đặc tả sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this spec. Pick the TWO statements that are wrong.",
+      "context": "Đặc tả tính năng “Những người bạn có thể biết”:",
+      "contextEn": "Spec for the “People you may know” feature:",
+      "statements": [
+        "Hệ thống có khoảng 50 triệu người dùng, mỗi người trung bình 200 bạn, nên ta lưu đồ thị bằng ma trận kề để kiểm tra quan hệ bạn bè trong O(1).",
+        "Kết bạn là quan hệ hai chiều, nên `addEdge` cập nhật danh sách của cả hai người.",
+        "Gợi ý “bạn của bạn” chạy BFS từ người dùng và lấy các đỉnh ở khoảng cách 2.",
+        "Mọi lần duyệt đều giữ một tập `visited`, vì đồ thị bạn bè có rất nhiều chu trình.",
+        "Một lần BFS từ một người dùng sẽ đi tới mọi tài khoản, kể cả các nhóm không có kết nối nào với người đó."
+      ],
+      "statementsEn": [
+        "There are about 50 million users with 200 friends each on average, so we store the graph as an adjacency matrix for O(1) friendship checks.",
+        "Friendship is mutual, so `addEdge` updates both people's lists.",
+        "“Friends of friends” suggestions run BFS from the user and take the vertices at distance 2.",
+        "Every traversal keeps a `visited` set, because the friendship graph has many cycles.",
+        "One BFS from a user reaches every account, including groups with no connection to that user."
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Đồ thị này rất thưa, ma trận kề cần O(V²) ô — khoảng 2,5 × 10¹⁵ — nên phải dùng danh sách kề. Một lần duyệt chỉ tới được thành phần liên thông chứa đỉnh xuất phát; các nhóm tách rời không bao giờ được thăm.",
+      "explanationEn": "This graph is very sparse and a matrix needs O(V²) cells — about 2.5 × 10¹⁵ — so an adjacency list is required. One traversal only reaches the connected component of its start vertex; disconnected groups are never visited."
     }
   ]
 }

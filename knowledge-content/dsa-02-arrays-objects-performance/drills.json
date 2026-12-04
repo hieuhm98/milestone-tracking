@@ -148,6 +148,117 @@
       "explanation": "Băm cho O(1); chia đôi mỗi bước cho O(log n); quét một lượt là O(n); sắp xếp trước tốn O(n log n) và lấn át phần tìm kiếm; còn sao chép và quét bên trong một vòng lặp là O(n²).",
       "explanationEn": "Hashing gives O(1); halving each step gives O(log n); one scan is O(n); sorting first costs O(n log n), which dominates the search; and copying and scanning inside a loop is O(n²).",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "`delete arr[i]` xoá phần tử ở index i, dồn các phần tử phía sau sang trái và giảm `arr.length` đi 1.",
+      "promptEn": "`delete arr[i]` removes the element at index i, shifts the later elements left and reduces `arr.length` by 1.",
+      "answer": false,
+      "explanation": "Sai. `delete arr[i]` chỉ để lại một lỗ (ô `undefined`), không thu nhỏ mảng và không đánh lại index. Muốn xoá thật thì dùng `splice` hoặc mẹo đổi chỗ với phần tử cuối rồi `pop`.",
+      "explanationEn": "False. `delete arr[i]` just leaves a hole (an `undefined` slot); it neither shrinks the array nor re-indexes it. To really remove, use `splice` or the swap-with-last-then-`pop` trick."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Dựng mảng kết quả bằng k lần `unshift` tốn O(k²), còn k lần `push` rồi `reverse` một lần chỉ tốn O(k).",
+      "promptEn": "Building a result with k calls to `unshift` costs O(k²), while k calls to `push` followed by one `reverse` costs only O(k).",
+      "answer": true,
+      "explanation": "Đúng. Mỗi `unshift` phải đánh lại index toàn bộ mảng hiện có (O(n)), cộng dồn k lần thành O(k²); `push` là O(1) khấu hao và `reverse` chỉ là một lượt O(k).",
+      "explanationEn": "True. Each `unshift` re-indexes the whole current array (O(n)), adding up to O(k²) over k calls; `push` is amortized O(1) and `reverse` is a single O(k) pass."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Hàm intersection tự viết, lặp qua Set a và gọi `b.has(x)` cho từng phần tử, có độ phức tạp thời gian O(a · b).",
+      "promptEn": "A hand-written intersection that loops over Set a and calls `b.has(x)` for each element runs in O(a · b) time.",
+      "answer": false,
+      "explanation": "Sai. Mỗi `b.has(x)` là O(1) trung bình, nên cả vòng lặp chỉ tốn O(a). O(a · b) là chi phí khi b là mảng và ta dùng `includes`.",
+      "explanationEn": "False. Each `b.has(x)` is O(1) on average, so the whole loop costs O(a). O(a · b) is what you get when b is an array checked with `includes`."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền độ phức tạp thời gian đúng.",
+      "promptEn": "Fill in the correct time complexities.",
+      "text": "`slice(start, end)` tốn [[1]] với k là độ dài bản sao, còn `concat` hai mảng dài n và m tốn [[2]].",
+      "textEn": "`slice(start, end)` costs [[1]], where k is the length of the copy, while `concat` of arrays of length n and m costs [[2]].",
+      "options": [
+        "O(1)",
+        "O(n + m)",
+        "O(n · m)",
+        "O(k)",
+        "O(n log n)"
+      ],
+      "optionsEn": [
+        "O(1)",
+        "O(n + m)",
+        "O(n · m)",
+        "O(k)",
+        "O(n log n)"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Cả hai đều sao chép: `slice` chỉ chép k phần tử của đoạn được cắt, còn `concat` chép toàn bộ cả hai mảng vào một mảng mới.",
+      "explanationEn": "Both copy: `slice` copies only the k elements of the cut range, while `concat` copies both whole arrays into a new one."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Chọn cấu trúc phù hợp theo quy tắc kinh nghiệm của bài.",
+      "promptEn": "Pick the right structure according to the article's rule of thumb.",
+      "text": "Dùng [[1]] cho từ điển động có key được thêm và xoá liên tục lúc chạy, và dùng [[2]] thường cho bản ghi có hình dạng cố định cần chuyển sang JSON.",
+      "textEn": "Use [[1]] for a dynamic dictionary whose keys are added and removed at run time, and a plain [[2]] for fixed-shape records that go to JSON.",
+      "options": [
+        "string",
+        "Map",
+        "Set",
+        "object",
+        "array"
+      ],
+      "optionsEn": [
+        "string",
+        "Map",
+        "Set",
+        "object",
+        "array"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Map được thiết kế cho thêm/xoá thường xuyên và có `size` O(1), nhưng cần chuyển đổi khi ra JSON; object thường hợp với bản ghi cố định và JSON là định dạng gốc của nó.",
+      "explanationEn": "A Map is built for frequent adds and deletes and has an O(1) `size`, but needs conversion for JSON; a plain object suits fixed records and serialises to JSON natively."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế cho service xử lý phiên người dùng:",
+      "contextEn": "Design note for the user-session service:",
+      "statements": [
+        "Phiên được lưu trong một Map dùng chính object user làm key, vì object thường sẽ biến key đó thành chuỗi \"[object Object]\".",
+        "Sự kiện đến được đẩy vào một mảng và xử lý bằng `shift()`, rẻ ngang `pop()` vì cả hai chỉ chạm một đầu mảng.",
+        "Số người dùng đang hoạt động đọc từ `sessions.size`, thao tác O(1).",
+        "Danh sách tag được khử trùng bằng `[...new Set(tags)]`, một lượt O(n).",
+        "Job đã xong bị gỡ khỏi danh sách job (không cần thứ tự) bằng `delete jobs[i]`, giúp mảng ngắn lại mà không phải đánh lại index."
+      ],
+      "statementsEn": [
+        "Sessions live in a Map keyed by the user object itself, because a plain object would turn that key into the string \"[object Object]\".",
+        "Incoming events are pushed into an array and processed with `shift()`, as cheap as `pop()` since both touch only one end.",
+        "The active-user count is read from `sessions.size`, an O(1) operation.",
+        "Tag lists are deduplicated with `[...new Set(tags)]`, a single O(n) pass.",
+        "Finished jobs are removed from the (unordered) job list with `delete jobs[i]`, which shortens the array without re-indexing."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "`shift()` là O(n) vì mọi phần tử còn lại nhận index mới, nên hàng đợi này thành O(n²). `delete jobs[i]` chỉ để lại lỗ và không làm mảng ngắn đi; với danh sách không cần thứ tự hãy chép phần tử cuối vào ô i rồi `pop` (O(1)).",
+      "explanationEn": "`shift()` is O(n) because every remaining element gets a new index, so this queue becomes O(n²). `delete jobs[i]` leaves a hole and does not shorten the array; for an unordered list, copy the last element into slot i and `pop` (O(1))."
     }
   ]
 }

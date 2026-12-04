@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về localStorage (so với cookie và sessionStorage).",
+      "promptEn": "Pick TWO statements that are true of localStorage (compared with cookies and sessionStorage).",
+      "options": [
+        "Được tự động gửi lên server theo mỗi request khớp",
+        "Phạm vi là origin, tức là tính cả port",
+        "Bị xóa ngay khi đóng tab đã ghi dữ liệu",
+        "Giá trị luôn được lưu dưới dạng chuỗi",
+        "Có thể đánh dấu HttpOnly để script của trang không đọc được"
+      ],
+      "optionsEn": [
+        "It is sent to the server automatically with every matching request",
+        "Its scope is the origin, so the port counts",
+        "It is wiped as soon as the tab that wrote it is closed",
+        "Values are always stored as strings",
+        "It can be marked HttpOnly so page scripts cannot read it"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "localStorage có phạm vi theo origin (scheme + host + port) và `setItem('n', 5)` lưu thành `'5'`. Tự động gửi lên server và HttpOnly là đặc điểm của cookie; mất khi đóng tab là sessionStorage.",
+      "explanationEn": "localStorage is scoped to the origin (scheme + host + port), and `setItem('n', 5)` stores `'5'`. Automatic sending and HttpOnly belong to cookies; disappearing when the tab closes is sessionStorage."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI yêu cầu \"ghi nhớ\" nên lưu trong database thay vì bộ nhớ trình duyệt.",
+      "promptEn": "Pick TWO \"remember this\" requirements that belong in the database rather than browser storage.",
+      "options": [
+        "Bộ lọc người dùng chọn lần cuối trên laptop này",
+        "Danh sách việc cần làm, phải xem được trên cả điện thoại lẫn laptop",
+        "Bước hiện tại của một wizard nhiều bước trong một tab",
+        "Email đăng nhập gần nhất để điền sẵn form",
+        "Tên hiển thị người dùng đặt, phải giống nhau trên mọi thiết bị"
+      ],
+      "optionsEn": [
+        "The filter the user last picked on this laptop",
+        "The to-do list, which must be visible on both phone and laptop",
+        "The current step of a multi-step wizard in one tab",
+        "The last login email, to pre-fill the form",
+        "The display name the user chose, which must match on every device"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Thứ gì phải đi theo người dùng sang thiết bị khác thì phải nằm trong database. Bộ lọc và email gần nhất là lựa chọn trên một máy (localStorage), còn bước wizard trong một tab hợp với sessionStorage.",
+      "explanationEn": "Anything that must follow the user to another device belongs in the database. The filter and last email are per-laptop choices (localStorage), and a wizard step in one tab suits sessionStorage."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Cookie `token` nhận được khi đăng nhập qua `localhost:5173` cũng sẽ được gửi kèm nếu bạn mở trực tiếp `http://localhost:4000/api/auth/me` trong một tab.",
+      "promptEn": "The `token` cookie received when logging in through `localhost:5173` would also be sent if you opened `http://localhost:4000/api/auth/me` directly in a tab.",
+      "answer": true,
+      "explanation": "Đúng. Phạm vi cookie là domain + path và bỏ qua port, nên cùng host `localhost` là đủ. localStorage thì khác: nó theo origin nên key ở 5173 không thấy được ở 4000.",
+      "explanationEn": "True. A cookie is scoped by domain + path and ignores the port, so the same `localhost` host is enough. localStorage differs: it is per origin, so a key on 5173 is invisible on 4000."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Sau khi bấm Clear site data và refresh, các to-do của người dùng cũng mất theo vì chúng được lưu trong bộ nhớ trình duyệt.",
+      "promptEn": "After clicking Clear site data and refreshing, the user's to-dos are gone too, because they are kept in browser storage.",
+      "answer": false,
+      "explanation": "Sai. Clear site data xóa cookie và localStorage, nên bạn bị đăng xuất và bộ lọc trở về all. Các to-do vẫn còn vì chúng nằm trong `todo.db` trên server.",
+      "explanationEn": "False. Clear site data wipes the cookie and localStorage, so you are logged out and the filter resets to all. The to-dos survive because they live in `todo.db` on the server."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Dùng lệnh Duplicate tab sẽ sao chép sessionStorage của tab gốc sang tab mới.",
+      "promptEn": "Using Duplicate tab copies the original tab's sessionStorage into the new tab.",
+      "answer": true,
+      "explanation": "Đúng. Đây là ngoại lệ duy nhất bài nêu: bình thường một tab mới mở tới cùng địa chỉ có sessionStorage rỗng (`getItem` trả về `null`), nhưng Duplicate tab thì sao chép nó.",
+      "explanationEn": "True. It is the one exception the article names: normally a new tab at the same address has an empty sessionStorage (`getItem` returns `null`), but Duplicate tab copies it."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về phạm vi của bộ nhớ trình duyệt.",
+      "promptEn": "Fill in the blanks about the scope of browser storage.",
+      "text": "localStorage có phạm vi theo [[1]], còn cookie có phạm vi theo domain + path và bỏ qua [[2]].",
+      "textEn": "localStorage is scoped to the [[1]], while a cookie is scoped by domain + path and ignores the [[2]].",
+      "options": [
+        "tab",
+        "port",
+        "host",
+        "origin"
+      ],
+      "optionsEn": [
+        "tab",
+        "port",
+        "host",
+        "origin"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "localStorage theo origin (scheme + host + port); phạm vi \"origin và một tab\" là của sessionStorage. Cookie bỏ qua port nhưng vẫn phụ thuộc host qua domain.",
+      "explanationEn": "localStorage is per origin (scheme + host + port); \"origin and one tab\" is sessionStorage's scope. A cookie ignores the port but still depends on the host through its domain."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền mã trạng thái HTTP mà bạn thấy trong Network.",
+      "promptEn": "Fill in the HTTP status codes you see in Network.",
+      "text": "Khi B gửi PATCH tới to-do của A, server trả về [[1]]; khi cookie bị xóa rồi thêm to-do, server trả về [[2]]; đăng xuất thành công trả về [[3]].",
+      "textEn": "When B sends a PATCH to A's to-do, the server returns [[1]]; when the cookie is deleted and a to-do is added, it returns [[2]]; a successful logout returns [[3]].",
+      "options": [
+        "403",
+        "204",
+        "200",
+        "404",
+        "401"
+      ],
+      "optionsEn": [
+        "403",
+        "204",
+        "200",
+        "404",
+        "401"
+      ],
+      "answers": [
+        3,
+        4,
+        1
+      ],
+      "explanation": "Mọi truy vấn lọc theo `user_id` nên với B, to-do của A không tồn tại (404, không phải 403). Thiếu cookie bị `requireAuth` chặn với 401, và `POST /api/auth/logout` trả về 204.",
+      "explanationEn": "Every query filters by `user_id`, so for B, A's to-do does not exist (404, not 403). A missing cookie is rejected by `requireAuth` with 401, and `POST /api/auth/logout` returns 204."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi loại dữ liệu với nơi phù hợp để lưu nó, theo cách app To-do làm.",
+      "promptEn": "Match each kind of data to the right place to keep it, the way the To-do app does.",
+      "pairs": [
+        {
+          "left": "Phiên đăng nhập (JWT)",
+          "leftEn": "Login session (JWT)",
+          "right": "Cookie HttpOnly",
+          "rightEn": "HttpOnly cookie"
+        },
+        {
+          "left": "Bộ lọc đã chọn lần cuối",
+          "leftEn": "Last chosen filter",
+          "right": "localStorage",
+          "rightEn": "localStorage"
+        },
+        {
+          "left": "Các to-do của người dùng",
+          "leftEn": "The user's to-dos",
+          "right": "Database SQLite trên server",
+          "rightEn": "SQLite database on the server"
+        },
+        {
+          "left": "Form nhiều bước đang điền dở trong một tab",
+          "leftEn": "Half-filled multi-step form in one tab",
+          "right": "sessionStorage",
+          "rightEn": "sessionStorage"
+        }
+      ],
+      "explanation": "Token nằm trong cookie HttpOnly để script không đọc được; sở thích vô hại như bộ lọc nằm trong localStorage; dữ liệu thật nằm trong `todo.db`; dữ liệu chỉ thuộc một tab hợp với sessionStorage.",
+      "explanationEn": "The token sits in an HttpOnly cookie so scripts cannot read it; harmless preferences like the filter go in localStorage; real data lives in `todo.db`; data that belongs to one tab suits sessionStorage."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp những gì xảy ra khi bạn bấm F5 lúc đang đăng nhập theo đúng thứ tự.",
+      "promptEn": "Put what happens when you press F5 while logged in into the correct order.",
+      "items": [
+        {
+          "text": "Trang tải lại và state của React bị xóa sạch",
+          "textEn": "The page reloads and React state is wiped"
+        },
+        {
+          "text": "`App.jsx` gọi `GET /api/auth/me`, trình duyệt tự gửi kèm cookie `token`",
+          "textEn": "`App.jsx` calls `GET /api/auth/me`, and the browser attaches the `token` cookie automatically"
+        },
+        {
+          "text": "Server xác minh token và trả về 200 cùng thông tin user",
+          "textEn": "The server verifies the token and returns 200 with the user"
+        },
+        {
+          "text": "App gọi `GET /api/todos` và nhận 200",
+          "textEn": "The app calls `GET /api/todos` and gets 200"
+        },
+        {
+          "text": "Danh sách to-do hiện lại, người dùng vẫn đăng nhập",
+          "textEn": "The to-do list reappears and the user is still logged in"
+        }
+      ],
+      "explanation": "Refresh xóa state React nhưng cookie vẫn còn, nên app hỏi server \"tôi là ai?\" trước rồi mới tải to-do. Trong development mỗi request có thể hiện hai lần do StrictMode.",
+      "explanationEn": "A refresh wipes React state but the cookie survives, so the app first asks the server \"who am I?\" and then loads the to-dos. In development each request may appear twice because of StrictMode."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một tester viết ghi chú cho kịch bản E2E. Chọn HAI câu sai.",
+      "promptEn": "A tester wrote notes for the E2E script. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú chạy kịch bản E2E sau `npm run db:reset`:",
+      "contextEn": "Notes for running the E2E script after `npm run db:reset`:",
+      "statements": [
+        "E2E-04: mật khẩu `1234567` bị form chặn, Network không có request nào.",
+        "E2E-09: email không tồn tại phải hiện thông báo khác E2E-08 để người dùng biết cần đăng ký.",
+        "E2E-13: sau Log out, kiểm tra `Set-Cookie` trong Response Headers có ngày năm 1970.",
+        "E2E-18: tiêu đề dài 201 ký tự phải nhận 400 và thông báo giới hạn 200 ký tự.",
+        "E2E-21: B sửa to-do của A phải nhận 403, chứng tỏ server nhận ra id nhưng chặn quyền.",
+        "Bật Preserve log trong Network để request không mất khi trang reload sau đăng nhập."
+      ],
+      "statementsEn": [
+        "E2E-04: password `1234567` is stopped by the form; Network shows no request.",
+        "E2E-09: an unknown email must show a different message from E2E-08 so the user knows to sign up.",
+        "E2E-13: after Log out, check that `Set-Cookie` in Response Headers carries a 1970 date.",
+        "E2E-18: a 201-character title must get 400 and the 200-character limit message.",
+        "E2E-21: B editing A's to-do must get 403, showing the server recognised the id but blocked access.",
+        "Tick Preserve log in Network so requests survive the page reload after a login."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "E2E-09 phải hiện đúng cùng thông báo \"Email or password is incorrect.\" như E2E-08. E2E-21 mong đợi 404 \"To-do not found.\", vì truy vấn lọc theo `user_id` nên server không xác nhận id có tồn tại.",
+      "explanationEn": "E2E-09 must show the very same \"Email or password is incorrect.\" message as E2E-08. E2E-21 expects 404 \"To-do not found.\", because the query filters by `user_id` so the server does not even confirm the id exists."
+    }
+  ]
+}

@@ -153,6 +153,114 @@
       "explanation": "Số lượt được xác định trước; mỗi lượt tạo bucket mới, phân phối theo chữ số hiện tại rồi dựng lại mảng. Sau lượt ứng với chữ số cao nhất, mảng đã được sắp xếp.",
       "explanationEn": "The number of passes is fixed up front; each pass creates fresh buckets, distributes by the current digit and rebuilds the array. After the pass for the highest digit, the array is sorted.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "`new Array(10).fill([])` tạo ra mười bucket độc lập, nên có thể thay cho `Array.from({ length: 10 }, () => [])` trong radix sort.",
+      "promptEn": "`new Array(10).fill([])` creates ten independent buckets, so it can replace `Array.from({ length: 10 }, () => [])` in radix sort.",
+      "answer": false,
+      "explanation": "Sai. `fill([])` đặt cùng một mảng vào cả 10 ô, nên mọi số đều rơi vào một bucket chung. `Array.from` với hàm tạo gọi `() => []` mười lần, cho mười mảng riêng.",
+      "explanationEn": "False. `fill([])` puts the same array in all 10 slots, so every number lands in one shared bucket. `Array.from` with a factory calls `() => []` ten times, giving ten separate arrays."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Dùng base 256 thay cho base 10, LSD radix sort chỉ cần 4 lượt để sắp xếp số nguyên 32-bit.",
+      "promptEn": "Using base 256 instead of base 10, LSD radix sort needs only 4 passes to sort 32-bit integers.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi \"chữ số\" base 256 là một byte, lấy bằng `(num >>> (8 * pass)) & 255`, và số nguyên 32-bit có đúng 4 byte.",
+      "explanationEn": "True. Each base-256 \"digit\" is one byte, taken with `(num >>> (8 * pass)) & 255`, and a 32-bit integer has exactly 4 bytes."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong counting sort ổn định theo key (dùng prefix sum), output được điền khi duyệt input từ đầu đến cuối để các key bằng nhau giữ thứ tự ban đầu.",
+      "promptEn": "In the stable counting sort by key (with prefix sums), the output is filled by walking the input from front to back so equal keys keep their original order.",
+      "answer": false,
+      "explanation": "Sai. Sau prefix sum, `counts[k]` trỏ tới sau vị trí cuối cùng của key k, và mỗi lần đặt ta giảm nó đi; vì vậy phải duyệt input từ cuối lên để phần tử đến sau nằm ở vị trí sau.",
+      "explanationEn": "False. After the prefix sums, `counts[k]` points just past the last slot for key k and is decremented on each placement, so the input must be walked backwards for later items to land in later slots."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Phân biệt hai biến thể radix sort.",
+      "promptEn": "Tell the two radix sort variants apart.",
+      "text": "Radix sort [[1]] xử lý từ chữ số ít quan trọng nhất, còn radix sort [[2]] bắt đầu từ chữ số quan trọng nhất và sắp xếp đệ quy từng bucket, hợp với chuỗi độ dài thay đổi.",
+      "textEn": "[[1]] radix sort works from the least significant digit, while [[2]] radix sort starts from the most significant digit and recursively sorts each bucket, which suits variable-length strings.",
+      "options": [
+        "LSD",
+        "counting",
+        "MSD",
+        "bucket"
+      ],
+      "optionsEn": [
+        "LSD",
+        "Counting",
+        "MSD",
+        "Bucket"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "LSD = least significant digit, phiên bản chia bucket theo hàng đơn vị trước trong bài; MSD = most significant digit, đi từ chữ số đầu và đệ quy vào từng bucket.",
+      "explanationEn": "LSD means least significant digit, the version in the article that buckets by the ones digit first; MSD means most significant digit, starting from the leading digit and recursing into each bucket."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Chọn thuật toán sắp xếp phù hợp với dữ liệu.",
+      "promptEn": "Pick the sort that fits the data.",
+      "text": "Để sắp xếp tuổi người dùng (0–120) hãy dùng [[1]], còn để sắp xếp hàng triệu mã bưu chính có độ dài cố định hãy dùng [[2]].",
+      "textEn": "To sort user ages (0–120) use [[1]], and to sort millions of fixed-length postcodes use [[2]].",
+      "options": [
+        "radix sort",
+        "bubble sort",
+        "selection sort",
+        "heap sort",
+        "counting sort"
+      ],
+      "optionsEn": [
+        "radix sort",
+        "bubble sort",
+        "selection sort",
+        "heap sort",
+        "counting sort"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "Khoảng giá trị nhỏ (k = 120) làm counting sort chạy O(n + k); chuỗi độ dài cố định có thể xử lý từng ký tự như một chữ số, từ phải sang trái, đúng sở trường của radix sort.",
+      "explanationEn": "A small value range (k = 120) makes counting sort O(n + k); fixed-length strings can treat each character as a digit, right to left, which is exactly radix sort's strength."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho việc sắp xếp ID người dùng. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote a design note about sorting user IDs. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú thiết kế: sắp xếp 10 triệu ID người dùng",
+      "contextEn": "Design note: sorting 10 million user IDs",
+      "statements": [
+        "ID là số nguyên 32-bit không âm, nên k bị chặn và radix sort chạy trong thời gian tuyến tính.",
+        "Vì radix sort không so sánh, nó cũng dùng trực tiếp được với comparator tuỳ biến xếp người dùng theo ngày đăng ký.",
+        "Mỗi lượt phân bucket phải stable, nếu không thứ tự đã có từ các chữ số thấp hơn sẽ bị phá.",
+        "Ta dùng base 256 nên chỉ cần 4 lượt.",
+        "Radix sort không sắp xếp tại chỗ; ta dành O(n + b) bộ nhớ phụ cho các bucket."
+      ],
+      "statementsEn": [
+        "IDs are non-negative 32-bit integers, so k is bounded and radix sort runs in linear time.",
+        "Since radix sort never compares, it can also be used directly with our custom comparator that orders users by signup date.",
+        "Each bucket pass must be stable, or the order built from the lower digits is destroyed.",
+        "We use base 256, so only 4 passes are needed.",
+        "Radix sort is not in place; we budget O(n + b) extra memory for the buckets."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Câu về comparator tuỳ biến là sai: radix sort dùng chữ số của key làm index, nên cái giá của nó là mất tính tổng quát — không nhận comparator. Muốn xếp theo comparator hãy dùng một comparison sort như `sort` có sẵn.",
+      "explanationEn": "The custom-comparator statement is wrong: radix sort uses the key's digits as indices, and the price is generality — it cannot take a comparator. To order by a comparator, use a comparison sort such as the built-in `sort`."
     }
   ]
 }

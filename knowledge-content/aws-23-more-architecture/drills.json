@@ -143,6 +143,120 @@
       "explanation": "Giá trị của mẫu này nằm ở bước cuối: dịch vụ email sập cũng không làm hỏng đơn hàng — message nằm chờ trong queue cho tới khi nó sống lại.",
       "explanationEn": "The value of this pattern is in the last step: if the email service dies, the order is unaffected — its messages simply wait in the queue until it comes back.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Network ACL là stateful, nên chỉ cần mở rule inbound thì traffic phản hồi sẽ tự được cho qua.",
+      "promptEn": "A Network ACL is stateful, so opening the inbound rule is enough for the return traffic to be allowed automatically.",
+      "answer": false,
+      "explanation": "Sai. NACL là stateless — phải có rule cho cả chiều về, xét theo số thứ tự rule. Security Group mới là stateful.",
+      "explanationEn": "False. A NACL is stateless — return traffic needs its own rule, evaluated in numbered order. It is the Security Group that is stateful."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Amazon SWF là lựa chọn được khuyến nghị để điều phối workflow trong các dự án mới.",
+      "promptEn": "Amazon SWF is the recommended choice for workflow orchestration in new projects.",
+      "answer": false,
+      "explanation": "Sai. SWF là dịch vụ điều phối workflow kiểu cũ; với dự án mới nên ưu tiên Step Functions.",
+      "explanationEn": "False. SWF is a legacy workflow orchestrator; new projects should prefer Step Functions."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "AWS SAM là một phần mở rộng của CloudFormation, dành riêng để định nghĩa hạ tầng serverless.",
+      "promptEn": "AWS SAM is an extension of CloudFormation dedicated to defining serverless infrastructure.",
+      "answer": true,
+      "explanation": "Đúng. SAM là IaC chuyên cho serverless, xây trên CloudFormation. Khác với CDK, vốn viết bằng ngôn ngữ lập trình rồi tổng hợp ra CloudFormation.",
+      "explanationEn": "True. SAM is serverless-focused IaC built on CloudFormation. That differs from CDK, which uses a programming language and synthesizes to CloudFormation."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền dịch vụ trong họ Code* cho pipeline CI/CD.",
+      "promptEn": "Fill in the Code* services for the CI/CD pipeline.",
+      "text": "Trong pipeline, [[1]] build và chạy test, [[2]] triển khai lên EC2, Lambda hoặc ECS, còn [[3]] điều phối toàn bộ luồng tự động.",
+      "textEn": "In the pipeline, [[1]] builds and runs the tests, [[2]] deploys to EC2, Lambda or ECS, and [[3]] orchestrates the whole automated flow.",
+      "options": [
+        "CodeDeploy",
+        "CodeArtifact",
+        "CodeCommit",
+        "CodeBuild",
+        "CodePipeline",
+        "CodeGuru"
+      ],
+      "optionsEn": [
+        "CodeDeploy",
+        "CodeArtifact",
+        "CodeCommit",
+        "CodeBuild",
+        "CodePipeline",
+        "CodeGuru"
+      ],
+      "answers": [
+        3,
+        0,
+        4
+      ],
+      "explanation": "CodeBuild build/test, CodeDeploy triển khai, CodePipeline là “nhạc trưởng”. CodeCommit giữ code, CodeArtifact quản lý package, CodeGuru review code bằng ML.",
+      "explanationEn": "CodeBuild builds and tests, CodeDeploy deploys, CodePipeline is the “conductor”. CodeCommit holds code, CodeArtifact manages packages, CodeGuru reviews code with ML."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền dịch vụ phù hợp cho nhu cầu giao tiếp với khách hàng.",
+      "promptEn": "Fill in the matching services for customer communication.",
+      "text": "Gửi email giao dịch với số lượng lớn dùng [[1]], còn chạy chiến dịch SMS/email/push có phân khúc khách hàng và phân tích dùng [[2]].",
+      "textEn": "Sending transactional email at scale uses [[1]], while running segmented SMS/email/push campaigns with analytics uses [[2]].",
+      "options": [
+        "AWS Amplify",
+        "AWS AppSync",
+        "Amazon Pinpoint",
+        "Amazon SES"
+      ],
+      "optionsEn": [
+        "AWS Amplify",
+        "AWS AppSync",
+        "Amazon Pinpoint",
+        "Amazon SES"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "SES chuyên gửi email ở quy mô lớn; Pinpoint lo customer engagement với chiến dịch, phân khúc và phân tích. Amplify là hosting fullstack, AppSync là GraphQL API.",
+      "explanationEn": "SES sends email at scale; Pinpoint handles customer engagement with campaigns, segmentation and analytics. Amplify is fullstack hosting, AppSync is a GraphQL API."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú review kiến trúc sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote these architecture review notes. Pick the TWO wrong statements.",
+      "context": "Review kiến trúc cụm mô phỏng HPC:",
+      "contextEn": "Architecture review of the HPC simulation cluster:",
+      "statements": [
+        "Các node tính toán đặt trong một Cluster Placement Group trong cùng một AZ.",
+        "Mỗi node gắn EFA để giao tiếp MPI, bỏ qua kernel nhằm giảm độ trễ.",
+        "Dữ liệu đầu vào lớn được đọc song song từ FSx for Lustre.",
+        "Để chặn một IP đang dò quét subnet, thêm rule deny vào Security Group của các node.",
+        "Kỹ sư truy cập node qua SSM Session Manager, nên vẫn mở port 22 trên bastion host.",
+        "Script khởi động đọc instance-id từ metadata, với IMDSv2 được bắt buộc."
+      ],
+      "statementsEn": [
+        "Compute nodes sit in one Cluster Placement Group in a single AZ.",
+        "Each node has an EFA for MPI traffic, bypassing the kernel to cut latency.",
+        "Large input data is read in parallel from FSx for Lustre.",
+        "To block an IP scanning the subnet, a deny rule is added to the nodes' Security Group.",
+        "Engineers reach nodes through SSM Session Manager, so port 22 stays open on a bastion host.",
+        "The boot script reads the instance-id from metadata, with IMDSv2 enforced."
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "Security Group chỉ có rule allow, không thể deny; chặn một IP ở cấp subnet phải dùng NACL. Session Manager cho shell mà không cần mở SSH, bastion hay key pair, nên giữ port 22 trên bastion là mâu thuẫn.",
+      "explanationEn": "Security Groups only have allow rules and cannot deny; blocking an IP at subnet level needs a NACL. Session Manager gives a shell without SSH, bastion or key pair, so keeping port 22 open on a bastion is contradictory."
     }
   ]
 }

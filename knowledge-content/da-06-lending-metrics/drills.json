@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "PAR30 giảm trong tháng này. Chọn HAI nguyên nhân có thể làm PAR30 giảm dù không khách nào trả nợ tốt hơn.",
+      "promptEn": "PAR30 fell this month. Pick TWO causes that could lower PAR30 even though no customer is paying any better.",
+      "options": [
+        "Một đợt giải ngân lớn làm mẫu số phình ra bằng các khoản vay chưa thể trễ",
+        "Nhiều khoản vay 1–30 ngày đã trả đủ và quay về current",
+        "Các khoản vay quá hạn lâu đã bị write-off và rời khỏi loan book",
+        "Đội thu hồi nợ gọi điện khiến khách nhóm 31–60 trả hết số tiền quá hạn",
+        "Ít khoản vay current trượt sang nhóm 1–30 hơn tháng trước"
+      ],
+      "optionsEn": [
+        "A burst of disbursements swelled the denominator with loans that cannot be late yet",
+        "Many 1–30 loans paid what they owed and returned to current",
+        "Long-overdue loans were written off and left the loan book",
+        "Collections calls got 31–60 customers to pay everything overdue",
+        "Fewer current loans slipped into 1–30 than last month"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "PAR30 là một tỷ lệ: khoản vay mới làm phình mẫu số, còn write-off đưa khoản vay khỏi sổ nên rút khỏi tử số. Các lựa chọn còn lại đều là khách trả nợ tốt hơn thật.",
+      "explanationEn": "PAR30 is a ratio: fresh loans swell the denominator, and write-offs remove loans from the book and hence the numerator. The other options all describe customers genuinely paying better."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI cách đọc đúng một bảng vintage “ever 30+ theo MOB”.",
+      "promptEn": "Pick TWO correct ways to read an “ever 30+ by MOB” vintage table.",
+      "options": [
+        "Đọc dọc một cột để so các vintage ở cùng độ tuổi",
+        "Một dòng có thể giảm dần khi các khoản vay trễ được cure",
+        "Ô trống là tháng vintage chưa đạt tới, không phải 0%",
+        "MOB 1 luôn bằng 0% chứng tỏ tháng đầu tiên là an toàn",
+        "So các vintage mới nhất bằng tỷ lệ “ever 30+ tính đến nay”"
+      ],
+      "optionsEn": [
+        "Read down a column to compare vintages at the same age",
+        "A row can go down as late loans cure",
+        "A blank cell is a month the vintage has not reached, not 0%",
+        "MOB 1 always being 0% shows the first month is safe",
+        "Compare the newest vintages by “ever 30+ so far”"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Mỗi cột so các vintage ở cùng MOB, và ô trống bị right-censored chứ không phải 0. “Ever” không bao giờ quên nên một dòng chỉ tăng; MOB 1 bằng 0% chỉ vì kỳ đầu cần thêm 31 ngày mới thành 30+; còn “ever 30+ tính đến nay” làm vintage trẻ trông tốt giả tạo.",
+      "explanationEn": "Each column compares vintages at the same MOB, and blank cells are right-censored, not zero. “Ever” never forgets, so a row only rises; MOB 1 is 0% only because the first installment needs 31 more days to become 30+; and “ever 30+ so far” makes young vintages look falsely good."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Một kỳ trả góp đến hạn đúng vào ngày tính (as-of date) mà chưa trả đã được tính vào DPD.",
+      "promptEn": "An installment that falls due on the as-of date itself and is unpaid already counts toward DPD.",
+      "answer": false,
+      "explanation": "Sai. Kỳ đến hạn hôm nay chưa quá hạn; điều kiện đúng là `due_date < '2026-06-30'`. DPD chỉ đếm từ kỳ chưa trả cũ nhất đã quá hạn.",
+      "explanationEn": "False. An installment due today is not overdue yet; the correct condition is `due_date < '2026-06-30'`. DPD counts only from the oldest unpaid installment that is past due."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Ở VayNhanh, cả 55 khoản vay trong nhóm 90+ đều có status `defaulted`, nên `defaulted` ở đây đơn giản nghĩa là quá hạn hơn 90 ngày.",
+      "promptEn": "At VayNhanh, all 55 loans in the 90+ bucket have status `defaulted`, so `defaulted` here simply means more than 90 days past due.",
+      "answer": true,
+      "explanation": "Đúng. Mọi khoản 90+ đều là `defaulted` và không khoản `active` nào vượt 90 DPD. Nên xác nhận ý nghĩa như vậy trước khi tin một cột status.",
+      "explanationEn": "True. Every 90+ loan is `defaulted` and no `active` loan is above 90 DPD. Confirming this is worth doing before you trust any status column."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Với cùng số tiền gốc và kỳ hạn 12 tháng, khoản vay annuity lãi 24%/năm tốn ít tiền lãi hơn khoản vay lãi phẳng 2%/tháng.",
+      "promptEn": "For the same principal over 12 months, an annuity loan at 24% a year costs less total interest than a loan at a flat 2% a month.",
+      "answer": true,
+      "explanation": "Đúng. Lãi phẳng 2%/tháng tính trên gốc ban đầu nên tốn đúng 24% gốc; annuity tính lãi trên dư nợ giảm dần nên tổng lãi ít hơn nhiều. Vì thế phải so sánh bằng APR.",
+      "explanationEn": "True. A flat 2% a month is charged on the original principal, so it costs exactly 24% of it; an annuity charges interest on a falling balance, so total interest is much lower. That is why you compare APRs."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Mỗi tỷ lệ trong funnel cho vay có mẫu số riêng. Điền vào chỗ trống.",
+      "promptEn": "Each lending-funnel rate has its own denominator. Fill in the blanks.",
+      "text": "Approval rate = số hồ sơ được đồng ý ÷ số hồ sơ [[1]]; take-up rate = số khoản đã giải ngân ÷ số hồ sơ [[2]].",
+      "textEn": "Approval rate = applications given a yes ÷ applications [[1]]; take-up rate = loans disbursed ÷ applications [[2]].",
+      "options": [
+        "bị từ chối",
+        "được đồng ý",
+        "đã có quyết định",
+        "đã nộp"
+      ],
+      "optionsEn": [
+        "rejected",
+        "approved",
+        "decided",
+        "submitted"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Approval rate loại hồ sơ `pending` vì chúng chưa có quyết định; take-up đo bao nhiêu lời đồng ý thực sự được khách nhận và giải ngân. Chia cho mọi hồ sơ đã nộp là tỷ lệ chuyển đổi end-to-end.",
+      "explanationEn": "The approval rate excludes `pending` applications because they have no decision yet; take-up measures how many yeses the customer actually accepted and received. Dividing by all submitted applications gives end-to-end conversion."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Net loss = [[1]] − [[2]].",
+      "textEn": "Net loss = [[1]] − [[2]].",
+      "options": [
+        "giải ngân",
+        "write-off",
+        "recovery",
+        "provision"
+      ],
+      "optionsEn": [
+        "disbursements",
+        "write-offs",
+        "recoveries",
+        "provisions"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Write-off đưa khoản vay không thu hồi được khỏi sổ; tiền thu lại sau đó là recovery. Provision là tiền trích trước cho tổn thất dự kiến, dùng để bù khi write-off, không phải một vế của net loss.",
+      "explanationEn": "A write-off removes an uncollectible loan from the book; money collected afterwards is a recovery. A provision is money set aside in advance for expected losses, charged when writing off, not a term of net loss."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi nhóm nợ ở Việt Nam với khoảng số ngày quá hạn tương ứng (xấp xỉ).",
+      "promptEn": "Match each Vietnamese debt group to its approximate days-overdue range.",
+      "pairs": [
+        {
+          "left": "Nhóm 1 – Đủ tiêu chuẩn",
+          "leftEn": "Group 1 – Standard",
+          "right": "Đúng hạn hoặc quá hạn dưới 10 ngày",
+          "rightEn": "On time or under 10 days overdue"
+        },
+        {
+          "left": "Nhóm 2 – Cần chú ý",
+          "leftEn": "Group 2 – Special mention",
+          "right": "10–90 ngày",
+          "rightEn": "10–90 days"
+        },
+        {
+          "left": "Nhóm 3 – Dưới tiêu chuẩn",
+          "leftEn": "Group 3 – Substandard",
+          "right": "91–180 ngày",
+          "rightEn": "91–180 days"
+        },
+        {
+          "left": "Nhóm 5 – Có khả năng mất vốn",
+          "leftEn": "Group 5 – Loss",
+          "right": "Hơn 360 ngày",
+          "rightEn": "More than 360 days"
+        }
+      ],
+      "explanation": "Các nhóm chủ yếu dựa trên số ngày quá hạn; nhóm 3–5 là nợ xấu. Quy tắc do thông tư của Ngân hàng Nhà nước quy định và có thể thay đổi, nên luôn kiểm tra thông tư đang hiệu lực.",
+      "explanationEn": "The groups are mainly set by days overdue; groups 3–5 are bad debt. The rules come from a State Bank of Vietnam circular and change over time, so always check the one in force."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các giai đoạn trong vòng đời của một khoản vay suôn sẻ theo đúng thứ tự.",
+      "promptEn": "Put the stages in the life of a smooth loan in the correct order.",
+      "items": [
+        {
+          "text": "Khách nộp hồ sơ vay",
+          "textEn": "The customer applies"
+        },
+        {
+          "text": "Hệ thống ra quyết định đồng ý",
+          "textEn": "The system decides to approve"
+        },
+        {
+          "text": "Khách chấp nhận lời đề nghị",
+          "textEn": "The customer accepts the offer"
+        },
+        {
+          "text": "Tiền được giải ngân",
+          "textEn": "The money is disbursed"
+        },
+        {
+          "text": "Khách trả góp hằng tháng cho đến khi khoản vay `closed`",
+          "textEn": "The customer repays monthly until the loan is `closed`"
+        }
+      ],
+      "explanation": "Hồ sơ → quyết định → khách nhận lời đề nghị → giải ngân → trả nợ đến khi đóng. Nếu khách không nhận lời đề nghị, hồ sơ dừng ở `cancelled` và không có khoản vay.",
+      "explanationEn": "Application → decision → offer accepted → disbursement → repayment until closed. If the customer does not accept the offer, the application stops at `cancelled` and no loan is created."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một PM gửi đề xuất hạ cut-off. Chọn HAI câu sai.",
+      "promptEn": "A PM sent a proposal to lower the cut-off. Pick the TWO statements that are wrong.",
+      "context": "Đề xuất: hạ cut-off điểm tín dụng cho khoản vay tiền mặt:",
+      "contextEn": "Proposal: lower the credit-score cut-off for cash loans:",
+      "statements": [
+        "Hạ cut-off từ 560 xuống 540 để tăng số hồ sơ được duyệt.",
+        "Triển khai dưới dạng thử nghiệm nhỏ có kiểm soát, ngân sách tổn thất được duyệt trước.",
+        "Bad rate dự kiến của nhóm 540–559 lấy từ các khoản vay năm 2025 trong dải điểm đó.",
+        "Đánh giá kết quả bằng bảng vintage sau 3–6 tháng.",
+        "Nếu PAR30 giảm trong tháng đầu sau khi triển khai, coi như thử nghiệm thành công."
+      ],
+      "statementsEn": [
+        "Lower the cut-off from 560 to 540 to grow approvals.",
+        "Run it as a small controlled test, with the loss budget approved in advance.",
+        "The expected bad rate for 540–559 is taken from 2025 loans in that score band.",
+        "Judge the result with the vintage table after 3–6 months.",
+        "If PAR30 falls in the first month after launch, call the test a success."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Không có khoản vay 2025 nào dưới 560 vì những khách đó đã bị từ chối — đây là vấn đề reject inference. PAR30 tháng đầu dễ giảm chỉ vì các khoản vay mới chưa thể trễ; phải đánh giá bằng vintage ở cùng MOB.",
+      "explanationEn": "There are no 2025 loans below 560 because those customers were rejected — the reject-inference problem. PAR30 can fall in the first month simply because new loans cannot be late yet; judge with vintages at the same MOB."
+    }
+  ]
+}

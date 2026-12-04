@@ -132,6 +132,116 @@
       "explanation": "Mọi bước đều do ứng dụng điều khiển — đó là định nghĩa của cache-aside. Lần đọc tiếp theo cho cùng key sẽ dừng ngay ở bước đầu với một hit.",
       "explanationEn": "The application drives every step — that is what makes it cache-aside. The next read of the same key stops at the first step with a hit.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Request coalescing (single flight) trong từng instance bảo đảm mỗi hot key chỉ bị rebuild từ database đúng một lần, bất kể chạy bao nhiêu instance ứng dụng.",
+      "promptEn": "Request coalescing (single flight) inside each instance guarantees a hot key is rebuilt from the database only once, no matter how many app instances run.",
+      "answer": false,
+      "explanation": "Sai. Coalescing chỉ gom các miss trong cùng một instance; 50 instance vẫn có thể gây 50 lần rebuild. Muốn chặn trên toàn hệ thống cần lock phân tán có expiry hoặc stale-while-revalidate.",
+      "explanationEn": "False. Coalescing only merges misses within one instance; 50 instances can still cause 50 rebuilds. Fleet-wide protection needs a distributed lock with an expiry or stale-while-revalidate."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nếu origin không gửi header cache nào, CloudFront vẫn cache response theo TTL mặc định của nó là 24 giờ.",
+      "promptEn": "If the origin sends no caching headers, CloudFront still caches the response using its default TTL of 24 hours.",
+      "answer": true,
+      "explanation": "Đúng. Thiếu header thì CDN dùng mặc định của chính nó — với CloudFront là 24 giờ — nên luôn gửi `Cache-Control` rõ ràng để tránh nội dung cũ kẹt ở edge cả ngày.",
+      "explanationEn": "True. Without headers a CDN falls back to its own default — 24 hours on CloudFront — so always send explicit `Cache-Control` to avoid stale content stuck at the edge for a day."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với write-through, thao tác ghi nhanh hơn cache-aside vì ứng dụng chỉ cần nói chuyện với cache.",
+      "promptEn": "With write-through, writes are faster than with cache-aside because the application only has to talk to the cache.",
+      "answer": false,
+      "explanation": "Sai. Ở write-through, cache ghi đồng bộ xuống DB rồi mới xác nhận, nên độ trễ ghi = cache + DB. Chỉ write-behind mới xác nhận ngay — đổi lại có nguy cơ mất dữ liệu.",
+      "explanationEn": "False. In write-through the cache writes the DB synchronously before acknowledging, so write latency = cache + DB. Only write-behind acknowledges immediately — at the risk of losing data."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "API trả về `Cache-Control: public, max-age=60, s-maxage=300`. Điền thời gian mỗi tầng được giữ bản sao còn tươi.",
+      "promptEn": "An API returns `Cache-Control: public, max-age=60, s-maxage=300`. Fill in how long each layer may keep a fresh copy.",
+      "text": "Trình duyệt của người dùng coi response là còn tươi trong [[1]] giây, còn CDN coi nó còn tươi trong [[2]] giây.",
+      "textEn": "The user's browser treats the response as fresh for [[1]] seconds, while the CDN treats it as fresh for [[2]] seconds.",
+      "options": [
+        "360",
+        "60",
+        "30",
+        "0",
+        "300"
+      ],
+      "optionsEn": [
+        "360",
+        "60",
+        "30",
+        "0",
+        "300"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "`s-maxage` ghi đè `max-age` chỉ cho cache dùng chung (CDN, proxy); trình duyệt vẫn theo `max-age=60`. Hai giá trị không cộng dồn thành 360.",
+      "explanationEn": "`s-maxage` overrides `max-age` only for shared caches (CDN, proxy); the browser still follows `max-age=60`. The two values do not add up to 360."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền eviction policy phù hợp.",
+      "promptEn": "Fill in the matching eviction policy.",
+      "text": "Với độ phổ biến ổn định như nhóm sản phẩm bán chạy, [[1]] phù hợp nhất; với workload có tính cục bộ theo thời gian, [[2]] là lựa chọn thông thường.",
+      "textEn": "For stable popularity such as the top-selling products, [[1]] fits best; for workloads with temporal locality, [[2]] is the usual choice.",
+      "options": [
+        "FIFO",
+        "LRU",
+        "random",
+        "LFU"
+      ],
+      "optionsEn": [
+        "FIFO",
+        "LRU",
+        "random",
+        "LFU"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "LFU giữ những key được đọc nhiều nhất về lâu dài; LRU giữ những key vừa được dùng gần đây. FIFO và random rẻ nhưng hiếm khi là lựa chọn tốt nhất.",
+      "explanationEn": "LFU keeps the keys read most often over time; LRU keeps the ones used most recently. FIFO and random are cheap but rarely the best choice."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là kế hoạch cache cho trang sản phẩm. Chọn MỘT câu sai.",
+      "promptEn": "This is the caching plan for the product page. Pick the ONE statement that is wrong.",
+      "context": "Kế hoạch cache trang sản phẩm:",
+      "contextEn": "Product-page caching plan:",
+      "statements": [
+        "Chi tiết sản phẩm dùng cache-aside trên Redis, TTL 10 phút cộng jitter tối đa 10%.",
+        "Khi cập nhật, service commit DB rồi mới xoá `product:v1:{id}`; lần xoá thất bại được thử lại qua outbox.",
+        "Số tồn kho được cache riêng với TTL 10 giây; bước checkout đọc tồn kho trực tiếp từ database.",
+        "Các sản phẩm nóng nhất có thêm L1 cache in-process với TTL 3 giây trên mỗi instance.",
+        "Trang sản phẩm được cache ở CDN với `Cache-Control: private, s-maxage=300` để edge gánh tải.",
+        "`/assets/app.3f9a1c.js` được trả với `max-age=31536000, immutable`."
+      ],
+      "statementsEn": [
+        "Product details use cache-aside in Redis with a 10-minute TTL plus up to 10% jitter.",
+        "On update, the service commits the DB and then deletes `product:v1:{id}`; failed deletes are retried via an outbox.",
+        "Stock counts are cached separately with a 10-second TTL; checkout reads stock straight from the database.",
+        "The hottest products also get an in-process L1 cache with a 3-second TTL on each instance.",
+        "Product pages are cached at the CDN with `Cache-Control: private, s-maxage=300` so the edge absorbs the load.",
+        "`/assets/app.3f9a1c.js` is served with `max-age=31536000, immutable`."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "`private` nghĩa là chỉ trình duyệt của người dùng được lưu — CDN sẽ không cache, nên `s-maxage` vô tác dụng và edge không gánh được tải. Trang chung cho mọi người phải dùng `public`.",
+      "explanationEn": "`private` means only the user's browser may store it — the CDN will not cache it, so `s-maxage` has no effect and the edge absorbs nothing. A page shared by everyone needs `public`."
     }
   ]
 }

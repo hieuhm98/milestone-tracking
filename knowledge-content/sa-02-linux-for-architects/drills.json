@@ -153,6 +153,116 @@
       "explanation": "Unit tham chiếu tới user nên user phải có trước; systemd chỉ biết unit mới sau khi reload; `enable --now` gộp start và enable để dịch vụ sống sót qua reboot; cuối cùng xác nhận bằng status và log.",
       "explanationEn": "The unit references the user, so the user must exist first; systemd only knows the new unit after a reload; `enable --now` combines start and enable so the service survives reboots; finally confirm with status and logs.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Một tiến trình ở trạng thái `D` (uninterruptible sleep) thường đang chờ tới lượt dùng CPU, vì thế nó được tính vào load average.",
+      "promptEn": "A process in state `D` (uninterruptible sleep) is usually waiting for its turn on a CPU, which is why it counts towards the load average.",
+      "answer": false,
+      "explanation": "Sai. Chờ CPU là trạng thái `R` (runnable). `D` thường là bị chặn khi chờ I/O đĩa hoặc network storage — nó vẫn được cộng vào load average, nên load cao mà CPU rảnh thường là nghẽn I/O.",
+      "explanationEn": "False. Waiting for a CPU is state `R` (runnable). `D` usually means blocked on disk or network-storage I/O — it still counts in the load average, which is why high load with idle CPU often means an I/O bottleneck."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với cấu hình mặc định `Storage=auto` và không có thư mục `/var/log/journal`, journald giữ log trong `/run` nên log mất sau khi reboot.",
+      "promptEn": "With the default `Storage=auto` and no `/var/log/journal` directory, journald keeps logs under `/run`, so they are lost on reboot.",
+      "answer": true,
+      "explanation": "Đúng. `Storage=auto` chỉ lưu bền khi `/var/log/journal` tồn tại; nếu không, journal nằm trong `/run` (bộ nhớ). Đó cũng là lý do `journalctl -b -1` cần persistent storage.",
+      "explanationEn": "True. `Storage=auto` persists only if `/var/log/journal` exists; otherwise the journal lives in `/run` (memory). That is also why `journalctl -b -1` needs persistent storage."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Một web service muốn lắng nghe cổng 443 thì bắt buộc phải chạy bằng root, vì các cổng dưới 1024 là cổng đặc quyền.",
+      "promptEn": "A web service that wants to listen on port 443 has to run as root, because ports below 1024 are privileged.",
+      "answer": false,
+      "explanation": "Sai. Có thể cấp riêng capability `CAP_NET_BIND_SERVICE` cho tiến trình hoặc đặt một reverse proxy phía trước, để service vẫn chạy bằng user hệ thống riêng, không phải root.",
+      "explanationEn": "False. You can grant just the `CAP_NET_BIND_SERVICE` capability or put a reverse proxy in front, so the service still runs as its own non-root system user."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền quyền mặc định cho file và thư mục mới.",
+      "promptEn": "Fill in the default modes of new files and directories.",
+      "text": "Với `umask` là 0022, file mới được tạo có mode [[1]], còn thư mục mới có mode [[2]].",
+      "textEn": "With a `umask` of 0022, newly created files get mode [[1]] and new directories get mode [[2]].",
+      "options": [
+        "750",
+        "777",
+        "755",
+        "600",
+        "644"
+      ],
+      "optionsEn": [
+        "750",
+        "777",
+        "755",
+        "600",
+        "644"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "umask 0022 bỏ quyền ghi của group và others: file (gốc 666) thành 644, thư mục (gốc 777) thành 755 — thư mục giữ `x` để có thể đi vào.",
+      "explanationEn": "umask 0022 removes write for group and others: files (base 666) become 644 and directories (base 777) become 755 — directories keep `x` so they can be entered."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền công cụ quản lý gói phù hợp.",
+      "promptEn": "Fill in the matching package manager.",
+      "text": "Trên Amazon Linux 2023 bạn cài gói bằng [[1]], còn trong container dùng base image Alpine bạn dùng [[2]].",
+      "textEn": "On Amazon Linux 2023 you install packages with [[1]], while in a container built on an Alpine base image you use [[2]].",
+      "options": [
+        "apt",
+        "apk",
+        "dnf",
+        "dpkg"
+      ],
+      "optionsEn": [
+        "apt",
+        "apk",
+        "dnf",
+        "dpkg"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Amazon Linux 2023 thuộc họ Red Hat (`dnf`, gói `.rpm`); Alpine dùng `apk`. `apt` và `dpkg` là của họ Debian/Ubuntu.",
+      "explanationEn": "Amazon Linux 2023 is in the Red Hat family (`dnf`, `.rpm` packages); Alpine uses `apk`. `apt` and `dpkg` belong to the Debian/Ubuntu family."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú review cho unit systemd mới. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote review notes for a new systemd unit. Pick the ONE statement that is wrong.",
+      "context": "Review unit `payments-api.service`:",
+      "contextEn": "Review of the `payments-api.service` unit:",
+      "statements": [
+        "Service chạy bằng user hệ thống riêng `payments`, không có login shell và chỉ sở hữu `/var/lib/payments`.",
+        "Secret được đọc từ `/etc/payments/payments.env` với mode 640, owner là `payments`.",
+        "`LimitNOFILE=65536` đặt ngay trong unit, vì `ulimit` gõ trong shell của admin không áp dụng cho service.",
+        "`TimeoutStopSec=30` cho ứng dụng 30 giây giữa SIGTERM và SIGKILL để xử lý xong request đang chạy.",
+        "Với `Restart=always`, systemd sẽ khởi động lại mãi mãi, kể cả khi service crash mỗi giây.",
+        "Sau khi sửa unit cần chạy `systemctl daemon-reload` rồi restart service."
+      ],
+      "statementsEn": [
+        "The service runs as its own system user `payments`, with no login shell, owning only `/var/lib/payments`.",
+        "Secrets are read from `/etc/payments/payments.env` with mode 640, owned by `payments`.",
+        "`LimitNOFILE=65536` is set in the unit itself, since a `ulimit` typed in an admin shell does not apply to services.",
+        "`TimeoutStopSec=30` gives the app 30 seconds between SIGTERM and SIGKILL to finish in-flight requests.",
+        "With `Restart=always`, systemd will keep restarting it forever, even if it crashes every second.",
+        "After editing the unit, run `systemctl daemon-reload` and then restart the service."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Câu về `Restart=always` sai: nếu unit khởi động quá thường xuyên (mặc định 5 lần trong 10 giây), systemd ngừng thử và đánh dấu `failed`. Các câu còn lại đúng với bài.",
+      "explanationEn": "The `Restart=always` statement is wrong: if a unit starts too often (by default 5 times within 10 seconds), systemd gives up and marks it `failed`. The other statements match the article."
     }
   ]
 }

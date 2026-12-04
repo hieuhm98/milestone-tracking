@@ -141,6 +141,118 @@
       "explanation": "Các kiểm tra rẻ chạy trước, plan là thứ được review, và apply chỉ thực hiện đúng plan đã lưu — nếu state thay đổi trong lúc chờ, plan bị coi là stale và apply từ chối chạy.",
       "explanationEn": "Cheap checks run first, the plan is what gets reviewed, and the apply executes only the saved plan — if state changed in the meantime, the plan is stale and the apply refuses to run.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Một giá trị truyền bằng `-var` trên dòng lệnh sẽ bị ghi đè bởi giá trị cùng tên trong `terraform.tfvars`.",
+      "promptEn": "A value passed with `-var` on the command line is overridden by a value of the same name in `terraform.tfvars`.",
+      "answer": false,
+      "explanation": "Sai. Thứ tự ưu tiên từ thấp đến cao là `default` → `TF_VAR_` → `terraform.tfvars` → `*.auto.tfvars` → `-var`/`-var-file`, nên `-var` thắng.",
+      "explanationEn": "False. Precedence from lowest to highest is `default` → `TF_VAR_` → `terraform.tfvars` → `*.auto.tfvars` → `-var`/`-var-file`, so `-var` wins."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nếu `terraform apply` thất bại giữa chừng, các resource đã tạo xong vẫn tồn tại và được ghi vào state; Terraform không tự rollback.",
+      "promptEn": "If `terraform apply` fails halfway, the resources already created remain and are recorded in state; Terraform does not roll back automatically.",
+      "answer": true,
+      "explanation": "Đúng. Terraform không có rollback tự động, đội phải sửa và apply tiếp (fix forward). Ngược lại, CloudFormation và CDK tự rollback khi cập nhật stack thất bại.",
+      "explanationEn": "True. Terraform has no automatic rollback; the team fixes forward. By contrast, CloudFormation and CDK roll back automatically when a stack update fails."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Một job định kỳ chạy `terraform plan -detailed-exitcode` có thể phát hiện drift bằng cách cảnh báo khi exit code bằng 2.",
+      "promptEn": "A scheduled job running `terraform plan -detailed-exitcode` can detect drift by alerting when the exit code is 2.",
+      "answer": true,
+      "explanation": "Đúng. Với `-detailed-exitcode`, 0 là không thay đổi, 1 là lỗi, 2 là có thay đổi; trên một môi trường không có PR mới, mã 2 nghĩa là thực tế đã lệch khỏi code.",
+      "explanationEn": "True. With `-detailed-exitcode`, 0 means no changes, 1 an error and 2 changes; on an environment with no new PRs, 2 means reality has drifted from code."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các ký hiệu trong output của `terraform plan`.",
+      "promptEn": "Fill in the blanks about the symbols in `terraform plan` output.",
+      "text": "Ký hiệu [[1]] nghĩa là xoá rồi mới tạo bản thay thế, còn [[2]] nghĩa là cập nhật tại chỗ mà không thay resource.",
+      "textEn": "The symbol [[1]] means destroy, then create a replacement, while [[2]] means update in place without replacing the resource.",
+      "options": [
+        "`~`",
+        "`-/+`",
+        "`+/-`",
+        "`-`",
+        "`+`"
+      ],
+      "optionsEn": [
+        "`~`",
+        "`-/+`",
+        "`+/-`",
+        "`-`",
+        "`+`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "`-/+` là destroy rồi create (thường kèm “forces replacement”), `+/-` là create trước rồi destroy khi bật create_before_destroy, `~` là cập nhật tại chỗ.",
+      "explanationEn": "`-/+` is destroy then create (often with “forces replacement”), `+/-` is create first then destroy under create_before_destroy, and `~` is an in-place update."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các khái niệm của Ansible.",
+      "promptEn": "Fill in the blanks about Ansible concepts.",
+      "text": "[[1]] liệt kê các host và nhóm, [[2]] chứa các play với task chạy theo thứ tự, còn [[3]] chỉ chạy khi một task có trạng thái changed gọi tới.",
+      "textEn": "[[1]] lists the hosts and groups, [[2]] holds plays with ordered tasks, and [[3]] runs only when a task that reported changed notifies it.",
+      "options": [
+        "Inventory",
+        "Role",
+        "Handler",
+        "Module",
+        "Playbook"
+      ],
+      "optionsEn": [
+        "The inventory",
+        "A role",
+        "A handler",
+        "A module",
+        "The playbook"
+      ],
+      "answers": [
+        0,
+        4,
+        2
+      ],
+      "explanation": "Inventory (tĩnh hoặc động như `aws_ec2`) chọn máy, playbook mô tả việc cần làm, handler như “Reload nginx” chỉ chạy khi được notify. Role đóng gói task để tái sử dụng, module là đơn vị thực thi bên trong task.",
+      "explanationEn": "The inventory (static or dynamic such as `aws_ec2`) selects machines, the playbook describes the work, and a handler like “Reload nginx” runs only when notified. A role packages tasks for reuse; a module is what a task executes."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết lập Terraform sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this Terraform setup note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết lập Terraform cho hạ tầng của đội:",
+      "contextEn": "Setup note for the team's Terraform infrastructure:",
+      "statements": [
+        "State nằm trong S3 bucket có versioning và mã hoá, khoá bằng `use_lockfile = true`.",
+        "Mật khẩu DB được đánh dấu `sensitive = true`, nên state không chứa secret và có thể cấp quyền đọc rộng rãi.",
+        "Mỗi môi trường là một thư mục trong `envs/` với backend key riêng; prod nằm ở tài khoản AWS riêng.",
+        "Module dùng chung được pin bằng `?ref=v1.4.0`, và `.terraform.lock.hcl` được commit vào Git.",
+        "Subnet được tạo bằng `count` trên danh sách AZ, để bỏ một AZ chỉ ảnh hưởng tới subnet của AZ đó."
+      ],
+      "statementsEn": [
+        "State lives in a versioned, encrypted S3 bucket, locked with `use_lockfile = true`.",
+        "The DB password is marked `sensitive = true`, so state holds no secrets and read access can be granted widely.",
+        "Each environment is a directory under `envs/` with its own backend key; prod is in its own AWS account.",
+        "Shared modules are pinned with `?ref=v1.4.0`, and `.terraform.lock.hcl` is committed to Git.",
+        "Subnets are created with `count` over the AZ list, so removing one AZ only affects that AZ's subnet."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "`sensitive = true` chỉ ẩn giá trị khỏi output CLI; state vẫn lưu mật khẩu dạng plain text nên phải hạn chế quyền đọc. `count` đánh địa chỉ theo vị trí, bỏ một phần tử sẽ dịch index và tạo lại các subnet phía sau; với tập hợp nên dùng `for_each`.",
+      "explanationEn": "`sensitive = true` only hides the value from CLI output; state still stores the password in plain text, so read access must be restricted. `count` addresses by position, so removing an item shifts indexes and recreates later subnets; use `for_each` for collections."
     }
   ]
 }

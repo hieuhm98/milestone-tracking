@@ -151,6 +151,114 @@
       "explanation": "Các frame được push trên đường đi xuống cho tới base case, rồi pop theo thứ tự LIFO trên đường quay lên; mỗi frame chỉ tính xong tổng khi lời gọi con đã trả về.",
       "explanationEn": "Frames are pushed on the way down to the base case, then popped in LIFO order on the way back up; each frame can only finish its sum after its child call has returned.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "`fib(n)` cài đặt kiểu ngây thơ tạo ra khoảng 2ⁿ lời gọi, nên nó cũng cần O(2ⁿ) bộ nhớ cho call stack.",
+      "promptEn": "Naive `fib(n)` makes about 2ⁿ calls, so it also needs O(2ⁿ) call-stack space.",
+      "answer": false,
+      "explanation": "Sai. Thời gian là O(2ⁿ), nhưng các lời gọi chạy lần lượt từng nhánh, nên stack chỉ giữ tối đa một đường từ gốc tới lá: độ sâu n, tức O(n) bộ nhớ.",
+      "explanationEn": "False. Time is O(2ⁿ), but calls run one branch at a time, so the stack never holds more than one root-to-leaf path: depth n, so O(n) space."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "`return num * factorial(num - 1)` là một tail call, vì lời gọi đệ quy nằm ngay trong câu lệnh `return`.",
+      "promptEn": "`return num * factorial(num - 1)` is a tail call, because the recursive call sits inside the `return` statement.",
+      "answer": false,
+      "explanation": "Sai. Sau khi lời gọi trả về vẫn còn phép nhân với `num` đang chờ, nên frame hiện tại chưa xong việc. Tail call là lời gọi có kết quả được return thẳng, như `return collectOdds(arr, i + 1, result)`.",
+      "explanationEn": "False. The multiplication by `num` is still pending after the call returns, so the current frame is not done. A tail call returns the call's result directly, like `return collectOdds(arr, i + 1, result)`."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với `flatten` dùng helper đệ quy, số frame tối đa trên call stack phụ thuộc vào độ lồng nhau của mảng chứ không phụ thuộc vào tổng số phần tử.",
+      "promptEn": "For the recursive-helper `flatten`, the maximum number of frames on the call stack depends on how deeply the array is nested, not on the total number of elements.",
+      "answer": true,
+      "explanation": "Đúng. Helper chỉ tự gọi khi gặp một mảng con, và vòng `for` xử lý các phần tử cùng cấp trong cùng một frame; vì vậy stack là O(d) với d là độ sâu lồng nhau, còn thời gian là O(tổng số phần tử).",
+      "explanationEn": "True. The helper only recurses when it meets a sub-array, and the `for` loop handles siblings in the same frame; so the stack is O(d) for nesting depth d, while time is O(total elements)."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào cách tính Big O của hàm đệ quy.",
+      "promptEn": "Fill in how to work out the Big O of a recursive function.",
+      "text": "Thời gian bằng tổng số [[1]] nhân với lượng việc trong mỗi lần gọi; bộ nhớ bằng số [[2]] tối đa cùng nằm trên call stack một lúc.",
+      "textEn": "Time is the total number of [[1]] multiplied by the work in each one; space is the maximum number of [[2]] on the call stack at the same time.",
+      "options": [
+        "vòng lặp",
+        "tham số",
+        "frame",
+        "base case",
+        "lời gọi"
+      ],
+      "optionsEn": [
+        "loops",
+        "parameters",
+        "frames",
+        "base cases",
+        "calls"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Đếm mọi lời gọi (một nhánh thì vẽ chuỗi, hai nhánh trở lên thì vẽ cây) để ra thời gian; bộ nhớ chỉ tính độ sâu đệ quy tối đa, vì frame nào đã return thì đã bị pop.",
+      "explanationEn": "Count every call (a chain for one branch, a tree for two or more) to get time; space counts only the maximum recursion depth, since returned frames have already been popped."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Gọi tên hai kiểu viết hàm đệ quy gom kết quả.",
+      "promptEn": "Name the two styles of recursion that collect results.",
+      "text": "Với kiểu [[1]], một hàm ngoài giữ mảng kết quả và một hàm trong tự gọi lại để ghi vào đó; với kiểu [[2]], mỗi lời gọi trả về phần của nó và các phần được ghép lại trên đường quay lên.",
+      "textEn": "In [[1]] recursion, an outer function owns the result array and an inner function recurses to write into it; in [[2]] recursion, each call returns its own piece and the pieces are combined on the way back up.",
+      "options": [
+        "iterative",
+        "tail call",
+        "pure",
+        "helper method"
+      ],
+      "optionsEn": [
+        "iterative",
+        "tail call",
+        "pure",
+        "helper method"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Helper method recursion dựa vào closure để mọi lời gọi dùng chung `result`; pure recursion tự chứa trong một hàm và ghép giá trị trả về, thường bằng `concat`.",
+      "explanationEn": "Helper method recursion relies on a closure so every call shares `result`; pure recursion is self-contained and combines return values, often with `concat`."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú review cho hàm duyệt thư mục đệ quy. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote review notes for a recursive folder-walk function. Pick the ONE statement that is wrong.",
+      "context": "Review hàm `countFiles(folders)` đếm file trong cây thư mục:",
+      "contextEn": "Review of `countFiles(folders)`, which counts files in a folder tree:",
+      "statements": [
+        "Base case: danh sách thư mục rỗng trả về 0, nên đệ quy dừng ở các nhánh lá.",
+        "Mỗi lời gọi xử lý một thư mục rồi đi xuống các thư mục con, tiến dần về base case.",
+        "Mỗi lời gọi truyền `folders.slice(1)` cho phần còn lại; `slice` không mutate input nên không tốn gì thêm và hàm vẫn O(n).",
+        "Bộ nhớ của call stack tỉ lệ với độ sâu lồng nhau tối đa của thư mục, không phải tổng số thư mục.",
+        "Cây thư mục do người dùng upload có thể rất sâu, nên ta sẽ viết bản dùng stack tường minh thay vì trông vào tail call optimization."
+      ],
+      "statementsEn": [
+        "Base case: an empty folder list returns 0, so the recursion stops at the leaves.",
+        "Each call handles one folder and then descends into its subfolders, moving toward the base case.",
+        "Each call passes `folders.slice(1)` for the rest; `slice` does not mutate the input, so it costs nothing extra and the function stays O(n).",
+        "Call-stack memory grows with the maximum folder nesting depth, not with the total number of folders.",
+        "User-uploaded trees can be very deep, so we will write an explicit-stack version instead of counting on tail call optimization."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về `folders.slice(1)` là sai: không mutate nhưng mỗi lần `slice` vẫn sao chép O(n) phần tử, cộng dồn thành O(n²). Hãy truyền một index thay vì mảng ngắn hơn để giữ O(n).",
+      "explanationEn": "The `folders.slice(1)` statement is wrong: it does not mutate, but each `slice` still copies O(n) items, adding up to O(n²). Pass an index instead of a shorter array to stay O(n)."
     }
   ]
 }

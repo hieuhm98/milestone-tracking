@@ -153,6 +153,115 @@
       "explanation": "Kiểm tra rỗng trước, giữ tham chiếu tới node đầu trước khi dời `first`, reset `last` nếu queue vừa rỗng (tránh con trỏ `last` treo), cập nhật `size`, cuối cùng trả về giá trị đã lưu.",
       "explanationEn": "Check for empty first, keep a reference to the front node before moving `first`, reset `last` if the queue just emptied (avoiding a stale `last`), update `size`, and finally return the saved value.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong queue xây từ hai stack, nếu chuyển phần tử từ inbox sang outbox khi outbox vẫn còn phần tử cũ thì thứ tự FIFO bị phá vỡ.",
+      "promptEn": "In a queue built from two stacks, moving items from the inbox to the outbox while the outbox still holds older items breaks FIFO order.",
+      "answer": true,
+      "explanation": "Đúng. Các phần tử mới chuyển sang sẽ nằm đè lên các phần tử cũ trong outbox và bị pop ra trước chúng, nên chỉ được refill khi outbox rỗng.",
+      "explanationEn": "True. The newly moved items land on top of the older ones in the outbox and get popped before them, which is why you refill only when the outbox is empty."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Thay queue bằng stack trong vòng lặp BFS `fewestHops` thì vòng lặp vẫn duyệt hết các node đến được và vẫn đảm bảo trả về số bước ít nhất.",
+      "promptEn": "Swapping the queue for a stack in the BFS `fewestHops` loop still visits every reachable node and still guarantees the fewest hops.",
+      "answer": false,
+      "explanation": "Sai. Với stack, vòng lặp thành DFS dạng vòng lặp: vẫn thăm mọi node đến được nhưng không còn xử lý theo thứ tự khoảng cách, nên lần đầu gặp target chưa chắc là đường ngắn nhất.",
+      "explanationEn": "False. With a stack the loop becomes an iterative DFS: it still reaches every node, but no longer processes them in order of distance, so the first time it meets the target is not necessarily the shortest path."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "`isBalanced('([)]')` trả về `true` vì mỗi loại ngoặc có số ngoặc mở và đóng bằng nhau.",
+      "promptEn": "`isBalanced('([)]')` returns `true` because each bracket type has as many openers as closers.",
+      "answer": false,
+      "explanation": "Sai. Khi gặp `)`, đỉnh stack đang là `[` chứ không phải `(`, nên hàm trả về `false`. Cân bằng đòi hỏi đúng thứ tự lồng nhau, không chỉ đúng số lượng.",
+      "explanationEn": "False. When `)` arrives, the top of the stack is `[`, not `(`, so the function returns `false`. Balance requires correct nesting order, not just matching counts."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Push `a, b, c` vào stack rồi pop hết sẽ được [[1]]; enqueue cùng dãy vào queue rồi dequeue hết sẽ được [[2]].",
+      "textEn": "Pushing `a, b, c` onto a stack and popping everything yields [[1]]; enqueuing the same items into a queue and dequeuing everything yields [[2]].",
+      "options": [
+        "`b, c, a`",
+        "`c, b, a`",
+        "`a, b, c`",
+        "`a, c, b`"
+      ],
+      "optionsEn": [
+        "`b, c, a`",
+        "`c, b, a`",
+        "`a, b, c`",
+        "`a, c, b`"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Stack là LIFO nên đảo ngược thứ tự; queue là FIFO nên giữ nguyên thứ tự đã vào.",
+      "explanationEn": "A stack is LIFO, so it reverses order; a queue is FIFO, so it preserves the order items went in."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về queue dựa trên array dùng `shift`.",
+      "promptEn": "Fill in the blanks about an array queue that uses `shift`.",
+      "text": "Mỗi lần `shift` tốn [[1]] vì mọi phần tử còn lại bị đánh lại index, nên rút cạn một queue n phần tử tốn [[2]].",
+      "textEn": "Each `shift` costs [[1]] because every remaining element is re-indexed, so draining a queue of n items costs [[2]].",
+      "options": [
+        "O(1)",
+        "O(n²)",
+        "O(n log n)",
+        "O(n)",
+        "O(log n)"
+      ],
+      "optionsEn": [
+        "O(1)",
+        "O(n²)",
+        "O(n log n)",
+        "O(n)",
+        "O(log n)"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Tổng công việc là n + (n−1) + … + 1, tức O(n²). Dùng head index, linked list hoặc circular buffer sẽ đưa dequeue về O(1).",
+      "explanationEn": "The total work is n + (n−1) + … + 1, which is O(n²). A head index, a linked list or a circular buffer brings dequeue back to O(1)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Ghi chú thiết kế hàng đợi job cho worker chạy nền:",
+      "contextEn": "Design note for the background worker's job queue:",
+      "statements": [
+        "Hàng đợi job là singly linked list với hai con trỏ `first` và `last`.",
+        "Job mới được enqueue ở `last`, worker dequeue ở `first`, nên cả hai thao tác đều O(1).",
+        "Khi dequeue lấy ra node cuối cùng, chỉ cần đặt `first = null`; `last` có thể giữ nguyên vì lần enqueue sau sẽ ghi đè nó.",
+        "Trang admin kiểm tra một job ID có đang chờ hay không; thao tác này là O(n) với mọi cách hiện thực queue.",
+        "Phương án dự phòng là array với `push` + `shift`, vẫn giữ dequeue ở O(1) và chỉ tốn thêm chút bộ nhớ."
+      ],
+      "statementsEn": [
+        "The job queue is a singly linked list with two pointers, `first` and `last`.",
+        "New jobs are enqueued at `last` and workers dequeue at `first`, so both operations are O(1).",
+        "When dequeue removes the final node, setting `first = null` is enough; `last` can stay since the next enqueue overwrites it.",
+        "The admin page checks whether a job ID is still waiting; this is O(n) for every queue implementation.",
+        "The fallback is an array with `push` + `shift`, which keeps dequeue at O(1) and only costs a little extra memory."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Nếu không đặt `last = null` khi queue rỗng, enqueue tiếp theo sẽ gắn node mới vào node đã bị tách ra và `first` vẫn là `null` — giá trị bị mất. Còn `shift` phải đánh lại index mọi phần tử nên dequeue là O(n), không phải O(1).",
+      "explanationEn": "If `last` is not reset to `null` when the queue empties, the next enqueue attaches to the detached node while `first` stays `null` — the value is lost. And `shift` re-indexes every element, so dequeue is O(n), not O(1)."
     }
   ]
 }

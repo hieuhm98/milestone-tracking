@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Check, Undo2, X } from "lucide-react";
 import { useLang } from "@/context/lang";
 import { localizeQuestion } from "@/components/knowledge/QuizBlock";
-import { localizeDrill, type Drill, type DrillResponse } from "@/lib/drills";
+import { localizeDrill, splitBlanks, type Drill, type DrillResponse } from "@/lib/drills";
 import { type BlitzItem } from "@/lib/blitz";
 import { cn } from "@/lib/utils";
 import QuestionText from "@/components/knowledge/QuestionText";
@@ -16,7 +16,15 @@ interface Props {
   /** What was submitted, once it has been. */
   response: DrillResponse | null;
   onSubmit: (response: DrillResponse) => void;
+  /**
+   * Answer with number/letter keys (default on). Off where the card sits on a
+   * page people also read and type on, so a stray key never answers it.
+   */
+  keyboard?: boolean;
 }
+
+/** Whether the shortcut keys are live for the cards below. */
+const KeyboardContext = createContext(true);
 
 const OPTION_LABELS = ["A", "B", "C", "D", "E", "F"];
 const OPTION_KEYS = ["1", "2", "3", "4", "5", "6"];
@@ -108,7 +116,15 @@ function StateMark({ state }: { state: Parameters<typeof optionClass>[0] }) {
   return null;
 }
 
-export default function BlitzItemCard({ item, locked, response, onSubmit }: Props) {
+export default function BlitzItemCard({ keyboard = true, ...props }: Props) {
+  return (
+    <KeyboardContext.Provider value={keyboard}>
+      <ItemCard {...props} />
+    </KeyboardContext.Provider>
+  );
+}
+
+function ItemCard({ item, locked, response, onSubmit }: Props) {
   const { lang, t } = useLang();
 
   if (item.format === "mcq") {
@@ -152,6 +168,48 @@ export default function BlitzItemCard({ item, locked, response, onSubmit }: Prop
         keyId={item.key}
         prompt={drill.prompt}
         pairs={drill.pairs ?? []}
+        locked={locked}
+        response={response}
+        onSubmit={onSubmit}
+      />
+    );
+  }
+
+  if (item.drill.type === "truefalse") {
+    return (
+      <TrueFalseCard
+        prompt={drill.prompt}
+        truth={drill.truth ?? true}
+        locked={locked}
+        response={response}
+        onSubmit={onSubmit}
+      />
+    );
+  }
+
+  if (item.drill.type === "fill") {
+    return (
+      <FillCard
+        keyId={item.key}
+        prompt={drill.prompt}
+        text={drill.text ?? ""}
+        options={drill.options ?? []}
+        answers={drill.answers ?? []}
+        locked={locked}
+        response={response}
+        onSubmit={onSubmit}
+      />
+    );
+  }
+
+  if (item.drill.type === "spot") {
+    return (
+      <SpotCard
+        keyId={item.key}
+        prompt={drill.prompt}
+        context={drill.context}
+        statements={drill.statements ?? []}
+        answers={drill.answers ?? []}
         locked={locked}
         response={response}
         onSubmit={onSubmit}
@@ -243,8 +301,10 @@ function badgeTone(state: ReturnType<typeof String> | string) {
 
 /** Number keys and A-D both answer — whichever the hand reaches for first. */
 function useKeyboardOptions(count: number, locked: boolean, pick: (i: number) => void) {
+  const enabled = useContext(KeyboardContext);
+
   useEffect(() => {
-    if (locked || count === 0) return;
+    if (!enabled || locked || count === 0) return;
 
     function onKey(e: KeyboardEvent) {
       // A held-down number key fires keydown over and over; one press is one answer.
@@ -267,7 +327,7 @@ function useKeyboardOptions(count: number, locked: boolean, pick: (i: number) =>
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [count, locked, pick]);
+  }, [enabled, count, locked, pick]);
 }
 
 // ---------------------------------------------------------------------- multi
@@ -379,6 +439,7 @@ function RecallCard({ prompt, hint, answer, locked, response, onSubmit }: Recall
   const { t } = useLang();
   const [value, setValue] = useState("");
   const [showHint, setShowHint] = useState(false);
+  const autoFocus = useContext(KeyboardContext);
 
   useEffect(() => {
     setValue("");
@@ -394,7 +455,8 @@ function RecallCard({ prompt, hint, answer, locked, response, onSubmit }: Recall
       <input
         // Autofocus is right here and nowhere else: the whole format is typing,
         // and a run that needs a click before every answer is not a blitz.
-        autoFocus
+        // Not on a reading page, where focusing would scroll the page to it.
+        autoFocus={autoFocus}
         value={typed}
         disabled={locked}
         onChange={(e) => setValue(e.target.value)}
@@ -725,6 +787,335 @@ function OrderCard({ keyId, prompt, items, locked, response, onSubmit }: OrderPr
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ truefalse
+
+interface TrueFalseProps {
+  prompt: string;
+  truth: boolean;
+  locked: boolean;
+  response: DrillResponse | null;
+  onSubmit: (response: DrillResponse) => void;
+}
+
+/**
+ * True / False. The statement is the prompt; the learner commits with one tap
+ * (or T / F, 1 / 2). Submits `[0]` for true and `[1]` for false.
+ */
+function TrueFalseCard({ prompt, truth, locked, response, onSubmit }: TrueFalseProps) {
+  const { t } = useLang();
+  const picked = Array.isArray(response) ? response[0] : undefined;
+  const keyIndex = truth ? 0 : 1;
+
+  const answer = useCallback(
+    (index: number) => {
+      if (locked) return;
+
+      onSubmit([index]);
+    },
+    [locked, onSubmit]
+  );
+
+  useKeyboardOptions(2, locked, answer);
+
+  const keyboard = useContext(KeyboardContext);
+
+  useEffect(() => {
+    if (!keyboard || locked) return;
+
+    function onKey(e: KeyboardEvent) {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+
+      const key = e.key.toLowerCase();
+
+      if (key === "t" || key === "đ") {
+        e.preventDefault();
+        answer(0);
+      } else if (key === "f" || key === "s") {
+        e.preventDefault();
+        answer(1);
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [keyboard, locked, answer]);
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        {t("blitz.trueOrFalse")}
+      </p>
+      <blockquote className="border-l-4 border-blue-400 dark:border-blue-600 pl-4 text-base sm:text-lg font-medium leading-snug text-zinc-900 dark:text-zinc-100">
+        <QuestionText text={prompt} />
+      </blockquote>
+      <div className="grid grid-cols-2 gap-2">
+        {[t("blitz.true"), t("blitz.false")].map((label, i) => {
+          let state: Parameters<typeof optionClass>[0] = "idle";
+
+          if (locked) {
+            state = i === keyIndex ? "right" : i === picked ? "wrong" : "dim";
+          }
+
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => answer(i)}
+              disabled={locked}
+              className={cn(optionClass(state), "justify-center font-semibold")}
+            >
+              <span className="self-center">{label}</span>
+              <StateMark state={state} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------- fill
+
+interface FillProps {
+  keyId: string;
+  prompt: string;
+  text: string;
+  options: string[];
+  answers: number[];
+  locked: boolean;
+  response: DrillResponse | null;
+  onSubmit: (response: DrillResponse) => void;
+}
+
+/**
+ * Fill in the blanks from a word bank. Tapping a word drops it into the first
+ * empty blank (in reading order); tapping a filled blank sends its word back.
+ * Submits once every blank is filled, as one option index per blank number.
+ */
+function FillCard({ keyId, prompt, text, options, answers, locked, response, onSubmit }: FillProps) {
+  const { t } = useLang();
+  const order = useShuffledOrder(options.length);
+  const blanks = answers.length;
+  const [filled, setFilled] = useState<(number | null)[]>(() => Array(blanks).fill(null));
+  const parts = useMemo(() => splitBlanks(text), [text]);
+  // Blank numbers in the order they appear in this language's sentence.
+  const readingOrder = useMemo(
+    () => parts.flatMap((p) => (typeof p === "string" ? [] : [p.blank])),
+    [parts]
+  );
+
+  useEffect(() => {
+    setFilled(Array(blanks).fill(null));
+  }, [keyId, blanks]);
+
+  const submitted = Array.isArray(response) ? response : null;
+  const shown = submitted ?? filled;
+
+  function placeWord(canonical: number) {
+    if (locked || filled.includes(canonical)) return;
+
+    const target = readingOrder.find((b) => filled[b] === null);
+
+    if (target === undefined) return;
+
+    const next = [...filled];
+
+    next[target] = canonical;
+    setFilled(next);
+
+    if (next.every((v) => v !== null)) onSubmit(next as number[]);
+  }
+
+  function clearBlank(blank: number) {
+    if (locked || filled[blank] === null) return;
+
+    const next = [...filled];
+
+    next[blank] = null;
+    setFilled(next);
+  }
+
+  // Re-created every render on purpose: it reads the current `filled`, and the
+  // keyboard hook simply re-subscribes.
+  const pickWord = (displayIndex: number) => placeWord(order[displayIndex]);
+
+  useKeyboardOptions(options.length, locked, pickWord);
+
+  return (
+    <div className="space-y-4">
+      <Prompt text={prompt} note={locked ? undefined : t("blitz.tapToFill")} />
+
+      <p className="text-base sm:text-lg leading-loose text-zinc-900 dark:text-zinc-100">
+        {parts.map((part, i) => {
+          if (typeof part === "string") return <QuestionText key={i} text={part} />;
+
+          const value = shown[part.blank];
+          const ok = locked && value === answers[part.blank];
+
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => clearBlank(part.blank)}
+              disabled={locked || value === null || value === undefined}
+              aria-label={value === null || value === undefined ? `${t("blitz.tapToFill")} ${part.blank + 1}` : undefined}
+              className={cn(
+                "inline-flex items-center gap-1 mx-1 px-2.5 py-0.5 min-w-[5rem] justify-center align-baseline rounded-lg border-2 border-dashed text-sm font-semibold leading-normal",
+                (value === null || value === undefined) && "border-zinc-400 dark:border-zinc-600 text-zinc-400",
+                value !== null && value !== undefined && !locked && "border-solid border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/50 text-blue-800 dark:text-blue-100",
+                locked && ok && "border-solid border-green-500 bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-100",
+                locked && !ok && "border-solid border-red-500 bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-100"
+              )}
+            >
+              {value === null || value === undefined ? `(${part.blank + 1})` : options[value]}
+              {locked && (ok ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <X className="h-3.5 w-3.5" aria-hidden="true" />)}
+              {locked && <span className="sr-only">{ok ? t("blitz.correct") : t("blitz.wrong")}</span>}
+            </button>
+          );
+        })}
+      </p>
+
+      {!locked && (
+        <div className="flex flex-wrap gap-2">
+          {order.map((canonical, i) => {
+            const used = filled.includes(canonical);
+
+            return (
+              <button
+                key={canonical}
+                type="button"
+                onClick={() => placeWord(canonical)}
+                disabled={used}
+                className={cn(
+                  "inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-colors",
+                  used
+                    ? "border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600 line-through"
+                    : "bg-zinc-100 dark:bg-zinc-800/50 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800"
+                )}
+              >
+                <span className="text-[10px] font-bold text-zinc-500">{OPTION_KEYS[i]}</span>
+                <QuestionText text={options[canonical]} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {locked && (
+        <div className="flex flex-wrap items-center gap-1 text-sm">
+          <Check className="h-4 w-4 text-green-700 dark:text-green-400" aria-hidden="true" />
+          <span className="text-zinc-500">{t("blitz.theAnswer")}: </span>
+          {readingOrder.map((b, i) => (
+            <span key={b} className="font-semibold text-green-700 dark:text-green-400">
+              {options[answers[b]]}
+              {i < readingOrder.length - 1 ? " · " : ""}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------- spot
+
+interface SpotProps {
+  keyId: string;
+  prompt: string;
+  context?: string;
+  statements: string[];
+  answers: number[];
+  locked: boolean;
+  response: DrillResponse | null;
+  onSubmit: (response: DrillResponse) => void;
+}
+
+/**
+ * Identify the inconsistencies. The statements read as one document, so they
+ * keep their authored order (no shuffle). The learner taps the wrong ones and
+ * the card submits once the stated number is picked.
+ */
+function SpotCard({ keyId, prompt, context, statements, answers, locked, response, onSubmit }: SpotProps) {
+  const { t } = useLang();
+  const [selected, setSelected] = useState<number[]>([]);
+  const pick = answers.length;
+
+  useEffect(() => {
+    setSelected([]);
+  }, [keyId]);
+
+  const toggle = useCallback(
+    (index: number) => {
+      if (locked) return;
+
+      const next = selected.includes(index) ? selected.filter((v) => v !== index) : [...selected, index];
+
+      setSelected(next);
+
+      if (next.length === pick) onSubmit(next);
+    },
+    [locked, pick, onSubmit, selected]
+  );
+
+  useKeyboardOptions(statements.length, locked, toggle);
+
+  const submitted = Array.isArray(response) ? response : null;
+  const shown = submitted ?? selected;
+
+  return (
+    <div className="space-y-4">
+      <Prompt
+        text={prompt}
+        note={locked ? undefined : pick === 1 ? t("blitz.spotPickOne") : t("blitz.spotPick").replace("{n}", String(pick))}
+      />
+
+      <div className="rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900/40 p-2 sm:p-3 space-y-1.5">
+        {context && (
+          <p className="px-2 pt-1 pb-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+            <QuestionText text={context} />
+          </p>
+        )}
+        {statements.map((statement, i) => {
+          const isKey = answers.includes(i);
+          const isPicked = shown.includes(i);
+          let state: Parameters<typeof optionClass>[0] = isPicked ? "picked" : "idle";
+
+          if (locked) {
+            state = isKey ? (isPicked ? "right" : "wrong") : isPicked ? "wrong" : "dim";
+          }
+
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => toggle(i)}
+              disabled={locked}
+              aria-pressed={locked ? undefined : isPicked}
+              className={cn(optionClass(state), "px-3 py-2.5")}
+            >
+              <Badge className={badgeTone(state)}>{i + 1}</Badge>
+              <span className="flex-1 min-w-0 self-center">
+                <QuestionText text={statement} />
+                {locked && isKey && (
+                  <span className="block mt-1 text-[11px] font-semibold uppercase tracking-wider">
+                    {t("blitz.inconsistent")}
+                  </span>
+                )}
+              </span>
+              <StateMark state={state} />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

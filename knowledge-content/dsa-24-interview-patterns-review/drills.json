@@ -154,6 +154,115 @@
       "explanation": "Hiểu đề và ràng buộc trước quyết định mọi thứ phía sau; brute force cho bạn một điểm xuất phát có thể cải thiện; test và phân tích độ phức tạp là bước người phỏng vấn luôn chờ đợi ở cuối.",
       "explanationEn": "Understanding the problem and its constraints first shapes everything after; the brute force gives a baseline to improve on; testing and stating the complexity is the step interviewers always expect at the end.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trên một cây, BFS cần bộ nhớ O(h) theo chiều cao cây, còn DFS cần bộ nhớ O(w) theo bề rộng lớn nhất của một tầng.",
+      "promptEn": "On a tree, BFS needs O(h) memory for the tree's height, while DFS needs O(w) memory for the widest level.",
+      "answer": false,
+      "explanation": "Sai. Ngược lại: BFS giữ cả một tầng trong queue nên tốn O(w) (cây rộng gây hại), còn DFS chỉ giữ một đường từ gốc đến lá trên stack nên tốn O(h) (cây sâu gây hại).",
+      "explanationEn": "False. It is the other way round: BFS keeps a whole level in the queue, so O(w) (wide trees hurt), while DFS keeps one root-to-leaf path on the stack, so O(h) (deep trees hurt)."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Khi BFS trên lưới, nên đánh dấu một ô là đã thăm ngay lúc đưa nó vào queue chứ không phải lúc lấy nó ra.",
+      "promptEn": "In a grid BFS, a cell should be marked as visited at the moment it is enqueued, not when it is dequeued.",
+      "answer": true,
+      "explanation": "Đúng. Nếu chờ đến lúc lấy ra mới đánh dấu, cùng một ô có thể được nhiều hàng xóm đưa vào queue nhiều lần, làm tốn thời gian và bộ nhớ.",
+      "explanationEn": "True. If you wait until dequeue, the same cell can be enqueued many times by different neighbours, wasting time and memory."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong JavaScript, `1 << 31` cho ra một số âm.",
+      "promptEn": "In JavaScript, `1 << 31` evaluates to a negative number.",
+      "answer": true,
+      "explanation": "Đúng. Toán tử bitwise trong JS làm việc trên số nguyên có dấu 32-bit, và bit 31 là bit dấu; dùng `>>> 0` để đọc giá trị dưới dạng không dấu.",
+      "explanationEn": "True. JS bitwise operators work on 32-bit signed integers and bit 31 is the sign bit; use `>>> 0` to read the value as unsigned."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Tìm k phần tử lớn nhất trong n phần tử bằng min-heap kích thước k.",
+      "promptEn": "Finding the k largest of n items with a min-heap of size k.",
+      "text": "Cách này chạy trong O([[1]]) time và chỉ dùng O([[2]]) bộ nhớ phụ.",
+      "textEn": "This runs in O([[1]]) time and uses only O([[2]]) extra space.",
+      "options": [
+        "n",
+        "n log k",
+        "n log n",
+        "k log n",
+        "k"
+      ],
+      "optionsEn": [
+        "n",
+        "n log k",
+        "n log n",
+        "k log n",
+        "k"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Mỗi phần tử được push vào heap có tối đa k phần tử, tốn O(log k), nên tổng O(n log k); heap không bao giờ vượt quá k nên bộ nhớ là O(k). Sắp xếp toàn bộ mới tốn O(n log n).",
+      "explanationEn": "Each item is pushed into a heap of at most k items at O(log k), so O(n log k) overall; the heap never exceeds k items, so space is O(k). Sorting everything is what costs O(n log n)."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về bài gộp các khoảng (merge intervals).",
+      "promptEn": "Fill in the blanks about merging intervals.",
+      "text": "Đầu tiên sắp xếp các khoảng theo điểm [[1]]; khoảng hiện tại chồng lên khoảng vừa gộp khi điểm đầu của nó ≤ điểm [[2]] của khoảng đó.",
+      "textEn": "First sort the intervals by their [[1]] point; the current interval overlaps the last merged one when its start is ≤ that interval's [[2]] point.",
+      "options": [
+        "cuối",
+        "dài nhất",
+        "giữa",
+        "đầu"
+      ],
+      "optionsEn": [
+        "end",
+        "longest",
+        "middle",
+        "start"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "Sắp theo điểm đầu để mọi khoảng có thể chồng nhau nằm cạnh nhau, rồi quét một lượt: nếu start ≤ end của khoảng cuối trong kết quả thì nới end ra bằng `Math.max`, ngược lại thêm khoảng mới.",
+      "explanationEn": "Sorting by start puts every potentially overlapping interval next to each other; then one sweep: if start ≤ the last merged end, extend that end with `Math.max`, otherwise push a new interval."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một bạn ghi lại hướng giải sau khi luyện tập. Chọn HAI câu sai.",
+      "promptEn": "A friend wrote down their approach after a practice session. Pick the TWO statements that are wrong.",
+      "context": "Bài: tìm tốc độ ăn nhỏ nhất k để ăn hết các đống chuối trong h giờ.",
+      "contextEn": "Problem: find the smallest eating speed k that finishes all banana piles within h hours.",
+      "statements": [
+        "Mỗi đống có thể tới 10⁹ quả, nên thử lần lượt mọi tốc độ từ 1 trở lên là quá chậm.",
+        "Tính khả thi là đơn điệu: nếu tốc độ k ăn kịp thì mọi tốc độ lớn hơn k cũng ăn kịp.",
+        "Vì vậy binary search trên khoảng [1, đống lớn nhất] để tìm tốc độ khả thi lớn nhất.",
+        "Mỗi lần kiểm tra một tốc độ tốn O(n), nên tổng cộng là O(n log M) với M là đống lớn nhất.",
+        "Trước khi binary search phải sắp xếp mảng piles, nếu không kết quả sẽ sai."
+      ],
+      "statementsEn": [
+        "A pile can hold up to 10⁹ bananas, so trying every speed from 1 upwards one by one is too slow.",
+        "Feasibility is monotonic: if speed k finishes in time, every speed larger than k does too.",
+        "So binary search over [1, largest pile] to find the largest feasible speed.",
+        "Checking one speed costs O(n), so the total is O(n log M), where M is the largest pile.",
+        "The piles array must be sorted before the binary search, otherwise the result is wrong."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Câu “tìm tốc độ khả thi lớn nhất” sai: đề cần tốc độ nhỏ nhất, tức chữ Y đầu tiên trong dãy N…N Y…Y. Câu “phải sắp xếp piles” sai: binary search on the answer tìm trên khoảng các đáp án có thể, không phải trên mảng, nên thứ tự piles không ảnh hưởng.",
+      "explanationEn": "“Find the largest feasible speed” is wrong: the problem wants the smallest, the first Y in N…N Y…Y. “Piles must be sorted” is wrong: binary search on the answer searches the range of possible answers, not the array, so the order of piles does not matter."
     }
   ]
 }

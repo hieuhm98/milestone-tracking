@@ -149,6 +149,116 @@
       "explanation": "Không thể viết truy hồi khi chưa biết trạng thái nghĩa là gì; base case là điểm dừng của truy hồi; thứ tự tính phải đảm bảo mọi phụ thuộc có sẵn trước khi đọc; cuối cùng mới lấy đáp án và tối ưu bộ nhớ.",
       "explanationEn": "You cannot write a recurrence before knowing what a state means; base cases are where the recurrence stops; the computation order must have every dependency ready before it is read; only then do you read the answer and trim memory.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Kiểm tra cache bằng `if (memo[n])` có thể bỏ sót những kết quả hợp lệ bằng `0`, khiến các bài toán con đó bị tính lại mỗi lần.",
+      "promptEn": "Testing the cache with `if (memo[n])` can miss valid results equal to `0`, so those subproblems get recomputed every time.",
+      "answer": true,
+      "explanation": "Đúng. `0` là falsy nên bị coi như chưa cache. Hãy kiểm tra bằng `memo[n] !== undefined` hoặc dùng `Map` với `memo.has(key)`.",
+      "explanationEn": "True. `0` is falsy, so it looks uncached. Test with `memo[n] !== undefined`, or use a `Map` with `memo.has(key)`."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Dijkstra hoạt động được chính là nhờ bài toán đường đi ngắn nhất có cấu trúc con tối ưu.",
+      "promptEn": "Dijkstra's algorithm works precisely because the shortest-path problem has optimal substructure.",
+      "answer": true,
+      "explanation": "Đúng. Nếu A → B → C → D là đường ngắn nhất tới D thì A → B → C phải là đường ngắn nhất tới C; nếu không, thay đoạn đó sẽ làm đường tới D ngắn hơn.",
+      "explanationEn": "True. If A → B → C → D is the shortest route to D, then A → B → C must be the shortest route to C; otherwise swapping it in would shorten the route to D."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với mệnh giá `[3, 5]` và số tiền 9, cách tham lam (luôn lấy đồng lớn nhất còn vừa) vẫn ra một lời giải, chỉ là dùng nhiều đồng hơn DP.",
+      "promptEn": "With coins `[3, 5]` and amount 9, the greedy approach (always take the largest coin that fits) still finds a solution, just with more coins than DP.",
+      "answer": false,
+      "explanation": "Sai. Tham lam lấy 5 rồi còn 4, không ghép được từ 3 và 5 nên bế tắc hoàn toàn, dù 3 + 3 + 3 là lời giải. DP thử mọi đồng xu cuối nên tìm ra nó.",
+      "explanationEn": "False. Greedy takes 5 and is left with 4, which cannot be made from 3 and 5, so it fails outright even though 3 + 3 + 3 works. DP tries every last coin and finds it."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Dùng hàm `uniquePaths` (chỉ đi sang phải hoặc xuống dưới).",
+      "promptEn": "Use the `uniquePaths` function (moves only right or down).",
+      "text": "Với lưới 3 hàng × 4 cột, `uniquePaths(3, 4)` trả về [[1]], còn ô `dp[1][3]` có giá trị [[2]].",
+      "textEn": "For a grid of 3 rows × 4 columns, `uniquePaths(3, 4)` returns [[1]], and cell `dp[1][3]` holds [[2]].",
+      "options": [
+        "7",
+        "6",
+        "12",
+        "10",
+        "4"
+      ],
+      "optionsEn": [
+        "7",
+        "6",
+        "12",
+        "10",
+        "4"
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "Hàng 0 toàn 1; hàng 1 là 1, 2, 3, 4; hàng 2 là 1, 3, 6, 10. Mỗi ô bằng ô phía trên cộng ô bên trái.",
+      "explanationEn": "Row 0 is all 1s; row 1 is 1, 2, 3, 4; row 2 is 1, 3, 6, 10. Each cell is the one above plus the one to the left."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Theo bảng của `coinChange([1, 2, 5], 10)`.",
+      "promptEn": "Using the table for `coinChange([1, 2, 5], 10)`.",
+      "text": "Sau khi xét đồng 1 và đồng 2, `ways[10]` bằng [[1]]; sau khi xét thêm đồng 5, nó tăng lên [[2]].",
+      "textEn": "After processing coins 1 and 2, `ways[10]` is [[1]]; after also processing coin 5, it rises to [[2]].",
+      "options": [
+        "8",
+        "11",
+        "6",
+        "10",
+        "5"
+      ],
+      "optionsEn": [
+        "8",
+        "11",
+        "6",
+        "10",
+        "5"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Với 1 và 2 có 6 tổ hợp (0 đến 5 đồng 2, còn lại là đồng 1). Đồng 5 cộng thêm `ways[5]` = 4 cách, thành 10.",
+      "explanationEn": "With 1 and 2 there are 6 combinations (zero to five 2-coins, the rest 1s). Coin 5 adds `ways[5]` = 4 more, giving 10."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú review sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote these review notes. Pick the ONE statement that is wrong.",
+      "context": "Review hàm đệ quy `countPaths(row, col)` dùng memoization:",
+      "contextEn": "Review of the recursive, memoized `countPaths(row, col)`:",
+      "statements": [
+        "Hàm đếm số đường đi tới ô (row, col) khi chỉ được đi sang phải hoặc xuống dưới.",
+        "Trạng thái có hai chiều nên memo là một `Map` với key ghép `${row},${col}`.",
+        "Nhờ có memo, hàm không thể tràn call stack, kể cả với lưới 100.000 × 2.",
+        "Mọi lời gọi đệ quy đều truyền cùng `memo` xuống, để cache không bị tạo mới ở mỗi lần gọi.",
+        "Với lưới R × C, thời gian là O(R · C) vì mỗi trạng thái được tính một lần với O(1) việc."
+      ],
+      "statementsEn": [
+        "The function counts paths to cell (row, col) when moves go only right or down.",
+        "The state has two dimensions, so the memo is a `Map` keyed by `${row},${col}`.",
+        "Thanks to the memo, the function cannot overflow the call stack, even on a 100,000 × 2 grid.",
+        "Every recursive call passes the same `memo` down, so the cache is not recreated on each call.",
+        "For an R × C grid the time is O(R · C), since each state is computed once with O(1) work."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Memo chỉ bỏ việc tính lặp; độ sâu đệ quy vẫn tỉ lệ với đường đi (khoảng R + C), nên lưới 100.000 hàng vẫn có thể ném `RangeError`. Muốn tránh thì chuyển sang tabulation.",
+      "explanationEn": "The memo only removes repeated work; recursion depth still grows with the path (about R + C), so a 100,000-row grid can still throw `RangeError`. Switch to tabulation to avoid it."
     }
   ]
 }

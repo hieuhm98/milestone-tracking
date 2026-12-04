@@ -143,6 +143,112 @@
       "explanation": "HALF-OPEN là bước thăm dò an toàn: nếu lời gọi thử thất bại, breaker quay lại OPEN thay vì dồn toàn bộ lưu lượng vào một dependency vừa hồi phục.",
       "explanationEn": "HALF-OPEN is the safe probe: if the trial calls fail, the breaker goes back to OPEN instead of pushing full traffic onto a dependency that has barely recovered.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Muốn áp dụng CQRS thì phía ghi phải dùng event sourcing làm nguồn sự thật.",
+      "promptEn": "To apply CQRS, the write side must use event sourcing as its source of truth.",
+      "answer": false,
+      "explanation": "Sai. CQRS không có event sourcing là rất phổ biến: write DB thông thường vẫn phát event để projector cập nhật read model. Chiều ngược lại mới đúng: event sourcing gần như luôn cần CQRS.",
+      "explanationEn": "False. CQRS without event sourcing is common: an ordinary write DB still emits events for a projector to update read models. The reverse holds: event sourcing almost always implies CQRS."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong một saga, các bước không thể đảo ngược nên được đặt sau pivot transaction, vì từ đó saga chỉ còn đi tiếp.",
+      "promptEn": "In a saga, non-reversible steps should come after the pivot transaction, because from there the saga only moves forward.",
+      "answer": true,
+      "explanation": "Đúng. Trước pivot, lỗi được xử lý bằng compensating transaction; sau pivot saga chỉ tiến tới. Đặt bước không đảo ngược được (như gửi hàng) ở cuối tránh tình huống không thể bù trừ.",
+      "explanationEn": "True. Before the pivot, failures are handled with compensating transactions; after it the saga only moves forward. Putting irreversible steps (like shipping) last avoids states that cannot be compensated."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong chuỗi gọi đồng bộ, service ở sâu bên trong nên có timeout dài hơn timeout ở edge để đủ thời gian hoàn thành.",
+      "promptEn": "In a synchronous call chain, inner services should have longer timeouts than the edge so they have time to finish.",
+      "answer": false,
+      "explanation": "Sai. Timeout phải co lại dọc theo chuỗi: nếu edge cho 2 giây thì các lời gọi bên trong phải nằm gọn trong ngân sách đó (deadline propagation). Timeout dài hơn edge chỉ làm việc tiếp tục chạy khi client đã bỏ đi.",
+      "explanationEn": "False. Timeouts must shrink down the chain: if the edge allows 2 s, inner calls must fit within that budget (deadline propagation). A longer inner timeout just keeps working after the client has given up."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Một request đi qua 5 service nối tiếp đồng bộ, mỗi service có availability 99,9%. Điền vào chỗ trống.",
+      "promptEn": "A request passes synchronously through 5 services in series, each 99.9% available. Fill in the blank.",
+      "text": "Availability end-to-end của chuỗi chỉ còn khoảng [[1]].",
+      "textEn": "The chain's end-to-end availability is only about [[1]].",
+      "options": [
+        "95%",
+        "99,9%",
+        "99,5%",
+        "99,0%"
+      ],
+      "optionsEn": [
+        "95%",
+        "99.9%",
+        "99.5%",
+        "99.0%"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Availability nhân với nhau: 0,999^5 ≈ 0,995, tức khoảng 3,6 giờ downtime mỗi tháng thay vì 43 phút. Đó là lý do nên đẩy side effect sang async.",
+      "explanationEn": "Availabilities multiply: 0.999^5 ≈ 0.995, about 3.6 hours of downtime a month instead of 43 minutes. That is why side effects should move to async."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các kiểu service discovery.",
+      "promptEn": "Fill in the blanks about service discovery patterns.",
+      "text": "Netflix Eureka là ví dụ của discovery [[1]], vì client tự hỏi registry và tự cân bằng tải; Kubernetes Service là discovery [[2]], vì client gọi một tên ổn định và router chọn instance.",
+      "textEn": "Netflix Eureka is an example of [[1]] discovery, since the client queries the registry and balances load itself; a Kubernetes Service is [[2]] discovery, since the client calls a stable name and a router picks the instance.",
+      "options": [
+        "peer-to-peer",
+        "server-side",
+        "DNS-based",
+        "client-side"
+      ],
+      "optionsEn": [
+        "peer-to-peer",
+        "server-side",
+        "DNS-based",
+        "client-side"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Client-side đặt logic cân bằng tải trong client (Eureka, Consul + thư viện); server-side để router/LB chọn instance (Kubernetes Service, ALB). DNS-based phơi instance thành bản ghi DNS như Consul DNS hay Cloud Map.",
+      "explanationEn": "Client-side puts load balancing in the client (Eureka, Consul + library); server-side lets a router/LB pick the instance (Kubernetes Service, ALB). DNS-based exposes instances as DNS records, like Consul DNS or Cloud Map."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế: tách dịch vụ Shipping ra khỏi monolith:",
+      "contextEn": "Design note: extracting the Shipping service from the monolith:",
+      "statements": [
+        "Shipping đọc thẳng bảng orders của monolith để lấy địa chỉ, khỏi phải gọi API.",
+        "Router đặt trước monolith chuyển `/shipments` sang service mới; các route khác vẫn vào monolith.",
+        "Gateway, BFF và Shipping đều retry tối đa 3 lần khi gọi xuống dưới, để tăng độ bền.",
+        "Một anti-corruption layer dịch model Delivery cũ sang model Shipment mới.",
+        "Lời gọi tới carrier bên ngoài dùng pool kết nối riêng 20 slot và một circuit breaker."
+      ],
+      "statementsEn": [
+        "Shipping reads the monolith's orders table directly to get addresses, avoiding an API call.",
+        "A router in front of the monolith sends `/shipments` to the new service; other routes still go to the monolith.",
+        "The gateway, the BFF and Shipping each retry up to 3 times on downstream calls, for robustness.",
+        "An anti-corruption layer translates the old Delivery model into the new Shipment model.",
+        "Calls to the external carrier use a dedicated 20-slot connection pool and a circuit breaker."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Đọc bảng của service khác phá nguyên tắc database per service và tạo distributed monolith; nên dùng API hoặc bản sao cục bộ cập nhật qua event. Retry ở cả ba tầng nhân lên 3 × 3 × 3 = 27 lời gọi; chỉ retry ở một tầng và có retry budget.",
+      "explanationEn": "Reading another service's tables breaks database per service and creates a distributed monolith; use an API or a local copy fed by events. Retrying at all three layers multiplies to 3 × 3 × 3 = 27 calls; retry at one layer with a retry budget."
     }
   ]
 }

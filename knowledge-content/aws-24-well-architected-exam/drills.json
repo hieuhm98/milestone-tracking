@@ -142,6 +142,116 @@
       "explanation": "Bước thứ hai là bước quyết định: thường có hai phương án đều CHẠY ĐƯỢC, và từ khoá ràng buộc là thứ duy nhất phân biệt chúng.",
       "explanationEn": "The second step is the decisive one: two options usually both *work*, and the constraint word is the only thing separating them.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "AWS Budgets dùng để phân tích trực quan chi phí theo thời gian và dự báo, còn Cost Explorer gửi cảnh báo khi chi phí vượt ngưỡng.",
+      "promptEn": "AWS Budgets is for visually analysing cost over time and forecasting, while Cost Explorer sends alerts when cost crosses a threshold.",
+      "answer": false,
+      "explanation": "Sai — hai vai trò bị đảo. Cost Explorer trực quan hoá, phân tích và dự báo chi phí; Budgets đặt ngân sách và gửi cảnh báo khi vượt hoặc dự báo vượt ngưỡng.",
+      "explanationEn": "False — the roles are swapped. Cost Explorer visualises, analyses and forecasts cost; Budgets sets a budget and alerts when cost exceeds or is forecast to exceed it."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Compute Optimizer có thể đề xuất right-sizing cho cả hàm Lambda và EBS volume, không chỉ cho EC2.",
+      "promptEn": "Compute Optimizer can recommend right-sizing for Lambda functions and EBS volumes too, not just EC2.",
+      "answer": true,
+      "explanation": "Đúng. Compute Optimizer dùng machine learning trên metric thực để đề xuất kích thước cho EC2, Auto Scaling group, EBS và Lambda.",
+      "explanationEn": "True. Compute Optimizer applies machine learning to real metrics to recommend sizing for EC2, Auto Scaling groups, EBS and Lambda."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Khi đề yêu cầu xử lý real-time, Kinesis Data Streams phù hợp hơn Firehose, vốn chỉ đạt near-real-time.",
+      "promptEn": "When a question demands real-time processing, Kinesis Data Streams fits better than Firehose, which is only near-real-time.",
+      "answer": true,
+      "explanation": "Đúng. Phân biệt real-time và near-real-time là một qualifier hiệu năng hay gặp: Data Streams cho real-time, Firehose cho near-real-time.",
+      "explanationEn": "True. Real-time versus near-real-time is a common performance qualifier: Data Streams for real-time, Firehose for near-real-time."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền trụ cột mà từ khoá ràng buộc đang ưu tiên.",
+      "promptEn": "Fill in the pillar each qualifier prioritises.",
+      "text": "Từ khoá “LEAST operational overhead” nghiêng về [[1]], còn “MOST highly available” nghiêng về [[2]].",
+      "textEn": "The qualifier “LEAST operational overhead” leans toward [[1]], while “MOST highly available” leans toward [[2]].",
+      "options": [
+        "Performance Efficiency",
+        "Operational Excellence",
+        "Reliability",
+        "Cost Optimization",
+        "Sustainability"
+      ],
+      "optionsEn": [
+        "Performance Efficiency",
+        "Operational Excellence",
+        "Reliability",
+        "Cost Optimization",
+        "Sustainability"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "Ít công vận hành → Operational Excellence, nên chọn dịch vụ managed/serverless; sẵn sàng cao → Reliability, nghĩa là Multi-AZ, ELB + ASG, Route 53 failover.",
+      "explanationEn": "Least overhead maps to Operational Excellence, so pick managed/serverless; highly available maps to Reliability, meaning Multi-AZ, ELB + ASG and Route 53 failover."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền dịch vụ hiện thực các nguyên tắc thiết kế chung.",
+      "promptEn": "Fill in the services that put the general design principles into practice.",
+      "text": "Nguyên tắc “ngừng đoán dung lượng” được hiện thực bằng [[1]], còn nguyên tắc “tự động hoá” dựa vào hạ tầng dạng code với [[2]].",
+      "textEn": "The “stop guessing capacity” principle is implemented with [[1]], and the “automate” principle relies on infrastructure as code with [[2]].",
+      "options": [
+        "Auto Scaling",
+        "Trusted Advisor",
+        "Cost Explorer",
+        "CloudFormation"
+      ],
+      "optionsEn": [
+        "Auto Scaling",
+        "Trusted Advisor",
+        "Cost Explorer",
+        "CloudFormation"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Auto Scaling cấp phát theo nhu cầu thực thay vì mua dư; CloudFormation giúp thay đổi dễ lặp lại, kiểm soát và hoàn tác. Trusted Advisor và Cost Explorer đưa khuyến nghị và dữ liệu, không tự cấp phát.",
+      "explanationEn": "Auto Scaling provisions to real demand instead of over-buying; CloudFormation makes changes reproducible, controlled and reversible. Trusted Advisor and Cost Explorer give advice and data, not provisioning."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết bản thiết kế sau. Chọn MỘT câu không khớp với best practice.",
+      "promptEn": "A teammate wrote this design. Pick the ONE statement that does not match best practice.",
+      "context": "Ứng dụng web 3 tầng cho người dùng toàn cầu, yêu cầu sẵn sàng cao và tối ưu chi phí:",
+      "contextEn": "3-tier web app for global users, required to be highly available and cost-optimised:",
+      "statements": [
+        "Route 53 phân giải DNS và failover dựa trên health check.",
+        "CloudFront cache nội dung tĩnh tại edge để giảm độ trễ và giảm tải origin.",
+        "ALB phân phối traffic tới Auto Scaling group trải trên nhiều AZ, dùng Spot cho phần co giãn.",
+        "RDS chạy Multi-AZ với standby ở AZ khác và failover tự động.",
+        "Để giảm tải đọc cho RDS, nhóm tự dựng và vận hành Redis trên một EC2 riêng.",
+        "Ảnh và file upload lưu trên S3 với các storage class tiết kiệm chi phí."
+      ],
+      "statementsEn": [
+        "Route 53 handles DNS and health-check-based failover.",
+        "CloudFront caches static content at the edge to cut latency and offload the origin.",
+        "An ALB spreads traffic to an Auto Scaling group across several AZs, using Spot for the elastic part.",
+        "RDS runs Multi-AZ with a standby in another AZ and automatic failover.",
+        "To offload RDS reads, the team builds and runs its own Redis on a dedicated EC2 instance.",
+        "Images and uploads are stored in S3 using cost-saving storage classes."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Tự dựng cache trên EC2 là mẫu distractor “sai công cụ”: nên dùng ElastiCache được quản lý, vừa ít công vận hành vừa không phải một điểm lỗi đơn lẻ. Các mục còn lại khớp kiến trúc gợi ý.",
+      "explanationEn": "Building a cache on EC2 yourself is the “wrong tool” distractor: managed ElastiCache is the fit, with less overhead and no single self-run instance. The other items match the suggested architecture."
     }
   ]
 }

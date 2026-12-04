@@ -153,6 +153,117 @@
       "explanation": "Các đỉnh được thăm theo khoảng cách không giảm: 0, 2, 4, 4, 5, 6. B và D cùng 4, B vào queue trước nên ra trước. F giảm từ 6 xuống 5 nhờ D, còn E giảm từ 7 xuống 6 nhờ F.",
       "explanationEn": "Vertices are visited in non-decreasing distance: 0, 2, 4, 4, 5, 6. B and D tie at 4, and B was enqueued first. F drops from 6 to 5 via D, and E drops from 7 to 6 via F.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Cộng cùng một hằng số vào mọi cạnh để loại bỏ trọng số âm, rồi chạy Dijkstra, sẽ tìm ra đúng đường đi ngắn nhất của đồ thị gốc.",
+      "promptEn": "Adding the same constant to every edge to remove negative weights, then running Dijkstra, finds the true shortest path of the original graph.",
+      "answer": false,
+      "explanation": "Sai. Hằng số bị cộng một lần cho mỗi cạnh, nên đường có nhiều cạnh bị phạt nặng hơn và đường ngắn nhất có thể thay đổi. Với cạnh âm hãy dùng Bellman–Ford.",
+      "explanationEn": "False. The constant is added once per edge, so paths with more edges are penalised more and the shortest path can change. With negative edges, use Bellman–Ford."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Khi mọi cạnh có trọng số bằng nhau (ví dụ đều bằng 1), priority queue của Dijkstra hoạt động như một FIFO queue, nên Dijkstra thu về BFS.",
+      "promptEn": "When every edge has the same weight (say 1), Dijkstra's priority queue behaves like a FIFO queue, so Dijkstra reduces to BFS.",
+      "answer": true,
+      "explanation": "Đúng. Các đỉnh được phát hiện sau luôn có khoảng cách không nhỏ hơn, nên thứ tự lấy ra trùng thứ tự đưa vào; vì vậy với đồ thị không trọng số chỉ cần BFS O(V + E).",
+      "explanationEn": "True. Vertices discovered later never have a smaller distance, so they come out in the order they went in; that is why an unweighted graph only needs O(V + E) BFS."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "A* vẫn đảm bảo tìm ra đường đi ngắn nhất ngay cả khi heuristic đôi khi ước lượng khoảng cách còn lại lớn hơn thực tế.",
+      "promptEn": "A* still guarantees the shortest path even when its heuristic sometimes estimates the remaining distance as larger than it really is.",
+      "answer": false,
+      "explanation": "Sai. Đảm bảo chỉ giữ khi heuristic KHÔNG BAO GIỜ ước lượng quá cao (ví dụ khoảng cách đường chim bay). Dijkstra là A* với heuristic bằng 0.",
+      "explanationEn": "False. The guarantee holds only if the heuristic NEVER overestimates (straight-line distance, for example). Dijkstra is A* with a heuristic of 0."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Theo bảng trace trên đồ thị ví dụ (xuất phát từ A).",
+      "promptEn": "Using the trace table on the example graph (starting from A).",
+      "text": "Khi thăm D, cạnh D–F trọng số 1 làm `distances.F` giảm từ [[1]] xuống [[2]], và `previous.F` đổi từ C sang D.",
+      "textEn": "When D is visited, edge D–F of weight 1 lowers `distances.F` from [[1]] to [[2]], and `previous.F` changes from C to D.",
+      "options": [
+        "6",
+        "7",
+        "3",
+        "4",
+        "5"
+      ],
+      "optionsEn": [
+        "6",
+        "7",
+        "3",
+        "4",
+        "5"
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "F được tìm thấy lần đầu qua C với 2 + 4 = 6; khi thăm D (khoảng cách 4) ta có 4 + 1 = 5 < 6 nên relax thành công.",
+      "explanationEn": "F was first reached through C at 2 + 4 = 6; visiting D (distance 4) gives 4 + 1 = 5 < 6, so the relaxation succeeds."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Chọn thuật toán đường đi ngắn nhất phù hợp.",
+      "promptEn": "Pick the right shortest-path algorithm.",
+      "text": "Cho phép cạnh âm và cần phát hiện chu trình âm: dùng [[1]]; cần khoảng cách giữa mọi cặp đỉnh khi V nhỏ: dùng [[2]].",
+      "textEn": "Negative edges allowed and negative cycles must be detected: use [[1]]; distances between all pairs of vertices with a small V: use [[2]].",
+      "options": [
+        "Floyd–Warshall",
+        "Bellman–Ford",
+        "Dijkstra",
+        "A*",
+        "BFS"
+      ],
+      "optionsEn": [
+        "Floyd–Warshall",
+        "Bellman–Ford",
+        "Dijkstra",
+        "A*",
+        "BFS"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Bellman–Ford chạy O(V · E) và chịu được cạnh âm; Floyd–Warshall tính mọi cặp trong O(V³). Dijkstra và A* đòi trọng số không âm, BFS chỉ đúng khi mọi cạnh bằng nhau.",
+      "explanationEn": "Bellman–Ford runs in O(V · E) and tolerates negative edges; Floyd–Warshall covers all pairs in O(V³). Dijkstra and A* need non-negative weights, and BFS is only right when all edges are equal."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Ghi chú thiết kế dịch vụ tìm tuyến giao hàng:",
+      "contextEn": "Design note for the delivery-routing service:",
+      "statements": [
+        "Mạng đường là đồ thị có hướng; trọng số mỗi cạnh là số phút di chuyển, luôn ≥ 0.",
+        "Mỗi request chạy Dijkstra từ kho tới một địa chỉ, dùng min binary heap làm priority queue.",
+        "Để trả lời nhanh, ta dừng ngay khi địa chỉ đích lần đầu được relax và đưa vào queue.",
+        "Đường đi được dựng lại bằng cách lần theo `previous` từ đích về kho rồi đảo ngược.",
+        "Các đoạn đường đang khuyến mãi được gán trọng số âm để được ưu tiên; Dijkstra vẫn đúng miễn là không có chu trình âm."
+      ],
+      "statementsEn": [
+        "The road network is a directed graph; each edge weight is the travel time in minutes, always ≥ 0.",
+        "Each request runs Dijkstra from the depot to one address, using a min binary heap as the priority queue.",
+        "To answer quickly, we stop as soon as the destination is first relaxed and enqueued.",
+        "The route is rebuilt by following `previous` from the destination back to the depot and reversing.",
+        "Road segments on promotion get negative weights so they are preferred; Dijkstra stays correct as long as there is no negative cycle."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Phải dừng khi đích được LẤY RA khỏi queue, vì khoảng cách lúc mới phát hiện vẫn có thể giảm (như E từ 7 xuống 6). Cạnh âm phá giả định tham lam của Dijkstra dù không có chu trình âm, và còn mâu thuẫn với câu “trọng số luôn ≥ 0”.",
+      "explanationEn": "Stop when the destination is DEQUEUED, since its distance can still improve after discovery (E went from 7 to 6). Negative edges break Dijkstra's greedy assumption even without negative cycles, and contradict the “always ≥ 0” statement."
     }
   ]
 }

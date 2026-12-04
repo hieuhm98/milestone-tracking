@@ -156,6 +156,111 @@
       "explanation": "Mỗi bước dùng kết quả của bước trước: con số ước lượng dựa trên yêu cầu, API và dữ liệu định hình các hộp, và phần đào sâu chỉ có ý nghĩa khi đã có thiết kế tổng quan để thử thách.",
       "explanationEn": "Each step feeds the next: estimates rest on requirements, the API and data shape the boxes, and a deep dive only makes sense once there is a high-level design to stress.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong hệ thống chat, presence có thể dựa trên key Redis có TTL khoảng hai chu kỳ heartbeat; key hết hạn nghĩa là người dùng offline.",
+      "promptEn": "In a chat system, presence can rely on a Redis key with a TTL of about two heartbeat intervals; when the key expires, the user is offline.",
+      "answer": true,
+      "explanation": "Đúng. Heartbeat khoảng 30 giây làm mới key; lỡ một nhịp vẫn còn online, mất hai nhịp thì key hết hạn. Chỉ nên publish presence cho các liên hệ đang online để tránh bão cập nhật.",
+      "explanationEn": "True. A heartbeat every ~30 s refreshes the key; missing one beat keeps the user online, missing two lets it expire. Publish presence only to online contacts to avoid update storms."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Snowflake ID 64-bit là lựa chọn lý tưởng cho mã URL ngắn, vì nó hoàn toàn phi tập trung và vừa trong 7 ký tự base62.",
+      "promptEn": "A 64-bit Snowflake ID is ideal for short URL codes, because it is fully decentralised and fits in 7 base62 characters.",
+      "answer": false,
+      "explanation": "Sai. Snowflake phi tập trung nhưng một giá trị 64-bit cần tới 11 ký tự base62, không còn ngắn. 7 ký tự chỉ chứa khoảng 3,5 nghìn tỉ giá trị; giải pháp thường dùng là thuê dải counter rồi scramble.",
+      "explanationEn": "False. Snowflake is decentralised, but a 64-bit value needs up to 11 base62 characters, so it is no longer short. Seven characters hold only about 3.5 trillion values; the usual answer is leased counter ranges plus a scramble."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong news feed dùng fan-out on write, bài bị xoá thường được lọc bỏ lúc hydrate thay vì xoá khỏi feed của từng follower.",
+      "promptEn": "In a fan-out-on-write news feed, deleted posts are usually filtered out at hydration time instead of being removed from every follower's feed.",
+      "answer": true,
+      "explanation": "Đúng. Một bài có thể nằm trong hàng triệu feed cache; xoá từng nơi rất tốn kém. Khi hydrate từ post cache, bài đã xoá đơn giản bị bỏ qua.",
+      "explanationEn": "True. One post can sit in millions of feed caches, and removing it everywhere is costly. When hydrating from the post cache, a deleted post is simply skipped."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống: một con số ước lượng nhanh nên thuộc lòng.",
+      "promptEn": "Fill in the blank: a handy estimation number worth memorising.",
+      "text": "Một triệu request mỗi ngày tương ứng với trung bình khoảng [[1]] request mỗi giây.",
+      "textEn": "One million requests per day averages out to about [[1]] requests per second.",
+      "options": [
+        "1,2",
+        "116",
+        "1.160",
+        "11,6"
+      ],
+      "optionsEn": [
+        "1.2",
+        "116",
+        "1,160",
+        "11.6"
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "1.000.000 / 86.400 ≈ 11,6. Nhân thêm 2–3 lần cho peak, và nói rõ giả định đó khi trình bày.",
+      "explanationEn": "1,000,000 / 86,400 ≈ 11.6. Multiply by 2–3× for peak, and state that assumption out loud."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về đồng bộ message trong hệ thống chat.",
+      "promptEn": "Fill in the blank about message sync in a chat system.",
+      "text": "Mỗi thiết bị lưu [[1]] cuối cùng đã nhận của từng cuộc hội thoại; khi kết nối lại, nó xin mọi message sau giá trị đó, nhờ vậy nhiều thiết bị luôn đồng bộ.",
+      "textEn": "Each device stores the last [[1]] it received per conversation; on reconnect it asks for every message after that value, which keeps multiple devices in sync.",
+      "options": [
+        "bucket",
+        "seq",
+        "sender_id",
+        "clientMsgId"
+      ],
+      "optionsEn": [
+        "bucket",
+        "seq",
+        "sender_id",
+        "clientMsgId"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Seq theo từng cuộc hội thoại đóng vai trò con trỏ, giữ thứ tự và cho phép lấy phần còn thiếu. `clientMsgId` dùng để khử trùng khi client gửi lại, còn `bucket` giới hạn kích thước partition.",
+      "explanationEn": "The per-conversation seq acts as a cursor, preserving order and letting a device fetch what it missed. `clientMsgId` is for deduplicating client resends, and `bucket` bounds partition size."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là ghi chú của một ứng viên khi thiết kế URL shortener. Chọn HAI câu sai.",
+      "promptEn": "These are a candidate's notes while designing a URL shortener. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú phỏng vấn: URL shortener, 100 triệu link mới mỗi ngày, lưu 10 năm, khoảng 500 byte mỗi bản ghi:",
+      "contextEn": "Interview notes: URL shortener, 100 million new links a day, kept 10 years, about 500 bytes per record:",
+      "statements": [
+        "Tỉ lệ đọc:ghi 10:1, nên lượng đọc trung bình khoảng 11.600/s, peak khoảng 23.000/s.",
+        "Mỗi instance link service thuê một khối 1 triệu ID, scramble rồi encode base62.",
+        "Redirect trả 301 để mọi click đều đi qua hệ thống, giúp đếm click chính xác.",
+        "Tổng dữ liệu 10 năm khoảng 182,5 TB, đủ vừa một node database nên chưa cần partition.",
+        "Click event được đẩy qua queue bất đồng bộ để analytics không làm chậm redirect."
+      ],
+      "statementsEn": [
+        "Read:write is 10:1, so average reads are about 11,600/s, with peak around 23,000/s.",
+        "Each link-service instance leases a block of 1 million IDs, scrambles them, then encodes base62.",
+        "Redirects return 301 so every click passes through the system, giving accurate click counts.",
+        "Ten years of data is about 182.5 TB, which fits on one database node, so no partitioning yet.",
+        "Click events go through an async queue so analytics cannot slow down redirects."
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "301 cho phép trình duyệt cache redirect nên các click lặp lại biến mất khỏi analytics; muốn mọi click đi qua thì dùng 302. Khoảng 182,5 TB (550 TB với 3 bản sao) là quá nhiều cho một node, nên cần KV store partition theo code.",
+      "explanationEn": "A 301 lets browsers cache the redirect, so repeat clicks vanish from analytics; use 302 to see every click. About 182.5 TB (550 TB with 3 replicas) is too much for one node, so a KV store partitioned by code is needed."
     }
   ]
 }

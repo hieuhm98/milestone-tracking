@@ -153,6 +153,117 @@
       "explanation": "Hai giai đoạn: đi xuống O(P) tới node tiền tố, rồi DFS O(M) trên cây con. Các từ không có tiền tố đó không bao giờ bị chạm tới.",
       "explanationEn": "Two phases: an O(P) walk down to the prefix node, then an O(M) DFS of its subtree. Words without that prefix are never touched.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Khi `children` là một `Map`, các con của node được duyệt theo thứ tự bảng chữ cái mà không cần sắp xếp thêm.",
+      "promptEn": "When `children` is a `Map`, a node's children are iterated in alphabetical order without any extra sorting.",
+      "answer": false,
+      "explanation": "Sai. `Map` duyệt theo thứ tự chèn, nên `autocomplete` phải sort các key. Chỉ node dạng mảng σ phần tử mới cho thứ tự sắp xếp miễn phí.",
+      "explanationEn": "False. A `Map` iterates in insertion order, which is why `autocomplete` sorts the keys. Only σ-slot array nodes give sorted order for free."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong trie chứa `car`, `cart`, `cat`, xoá `\"cat\"` sẽ cắt luôn node `a`, vì `a` không phải là điểm kết thúc của từ nào.",
+      "promptEn": "In a trie holding `car`, `cart`, `cat`, deleting `\"cat\"` also prunes node `a`, because `a` is not the end of any word.",
+      "answer": false,
+      "explanation": "Sai. Chỉ node `t` cuối bị xoá; `a` vẫn còn con `r` (dẫn tới `car`, `cart`), nên việc cắt tỉa dừng lại ở đó.",
+      "explanationEn": "False. Only the final `t` node is removed; `a` still has child `r` (leading to `car` and `cart`), so pruning stops there."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Khi mỗi node lưu `count` để đếm số từ theo tiền tố, cần kiểm tra `search(word)` trước khi insert để từ bị chèn trùng không bị đếm hai lần.",
+      "promptEn": "When each node stores a `count` for prefix counting, you should check `search(word)` before inserting so a duplicate insert is not counted twice.",
+      "answer": true,
+      "explanation": "Đúng. Insert lại cùng một từ không tạo node mới nhưng vẫn tăng `count` dọc đường đi, làm `countWordsWithPrefix` bị sai.",
+      "explanationEn": "True. Re-inserting the same word creates no new nodes but would still bump `count` along the path, making `countWordsWithPrefix` wrong."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về chi phí tra cứu trong trie.",
+      "promptEn": "Fill in the blanks about lookup cost in a trie.",
+      "text": "Độ sâu của một node bằng [[1]] của tiền tố mà nó biểu diễn, nên chi phí tra cứu không phụ thuộc vào [[2]].",
+      "textEn": "A node's depth equals the [[1]] of the prefix it represents, so lookup cost does not depend on the [[2]].",
+      "options": [
+        "số từ đã lưu",
+        "độ dài",
+        "số con",
+        "kích thước bảng chữ cái"
+      ],
+      "optionsEn": [
+        "number of stored words",
+        "length",
+        "number of children",
+        "alphabet size"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Mỗi ký tự là một bước xuống một tầng, nên tra một chuỗi dài L tốn O(L) dù trie chứa 10 hay 10 triệu từ.",
+      "explanationEn": "Each character is one step down a level, so looking up a string of length L costs O(L) whether the trie holds 10 words or 10 million."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền kích thước bảng chữ cái σ.",
+      "promptEn": "Fill in the alphabet size σ.",
+      "text": "σ bằng [[1]] với chữ cái tiếng Anh viết thường, [[2]] với binary trie, và [[3]] với ASCII.",
+      "textEn": "σ is [[1]] for lowercase English letters, [[2]] for a binary trie, and [[3]] for ASCII.",
+      "options": [
+        "10",
+        "128",
+        "2",
+        "52",
+        "26",
+        "256"
+      ],
+      "optionsEn": [
+        "10",
+        "128",
+        "2",
+        "52",
+        "26",
+        "256"
+      ],
+      "answers": [
+        4,
+        2,
+        1
+      ],
+      "explanation": "Node dạng mảng luôn có σ ô dù phần lớn bỏ trống, nên bộ nhớ có thể lên O(S · σ); đó là lý do `Map` an toàn hơn cho văn bản tuỳ ý.",
+      "explanationEn": "Array nodes always hold σ slots even when most are empty, so memory can reach O(S · σ); that is why a `Map` is safer for arbitrary text."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú thiết kế gợi ý cho ô tìm kiếm:",
+      "contextEn": "Design note for search-box suggestions:",
+      "statements": [
+        "Mỗi node dùng `Map` cho `children`, vì từ khoá có chữ có dấu, chữ số và ký tự đặc biệt.",
+        "Gợi ý: tìm node của tiền tố rồi DFS cây con, sort key ở mỗi node để kết quả theo thứ tự chữ cái.",
+        "Mỗi điểm kết thúc từ lưu thêm điểm số, để chỉ trả về vài gợi ý tốt nhất thay vì tất cả.",
+        "Thời gian tìm node của tiền tố tăng theo số từ khoá trong từ điển, nên khi lên 1 triệu từ ta cần thêm cache.",
+        "Để giảm bộ nhớ, các chuỗi node chỉ có một con được gộp thành một cạnh, tức radix tree."
+      ],
+      "statementsEn": [
+        "Each node uses a `Map` for `children`, since keywords contain accented letters, digits and symbols.",
+        "Suggestions: find the prefix node, then DFS its subtree, sorting keys at each node so results come out alphabetically.",
+        "Each word end also stores a score, so we return only the best few suggestions instead of all of them.",
+        "Finding the prefix node gets slower as the dictionary grows, so at 1 million keywords we will need a cache.",
+        "To save memory, chains of single-child nodes are merged into one edge, i.e. a radix tree."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Câu về thời gian tìm tiền tố sai: `findNode` chỉ đi P bước theo độ dài tiền tố, O(P), không phụ thuộc số từ N. Phần tốn kém là DFS cây con, được giới hạn bằng điểm số và top-k.",
+      "explanationEn": "The prefix-lookup claim is wrong: `findNode` takes P steps for a prefix of length P, O(P), independent of the word count N. The costly part is the subtree DFS, which the scores and top-k limit."
     }
   ]
 }

@@ -154,6 +154,114 @@
       "explanation": "Điểm mấu chốt là lưu `after` trước khi sửa `before.next`; nếu làm ngược, `before.next` đã là node mới và phần còn lại của list bị mất.",
       "explanationEn": "The crucial point is saving `after` before changing `before.next`; do it the other way round and `before.next` is already the new node, so the rest of the list is lost.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong `BrowserHistory`, gọi `visit(url)` sau khi đã `back` sẽ bỏ đi các trang \"forward\" trước đó.",
+      "promptEn": "In `BrowserHistory`, calling `visit(url)` after going `back` discards the earlier \"forward\" pages.",
+      "answer": true,
+      "explanation": "Đúng. `visit` gán `this.current.next = page`, nên con trỏ `next` không còn trỏ tới nhánh forward cũ; giống trình duyệt thật, truy cập trang mới sẽ cắt nhánh đó.",
+      "explanationEn": "True. `visit` sets `this.current.next = page`, so `next` no longer points to the old forward branch; just like a real browser, visiting a new page cuts that branch off."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong `reverse` của doubly linked list, `head` và `tail` vẫn giữ nguyên node của chúng; chỉ có `next` và `prev` của các node bên trong bị hoán đổi.",
+      "promptEn": "In the doubly linked list's `reverse`, `head` and `tail` keep their nodes; only the `next` and `prev` of the inner nodes are swapped.",
+      "answer": false,
+      "explanation": "Sai. `reverse` hoán đổi `head` với `tail`, rồi hoán đổi `next` và `prev` trên mọi node, kể cả hai node đầu và cuối — O(n) thời gian, O(1) bộ nhớ.",
+      "explanationEn": "False. `reverse` swaps `head` with `tail`, then swaps `next` and `prev` on every node, including the first and last — O(n) time, O(1) space."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "`Map` trong JavaScript giữ thứ tự thêm vào, nên xoá rồi set lại một key có thể mô phỏng LRU cache, dù người phỏng vấn thường muốn thiết kế hash map + doubly linked list.",
+      "promptEn": "A JavaScript `Map` keeps insertion order, so deleting and re-setting a key can emulate an LRU cache, although interviewers usually expect the hash map + doubly linked list design.",
+      "answer": true,
+      "explanation": "Đúng. Xoá rồi set đưa key về cuối thứ tự duyệt, nên key đầu tiên là key ít được dùng gần đây nhất; nhưng bài phỏng vấn muốn bạn tự dựng map + DLL để `get` và `put` là O(1).",
+      "explanationEn": "True. Delete-then-set moves the key to the end of the iteration order, so the first key is the least recently used; but the interview question wants you to build map + DLL yourself so `get` and `put` are O(1)."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Đếm số con trỏ phải sửa.",
+      "promptEn": "Count the pointers that change.",
+      "text": "Chèn một node mới vào giữa `before` và `after` phải gán [[1]] con trỏ, còn gỡ một node đang giữ sẵn chỉ cần sửa [[2]] con trỏ trên hai node hàng xóm.",
+      "textEn": "Splicing a new node between `before` and `after` sets [[1]] pointers, while unlinking a node you already hold rewires just [[2]] pointers on its two neighbours.",
+      "options": [
+        "bốn",
+        "ba",
+        "hai",
+        "sáu",
+        "một"
+      ],
+      "optionsEn": [
+        "four",
+        "three",
+        "two",
+        "six",
+        "one"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chèn cần `node.prev`, `node.next`, `before.next` và `after.prev`. Gỡ node chỉ cần `removed.prev.next` và `removed.next.prev` để hai hàng xóm bỏ qua nó (dọn `removed.next/prev` về `null` chỉ là dọn dẹp).",
+      "explanationEn": "Inserting needs `node.prev`, `node.next`, `before.next` and `after.prev`. Unlinking needs only `removed.prev.next` and `removed.next.prev` so the neighbours skip it (nulling `removed.next/prev` is just hygiene)."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "So sánh bộ nhớ phụ cho mỗi phần tử.",
+      "promptEn": "Compare the extra memory per item.",
+      "text": "Ngoài giá trị, một singly linked list tốn thêm [[1]] con trỏ cho mỗi phần tử, còn một doubly linked list tốn thêm [[2]].",
+      "textEn": "Besides the value, a singly linked list stores [[1]] extra pointer(s) per item, while a doubly linked list stores [[2]].",
+      "options": [
+        "ba",
+        "hai",
+        "một",
+        "không"
+      ],
+      "optionsEn": [
+        "three",
+        "two",
+        "one",
+        "zero"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Node của singly list chỉ có `next`; node của DLL có cả `next` và `prev`. Mảng số không tốn con trỏ nào cho mỗi phần tử — cái giá của DLL là bộ nhớ, đổi lấy duyệt ngược và gỡ node O(1).",
+      "explanationEn": "A singly list node has only `next`; a DLL node has both `next` and `prev`. An array of numbers needs no pointer per item — the DLL pays in memory for backward traversal and O(1) node removal."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho LRU cache. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote a design note for an LRU cache. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú thiết kế: LRU cache với `get` và `put` O(1)",
+      "contextEn": "Design note: LRU cache with O(1) `get` and `put`",
+      "statements": [
+        "Một hash map ánh xạ mỗi key tới node của nó trong list, cho tra cứu O(1).",
+        "List được xếp theo mức độ dùng gần đây, node mới dùng nhất nằm ngay sau sentinel đầu.",
+        "Khi `get`, ta gỡ node ra và chuyển lên đầu; gỡ là O(1) vì node biết `prev` của nó.",
+        "Để tiết kiệm bộ nhớ ta sẽ dùng singly linked list; vì đã có node từ map nên việc gỡ vẫn là O(1).",
+        "Khi cache đầy, ta loại node nằm ngay trước sentinel cuối."
+      ],
+      "statementsEn": [
+        "A hash map maps each key to its node in the list, giving O(1) lookup.",
+        "The list is ordered by recency, with the most recently used node right after the head sentinel.",
+        "On `get`, we unlink the node and move it to the front; unlinking is O(1) because the node knows its `prev`.",
+        "To save memory we will use a singly linked list instead; since the map gives us the node, unlinking stays O(1).",
+        "When the cache is full, we evict the node just before the tail sentinel."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Câu về singly linked list là sai: dù đã cầm node trong tay, singly list vẫn phải tìm node đứng trước nó, tốn O(n). Chính con trỏ `prev` của DLL mới làm việc gỡ node O(1) — và câu trước đó cũng dựa vào điều này.",
+      "explanationEn": "The singly-linked-list statement is wrong: even with the node in hand, a singly list must still find its predecessor, which is O(n). It is the DLL's `prev` pointer that makes unlinking O(1) — which the previous statement relies on."
     }
   ]
 }

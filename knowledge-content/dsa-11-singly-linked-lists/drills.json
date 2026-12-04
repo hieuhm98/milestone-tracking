@@ -145,6 +145,113 @@
       "explanation": "Chuẩn bị trước khi lặp, rồi luôn lưu `next` trước khi lật để không mất phần còn lại, sau đó dời prev rồi mới dời node. Làm sai thứ tự sẽ mất list hoặc tạo vòng tự trỏ.",
       "explanationEn": "Set up before looping, then always save `next` before flipping so the rest is not lost, then advance prev before node. Any other order loses the list or creates a self-loop.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Vì list đã lưu `tail`, nên `get(length - 1)` theo cài đặt trong bài chạy trong O(1).",
+      "promptEn": "Because the list stores `tail`, `get(length - 1)` in the article's implementation runs in O(1).",
+      "answer": false,
+      "explanation": "Sai. Vòng lặp chung của `get` luôn đi từ `head` và không xử lý riêng index cuối, nên vẫn tốn O(n); muốn O(1) phải tự thêm lối tắt trả về `tail`.",
+      "explanationEn": "False. The generic `get` loop always walks from `head` and does not special-case the last index, so it is still O(n); you would have to add a shortcut that returns `tail`."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Đảo ngược singly linked list bằng đệ quy vẫn là O(n) thời gian, nhưng tốn O(n) bộ nhớ cho call stack.",
+      "promptEn": "Reversing a singly linked list recursively is still O(n) time, but it costs O(n) space on the call stack.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi node thêm một frame lên call stack, nên độ sâu đệ quy là n; bản lặp dùng `prev / node / next` chỉ cần O(1) bộ nhớ.",
+      "explanationEn": "True. Each node adds a frame to the call stack, so the recursion is n deep; the iterative `prev / node / next` version needs only O(1) space."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Phát hiện chu trình bằng con trỏ nhanh/chậm (thuật toán Floyd) cần O(n) bộ nhớ phụ, giống như lưu các node đã thăm vào một Set.",
+      "promptEn": "Detecting a cycle with fast/slow pointers (Floyd's algorithm) needs O(n) extra space, just like storing visited nodes in a Set.",
+      "answer": false,
+      "explanation": "Sai. Floyd chỉ giữ hai con trỏ nên tốn O(1) bộ nhớ; chính cách dùng Set các node đã thăm mới tốn O(n). Cả hai đều O(n) thời gian.",
+      "explanationEn": "False. Floyd keeps just two pointers, so it uses O(1) space; it is the Set-of-visited-nodes approach that costs O(n). Both run in O(n) time."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Tìm node ở giữa chỉ với một lượt duyệt.",
+      "promptEn": "Find the middle node in a single pass.",
+      "text": "Mỗi vòng lặp, `slow` đi [[1]] bước và `fast` đi [[2]] bước; khi `fast` tới cuối list thì `slow` đang ở giữa.",
+      "textEn": "On each iteration `slow` moves [[1]] step(s) and `fast` moves [[2]]; when `fast` reaches the end of the list, `slow` is at the middle.",
+      "options": [
+        "một",
+        "ba",
+        "hai",
+        "bốn"
+      ],
+      "optionsEn": [
+        "one",
+        "three",
+        "two",
+        "four"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`fast` đi nhanh gấp đôi `slow`, nên khi `fast` đã đi hết n node thì `slow` mới đi được khoảng n/2 — O(n) thời gian, O(1) bộ nhớ. Với số node chẵn, `slow` dừng ở node giữa thứ hai.",
+      "explanationEn": "`fast` moves twice as fast as `slow`, so when `fast` has covered all n nodes `slow` has covered about n/2 — O(n) time, O(1) space. With an even count, `slow` stops at the second of the two middles."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Vì sao node giả (dummy / sentinel) giúp code gọn hơn?",
+      "promptEn": "Why does a dummy (sentinel) node simplify the code?",
+      "text": "Đặt một node giả ngay trước [[1]] thật sẽ bỏ được trường hợp đặc biệt của index 0, vì khi đó mọi node thật đều có [[2]].",
+      "textEn": "Placing a dummy node just before the real [[1]] removes the special case for index 0, because every real node then has a [[2]].",
+      "options": [
+        "node đứng trước",
+        "tail",
+        "head",
+        "node đứng sau"
+      ],
+      "optionsEn": [
+        "predecessor",
+        "tail",
+        "head",
+        "successor"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "insert và remove cần node đứng trước để nối lại con trỏ; head thật vốn không có node đó, nên node giả lấp chỗ trống. Kết quả trả về là `dummy.next`, tức head mới (có thể đã đổi).",
+      "explanationEn": "insert and remove need the predecessor to rewire pointers; the real head normally has none, so the dummy fills that gap. The function returns `dummy.next`, the possibly new head."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết phân tích cho ticket lỗi sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this bug-ticket analysis. Pick the TWO statements that are wrong.",
+      "context": "Ticket: `length` của list bị âm sau nhiều lần `pop`",
+      "contextEn": "Ticket: list `length` goes negative after repeated `pop` calls",
+      "statements": [
+        "Tái hiện: `push` một phần tử rồi gọi `pop` hai lần.",
+        "Lần `pop` đầu trả về đúng phần tử, nhưng `head` và `tail` vẫn trỏ vào node vừa bị xoá, nên lần `pop` thứ hai lại \"xoá\" nó và `length` thành -1.",
+        "Cách sửa: khi `length` về 0 thì gán `head = null`; `tail` cứ giữ node cũ cũng được, vì `push` chỉ kiểm tra `head`.",
+        "Ta sẽ thêm test cho list rỗng, list một node, index đầu, index cuối và index ngoài phạm vi.",
+        "Việc tiếp theo: làm `pop` thành O(1) bằng cách dùng thẳng con trỏ `tail` đã lưu."
+      ],
+      "statementsEn": [
+        "Repro: `push` one item, then call `pop` twice.",
+        "The first `pop` returns the right item, but `head` and `tail` still point at the removed node, so the second `pop` \"removes\" it again and `length` becomes -1.",
+        "Fix: when `length` reaches 0, set `head = null`; `tail` can keep the old node, since `push` only checks `head`.",
+        "We will add tests for an empty list, a single-node list, the first index, the last index and an out-of-range index.",
+        "Follow-up: make `pop` O(1) by using the stored `tail` pointer directly."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Khi list rỗng thì cả `head` lẫn `tail` phải là `null` (bất biến của list); giữ `tail` cũ là để lại trạng thái sai cho method khác. Và `pop` không thể O(1) trên singly linked list: cần node áp chót làm tail mới, mà không có con trỏ lùi để tới nó.",
+      "explanationEn": "When the list is empty both `head` and `tail` must be `null` (the list's invariant); keeping the old `tail` leaves a broken state for other methods. And `pop` cannot be O(1) on a singly linked list: it needs the second-to-last node as the new tail, and there is no backward pointer to reach it."
     }
   ]
 }

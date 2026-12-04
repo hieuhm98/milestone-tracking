@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "An đã đăng nhập và sở hữu to-do id 1. Chọn HAI request của An nhận về 404.",
+      "promptEn": "An is logged in and owns to-do id 1. Pick the TWO requests from An that get a 404.",
+      "options": [
+        "`PUT /api/todos/1` với `{ \"done\": true }`",
+        "`PATCH /api/todos/99` khi không có to-do 99",
+        "`GET /api/todos` gửi không kèm cookie",
+        "`DELETE /api/todos/1`",
+        "`POST /api/todos` với tiêu đề chỉ có khoảng trắng"
+      ],
+      "optionsEn": [
+        "`PUT /api/todos/1` with `{ \"done\": true }`",
+        "`PATCH /api/todos/99` when to-do 99 does not exist",
+        "`GET /api/todos` sent without the cookie",
+        "`DELETE /api/todos/1`",
+        "`POST /api/todos` with a title of only spaces"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "App không định nghĩa route `PUT`, nên catch-all trả 404 “No route for PUT …”; to-do 99 không tồn tại cho An nên là 404 “To-do not found.”. Thiếu cookie là 401, xoá to-do của mình là 204, tiêu đề rỗng là 400.",
+      "explanationEn": "The app defines no `PUT` route, so the catch-all answers 404 “No route for PUT …”; to-do 99 does not exist for An, so 404 “To-do not found.”. No cookie gives 401, deleting her own to-do gives 204, and an empty title gives 400."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI endpoint được đặt theo đúng phong cách REST.",
+      "promptEn": "Pick the TWO endpoints that follow the REST style.",
+      "options": [
+        "`POST /api/todos`",
+        "`DELETE /api/todos/5`",
+        "`POST /api/createTodo`",
+        "`GET /api/deleteTodo?id=5`",
+        "`POST /api/todos/5/remove`"
+      ],
+      "optionsEn": [
+        "`POST /api/todos`",
+        "`DELETE /api/todos/5`",
+        "`POST /api/createTodo`",
+        "`GET /api/deleteTodo?id=5`",
+        "`POST /api/todos/5/remove`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Trong REST, URL là danh từ chỉ tài nguyên, còn method là động từ. Các URL chứa “create”, “delete”, “remove” đã nhét động từ vào đường dẫn thay vì dùng `POST`/`DELETE`.",
+      "explanationEn": "In REST, the URL names a resource (a noun) and the method is the verb. Paths containing “create”, “delete” or “remove” put the verb in the URL instead of using `POST`/`DELETE`."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Nếu bỏ `cookieParser()` khỏi pipeline, các request cần đăng nhập sẽ thất bại với 500 chứ không phải 401.",
+      "promptEn": "If `cookieParser()` is removed from the pipeline, protected requests fail with 500 rather than 401.",
+      "answer": true,
+      "explanation": "Đúng. Không có `cookieParser()`, `req.cookies` là `undefined`; đọc token từ đó sẽ ném lỗi, và error handler biến lỗi đó thành 500. Thứ tự middleware quan trọng.",
+      "explanationEn": "True. Without `cookieParser()`, `req.cookies` is `undefined`; reading the token from it throws, and the error handler turns that into a 500. Middleware order matters."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Khi một route gặp bug thật, error handler trả 500 kèm chi tiết lỗi trong body để client dễ debug.",
+      "promptEn": "When a route hits a real bug, the error handler returns 500 with the error details in the body so the client can debug it.",
+      "answer": false,
+      "explanation": "Sai. Bug thật trả 500 với thông báo chung “Something went wrong on the server.”; chi tiết chỉ được in ra console của server, không gửi cho người dùng.",
+      "explanationEn": "False. A real bug returns 500 with the generic “Something went wrong on the server.”; the details are printed to the server console only, never sent to the user."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong Express 5, `req.body` là `undefined` khi request không có JSON body, vì thế route viết `req.body?.title`.",
+      "promptEn": "In Express 5, `req.body` is `undefined` when a request has no JSON body, which is why the route writes `req.body?.title`.",
+      "answer": true,
+      "explanation": "Đúng. `?.` tránh lỗi khi `req.body` không tồn tại; khi đó `title` thành chuỗi rỗng sau `String(... ?? '').trim()` và route trả 400 “Title is required.”.",
+      "explanationEn": "True. `?.` avoids a crash when `req.body` is missing; `title` then becomes an empty string after `String(... ?? '').trim()` and the route answers 400 “Title is required.”."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền giới hạn validation mà server áp dụng.",
+      "promptEn": "Fill in the validation limits the server enforces.",
+      "text": "Tiêu đề to-do tối đa [[1]] ký tự sau khi cắt khoảng trắng; mật khẩu phải có ít nhất [[2]] ký tự.",
+      "textEn": "A to-do title may have at most [[1]] characters after trimming; a password needs at least [[2]] characters.",
+      "options": [
+        "100",
+        "200",
+        "255",
+        "8",
+        "6"
+      ],
+      "optionsEn": [
+        "100",
+        "200",
+        "255",
+        "8",
+        "6"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`MAX_TITLE` là 200, vượt quá thì 400 “Title must be 200 characters or fewer.”; mật khẩu dưới 8 ký tự thì 400 “Password must be at least 8 characters.”. Spec nên ghi giới hạn chính xác như vậy.",
+      "explanationEn": "`MAX_TITLE` is 200; longer gives 400 “Title must be 200 characters or fewer.”; a password under 8 characters gives 400 “Password must be at least 8 characters.”. A spec should state limits this precisely."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Error handler cuối pipeline chọn status thế nào?",
+      "promptEn": "How does the error handler at the end of the pipeline choose a status?",
+      "text": "Lỗi do client như body JSON hỏng giữ status [[1]] và thông báo của nó; bug thật trên server thành [[2]] với thông báo chung.",
+      "textEn": "A client mistake such as a broken JSON body keeps its [[1]] status and message; a real server bug becomes [[2]] with a generic message.",
+      "options": [
+        "404",
+        "400",
+        "409",
+        "500",
+        "401"
+      ],
+      "optionsEn": [
+        "404",
+        "400",
+        "409",
+        "500",
+        "401"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Handler dùng `err.status ?? 500`: JSON hỏng mang sẵn status 400 nên người dùng thấy lỗi rõ ràng; lỗi không có status là bug, thành 500 và chi tiết chỉ in ra console.",
+      "explanationEn": "The handler uses `err.status ?? 500`: broken JSON already carries 400, so the user sees a clear error; an error without a status is a bug, becoming 500 with details only in the console."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi status code với tình huống app dùng nó.",
+      "promptEn": "Match each status code to when the app uses it.",
+      "pairs": [
+        {
+          "left": "201",
+          "leftEn": "201",
+          "right": "Vừa tạo thứ mới: đăng ký, to-do mới",
+          "rightEn": "Something new was made: sign-up, new to-do"
+        },
+        {
+          "left": "204",
+          "leftEn": "204",
+          "right": "Thành công nhưng không có gì để gửi lại",
+          "rightEn": "Success with nothing to send back"
+        },
+        {
+          "left": "401",
+          "leftEn": "401",
+          "right": "Chưa đăng nhập, cookie hỏng hoặc sai mật khẩu",
+          "rightEn": "Not logged in, bad cookie or wrong password"
+        },
+        {
+          "left": "500",
+          "leftEn": "500",
+          "right": "Bug trên server, không phải lỗi người dùng",
+          "rightEn": "A server bug, never the user's fault"
+        }
+      ],
+      "explanation": "Mỗi status mang một ý nghĩa cố định mà frontend và tester dựa vào: 201 Created, 204 No Content (logout, delete), 401 Unauthorized, 500 Internal Server Error.",
+      "explanationEn": "Each status carries a fixed meaning that the frontend and testers rely on: 201 Created, 204 No Content (logout, delete), 401 Unauthorized, 500 Internal Server Error."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các chặng mà `POST /api/todos` đi qua trên server theo đúng thứ tự.",
+      "promptEn": "Put the stages `POST /api/todos` passes through on the server in the correct order.",
+      "items": [
+        {
+          "text": "`express.json()` tạo `req.body`",
+          "textEn": "`express.json()` builds `req.body`"
+        },
+        {
+          "text": "`cookieParser()` tạo `req.cookies`",
+          "textEn": "`cookieParser()` builds `req.cookies`"
+        },
+        {
+          "text": "Logger ghi nhận thời điểm bắt đầu",
+          "textEn": "The logger records the start time"
+        },
+        {
+          "text": "`requireAuth` kiểm tra token và gán `req.userId`",
+          "textEn": "`requireAuth` checks the token and sets `req.userId`"
+        },
+        {
+          "text": "Route handler validate, INSERT rồi trả 201",
+          "textEn": "The route handler validates, INSERTs and answers 201"
+        }
+      ],
+      "explanation": "Middleware chạy theo thứ tự được `app.use` thêm vào: đọc body, đọc cookie, logger, rồi `requireAuth` (gắn qua `router.use` trong `todos.js`) trước khi tới handler.",
+      "explanationEn": "Middleware runs in the order `app.use` added it: parse the body, parse cookies, the logger, then `requireAuth` (attached with `router.use` in `todos.js`) before the handler."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA review bản mô tả API to-do. Chọn MỘT câu không khớp với cách API được thiết kế.",
+      "promptEn": "A BA is reviewing the to-do API description. Pick the ONE statement that does not match how the API is designed.",
+      "context": "Mô tả API `/api/todos`:",
+      "contextEn": "Description of the `/api/todos` API:",
+      "statements": [
+        "`PATCH /api/todos/:id` nhận `{ title?, done? }`; trường nào không gửi thì giữ giá trị cũ.",
+        "Mọi route to-do được bảo vệ bằng `router.use(requireAuth)`; thiếu cookie trả 401 “Please log in first.”",
+        "Lỗi thường trả `{ \"message\": \"...\" }`, riêng lỗi validation trả `{ \"errors\": [...] }`.",
+        "Tiêu đề 201 ký tự trả 400 “Title must be 200 characters or fewer.” và không tạo to-do.",
+        "`DELETE` thành công trả 204 với body rỗng."
+      ],
+      "statementsEn": [
+        "`PATCH /api/todos/:id` takes `{ title?, done? }`; any field not sent keeps its old value.",
+        "Every to-do route is protected by `router.use(requireAuth)`; no cookie gives 401 “Please log in first.”",
+        "Most errors return `{ \"message\": \"...\" }`, while validation errors return `{ \"errors\": [...] }`.",
+        "A 201-character title gives 400 “Title must be 200 characters or fewer.” and creates no to-do.",
+        "A successful `DELETE` returns 204 with an empty body."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về hai kiểu body lỗi là sai: mọi lỗi của API (validation, `requireAuth`, catch-all, error handler) đều có cùng một dạng `{ \"error\": \"...\" }`, nên frontend chỉ cần đọc `data?.error`.",
+      "explanationEn": "The statement about two error body shapes is wrong: every API error (validation, `requireAuth`, the catch-all, the error handler) has the same `{ \"error\": \"...\" }` shape, so the frontend only reads `data?.error`."
+    }
+  ]
+}

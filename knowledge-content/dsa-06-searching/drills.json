@@ -153,6 +153,117 @@
       "explanation": "Khởi tạo khoảng đóng, lặp khi khoảng còn phần tử, kiểm tra mid, loại bỏ nửa không thể chứa đáp án (kể cả mid), và trả về -1 khi khoảng đã rỗng.",
       "explanationEn": "Initialise the inclusive range, loop while it is non-empty, check mid, discard the half that cannot contain the target (mid included), and return -1 once the range is empty.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Với template nửa mở `[left, right)`, `right` bắt đầu ở `arr.length` và nửa bên phải bị loại bằng `right = mid`.",
+      "promptEn": "With the half-open template `[left, right)`, `right` starts at `arr.length` and the right side is discarded with `right = mid`.",
+      "answer": true,
+      "explanation": "Đúng. Trong khoảng nửa mở, `right` nằm ngoài khoảng nên `right = mid` đã loại `mid`, và vòng lặp chạy khi `left < right`. Chỉ sai khi trộn các quy ước này với template khoảng đóng.",
+      "explanationEn": "True. In a half-open range `right` is outside the range, so `right = mid` already excludes `mid`, and the loop runs while `left < right`. It only breaks when mixed with the inclusive template's conventions."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Binary search đệ quy truyền `arr.slice(...)` thay vì index vẫn giữ được O(log n) thời gian và vẫn trả về đúng index trong mảng gốc.",
+      "promptEn": "A recursive binary search that passes `arr.slice(...)` instead of indices still runs in O(log n) time and still returns the index in the original array.",
+      "answer": false,
+      "explanation": "Sai. Mỗi lần `slice` sao chép nửa mảng, cộng lại thành O(n) việc thêm, và index trả về chỉ đúng trong mảng con đã cắt. Hãy truyền `left` và `right`.",
+      "explanationEn": "False. Each `slice` copies half the array, adding O(n) extra work overall, and the returned index is relative to the cut copy. Pass `left` and `right` instead."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với mảng đã sắp xếp, `upperBound(arr, x) - lowerBound(arr, x)` cho đúng số lần x xuất hiện, kể cả khi x không có trong mảng.",
+      "promptEn": "On a sorted array, `upperBound(arr, x) - lowerBound(arr, x)` gives the number of times x appears, even when x is absent.",
+      "answer": true,
+      "explanation": "Đúng. lower bound là index đầu tiên có giá trị `>= x`, upper bound là index đầu tiên có giá trị `> x`; khoảng giữa chính là các phần tử bằng x, và khi x không có thì hai index trùng nhau nên hiệu bằng 0.",
+      "explanationEn": "True. The lower bound is the first index with value `>= x` and the upper bound the first with value `> x`; the range between them is exactly the elements equal to x, and when x is absent both indices coincide, giving 0."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "So sánh chi phí khi phải tra cứu k lần trên một mảng lớn chưa sắp xếp.",
+      "promptEn": "Compare the cost of k lookups in a large unsorted array.",
+      "text": "Sắp xếp một lần rồi binary search tốn tổng cộng [[1]], tốt hơn hẳn [[2]] của việc quét tuyến tính k lần khi k lớn.",
+      "textEn": "Sorting once and then binary searching costs [[1]] in total, which beats the [[2]] of k linear scans when k is large.",
+      "options": [
+        "O(n²)",
+        "O(n + k)",
+        "O(k · n)",
+        "O(k log n)",
+        "O(n log n + k log n)"
+      ],
+      "optionsEn": [
+        "O(n²)",
+        "O(n + k)",
+        "O(k · n)",
+        "O(k log n)",
+        "O(n log n + k log n)"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "Bước sort O(n log n) chỉ trả một lần, sau đó mỗi tra cứu là O(log n); quét tuyến tính tốn O(n) mỗi lần, nhân k lần. Với chỉ một lần tra cứu thì sort trước là phí.",
+      "explanationEn": "The O(n log n) sort is paid once, then each lookup is O(log n); a linear scan costs O(n) every time, times k. For a single lookup, sorting first is wasteful."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền phép so sánh định nghĩa lower bound và upper bound.",
+      "promptEn": "Fill in the comparisons that define lower bound and upper bound.",
+      "text": "Lower bound là index đầu tiên có giá trị [[1]] target, còn upper bound là index đầu tiên có giá trị [[2]] target.",
+      "textEn": "The lower bound is the first index whose value is [[1]] target, and the upper bound is the first index whose value is [[2]] target.",
+      "options": [
+        "`===`",
+        "`<=`",
+        "`<`",
+        "`>`",
+        "`>=`"
+      ],
+      "optionsEn": [
+        "`===`",
+        "`<=`",
+        "`<`",
+        "`>`",
+        "`>=`"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Lower bound dừng ở phần tử đầu tiên không nhỏ hơn target (lần xuất hiện đầu tiên hoặc vị trí chèn); upper bound bỏ qua cả các giá trị bằng target. Trong code, đổi `<` thành `<=` là chuyển từ lower sang upper bound.",
+      "explanationEn": "The lower bound stops at the first element not smaller than target (first occurrence or insertion point); the upper bound also skips values equal to target. In code, changing `<` to `<=` turns a lower bound into an upper bound."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết kế hoạch kiểm thử cho hàm `binarySearch`. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote a test plan for a `binarySearch` function. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Test plan: `binarySearch(arr, target)` trả về index hoặc -1",
+      "contextEn": "Test plan: `binarySearch(arr, target)` returns an index or -1",
+      "statements": [
+        "Cài đặt dùng template khoảng đóng: `right = arr.length - 1` và lặp khi `left < right`.",
+        "Test: mảng rỗng trả về -1.",
+        "Test: mảng một phần tử `[7]`, tìm 7, trả về 0.",
+        "Test: target nhỏ hơn phần tử đầu hoặc lớn hơn phần tử cuối đều trả về -1.",
+        "Test: với `[2, 4, 4, 4, 7]`, tìm 4 phải trả về 1 — lần xuất hiện đầu tiên."
+      ],
+      "statementsEn": [
+        "The implementation uses the inclusive template: `right = arr.length - 1` and it loops while `left < right`.",
+        "Test: an empty array returns -1.",
+        "Test: a one-element array `[7]`, searching for 7, returns 0.",
+        "Test: targets below the first element or above the last both return -1.",
+        "Test: on `[2, 4, 4, 4, 7]`, searching for 4 must return 1 — the first occurrence."
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Template khoảng đóng phải lặp khi `left <= right`; với `left < right` thì `[7]` tìm 7 trả về -1, mâu thuẫn với test của chính kế hoạch. Binary search thường trả về match mà `mid` gặp trước (index 2); muốn lần xuất hiện đầu tiên phải dùng lower bound.",
+      "explanationEn": "The inclusive template must loop while `left <= right`; with `left < right`, searching `[7]` for 7 returns -1, contradicting the plan's own test. Plain binary search returns whichever match `mid` hits first (index 2); the first occurrence needs a lower bound."
     }
   ]
 }

@@ -153,6 +153,117 @@
       "explanation": "Kiểm tra biên trước, dựng cửa sổ đầu tiên một lần (O(k)), rồi trượt với O(1) việc mỗi bước. Khởi tạo maxSum bằng cửa sổ đầu thay vì 0 để đúng cả với mảng toàn số âm.",
       "explanationEn": "Guard first, build the first window once (O(k)), then slide with O(1) work per step. Seeding maxSum with the first window instead of 0 keeps it correct for all-negative arrays.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trong `power(base, exp)`, nếu gọi đệ quy `power(base, Math.floor(exp / 2))` hai lần mỗi tầng thay vì lưu `half` một lần, độ phức tạp quay về O(n).",
+      "promptEn": "In `power(base, exp)`, calling `power(base, Math.floor(exp / 2))` twice per level instead of storing `half` once brings the complexity back to O(n).",
+      "answer": true,
+      "explanation": "Đúng. Gọi hai lần cho T(n) = 2T(n/2) + O(1), tức O(n); chỉ khi tính `half` một lần thì mới còn T(n) = T(n/2) + O(1) = O(log n).",
+      "explanationEn": "True. Two calls give T(n) = 2T(n/2) + O(1), which is O(n); only computing `half` once keeps T(n) = T(n/2) + O(1) = O(log n)."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong `validAnagram`, bước kiểm tra độ dài ở đầu hàm chỉ để chạy nhanh hơn; bỏ nó đi thì kết quả vẫn đúng với mọi input.",
+      "promptEn": "In `validAnagram`, the length check at the top is only a speed-up; removing it still gives the right result for every input.",
+      "answer": false,
+      "explanation": "Sai. Không có nó, `validAnagram('abc', 'ab')` trả về `true`, vì vòng lặp thứ hai không bao giờ nhận ra ký tự `'c'` chưa được dùng.",
+      "explanationEn": "False. Without it, `validAnagram('abc', 'ab')` returns `true`, because the second loop never notices the unused `'c'`."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong `maxSubarraySum`, khởi tạo `maxSum` bằng 0 thay vì tổng của cửa sổ đầu tiên sẽ cho kết quả sai khi mọi phần tử đều âm.",
+      "promptEn": "In `maxSubarraySum`, initialising `maxSum` to 0 instead of the first window's sum gives a wrong result when every element is negative.",
+      "answer": true,
+      "explanation": "Đúng. Mọi tổng cửa sổ khi đó đều âm, nên `Math.max` luôn giữ 0 — một giá trị không ứng với cửa sổ nào. Hãy bắt đầu từ một tổng thật hoặc `-Infinity`.",
+      "explanationEn": "True. Every window sum is then negative, so `Math.max` keeps 0 — a value no window actually has. Start from a real sum or `-Infinity`."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền độ phức tạp tương ứng với từng dạng chia để trị.",
+      "promptEn": "Fill in the complexity for each divide-and-conquer shape.",
+      "text": "Bỏ đi một nửa với O(1) việc mỗi bước cho [[1]], còn chia hai nửa rồi kết hợp trong O(n) cho [[2]].",
+      "textEn": "Discarding half with O(1) work per step gives [[1]], while splitting into two halves and combining in O(n) gives [[2]].",
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(log n)",
+        "O(n²)",
+        "O(n log n)"
+      ],
+      "optionsEn": [
+        "O(1)",
+        "O(n)",
+        "O(log n)",
+        "O(n²)",
+        "O(n log n)"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "T(n) = T(n/2) + O(1) là binary search, O(log n); T(n) = 2T(n/2) + O(n) là merge sort, O(n) mỗi tầng nhân log n tầng = O(n log n).",
+      "explanationEn": "T(n) = T(n/2) + O(1) is binary search, O(log n); T(n) = 2T(n/2) + O(n) is merge sort, O(n) per level times log n levels = O(n log n)."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Hoàn thành cách binary search thu hẹp khoảng tìm kiếm.",
+      "promptEn": "Complete how binary search narrows the range.",
+      "text": "Khi `arr[middle] < val` thì gán [[1]], còn khi `arr[middle] > val` thì gán [[2]].",
+      "textEn": "When `arr[middle] < val`, set [[1]]; when `arr[middle] > val`, set [[2]].",
+      "options": [
+        "`max = middle`",
+        "`max = middle - 1`",
+        "`min = middle + 1`",
+        "`min = middle`",
+        "`max = middle + 1`"
+      ],
+      "optionsEn": [
+        "`max = middle`",
+        "`max = middle - 1`",
+        "`min = middle + 1`",
+        "`min = middle`",
+        "`max = middle + 1`"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Phần tử ở `middle` đã được so sánh nên phải loại hẳn nó: nhảy qua phải bằng `middle + 1` hoặc qua trái bằng `middle - 1`. Gán bằng `middle` có thể làm vòng lặp `min <= max` không bao giờ kết thúc.",
+      "explanationEn": "The element at `middle` has already been compared, so it must be excluded: move right with `middle + 1` or left with `middle - 1`. Setting a bound to `middle` can make the `min <= max` loop never end."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết mô tả pull request sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this pull request description. Pick the TWO statements that are wrong.",
+      "context": "PR: thêm các helper xử lý mảng cho module báo cáo",
+      "contextEn": "PR: add array helpers for the reporting module",
+      "statements": [
+        "`hasPairWithSum` trên mảng chưa sắp xếp dùng một Set các giá trị đã gặp: O(n) thời gian, O(n) bộ nhớ, không đụng tới input.",
+        "Bản tiết kiệm bộ nhớ gọi `arr.sort()` rồi chạy hai con trỏ từ hai đầu vào giữa.",
+        "Bản đó tổng cộng là O(n log n) vì bước sort lấn át lượt duyệt con trỏ tuyến tính.",
+        "`countUniqueValues` gọi thẳng trên mảng cache dùng chung được, vì hai con trỏ slow/fast chỉ đọc mảng.",
+        "Với cửa sổ cố định kích thước k, cửa sổ cuối cùng bắt đầu ở index `n - k`."
+      ],
+      "statementsEn": [
+        "`hasPairWithSum` on unsorted input uses a Set of seen values: O(n) time, O(n) space, input untouched.",
+        "The low-memory variant calls `arr.sort()` and then walks two pointers inward from both ends.",
+        "That variant is O(n log n) overall because the sort dominates the linear pointer walk.",
+        "`countUniqueValues` can be called directly on the shared cached array, since the slow/fast pointers only read it.",
+        "For a fixed window of size k, the last window starts at index `n - k`."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`arr.sort()` không có comparator so sánh như chuỗi, nên cần `arr.sort((a, b) => a - b)` thì hai con trỏ mới đúng. `countUniqueValues` ghi `arr[i] = arr[j]` để dồn giá trị duy nhất lên đầu, tức là nó sửa input — không được gọi trên mảng dùng chung.",
+      "explanationEn": "`arr.sort()` without a comparator compares as strings, so the pointers need `arr.sort((a, b) => a - b)`. `countUniqueValues` writes `arr[i] = arr[j]` to compact uniques to the front, so it mutates its input — not safe on a shared array."
     }
   ]
 }

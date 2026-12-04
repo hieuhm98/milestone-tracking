@@ -144,6 +144,116 @@
       "explanation": "Bước cuối cùng là lý do khiến role thắng access key: ứng dụng không cần biết gì về credential, và credential tự hết hạn.",
       "explanationEn": "That last step is why a role beats an access key: the application never has to know anything about credentials, and the credentials expire on their own.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Mỗi IAM role có hai loại policy: trust policy quy định ai được assume role, và permission policy quy định role được làm gì.",
+      "promptEn": "Every IAM role has two kinds of policy: a trust policy saying who may assume it, and a permission policy saying what it may do.",
+      "answer": true,
+      "explanation": "Đúng. Trust policy (có phần tử `Principal`) xác định ai được gọi `sts:AssumeRole`; permission policy xác định các action mà credentials tạm thời của role được phép thực hiện.",
+      "explanationEn": "True. The trust policy (with a `Principal` element) controls who may call `sts:AssumeRole`; the permission policy controls which actions the role's temporary credentials may perform."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Có thể gắn một policy Deny lên tài khoản root để giới hạn quyền của nó trong công việc hằng ngày.",
+      "promptEn": "You can attach a Deny policy to the root account to limit its permissions for day-to-day work.",
+      "answer": false,
+      "explanation": "Sai. Root có toàn quyền tuyệt đối và không thể bị giới hạn. Cách bảo vệ là bật MFA, xóa access key của root và dùng một IAM user admin riêng cho việc hằng ngày.",
+      "explanationEn": "False. Root has absolute full permissions and cannot be restricted. You protect it by enabling MFA, deleting its access keys and using a dedicated admin IAM user for daily work."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Một IAM role tạo khi console đang chọn Region us-east-1 vẫn gắn được cho EC2 instance ở ap-southeast-1.",
+      "promptEn": "An IAM role created while the console is set to us-east-1 can still be attached to an EC2 instance in ap-southeast-1.",
+      "answer": true,
+      "explanation": "Đúng. IAM là dịch vụ global: user, group, role và policy dùng chung cho cả tài khoản ở mọi Region, không gắn với Region đang chọn.",
+      "explanationEn": "True. IAM is a global service: users, groups, roles and policies are shared across the whole account in every Region, not tied to the selected one."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền phần tử đúng của IAM policy JSON.",
+      "promptEn": "Fill in the right IAM policy JSON elements.",
+      "text": "Phần tử [[1]] chứa ARN của tài nguyên mà policy áp dụng, còn phần tử [[2]] đặt điều kiện như giới hạn IP hoặc bắt buộc MFA.",
+      "textEn": "The [[1]] element holds the ARN of the resource the policy applies to, while the [[2]] element sets requirements such as an IP restriction or mandatory MFA.",
+      "options": [
+        "Principal",
+        "Condition",
+        "Resource",
+        "Action",
+        "Effect"
+      ],
+      "optionsEn": [
+        "Principal",
+        "Condition",
+        "Resource",
+        "Action",
+        "Effect"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`Resource` chỉ ra tài nguyên (dạng ARN, ví dụ `arn:aws:s3:::my-bucket/*`), `Condition` là phần tùy chọn đặt điều kiện. `Effect` là Allow/Deny, `Action` là API action, `Principal` là ai được phép trong resource-based/trust policy.",
+      "explanationEn": "`Resource` names the resource as an ARN (e.g. `arn:aws:s3:::my-bucket/*`), and `Condition` is the optional part that adds requirements. `Effect` is Allow/Deny, `Action` is the API action, and `Principal` is who is allowed in resource-based/trust policies."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về cấu trúc access key.",
+      "promptEn": "Fill in the blanks about how an access key is made up.",
+      "text": "Một access key gồm [[1]] (giống username) và [[2]] (giống mật khẩu, không bao giờ được chia sẻ).",
+      "textEn": "An access key consists of the [[1]] (like a username) and the [[2]] (like a password, never to be shared).",
+      "options": [
+        "Session token",
+        "MFA code",
+        "Role ARN",
+        "Secret Access Key",
+        "Access Key ID"
+      ],
+      "optionsEn": [
+        "Session token",
+        "MFA code",
+        "Role ARN",
+        "Secret Access Key",
+        "Access Key ID"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Access Key ID định danh key, Secret Access Key là phần bí mật. Cặp này dùng cho CLI/SDK; console dùng username + password (+ MFA).",
+      "explanationEn": "The Access Key ID identifies the key and the Secret Access Key is the secret part. The pair is for the CLI/SDK; the console uses username + password (+ MFA)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Team viết runbook onboarding sau. Chọn MỘT bước không làm được hoặc sai theo IAM.",
+      "promptEn": "The team wrote this onboarding runbook. Pick the ONE step that is impossible or wrong in IAM.",
+      "context": "Runbook — cấp quyền AWS cho developer mới:",
+      "contextEn": "Runbook — granting AWS access to a new developer:",
+      "statements": [
+        "Tạo một IAM user riêng cho developer mới; không dùng chung user với người khác.",
+        "Thêm user vào group Developers để thừa hưởng quyền, thay vì gắn policy trực tiếp lên user.",
+        "Bật MFA cho user và áp dụng password policy của tài khoản.",
+        "Nếu cần quyền admin tạm thời, đặt group Admins vào bên trong group Developers.",
+        "Sau 90 ngày, xem Access Advisor để thu hồi quyền với các dịch vụ chưa từng dùng."
+      ],
+      "statementsEn": [
+        "Create a dedicated IAM user for the new developer; never share a user with someone else.",
+        "Add the user to the Developers group to inherit permissions, instead of attaching policies to the user directly.",
+        "Enable MFA for the user and apply the account's password policy.",
+        "If temporary admin rights are needed, nest the Admins group inside the Developers group.",
+        "After 90 days, check Access Advisor and revoke access to services never used."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "IAM group không thể chứa group khác (không lồng nhau); group chỉ chứa user. Muốn cấp thêm quyền thì thêm user vào group Admins — một user được thuộc nhiều group.",
+      "explanationEn": "An IAM group cannot contain another group (no nesting); groups hold only users. To grant more rights, add the user to the Admins group as well — a user can belong to several groups."
     }
   ]
 }

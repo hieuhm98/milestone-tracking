@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Requirement: “Nhân viên đặt phòng họp theo slot giờ, mỗi lượt đặt cần admin duyệt.” Theo NOUN-VERB-STATE, chọn HAI mục nên trở thành bảng (entity) trong database.",
+      "promptEn": "Requirement: “Employees book meeting rooms by time slot; each booking needs admin approval.” Using NOUN-VERB-STATE, pick TWO items that should become database tables (entities).",
+      "options": [
+        "rooms (phòng họp)",
+        "Hành động duyệt (approve)",
+        "bookings (lượt đặt phòng)",
+        "Hành động đặt phòng (book)",
+        "Chuyển trạng thái pending → approved"
+      ],
+      "optionsEn": [
+        "rooms (meeting rooms)",
+        "The approve action",
+        "bookings",
+        "The book action",
+        "The pending → approved transition"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Danh từ (phòng họp, lượt đặt phòng) là dữ liệu cần lưu nên thành bảng rooms và bookings. Động từ “đặt”, “duyệt” là tính năng/API, còn pending → approved là trạng thái — thường lưu trong cột status của bookings.",
+      "explanationEn": "Nouns (meeting room, booking) are data to store, so they become the rooms and bookings tables. The verbs “book” and “approve” are features/APIs, and pending → approved is a state, usually kept in the bookings status column."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI quan hệ cần một bảng trung gian (junction table) khi thiết kế database.",
+      "promptEn": "Pick TWO relationships that need a junction table in the database design.",
+      "options": [
+        "Một Task có nhiều Tag, một Tag gán cho nhiều Task",
+        "Một Project có nhiều Task",
+        "Một User có một Profile chi tiết",
+        "Một phòng họp có nhiều thiết bị, một thiết bị có ở nhiều phòng",
+        "Một User được giao nhiều Task"
+      ],
+      "optionsEn": [
+        "A Task has many Tags, and a Tag is applied to many Tasks",
+        "A Project has many Tasks",
+        "A User has one detailed Profile",
+        "A meeting room has many pieces of equipment, and each piece is in many rooms",
+        "A User is assigned many Tasks"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Task–Tag và phòng–thiết bị là N-N nên cần bảng trung gian (task_tags, room_equipment). Project–Task và User–Task là 1-N, chỉ cần cột khóa ngoại (project_id, assigned_to); User–Profile là 1-1 với cột user_id unique.",
+      "explanationEn": "Task–Tag and room–equipment are N-N, so they need junction tables (task_tags, room_equipment). Project–Task and User–Task are 1-N and only need a foreign-key column (project_id, assigned_to); User–Profile is 1-1 with a unique user_id column."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Trong ví dụ app quản lý chi tiêu cá nhân, BA không cần vẽ state machine cho giao dịch (Transaction) vì giao dịch không có trạng thái.",
+      "promptEn": "In the personal expense app example, the BA does not need a state machine for Transaction because a transaction has no status.",
+      "answer": true,
+      "explanation": "Đúng. Không phải entity nào cũng có vòng đời phức tạp; bài nêu rõ giao dịch chi tiêu không có status, nên bước STATE được bỏ qua. State machine dành cho entity có nhiều trạng thái như đơn hàng.",
+      "explanationEn": "True. Not every entity has a complex lifecycle; the article states an expense transaction has no status, so the STATE step is skipped. State machines are for entities with several states, such as orders."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Quan hệ 1-1 giữa User và Profile được thể hiện bằng một bảng trung gian chứa cả user_id và profile_id.",
+      "promptEn": "A 1-1 relationship between User and Profile is modelled with a junction table holding both user_id and profile_id.",
+      "answer": false,
+      "explanation": "Sai. Bảng trung gian dành cho quan hệ N-N. Với 1-1, bảng user_profiles chỉ cần cột user_id được đặt unique.",
+      "explanationEn": "False. Junction tables are for N-N relationships. For 1-1, the user_profiles table just needs a user_id column marked unique."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi thanh toán online thất bại, hệ thống vẫn nên tạo đơn hàng và trừ tồn kho để giữ hàng cho khách thử lại.",
+      "promptEn": "When an online payment fails, the system should still create the order and deduct stock to hold the item while the customer retries.",
+      "answer": false,
+      "explanation": "Sai. Theo luồng “Khi... thì...” trong bài, thanh toán thất bại thì KHÔNG tạo đơn hàng, KHÔNG trừ tồn kho; hệ thống báo lỗi cho user và log lỗi để debug.",
+      "explanationEn": "False. In the article's “When... then...” flow, a failed payment means NO order is created and NO stock is deducted; the system shows the user an error and logs it for debugging."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống cho bảng tasks trong hệ thống quản lý công việc.",
+      "promptEn": "Fill in the blanks for the tasks table in the task-management system.",
+      "text": "Bảng tasks có cột [[1]] để biết task thuộc dự án nào, và cột [[2]] để biết task được giao cho nhân viên nào.",
+      "textEn": "The tasks table uses the [[1]] column to show which project a task belongs to, and the [[2]] column to show which employee it is assigned to.",
+      "options": [
+        "task_id",
+        "created_by",
+        "project_id",
+        "assigned_to",
+        "updated_at"
+      ],
+      "optionsEn": [
+        "task_id",
+        "created_by",
+        "project_id",
+        "assigned_to",
+        "updated_at"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Quan hệ 1-N được thể hiện bằng cột khóa ngoại ở phía “nhiều”: project_id trỏ về projects, assigned_to trỏ về users. created_by là người tạo task, không phải người được giao.",
+      "explanationEn": "A 1-N relationship is a foreign-key column on the “many” side: project_id points to projects and assigned_to points to users. created_by records who created the task, not who it is assigned to."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Requirement: “Hệ thống gửi email nhắc lịch.” Xếp các câu hỏi vào đúng nhóm 5W1H.",
+      "promptEn": "Requirement: “The system sends reminder emails.” Put the questions into the right 5W1H group.",
+      "text": "Câu hỏi “trigger là thủ công, tự động hay theo lịch?” thuộc nhóm [[1]], còn “ai nhận thông báo khi có sự kiện?” thuộc nhóm [[2]].",
+      "textEn": "The question “is the trigger manual, automatic or scheduled?” belongs to [[1]], while “who gets notified when the event happens?” belongs to [[2]].",
+      "options": [
+        "WHY",
+        "WHAT",
+        "WHERE",
+        "WHO",
+        "HOW",
+        "WHEN"
+      ],
+      "optionsEn": [
+        "WHY",
+        "WHAT",
+        "WHERE",
+        "WHO",
+        "HOW",
+        "WHEN"
+      ],
+      "answers": [
+        5,
+        3
+      ],
+      "explanation": "Trigger và thời điểm hết hạn dữ liệu thuộc WHEN; vai trò người dùng, quyền và người nhận thông báo thuộc WHO.",
+      "explanationEn": "The trigger and when data expires are WHEN questions; user roles, permissions and who gets notified are WHO questions."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi bẫy tư duy với cách tránh nó.",
+      "promptEn": "Match each thinking trap to the way to avoid it.",
+      "pairs": [
+        {
+          "left": "Nghĩ theo UI trước, quên dữ liệu",
+          "leftEn": "Thinking UI-first and forgetting the data",
+          "right": "Xác định field cần lưu; bảng hiển thị chỉ là một view",
+          "rightEn": "Pin down the stored fields; the on-screen table is just a view"
+        },
+        {
+          "left": "Quên phân quyền",
+          "leftEn": "Forgetting authorization",
+          "right": "Hỏi ai được phép thực hiện từng tính năng",
+          "rightEn": "Ask who may perform each feature"
+        },
+        {
+          "left": "Không nghĩ đến lịch sử thay đổi",
+          "leftEn": "Ignoring change history",
+          "right": "Ghi lại ai sửa, lúc nào, giá trị cũ là gì",
+          "rightEn": "Record who edited, when, and the old value"
+        },
+        {
+          "left": "Tư duy tuyến tính, quên thao tác đồng thời",
+          "leftEn": "Thinking linearly, forgetting concurrent operations",
+          "right": "Lock tồn kho khi đặt hàng",
+          "rightEn": "Lock stock when an order is placed"
+        }
+      ],
+      "explanation": "Mỗi bẫy có một câu hỏi đối trọng: dữ liệu trước UI, “ai được làm?”, audit trail cho thay đổi, và xử lý concurrency khi hai user cùng mua món hàng cuối cùng.",
+      "explanationEn": "Each trap has a counter-question: data before UI, “who may do this?”, an audit trail for changes, and concurrency handling when two users buy the last item at once."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các màn hình trong luồng mua hàng theo đúng thứ tự người dùng đi qua.",
+      "promptEn": "Put the screens of the shopping flow in the order the user passes through them.",
+      "items": [
+        {
+          "text": "Danh sách sản phẩm",
+          "textEn": "Product list"
+        },
+        {
+          "text": "Chi tiết sản phẩm",
+          "textEn": "Product detail"
+        },
+        {
+          "text": "Giỏ hàng",
+          "textEn": "Cart"
+        },
+        {
+          "text": "Checkout",
+          "textEn": "Checkout"
+        },
+        {
+          "text": "Xác nhận đơn",
+          "textEn": "Order confirmation"
+        }
+      ],
+      "explanation": "Screen flow trong bài: danh sách SP → chi tiết SP → thêm vào giỏ → giỏ hàng → checkout → xác nhận. Vẽ luồng này giúp phát hiện màn hình còn thiếu và điểm vào/ra.",
+      "explanationEn": "The article's screen flow: product list → product detail → add to cart → cart → checkout → confirmation. Drawing it reveals missing screens and the entry and exit points."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA viết ghi chú phân tích sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A BA wrote this analysis note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Phân tích nhanh hệ thống đăng ký khóa học online:",
+      "contextEn": "Quick analysis of the online course registration system:",
+      "statements": [
+        "Entity chính: User, Course, Lesson, Enrollment, Certificate.",
+        "Một học viên học nhiều khóa và một khóa có nhiều học viên, nên bảng courses chỉ cần thêm cột student_id.",
+        "Khóa học có vòng đời draft → published → archived.",
+        "Thanh toán đi qua các trạng thái pending → paid → refunded.",
+        "Vì mọi khóa học đều miễn phí, hệ thống không cần lưu thông tin thanh toán."
+      ],
+      "statementsEn": [
+        "Main entities: User, Course, Lesson, Enrollment, Certificate.",
+        "A student takes many courses and a course has many students, so the courses table just needs a student_id column.",
+        "A course has the lifecycle draft → published → archived.",
+        "Payment moves through pending → paid → refunded.",
+        "Since every course is free, the system does not need to store payment data."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Học viên–khóa học là N-N nên cần bảng trung gian (chính là Enrollment), không phải một cột student_id trong courses. Câu “mọi khóa học miễn phí, không lưu thanh toán” mâu thuẫn với vòng đời Payment pending → paid → refunded đã ghi ở trên.",
+      "explanationEn": "Student–course is N-N, so it needs a junction table (Enrollment itself), not a student_id column on courses. The claim “every course is free, no payment data” contradicts the pending → paid → refunded Payment lifecycle noted earlier."
+    }
+  ]
+}

@@ -145,6 +145,117 @@
       "explanation": "Thang đầy đủ là nano → micro → small → medium → large → xlarge → 2xlarge → 4xlarge… Mỗi bậc thường gấp đôi tài nguyên bậc trước.",
       "explanationEn": "The full ladder is nano → micro → small → medium → large → xlarge → 2xlarge → 4xlarge… Each step usually doubles the resources of the one before.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Convertible Reserved Instances giảm giá sâu hơn Standard RI vì cho phép đổi family, OS hoặc tenancy.",
+      "promptEn": "Convertible Reserved Instances give a deeper discount than Standard RIs because they let you change family, OS or tenancy.",
+      "answer": false,
+      "explanation": "Sai. Ngược lại: Standard RI khóa cấu hình nên giảm giá cao nhất; Convertible đổi được family/OS/tenancy nên giảm giá thấp hơn.",
+      "explanationEn": "False. It's the reverse: Standard RIs lock the configuration and get the highest discount; Convertible RIs can change family/OS/tenancy and so get a smaller discount."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Capacity Reservations không giảm giá, và bạn trả đủ tiền dù có dùng phần capacity đã đặt hay không.",
+      "promptEn": "Capacity Reservations carry no discount, and you pay in full whether or not you use the reserved capacity.",
+      "answer": true,
+      "explanation": "Đúng. Mục đích của Capacity Reservations là đảm bảo có sẵn capacity trong một AZ khi cần, không phải tiết kiệm chi phí.",
+      "explanationEn": "True. Capacity Reservations exist to guarantee capacity is available in an AZ when needed, not to save money."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Nếu mất file `.pem`, bạn có thể tải lại private key từ EC2 console vì AWS lưu một bản sao.",
+      "promptEn": "If you lose your `.pem` file, you can download the private key again from the EC2 console because AWS keeps a copy.",
+      "answer": false,
+      "explanation": "Sai. AWS chỉ lưu public key trên instance và không giữ bản sao private key; mất file `.pem` là mất cách SSH mặc định vào máy.",
+      "explanationEn": "False. AWS stores only the public key on the instance and keeps no copy of the private key; losing the `.pem` file means losing the default way to SSH in."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền port đúng để đăng nhập vào EC2.",
+      "promptEn": "Fill in the right ports for logging in to EC2.",
+      "text": "SSH vào instance Linux dùng port [[1]], còn RDP vào instance Windows dùng port [[2]].",
+      "textEn": "SSH to a Linux instance uses port [[1]], while RDP to a Windows instance uses port [[2]].",
+      "options": [
+        "21",
+        "443",
+        "22",
+        "80",
+        "3389"
+      ],
+      "optionsEn": [
+        "21",
+        "443",
+        "22",
+        "80",
+        "3389"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "SSH chạy trên port 22 với `ssh -i key.pem`; RDP dùng port 3389 với mật khẩu được giải mã bằng private key. Port 80 là HTTP — khi các port này timeout, thường là do Security Group chưa mở.",
+      "explanationEn": "SSH runs on port 22 with `ssh -i key.pem`; RDP uses port 3389 with a password decrypted using the private key. Port 80 is HTTP — when these ports time out, the Security Group usually hasn't opened them."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền phương thức thanh toán Reserved Instances.",
+      "promptEn": "Fill in the Reserved Instance payment options.",
+      "text": "Với Reserved Instances, trả trước càng nhiều thì giảm giá càng sâu: [[1]] cho mức giảm cao nhất, còn [[2]] cho mức giảm thấp nhất.",
+      "textEn": "With Reserved Instances, the more you pay up front the deeper the discount: [[1]] gives the biggest discount and [[2]] the smallest.",
+      "options": [
+        "No Upfront",
+        "On-Demand",
+        "Partial Upfront",
+        "All Upfront",
+        "Spot"
+      ],
+      "optionsEn": [
+        "No Upfront",
+        "On-Demand",
+        "Partial Upfront",
+        "All Upfront",
+        "Spot"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "Thứ tự giảm giá: All Upfront > Partial Upfront > No Upfront. On-Demand và Spot không phải phương thức thanh toán của RI.",
+      "explanationEn": "Discount order: All Upfront > Partial Upfront > No Upfront. On-Demand and Spot are not RI payment options."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một kỹ sư viết ghi chú cấu hình sau. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote this configuration note. Pick the TWO statements that are wrong.",
+      "context": "Cấu hình EC2 cho ứng dụng web 2 tầng (web → app):",
+      "contextEn": "EC2 setup for a two-tier web app (web → app):",
+      "statements": [
+        "SG tầng web có một rule deny chặn dải IP đáng ngờ 203.0.113.0/24.",
+        "SG tầng app chỉ cho inbound từ SG của tầng web trên port 8080.",
+        "Vì Security Group là stateless, cần thêm outbound rule để response trả về được client.",
+        "User Data cài httpd và khởi động service ở lần boot đầu tiên.",
+        "Custom AMI tạo ở us-east-1 được copy sang ap-southeast-1 trước khi launch ở đó."
+      ],
+      "statementsEn": [
+        "The web-tier SG has a deny rule blocking the suspicious range 203.0.113.0/24.",
+        "The app-tier SG allows inbound only from the web tier's SG on port 8080.",
+        "Because Security Groups are stateless, an outbound rule is needed so responses reach the client.",
+        "User Data installs httpd and starts the service on first boot.",
+        "The Custom AMI built in us-east-1 is copied to ap-southeast-1 before launching there."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Security Group chỉ có rule allow, không có rule deny — chặn dải IP phải dùng cách khác (như Network ACL). Security Group là stateful: traffic trả về của kết nối đã được cho phép tự động đi qua, không cần thêm rule.",
+      "explanationEn": "Security Groups have allow rules only, no deny rules — blocking a range needs something else (such as a Network ACL). Security Groups are stateful: return traffic for an allowed connection passes automatically, with no extra rule."
     }
   ]
 }

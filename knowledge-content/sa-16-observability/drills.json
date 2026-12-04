@@ -132,6 +132,112 @@
       "explanation": "Prometheus chỉ đánh giá và bắn cảnh báo; việc gom nhóm, định tuyến, silence và gửi thông báo là của Alertmanager. `for` là bộ lọc chống nháy giữa pending và firing.",
       "explanationEn": "Prometheus only evaluates and fires alerts; grouping, routing, silencing and notifying are Alertmanager's job. `for` is the anti-flap filter between pending and firing.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Grafana Loki đánh index toàn văn nội dung log, nên tìm kiếm văn bản tự do nhanh hơn nhưng tốn chi phí lưu trữ hơn ELK.",
+      "promptEn": "Grafana Loki full-text indexes log content, so free-text search is faster but storage costs more than with ELK.",
+      "answer": false,
+      "explanation": "Sai. Loki chỉ index label và lưu chunk trên object storage, nên rẻ hơn nhiều nhưng tìm văn bản tự do chậm hơn. ELK/OpenSearch mới là bên đánh index toàn văn, mạnh nhưng tốn kém.",
+      "explanationEn": "False. Loki indexes only labels and keeps chunks in object storage, so it is far cheaper but slower for free-text search. ELK/OpenSearch is the full-text index: powerful but costly."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong PromQL nên áp `rate()` cho từng series trước rồi mới `sum`, vì `rate()` là nơi xử lý việc counter bị reset khi process khởi động lại.",
+      "promptEn": "In PromQL you should apply `rate()` per series before `sum`, because `rate()` is where counter resets on process restart are handled.",
+      "answer": true,
+      "explanation": "Đúng. Counter về 0 khi restart; `rate()` phát hiện reset trên từng series. Cộng counter thô trước sẽ trộn các reset lại và cho kết quả sai.",
+      "explanationEn": "True. Counters drop to 0 on restart and `rate()` detects resets per series. Summing raw counters first mixes the resets together and gives wrong results."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Nếu exporter của một service chết, alert tỉ lệ lỗi của service đó sẽ tự kích hoạt, nên không cần alert riêng cho việc thiếu dữ liệu.",
+      "promptEn": "If a service's exporter dies, that service's error-rate alert fires on its own, so no separate alert for missing data is needed.",
+      "answer": false,
+      "explanation": "Sai. Không có dữ liệu thì biểu thức tỉ lệ lỗi không trả về gì, trông như hệ thống yên ổn. Cần alert riêng với `absent()` hoặc `up == 0`.",
+      "explanationEn": "False. With no data the error-ratio expression returns nothing, which looks like a quiet, healthy system. A separate alert using `absent()` or `up == 0` is needed."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Một API nhận 100 triệu request trong cửa sổ 30 ngày với SLO 99.9% theo request. Điền vào chỗ trống.",
+      "promptEn": "An API receives 100 million requests in a 30-day window with a request-based 99.9% SLO. Fill in the blank.",
+      "text": "Error budget của API cho phép tối đa [[1]] request lỗi trong cửa sổ đó.",
+      "textEn": "The API's error budget allows at most [[1]] failed requests in that window.",
+      "options": [
+        "1.000.000",
+        "10.000",
+        "100.000",
+        "1.000"
+      ],
+      "optionsEn": [
+        "1,000,000",
+        "10,000",
+        "100,000",
+        "1,000"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Error budget = 100% − SLO = 0,1%; 0,1% của 100 triệu là 100.000 request. Hết budget thì theo error budget policy: dừng release rủi ro và tập trung vào độ tin cậy.",
+      "explanationEn": "Error budget = 100% − SLO = 0.1%, and 0.1% of 100 million is 100,000 requests. Once it is spent, the error budget policy applies: freeze risky releases and fix reliability."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về hai phương pháp chọn chỉ số RED và USE.",
+      "promptEn": "Fill in the blanks about the RED and USE methods.",
+      "text": "RED đo [[1]], Errors và Duration cho mỗi service; USE đo Utilization, [[2]] và Errors cho mỗi resource.",
+      "textEn": "RED measures [[1]], Errors and Duration for each service; USE measures Utilization, [[2]] and Errors for each resource.",
+      "options": [
+        "Rate",
+        "Traffic",
+        "Saturation",
+        "Latency"
+      ],
+      "optionsEn": [
+        "Rate",
+        "Traffic",
+        "Saturation",
+        "Latency"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "RED = Rate, Errors, Duration (triệu chứng phía service); USE = Utilization, Saturation, Errors (nguyên nhân phía resource). Latency và Traffic thuộc bốn golden signals của Google SRE.",
+      "explanationEn": "RED = Rate, Errors, Duration (service-side symptoms); USE = Utilization, Saturation, Errors (resource-side causes). Latency and Traffic belong to Google SRE's four golden signals."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế observability sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this observability design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế observability cho dịch vụ checkout:",
+      "contextEn": "Observability design note for the checkout service:",
+      "statements": [
+        "Pipeline traces của OTel Collector đặt processor `batch` trước `memory_limiter` để gom dữ liệu sớm nhất.",
+        "Service ghi log JSON ra stdout, Fluent Bit chạy dạng agent để gửi log đi.",
+        "Mỗi dòng log chứa `trace_id` lấy từ header `traceparent` của request.",
+        "Prometheus scrape mỗi 15 giây, và alert dùng range `[30s]` trong `rate()` để phản ứng nhanh hơn.",
+        "Histogram thời gian xử lý có bucket quanh ngưỡng SLO 300 ms, như 0.1, 0.25, 0.5 và 1 giây."
+      ],
+      "statementsEn": [
+        "The OTel Collector traces pipeline puts the `batch` processor before `memory_limiter` to group data as early as possible.",
+        "The service writes JSON logs to stdout, and Fluent Bit runs as an agent to ship them.",
+        "Every log line carries the `trace_id` taken from the request's `traceparent` header.",
+        "Prometheus scrapes every 15 seconds, and alerts use a `[30s]` range in `rate()` to react faster.",
+        "The duration histogram has buckets around the 300 ms SLO threshold, such as 0.1, 0.25, 0.5 and 1 second."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "`memory_limiter` phải đứng đầu pipeline, `batch` đứng sau. Range vector nên dài ít nhất khoảng 4 lần scrape interval, tức khoảng 1 phút với scrape 15 giây; `[30s]` chỉ chứa khoảng 2 mẫu.",
+      "explanationEn": "`memory_limiter` must come first in the pipeline, with `batch` after it. A range vector should be at least about 4× the scrape interval, roughly 1 minute for a 15-second scrape; `[30s]` holds only about 2 samples."
     }
   ]
 }

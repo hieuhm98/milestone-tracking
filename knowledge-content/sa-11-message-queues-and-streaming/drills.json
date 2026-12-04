@@ -132,6 +132,119 @@
       "id": "d6",
       "explanation": "SQS không có lệnh nack: 'thất bại' đơn giản là không xoá message. Chính visibility timeout tạo ra việc giao lại, và bộ đếm số lần nhận quyết định khi nào message bị coi là poison và chuyển sang DLQ.",
       "explanationEn": "SQS has no nack: 'failing' simply means not deleting the message. The visibility timeout is what causes redelivery, and the receive count decides when the message is treated as poison and moved to the DLQ."
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Trên RabbitMQ 4.0, cách được khuyến nghị để nhân bản một queue giữa các node là dùng classic mirrored queue.",
+      "promptEn": "On RabbitMQ 4.0, the recommended way to replicate a queue across nodes is a classic mirrored queue.",
+      "answer": false,
+      "explanation": "Sai. Classic mirrored queue đã bị gỡ bỏ trong RabbitMQ 4.0; queue nhân bản nay là quorum queue, được nhân bản bằng Raft.",
+      "explanationEn": "False. Classic mirrored queues were removed in RabbitMQ 4.0; replicated queues are now quorum queues, which replicate with Raft."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "SQS FIFO loại bỏ message trùng deduplication ID, nhưng chỉ trong một cửa sổ 5 phút; bản trùng gửi muộn hơn vẫn được nhận.",
+      "promptEn": "SQS FIFO drops messages with a repeated deduplication ID, but only within a 5-minute window; a duplicate sent later is accepted.",
+      "answer": true,
+      "explanation": "Đúng. Khử trùng của SQS FIFO chỉ có hiệu lực trong 5 phút, nên consumer vẫn cần idempotent với các bản trùng ngoài cửa sổ đó.",
+      "explanationEn": "True. SQS FIFO deduplication only covers a 5-minute window, so consumers still need to be idempotent for duplicates outside it."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Một topic Kafka bật log compaction giữ bản ghi mới nhất cho mỗi key, thay vì xoá dữ liệu chỉ dựa trên thời gian retention.",
+      "promptEn": "A Kafka topic with log compaction keeps the latest record per key, instead of deleting data purely by retention time.",
+      "answer": true,
+      "explanation": "Đúng. Retention thông thường xoá theo thời gian (mặc định 168 giờ); compaction thay vào đó giữ lại giá trị cuối cùng của từng key.",
+      "explanationEn": "True. Normal retention deletes by age (168 hours by default); compaction instead keeps the last value for each key."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống: công thức của chỉ số sức khoẻ quan trọng nhất ở consumer Kafka.",
+      "promptEn": "Fill in the blanks: the formula for the key health signal of a Kafka consumer.",
+      "text": "Consumer lag bằng [[1]] trừ đi [[2]] của consumer group.",
+      "textEn": "Consumer lag equals the [[1]] minus the group's [[2]].",
+      "options": [
+        "số partition",
+        "replication factor",
+        "min.insync.replicas",
+        "log-end offset",
+        "committed offset"
+      ],
+      "optionsEn": [
+        "partition count",
+        "replication factor",
+        "min.insync.replicas",
+        "log-end offset",
+        "committed offset"
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "Lag là khoảng cách giữa offset cuối của log và offset group đã commit. Lag tăng dần trên một partition thường báo hiệu consumer bị kẹt.",
+      "explanationEn": "Lag is the gap between the log's end offset and the offset the group has committed. Steadily growing lag on a partition usually means a stuck consumer."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các núm chỉnh độ tin cậy của RabbitMQ.",
+      "promptEn": "Fill in the blanks about RabbitMQ reliability knobs.",
+      "text": "[[1]] giới hạn số message chưa ack mà một consumer giữ, còn [[2]] nhân bản dữ liệu queue bằng Raft.",
+      "textEn": "[[1]] caps the un-acked messages one consumer may hold, while [[2]] replicate queue data with Raft.",
+      "options": [
+        "Prefetch",
+        "Auto-ack",
+        "Default exchange",
+        "Publisher confirms",
+        "Quorum queue"
+      ],
+      "optionsEn": [
+        "Prefetch",
+        "Auto-ack",
+        "The default exchange",
+        "Publisher confirms",
+        "Quorum queues"
+      ],
+      "answers": [
+        0,
+        4
+      ],
+      "explanation": "Prefetch (`basic.qos`) ngăn một worker chậm ôm hàng nghìn message; quorum queue là queue nhân bản bằng Raft. Auto-ack là at-most-once, publisher confirms xác nhận phía producer.",
+      "explanationEn": "Prefetch (`basic.qos`) stops one slow worker hoarding thousands of messages; quorum queues are Raft-replicated. Auto-ack means at-most-once, and publisher confirms acknowledge the producer side."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai hoặc mâu thuẫn.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong or inconsistent.",
+      "context": "Ghi chú thiết kế consumer group billing đọc topic payments trên Kafka:",
+      "contextEn": "Design note for the billing consumer group reading the payments topic on Kafka:",
+      "statements": [
+        "Topic payments có 12 partition, nên group billing chạy tối đa 12 consumer là có ích.",
+        "Producer dùng orderId làm key để mọi event của một đơn hàng vào cùng một partition.",
+        "Để dự phòng, mỗi partition được giao cho hai consumer trong group billing cùng lúc.",
+        "Event ID được ghi vào bảng processed_events trong cùng transaction với bản ghi payments.",
+        "Consumer commit offset trước khi ghi database để đảm bảo at-least-once.",
+        "Lag tăng liên tục ở một partition trong khi các partition khác gần 0 sẽ kích hoạt cảnh báo consumer bị kẹt."
+      ],
+      "statementsEn": [
+        "The payments topic has 12 partitions, so the billing group usefully runs at most 12 consumers.",
+        "The producer keys messages by orderId so all events of one order land on the same partition.",
+        "For redundancy, each partition is assigned to two consumers in the billing group at the same time.",
+        "The event ID is written to processed_events in the same transaction as the payments row.",
+        "The consumer commits the offset before writing to the database to guarantee at-least-once.",
+        "Lag growing steadily on one partition while the others stay near 0 triggers a stuck-consumer alert."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Trong một group, mỗi partition chỉ thuộc đúng một consumer, không phải hai. Commit offset trước khi xử lý là at-most-once; at-least-once đòi hỏi commit sau khi ghi database.",
+      "explanationEn": "Within a group each partition belongs to exactly one consumer, not two. Committing before processing is at-most-once; at-least-once requires committing after the database write."
     }
   ]
 }

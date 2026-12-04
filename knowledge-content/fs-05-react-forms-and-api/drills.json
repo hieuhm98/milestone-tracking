@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI việc mà hàm `api()` trong `client/src/api.js` thực sự làm.",
+      "promptEn": "Pick the TWO things the `api()` helper in `client/src/api.js` actually does.",
+      "options": [
+        "Thêm tiền tố `/api` vào đường dẫn",
+        "Bỏ qua việc đọc body khi status là 204",
+        "Gắn header JSON cho mọi request, kể cả `GET`",
+        "Tự gửi lại request khi server trả 500",
+        "Tự đưa người dùng về form đăng nhập khi gặp 401"
+      ],
+      "optionsEn": [
+        "Adds the `/api` prefix to the path",
+        "Skips reading the body when the status is 204",
+        "Adds the JSON header to every request, `GET` included",
+        "Retries the request automatically on a 500",
+        "Sends the user back to the login form on a 401"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`api()` ghép `/api${path}` và bỏ `.json()` với 204 vì không có body. Header JSON chỉ thêm khi có body; nó không thử lại; còn việc quay về login khi 401 nằm ở `handleError` của `TodoPage`, dựa vào `error.status` mà `api()` gắn vào.",
+      "explanationEn": "`api()` builds `/api${path}` and skips `.json()` on 204 because there is no body. The JSON header is added only when there is a body; it never retries; and going back to login on 401 is `TodoPage`'s `handleError`, using the `error.status` that `api()` attaches."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Trang đang mở ở `http://localhost:5173`. Chọn HAI URL cùng origin với trang.",
+      "promptEn": "The page is open at `http://localhost:5173`. Pick the TWO URLs with the same origin as the page.",
+      "options": [
+        "`http://localhost:5173/api/todos`",
+        "`http://localhost:5173/src/App.jsx`",
+        "`http://localhost:4000/api/todos`",
+        "`https://localhost:5173/api/todos`",
+        "`http://example.com:5173/api/todos`"
+      ],
+      "optionsEn": [
+        "`http://localhost:5173/api/todos`",
+        "`http://localhost:5173/src/App.jsx`",
+        "`http://localhost:4000/api/todos`",
+        "`https://localhost:5173/api/todos`",
+        "`http://example.com:5173/api/todos`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Origin là scheme + host + port; đường dẫn không tính. Cổng 4000 khác port, `https` khác scheme, `example.com` khác host, nên ba URL đó là origin khác và sẽ bị kiểm tra CORS.",
+      "explanationEn": "An origin is scheme + host + port; the path does not count. Port 4000 differs in port, `https` in scheme and `example.com` in host, so those three are other origins and face a CORS check."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Thuộc tính `noValidate` trên form tắt các bong bóng kiểm tra có sẵn của trình duyệt, để mọi thông báo đều do app hiển thị theo một kiểu.",
+      "promptEn": "The `noValidate` attribute on the form switches off the browser's built-in validation bubbles, so every message comes from the app in one style.",
+      "answer": true,
+      "explanation": "Đúng. Nếu không có `noValidate`, trình duyệt tự bật bong bóng cho ô email sai định dạng; tắt nó đi thì validation phía client của app (và thông báo từ server) là nguồn thông báo duy nhất.",
+      "explanationEn": "True. Without `noValidate`, the browser pops its own bubble for a badly formatted email; switching it off leaves the app's client-side validation (and the server's messages) as the only source of messages."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Một `fetch` cross-origin sẽ tự gửi kèm cookie, miễn là server trả về header `Access-Control-Allow-Origin`.",
+      "promptEn": "A cross-origin `fetch` sends cookies automatically, as long as the server returns an `Access-Control-Allow-Origin` header.",
+      "answer": false,
+      "explanation": "Sai. Với cookie còn thêm một rào nữa: code phải đặt `credentials: 'include'` và server phải trả `Access-Control-Allow-Credentials: true`. App mẫu tránh hết việc này nhờ Vite proxy.",
+      "explanationEn": "False. Cookies add another hurdle: the code must set `credentials: 'include'` and the server must answer `Access-Control-Allow-Credentials: true`. The sample avoids all this with the Vite proxy."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong lúc chờ `await api(...)`, toàn bộ trang bị đứng: không cuộn được và không vẽ lại được cho tới khi server trả lời.",
+      "promptEn": "While `await api(...)` is waiting, the whole page freezes: no scrolling or redrawing until the server answers.",
+      "answer": false,
+      "explanation": "Sai. `await` chỉ tạm dừng hàm đang chạy; trình duyệt vẫn cuộn, vẽ lại và hiện nút “Please wait…”. Đó chính là lý do dùng `async`/`await`.",
+      "explanationEn": "False. `await` pauses only the current function; the browser keeps scrolling, redrawing and showing the “Please wait…” button. That is the whole point of `async`/`await`."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền status code phù hợp.",
+      "promptEn": "Fill in the matching status codes.",
+      "text": "Logout trả [[1]] nên `api.js` không đọc body; khi cookie hết hạn, `TodoPage` nhận [[2]] và gọi `onSessionExpired()`.",
+      "textEn": "Logout returns [[1]], so `api.js` does not read a body; when the cookie has expired, `TodoPage` gets [[2]] and calls `onSessionExpired()`.",
+      "options": [
+        "404",
+        "204",
+        "200",
+        "401",
+        "400"
+      ],
+      "optionsEn": [
+        "404",
+        "204",
+        "200",
+        "401",
+        "400"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "204 No Content không có body, nên `.json()` bị bỏ qua. 401 nghĩa là chưa đăng nhập hoặc phiên hết hạn, nên `handleError` đưa người dùng về form đăng nhập thay vì hiện chữ.",
+      "explanationEn": "204 No Content has no body, so `.json()` is skipped. 401 means not logged in or session expired, so `handleError` sends the user back to the login form instead of showing text."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Hai cách cập nhật màn hình khi người dùng tick một to-do.",
+      "promptEn": "Two ways to update the screen when the user ticks a to-do.",
+      "text": "Cập nhật [[1]] đổi màn hình ngay và hoàn tác nếu request lỗi; cập nhật [[2]] chờ server trả lời rồi mới đổi, như app mẫu.",
+      "textEn": "A(n) [[1]] update changes the screen at once and undoes it if the request fails; a(n) [[2]] update waits for the server's answer first, like the sample.",
+      "options": [
+        "controlled",
+        "derived",
+        "pessimistic",
+        "optimistic"
+      ],
+      "optionsEn": [
+        "controlled",
+        "derived",
+        "pessimistic",
+        "optimistic"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Optimistic cho cảm giác tức thì nhưng màn hình có thể “nói dối” một lúc và cần code rollback; pessimistic chậm một chút nhưng không bao giờ hiện thứ server đã từ chối.",
+      "explanationEn": "Optimistic feels instant but the screen can briefly lie and needs rollback code; pessimistic is slightly slower but never shows what the server refused."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi đoạn code với tác dụng của nó.",
+      "promptEn": "Match each piece of code to what it does.",
+      "pairs": [
+        {
+          "left": "`response.ok`",
+          "leftEn": "`response.ok`",
+          "right": "`true` khi status từ 200 đến 299",
+          "rightEn": "`true` when the status is 200 to 299"
+        },
+        {
+          "left": "`JSON.stringify(body)`",
+          "leftEn": "`JSON.stringify(body)`",
+          "right": "Biến object thành chuỗi văn bản để gửi đi",
+          "rightEn": "Turns an object into text to send"
+        },
+        {
+          "left": "`error.status = response.status`",
+          "leftEn": "`error.status = response.status`",
+          "right": "Giữ con số để màn hình xử lý riêng 401",
+          "rightEn": "Keeps the number so the screen can treat 401 specially"
+        },
+        {
+          "left": "`.catch(() => null)`",
+          "leftEn": "`.catch(() => null)`",
+          "right": "Body không hợp lệ cho ra null thay vì crash",
+          "rightEn": "An invalid body gives null instead of a crash"
+        }
+      ],
+      "explanation": "`fetch` không coi 4xx/5xx là thất bại, nên `api.js` tự kiểm tra `response.ok`, gắn status vào lỗi và có lưới an toàn khi body không phải JSON hợp lệ.",
+      "explanationEn": "`fetch` does not treat 4xx/5xx as failures, so `api.js` checks `response.ok` itself, attaches the status to the error, and has a safety net for bodies that are not valid JSON."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước của `handleSubmit` khi đăng nhập thành công theo đúng thứ tự.",
+      "promptEn": "Put the steps of `handleSubmit` for a successful login in the correct order.",
+      "items": [
+        {
+          "text": "`event.preventDefault()` và kiểm tra nhanh phía client",
+          "textEn": "`event.preventDefault()` and quick client-side checks"
+        },
+        {
+          "text": "`setSubmitting(true)`, nút hiện “Please wait…”",
+          "textEn": "`setSubmitting(true)`, the button shows “Please wait…”"
+        },
+        {
+          "text": "`await api('POST', '/auth/login', …)`",
+          "textEn": "`await api('POST', '/auth/login', …)`"
+        },
+        {
+          "text": "Lưu email vào `localStorage` và gọi `onLoggedIn(data.user)`",
+          "textEn": "Save the email to `localStorage` and call `onLoggedIn(data.user)`"
+        },
+        {
+          "text": "Khối `finally` chạy `setSubmitting(false)`",
+          "textEn": "The `finally` block runs `setSubmitting(false)`"
+        }
+      ],
+      "explanation": "Chặn submit cả trang và validate trước, rồi bật cờ submitting, gửi request, xử lý kết quả trong `try`, và `finally` luôn chạy cuối cùng để mở lại nút.",
+      "explanationEn": "Stop the full-page submit and validate first, then raise the submitting flag, send the request, handle the result in `try`, and `finally` always runs last to re-enable the button."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một tester viết kế hoạch kiểm thử form đăng ký. Chọn HAI câu sai.",
+      "promptEn": "A tester wrote a test plan for the sign-up form. Pick the TWO statements that are wrong.",
+      "context": "Kế hoạch test form Sign up:",
+      "contextEn": "Sign-up form test plan:",
+      "statements": [
+        "Tên trống: hiện “Please enter your name.” và tab Network không có request nào.",
+        "Gọi API trực tiếp với mật khẩu 5 ký tự: mong đợi 400 và “Password must be at least 8 characters.”",
+        "Email đã đăng ký: mong đợi 400 và “This email is already registered.”",
+        "Bấm “Sign up”: nút bị disable và hiện “Please wait…” cho tới khi có trả lời.",
+        "Dừng backend rồi submit: hiện lỗi, nút vẫn disable để tránh gửi lại, và các ô bị xoá trắng."
+      ],
+      "statementsEn": [
+        "Empty name: “Please enter your name.” appears and the Network tab shows no request.",
+        "Call the API directly with a 5-character password: expect 400 and “Password must be at least 8 characters.”",
+        "Already-registered email: expect 400 and “This email is already registered.”",
+        "Click “Sign up”: the button is disabled and reads “Please wait…” until the answer arrives.",
+        "Stop the backend and submit: an error shows, the button stays disabled to prevent resubmits, and the fields are cleared."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Email trùng trả 409, không phải 400. Khi mất kết nối, `finally` mở lại nút và các giá trị đã gõ vẫn được giữ để người dùng thử lại.",
+      "explanationEn": "A duplicate email returns 409, not 400. On a network failure, `finally` re-enables the button and the typed values are kept so the user can retry."
+    }
+  ]
+}

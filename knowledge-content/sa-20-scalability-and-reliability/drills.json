@@ -147,6 +147,117 @@
       "explanation": "Không có steady state và giả thuyết thì không biết thí nghiệm thành công hay thất bại; không giới hạn blast radius thì thí nghiệm có thể biến thành sự cố thật.",
       "explanationEn": "Without a steady state and a hypothesis you cannot tell whether the experiment passed or failed; without a limited blast radius the experiment can become a real incident.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Khi mọi target trong một target group đều bị đánh dấu unhealthy, AWS ALB ngừng gửi traffic tới cả nhóm.",
+      "promptEn": "When every target in a target group is marked unhealthy, AWS ALB stops sending traffic to the whole group.",
+      "answer": false,
+      "explanation": "Sai. ALB fail open: nếu tất cả target đều unhealthy, nó vẫn định tuyến tới tất cả, vì kịch bản này thường do health check sai hoặc quá sâu chứ không phải toàn bộ fleet đã chết.",
+      "explanationEn": "False. ALB fails open: if every target is unhealthy it routes to all of them, because that situation usually means a wrong or too-deep health check rather than a dead fleet."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Theo mô hình R = S / (1 − U), tăng utilisation từ 80% lên 90% làm thời gian phản hồi tăng gấp đôi.",
+      "promptEn": "Under the model R = S / (1 − U), raising utilisation from 80% to 90% doubles the response time.",
+      "answer": true,
+      "explanation": "Đúng. Ở 80% latency khoảng 5 lần service time, ở 90% là 10 lần. Đó là lý do mục tiêu autoscaling thường ở mức 50–70%.",
+      "explanationEn": "True. At 80% latency is about 5× service time, and at 90% it is 10×. That is why autoscaling targets usually sit around 50–70%."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Mô hình dự phòng N+1 chịu được việc một node hỏng xảy ra đúng lúc một node khác đang được bảo trì.",
+      "promptEn": "N+1 redundancy survives one node failing while another node is down for maintenance.",
+      "answer": false,
+      "explanation": "Sai. N+1 chỉ có một node dự phòng, dùng cho một sự cố hoặc một node bảo trì. Hỏng thêm trong lúc bảo trì cần N+2.",
+      "explanationEn": "False. N+1 has a single spare, covering one failure or one node in maintenance. A failure during maintenance needs N+2."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Peak là 4.000 RPS; một instance chịu 400 RPS ở p99 mục tiêu, và đội chạy ở 50% utilisation. Service chạy trên 3 AZ. Điền vào chỗ trống.",
+      "promptEn": "Peak is 4,000 RPS; one instance sustains 400 RPS at the target p99, and the team runs at 50% utilisation. The service spans 3 AZs. Fill in the blanks.",
+      "text": "Cần [[1]] instance để phục vụ peak, và [[2]] instance để vẫn chịu được peak khi mất một AZ mà không cần autoscaling.",
+      "textEn": "Serving peak needs [[1]] instances, and staying able to carry peak after losing one AZ without autoscaling needs [[2]] instances.",
+      "options": [
+        "20",
+        "10",
+        "40",
+        "30",
+        "60"
+      ],
+      "optionsEn": [
+        "20",
+        "10",
+        "40",
+        "30",
+        "60"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Ở 50%, mỗi instance nhận 200 RPS, nên 4.000 / 200 = 20. Hai AZ còn lại phải gánh đủ 20 instance, tức 10 mỗi AZ, nên tổng là 30 trên 3 AZ (static stability).",
+      "explanationEn": "At 50%, each instance takes 200 RPS, so 4,000 / 200 = 20. The two surviving AZs must hold all 20, i.e. 10 per AZ, so 30 in total across 3 AZs (static stability)."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về thuật toán load balancing.",
+      "promptEn": "Fill in the blanks about load-balancing algorithms.",
+      "text": "[[1]] gửi request tới backend đang có ít request dở dang nhất, còn [[2]] chọn ngẫu nhiên hai backend rồi gửi tới backend ít tải hơn mà không cần trạng thái toàn cục.",
+      "textEn": "[[1]] sends each request to the backend with the fewest outstanding requests, while [[2]] picks two backends at random and sends to the less loaded one without global state.",
+      "options": [
+        "Power of two random choices",
+        "Least connections",
+        "Consistent hashing",
+        "Round robin"
+      ],
+      "optionsEn": [
+        "Power of two random choices",
+        "Least connections",
+        "Consistent hashing",
+        "Round robin"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Least connections thích nghi khi có request chậm; power of two random choices mở rộng tốt mà không cần biết tải của cả fleet. Round robin giả định mọi request như nhau, consistent hashing giữ một key trên cùng backend.",
+      "explanationEn": "Least connections adapts when some requests are slow; power of two random choices scales well without knowing the whole fleet's load. Round robin assumes identical requests, and consistent hashing keeps a key on the same backend."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết kế hoạch reliability sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this reliability plan. Pick the TWO statements that are wrong.",
+      "context": "Kế hoạch reliability cho dịch vụ đặt vé:",
+      "contextEn": "Reliability plan for the ticket-booking service:",
+      "statements": [
+        "App tier stateless: session lưu trong Redis, file upload lưu trên S3.",
+        "Health check của load balancer chỉ kiểm tra process còn phục vụ được, không gọi database.",
+        "RPO mục tiêu là 5 phút, nên database replicate bất đồng bộ liên tục sang region DR.",
+        "Vì replica ở region DR luôn cập nhật, không cần point-in-time recovery cho trường hợp lỡ tay xoá dữ liệu.",
+        "Mỗi AZ chạy khoảng 50% peak, để mất một trong ba AZ vẫn gánh được peak.",
+        "Hàng đợi gửi email xác nhận là hàng đợi in-memory không giới hạn, để không bao giờ phải từ chối việc."
+      ],
+      "statementsEn": [
+        "The app tier is stateless: sessions live in Redis and uploads in S3.",
+        "The load balancer health check only verifies the process can serve, without calling the database.",
+        "The target RPO is 5 minutes, so the database replicates asynchronously and continuously to the DR region.",
+        "Since the DR replica is always up to date, no point-in-time recovery is needed for accidental deletes.",
+        "Each AZ runs at about 50% of peak so that losing one of three AZs still carries peak.",
+        "The confirmation-email queue is an unbounded in-memory queue, so work never has to be rejected."
+      ],
+      "answers": [
+        3,
+        5
+      ],
+      "explanation": "Replication sao chép trung thành cả lệnh xoá nhầm hay ransomware, nên vẫn cần point-in-time recovery và bản sao bất biến. Mọi hàng đợi phải có giới hạn; hàng đợi không giới hạn làm latency và memory tăng tới khi sập.",
+      "explanationEn": "Replication faithfully copies an accidental delete or ransomware too, so point-in-time recovery and immutable copies are still needed. Every queue must be bounded; an unbounded one grows latency and memory until collapse."
     }
   ]
 }

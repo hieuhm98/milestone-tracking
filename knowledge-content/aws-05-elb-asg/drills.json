@@ -144,6 +144,116 @@
       "explanation": "Bước cuối cùng lý giải vì sao cần warm-up: instance vừa lên chưa nhận traffic cho tới khi health check đạt, nên mở rộng quy mô không bao giờ là tức thì.",
       "explanationEn": "That last step is why warm-up matters: a freshly launched instance takes no traffic until its health check passes, so scaling out is never instant.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Bật cross-zone load balancing trên NLB là miễn phí, giống như trên ALB.",
+      "promptEn": "Enabling cross-zone load balancing on an NLB is free, just as it is on an ALB.",
+      "answer": false,
+      "explanation": "Sai. Với ALB cross-zone luôn bật và miễn phí; với NLB nó tắt mặc định, và khi bật thì bị tính phí truyền dữ liệu giữa các AZ.",
+      "explanationEn": "False. On an ALB cross-zone is always on and free; on an NLB it is off by default, and turning it on incurs inter-AZ data transfer charges."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Vì ALB đóng vai trò proxy, backend thấy IP nguồn là IP của ALB và phải đọc header `X-Forwarded-For` để biết IP thật của client.",
+      "promptEn": "Because the ALB acts as a proxy, the backend sees the ALB's IP as the source and must read the `X-Forwarded-For` header to learn the client's real IP.",
+      "answer": true,
+      "explanation": "Đúng. ALB chuyển thông tin client qua `X-Forwarded-For`. Ngược lại, NLB giữ nguyên IP nguồn của client theo mặc định.",
+      "explanationEn": "True. The ALB passes client info in `X-Forwarded-For`. An NLB, by contrast, preserves the client's source IP by default."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Khi kết hợp nhiều scaling policy, ASG làm theo policy đòi ít capacity nhất để tiết kiệm chi phí.",
+      "promptEn": "When several scaling policies are combined, the ASG follows the one asking for the least capacity in order to save cost.",
+      "answer": false,
+      "explanation": "Sai. ASG scale theo policy đòi NHIỀU capacity nhất tại thời điểm đó, để ưu tiên đáp ứng tải.",
+      "explanationEn": "False. The ASG scales to whichever policy demands the MOST capacity at that moment, so load is covered first."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền tầng OSI mà mỗi loại load balancer hoạt động.",
+      "promptEn": "Fill in the OSI layer each load balancer type works at.",
+      "text": "ALB hoạt động ở layer [[1]], NLB ở layer [[2]], còn GWLB ở layer [[3]] với giao thức GENEVE.",
+      "textEn": "An ALB works at layer [[1]], an NLB at layer [[2]], and a GWLB at layer [[3]] using GENEVE.",
+      "options": [
+        "4",
+        "7",
+        "5",
+        "3",
+        "2"
+      ],
+      "optionsEn": [
+        "4",
+        "7",
+        "5",
+        "3",
+        "2"
+      ],
+      "answers": [
+        1,
+        0,
+        3
+      ],
+      "explanation": "ALB ở layer 7 (HTTP/HTTPS, routing theo nội dung), NLB ở layer 4 (TCP/UDP, IP tĩnh), GWLB ở layer 3 với GENEVE port 6081 để chạy fleet firewall/IDS ảo.",
+      "explanationEn": "ALB is layer 7 (HTTP/HTTPS, content routing), NLB is layer 4 (TCP/UDP, static IP), and GWLB is layer 3 with GENEVE on port 6081 for virtual firewall/IDS fleets."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Gọi đúng tên chính sách scaling cho từng ví dụ.",
+      "promptEn": "Name the scaling policy for each example.",
+      "text": "“CPU > 70% thì thêm 2 instance” là [[1]], còn “9h sáng thứ Hai tăng desired lên 10” là [[2]].",
+      "textEn": "“CPU > 70% → add 2 instances” is [[1]], while “raise desired to 10 at 9 AM on Monday” is [[2]].",
+      "options": [
+        "Scheduled Scaling",
+        "Step Scaling",
+        "Predictive Scaling",
+        "Target Tracking"
+      ],
+      "optionsEn": [
+        "Scheduled Scaling",
+        "Step Scaling",
+        "Predictive Scaling",
+        "Target Tracking"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Step Scaling được kích hoạt bởi CloudWatch alarm và thêm/bớt theo mức vượt ngưỡng; Scheduled chạy theo lịch định trước. Target Tracking giữ metric quanh một giá trị, Predictive dùng ML dự báo tải.",
+      "explanationEn": "Step Scaling is triggered by a CloudWatch alarm and adds/removes by how far the threshold is breached; Scheduled runs on a preset schedule. Target Tracking holds a metric at a value, and Predictive uses ML to forecast load."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một kỹ sư viết bản thiết kế sau. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote this design. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế HA cho hai website HTTPS shop.example.com và blog.example.com:",
+      "contextEn": "HA design for two HTTPS sites, shop.example.com and blog.example.com:",
+      "statements": [
+        "Một ALB internet-facing nhận HTTPS, certificate được quản lý bằng ACM.",
+        "Path-based routing: `/api` tới target group API, `/images` tới target group static.",
+        "Đổi sang Classic Load Balancer và dùng SNI để gắn certificate cho cả hai domain trên cùng listener.",
+        "ASG trải trên 3 AZ với min 2, desired 3, max 9, dùng launch template.",
+        "Instance mới do ASG tạo ra phải được đăng ký thủ công vào target group."
+      ],
+      "statementsEn": [
+        "One internet-facing ALB terminates HTTPS, with certificates managed in ACM.",
+        "Path-based routing: `/api` to the API target group, `/images` to the static target group.",
+        "Switch to a Classic Load Balancer and use SNI to serve certificates for both domains on one listener.",
+        "The ASG spans 3 AZs with min 2, desired 3, max 9, using a launch template.",
+        "New instances launched by the ASG must be registered in the target group manually."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "CLB không hỗ trợ SNI (chỉ 1 certificate mỗi LB) và là loại legacy; ALB/NLB mới hỗ trợ nhiều certificate cho nhiều domain. Khi tích hợp với ELB, instance mới của ASG tự động đăng ký vào target group.",
+      "explanationEn": "A CLB doesn't support SNI (one certificate per LB) and is legacy; ALB/NLB support multiple certificates for multiple domains. With ELB integration, new ASG instances register in the target group automatically."
     }
   ]
 }

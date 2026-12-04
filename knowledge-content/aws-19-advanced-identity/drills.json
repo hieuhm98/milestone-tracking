@@ -145,6 +145,113 @@
       "explanation": "Truy cập cross-account luôn cần HAI phía đồng ý: bên sở hữu tài nguyên tin tưởng bên kia (trust policy), và bên kia cho phép user của mình assume role (IAM policy).",
       "explanationEn": "Cross-account access always needs both sides to agree: the resource owner trusts the other account (the trust policy), and that account lets its user assume the role (an IAM policy).",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Khi role chaining (assume role A rồi từ đó assume tiếp role B), session bị giới hạn tối đa 1 giờ.",
+      "promptEn": "When role chaining (assuming role A, then assuming role B from it), the session is capped at 1 hour.",
+      "answer": true,
+      "explanation": "Đúng. Credential STS thường sống 15 phút–12 giờ, nhưng khi chaining role thì session bị giới hạn 1 giờ.",
+      "explanationEn": "True. STS credentials normally last 15 minutes to 12 hours, but a chained role session is capped at 1 hour."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Guardrail detective của AWS Control Tower dùng SCP để chặn các hành động không mong muốn.",
+      "promptEn": "AWS Control Tower's detective guardrails use SCPs to block unwanted actions.",
+      "answer": false,
+      "explanation": "Sai. Guardrail preventive mới dùng SCP để chặn; guardrail detective dùng AWS Config để phát hiện drift.",
+      "explanationEn": "False. Preventive guardrails use SCPs to block actions; detective guardrails use AWS Config to detect drift."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với SCP kiểu deny list, mọi hành động bị chặn mặc định và chỉ những gì được liệt kê mới được mở.",
+      "promptEn": "With a deny-list SCP, everything is blocked by default and only the listed actions are opened.",
+      "answer": false,
+      "explanation": "Sai. Đó là kiểu allow list. Deny list cho phép mặc định và chỉ chặn những gì liệt kê, ví dụ cấm mọi region trừ ap-southeast-1.",
+      "explanationEn": "False. That describes an allow list. A deny list allows by default and only blocks what is listed, e.g. denying every region except ap-southeast-1."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về AWS Directory Service.",
+      "promptEn": "Fill in the blanks about AWS Directory Service.",
+      "text": "[[1]] chỉ là proxy chuyển yêu cầu xác thực về AD on-prem, còn [[2]] là AD thật chạy trên AWS và hỗ trợ trust hai chiều với on-prem.",
+      "textEn": "[[1]] is only a proxy that forwards authentication to on-prem AD, while [[2]] is a real AD running on AWS that supports two-way trust with on-prem.",
+      "options": [
+        "AWS Managed Microsoft AD",
+        "AD Connector",
+        "Simple AD",
+        "IAM Identity Center"
+      ],
+      "optionsEn": [
+        "AWS Managed Microsoft AD",
+        "AD Connector",
+        "Simple AD",
+        "IAM Identity Center"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "AD Connector không lưu dữ liệu trên AWS, chỉ chuyển tiếp về AD on-prem. Managed Microsoft AD là AD đầy đủ, có trust; Simple AD rẻ, độc lập và không trust với on-prem.",
+      "explanationEn": "AD Connector stores nothing on AWS and just forwards to on-prem AD. Managed Microsoft AD is a full AD with trusts; Simple AD is cheap, standalone and has no on-prem trust."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền tên API STS phù hợp.",
+      "promptEn": "Fill in the matching STS APIs.",
+      "text": "Một user vừa xác thực MFA lấy credential tạm thời qua [[1]], còn nhân viên đăng nhập qua IdP doanh nghiệp dùng SAML 2.0 nhận credential qua [[2]].",
+      "textEn": "A user who just authenticated with MFA gets temporary credentials via [[1]], while an employee signing in through a corporate SAML 2.0 IdP receives them via [[2]].",
+      "options": [
+        "GetSessionToken",
+        "GetFederationToken",
+        "AssumeRoleWithSAML",
+        "AssumeRoleWithWebIdentity"
+      ],
+      "optionsEn": [
+        "GetSessionToken",
+        "GetFederationToken",
+        "AssumeRoleWithSAML",
+        "AssumeRoleWithWebIdentity"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`GetSessionToken` phục vụ MFA; `AssumeRoleWithSAML` phục vụ federation SAML. `AssumeRoleWithWebIdentity` dành cho OIDC, `GetFederationToken` cho identity broker tự viết.",
+      "explanationEn": "`GetSessionToken` serves MFA; `AssumeRoleWithSAML` serves SAML federation. `AssumeRoleWithWebIdentity` is for OIDC, `GetFederationToken` for a custom identity broker."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO wrong statements.",
+      "context": "Ghi chú thiết kế môi trường multi-account của công ty:",
+      "contextEn": "Design note for the company's multi-account environment:",
+      "statements": [
+        "Dùng Control Tower dựng landing zone; tài khoản mới được tạo chuẩn hoá qua Account Factory.",
+        "Workload production đặt trong management account để SCP bảo vệ chặt chẽ nhất.",
+        "SCP gắn ở Prod OU chặn mọi region trừ ap-southeast-1 cho tất cả tài khoản bên trong.",
+        "Nhân viên đăng nhập qua IAM Identity Center, được gán permission set ReadOnly cho tài khoản prod.",
+        "Khách hàng của ứng dụng di động cũng đăng nhập qua IAM Identity Center để nhận JWT."
+      ],
+      "statementsEn": [
+        "Control Tower builds the landing zone; new accounts are provisioned in a standard way via Account Factory.",
+        "Production workloads live in the management account so SCPs protect them most tightly.",
+        "An SCP on the Prod OU blocks every region except ap-southeast-1 for all accounts inside it.",
+        "Employees sign in through IAM Identity Center and get a ReadOnly permission set on the prod account.",
+        "Customers of the mobile app also sign in through IAM Identity Center to receive JWTs."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "SCP không áp dụng cho management account, nên đặt production ở đó là mất guardrail — nên giữ ít tài nguyên ở đó. Người dùng cuối của ứng dụng dùng Cognito User Pool (trả JWT), không phải IAM Identity Center vốn dành cho nhân viên.",
+      "explanationEn": "SCPs do not apply to the management account, so putting production there removes the guardrails — keep few resources there. App end users belong in a Cognito User Pool (which returns JWTs), not IAM Identity Center, which is for employees."
     }
   ]
 }

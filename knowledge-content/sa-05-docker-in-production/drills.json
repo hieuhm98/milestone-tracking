@@ -148,6 +148,114 @@
       "explanation": "Quét trước khi push để image lỗi không bao giờ vào registry; ký sau khi push vì cosign lưu chữ ký trong registry, gắn với digest. Bước xác minh lúc deploy là thứ biến chữ ký thành một cơ chế kiểm soát thật sự.",
       "explanationEn": "Scan before pushing so a failing image never reaches the registry; sign after pushing because cosign stores the signature in the registry, bound to the digest. Verification at deploy time is what turns the signature into a real control.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Kubernetes bỏ qua `HEALTHCHECK` khai báo trong Dockerfile và dùng probe của chính nó.",
+      "promptEn": "Kubernetes ignores a `HEALTHCHECK` declared in the Dockerfile and uses its own probes instead.",
+      "answer": true,
+      "explanation": "Đúng. `HEALTHCHECK` chỉ có tác dụng với Docker thuần (báo trạng thái), Compose (`service_healthy`) và Swarm (thay task). Kubernetes cần cấu hình liveness/readiness probe riêng.",
+      "explanationEn": "True. `HEALTHCHECK` matters to plain Docker (reporting), Compose (`service_healthy`) and Swarm (replacing tasks). Kubernetes needs its own liveness/readiness probes configured."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Ở chế độ logging mặc định (blocking), khi logging driver gửi ra xa bị chậm, Docker sẽ bỏ bớt dòng log thay vì làm chậm ứng dụng.",
+      "promptEn": "In the default (blocking) logging mode, when a remote logging driver is slow, Docker drops log lines rather than slowing the application down.",
+      "answer": false,
+      "explanation": "Sai. Mặc định là blocking: driver chậm sẽ làm nghẽn thao tác ghi log của ứng dụng. Chỉ khi đặt `--log-opt mode=non-blocking` thì Docker mới bỏ dòng log thay vì chặn.",
+      "explanationEn": "False. The default is blocking: a slow driver stalls the app's log writes. Only with `--log-opt mode=non-blocking` does Docker drop lines instead of blocking."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "`docker compose down` giữ lại các named volume như dữ liệu database, trừ khi bạn thêm cờ `-v`.",
+      "promptEn": "`docker compose down` keeps named volumes such as the database data unless you add the `-v` flag.",
+      "answer": true,
+      "explanation": "Đúng. `down` dừng và xoá container cùng network của project, nhưng named volume chỉ bị xoá khi thêm `-v` — nên dữ liệu Postgres trong `db-data` vẫn còn.",
+      "explanationEn": "True. `down` stops and removes the project's containers and network, but named volumes are deleted only with `-v` — so the Postgres data in `db-data` survives."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền cơ chế giới hạn CPU tương ứng.",
+      "promptEn": "Fill in how each CPU setting works.",
+      "text": "`--cpus` là một [[1]] nên container vượt mức sẽ bị throttle, còn `--cpu-shares` chỉ là một [[2]] có tác dụng khi các container tranh chấp CPU.",
+      "textEn": "`--cpus` is a [[1]], so a container that goes over it is throttled, while `--cpu-shares` is only a [[2]] that matters when containers compete for CPU.",
+      "options": [
+        "trọng số tương đối",
+        "giới hạn số tiến trình",
+        "giới hạn cứng của memory",
+        "restart policy",
+        "CFS quota"
+      ],
+      "optionsEn": [
+        "relative weight",
+        "process-count limit",
+        "hard memory cap",
+        "restart policy",
+        "CFS quota"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "`--cpus` đặt CFS quota — vượt thì bị throttle, không bị kill. `--cpu-shares` chỉ là trọng số, không giới hạn gì khi máy còn rảnh. Giới hạn cứng là `--memory`, giới hạn tiến trình là `--pids-limit`.",
+      "explanationEn": "`--cpus` sets a CFS quota — exceeding it throttles rather than kills. `--cpu-shares` is just a weight and limits nothing on an idle host. The hard cap is `--memory`; the process limit is `--pids-limit`."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền restart policy phù hợp.",
+      "promptEn": "Fill in the matching restart policy.",
+      "text": "Policy [[1]] khởi động lại sau mọi lần thoát và cả khi daemon khởi động, kể cả container đã bị dừng thủ công; còn [[2]] chỉ khởi động lại khi mã thoát khác 0, tối đa N lần.",
+      "textEn": "Policy [[1]] restarts after any exit and also when the daemon starts, even for a container that was stopped manually, while [[2]] restarts only on a non-zero exit, at most N times.",
+      "options": [
+        "`no`",
+        "`on-failure:N`",
+        "`unless-stopped`",
+        "`always`"
+      ],
+      "optionsEn": [
+        "`no`",
+        "`on-failure:N`",
+        "`unless-stopped`",
+        "`always`"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "`always` hồi sinh cả container bạn đã cố ý dừng khi daemon khởi động lại — hiếm khi là điều bạn muốn. `unless-stopped` thì tôn trọng lần dừng thủ công; `on-failure:N` dành cho worker cần thử lại có giới hạn.",
+      "explanationEn": "`always` revives even a deliberately stopped container when the daemon starts — rarely what you want. `unless-stopped` respects a manual stop; `on-failure:N` suits workers that should retry a bounded number of times."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là checklist production-readiness cho image `api`. Chọn MỘT câu sai.",
+      "promptEn": "This is the production-readiness checklist for the `api` image. Pick the ONE statement that is wrong.",
+      "context": "Review image `api` trước khi lên production:",
+      "contextEn": "Review of the `api` image before production:",
+      "statements": [
+        "Multi-stage build: compiler và dev dependency nằm lại ở stage `build`; runtime dùng distroless tag `:nonroot`.",
+        "`HEALTHCHECK CMD curl -f http://127.0.0.1:3000/healthz` kiểm tra endpoint sức khoẻ mỗi 30 giây.",
+        "`.dockerignore` loại `.git`, `node_modules` và `.env*` khỏi build context.",
+        "Chạy với `--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`.",
+        "Image gắn tag bằng git SHA và deploy theo digest; cùng một digest được đưa từ staging lên prod."
+      ],
+      "statementsEn": [
+        "Multi-stage build: the compiler and dev dependencies stay in the `build` stage; the runtime is distroless with the `:nonroot` tag.",
+        "`HEALTHCHECK CMD curl -f http://127.0.0.1:3000/healthz` probes the health endpoint every 30 seconds.",
+        "`.dockerignore` keeps `.git`, `node_modules` and `.env*` out of the build context.",
+        "It runs with `--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`.",
+        "The image is tagged with the git SHA and deployed by digest; the same digest is promoted from staging to prod."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Câu về `HEALTHCHECK` dùng `curl` mâu thuẫn với câu đầu: lệnh healthcheck chạy bên trong container, mà image distroless không có shell hay `curl`. Hãy dùng chính runtime của app (ví dụ `node -e \"fetch(...)\"`) hoặc một binary kiểm tra đi kèm.",
+      "explanationEn": "The `curl` `HEALTHCHECK` contradicts the first statement: the check runs inside the container, and a distroless image has no shell or `curl`. Use the app's own runtime (e.g. `node -e \"fetch(...)\"`) or a bundled check binary."
     }
   ]
 }

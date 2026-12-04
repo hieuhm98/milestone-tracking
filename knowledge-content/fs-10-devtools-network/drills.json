@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI hành động trong app To-do mà request API của chúng trả về 204.",
+      "promptEn": "Pick the TWO actions in the To-do app whose API request returns 204.",
+      "options": [
+        "Xoá một to-do",
+        "Đăng xuất",
+        "Thêm một to-do",
+        "Tick một checkbox",
+        "Bấm chip lọc “done”"
+      ],
+      "optionsEn": [
+        "Delete a to-do",
+        "Log out",
+        "Add a to-do",
+        "Tick a checkbox",
+        "Click the “done” filter chip"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`DELETE /api/todos/:id` và `POST /api/auth/logout` trả 204 không có body (tab Response báo không có dữ liệu là đúng). Thêm mới trả 201, tick trả 200, còn chip lọc không gửi request nào.",
+      "explanationEn": "`DELETE /api/todos/:id` and `POST /api/auth/logout` return 204 with no body (the Response tab showing no data is correct). Adding returns 201, ticking 200, and a filter chip sends no request at all."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI giá trị ở cột Status cho thấy KHÔNG có response nào về tới trình duyệt.",
+      "promptEn": "Pick the TWO Status column values that mean NO response ever reached the browser.",
+      "options": [
+        "`(failed)`",
+        "`(blocked:devtools)`",
+        "`500`",
+        "`204`",
+        "`304`"
+      ],
+      "optionsEn": [
+        "`(failed)`",
+        "`(blocked:devtools)`",
+        "`500`",
+        "`204`",
+        "`304`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`(failed)`, `(canceled)` hay `(blocked:devtools)` không phải mã HTTP: request không nhận được trả lời. 500, 204 và 304 đều là response thật từ server, dù 204 không có body.",
+      "explanationEn": "`(failed)`, `(canceled)` and `(blocked:devtools)` are not HTTP codes: the request got no answer. 500, 204 and 304 are all real server responses, even though 204 has no body."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Bấm chip lọc “done” sẽ gửi `GET /api/todos?filter=done` để server trả về các mục đã xong.",
+      "promptEn": "Clicking the “done” filter chip sends `GET /api/todos?filter=done` so the server returns the finished items.",
+      "answer": false,
+      "explanation": "Sai. Chip lọc không tạo request nào: React lọc danh sách đã có trong state và lưu lựa chọn vào `localStorage`. Tab Network sẽ không có dòng mới.",
+      "explanationEn": "False. A filter chip sends no request: React filters the list already in state and stores the choice in `localStorage`. No new row appears in Network."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "HAR được Chrome “sanitize” mặc định đã bỏ header `Cookie` và `Set-Cookie`, nhưng body của request, như mật khẩu đã gõ, vẫn còn trong file.",
+      "promptEn": "A HAR that Chrome sanitizes by default drops the `Cookie` and `Set-Cookie` headers, but request bodies, such as a typed password, are still in the file.",
+      "answer": true,
+      "explanation": "Đúng. Bản sanitize chỉ bỏ các header `Cookie`, `Set-Cookie` và `Authorization`; vì vậy hãy ghi bằng tài khoản test và mở file tìm `password`, `token` trước khi chia sẻ.",
+      "explanationEn": "True. Sanitizing only drops the `Cookie`, `Set-Cookie` and `Authorization` headers, so record with a test account and search the file for `password` and `token` before sharing it."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Thấy mật khẩu hiện rõ trong tab Payload của request `login` là bình thường, không phải lỗ hổng cần báo.",
+      "promptEn": "Seeing the password in plain text in the Payload tab of the `login` request is normal, not a vulnerability to report.",
+      "answer": true,
+      "explanation": "Đúng. Trình duyệt của chính bạn biết bạn vừa gõ gì; trên site thật, HTTPS mã hoá nó trên đường truyền. Điều cần kiểm tra là response không chứa `password_hash`.",
+      "explanationEn": "True. Your own browser knows what you typed; on a real site HTTPS encrypts it on the wire. What to check is that no response contains `password_hash`."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Dùng ô lọc của tab Network.",
+      "promptEn": "Using the Network filter box.",
+      "text": "Gõ [[1]] để chỉ giữ các request POST; dùng [[2]] để ẩn mọi response có status 200.",
+      "textEn": "Type [[1]] to keep only POST requests; use [[2]] to hide every response with status 200.",
+      "options": [
+        "`-method:POST`",
+        "`method:POST`",
+        "`status-code:200`",
+        "`type:fetch`",
+        "`-status-code:200`"
+      ],
+      "optionsEn": [
+        "`-method:POST`",
+        "`method:POST`",
+        "`status-code:200`",
+        "`type:fetch`",
+        "`-status-code:200`"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Property filter như `method:` hay `status-code:` giữ lại các dòng khớp; thêm dấu trừ phía trước thì ngược lại, ẩn các dòng khớp.",
+      "explanationEn": "Property filters such as `method:` and `status-code:` keep matching rows; a minus in front does the opposite and hides them."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Đọc tab Timing của request đăng nhập.",
+      "promptEn": "Reading the Timing tab of the login request.",
+      "text": "Login và sign-up chậm hơn các request khác, và phần lớn thời gian nằm ở pha [[1]], vì bcrypt cố ý băm mật khẩu chậm.",
+      "textEn": "Login and sign-up are slower than other calls, and most of the time is spent in the [[1]] phase, because bcrypt hashes passwords slowly on purpose.",
+      "options": [
+        "Request sent",
+        "Waiting for server response",
+        "Queueing",
+        "Content Download"
+      ],
+      "optionsEn": [
+        "Request sent",
+        "Waiting for server response",
+        "Queueing",
+        "Content Download"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Việc băm diễn ra trên server, nên trình duyệt phải chờ server trả lời. Các pha Queueing, Request sent và Content Download không phụ thuộc vào việc băm mật khẩu.",
+      "explanationEn": "Hashing happens on the server, so the browser waits for the server's answer. Queueing, Request sent and Content Download do not depend on password hashing."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi tab chi tiết của một request với câu hỏi nó trả lời.",
+      "promptEn": "Match each request details tab to the question it answers.",
+      "pairs": [
+        {
+          "left": "Payload",
+          "leftEn": "Payload",
+          "right": "Chúng ta đã gửi đi body gì?",
+          "rightEn": "What body did we send?"
+        },
+        {
+          "left": "Preview",
+          "leftEn": "Preview",
+          "right": "Server trả lại dữ liệu gì, dạng cây?",
+          "rightEn": "What data came back, as a tree?"
+        },
+        {
+          "left": "Timing",
+          "leftEn": "Timing",
+          "right": "Mỗi pha mất bao lâu?",
+          "rightEn": "How long did each phase take?"
+        },
+        {
+          "left": "Headers",
+          "leftEn": "Headers",
+          "right": "URL, method, status code và cookie",
+          "rightEn": "URL, method, status code and cookies"
+        }
+      ],
+      "explanation": "Mỗi tab trả lời một câu trong báo lỗi: gửi gì (Payload), nhận gì (Preview/Response), mất bao lâu (Timing), còn Headers cho URL thật, status và `Cookie`/`Set-Cookie`.",
+      "explanationEn": "Each tab answers one bug-report question: what was sent (Payload), what came back (Preview/Response), how long it took (Timing), and Headers gives the real URL, status and `Cookie`/`Set-Cookie`."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các bước tạo và chia sẻ một file HAR an toàn.",
+      "promptEn": "Put the steps for creating and sharing a HAR file safely in order.",
+      "items": [
+        {
+          "text": "Xoá danh sách và bật Preserve log",
+          "textEn": "Clear the list and tick Preserve log"
+        },
+        {
+          "text": "Tái hiện lỗi với ít bước nhất, dùng tài khoản test",
+          "textEn": "Reproduce the bug in as few steps as possible, with a test account"
+        },
+        {
+          "text": "Bấm Export HAR trên thanh công cụ Network",
+          "textEn": "Click Export HAR in the Network toolbar"
+        },
+        {
+          "text": "Mở file bằng text editor, tìm `password` và `token`",
+          "textEn": "Open the file in a text editor and search for `password` and `token`"
+        },
+        {
+          "text": "Đính kèm file vào ticket cùng các bước tái hiện",
+          "textEn": "Attach the file to the ticket with the steps"
+        }
+      ],
+      "explanation": "Bắt đầu với danh sách sạch và Preserve log để không mất dòng khi tải lại; chỉ export sau khi tái hiện, và luôn kiểm tra dữ liệu nhạy cảm trước khi chia sẻ.",
+      "explanationEn": "Start from a clean list with Preserve log so reloads lose nothing; export only after reproducing, and always check for sensitive data before sharing."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Sau buổi test, một BA phân loại bug theo tab Network. Chọn MỘT câu phân loại sai.",
+      "promptEn": "After a test session, a BA triaged bugs using the Network tab. Pick the ONE statement that is triaged wrongly.",
+      "context": "Ghi chú phân loại bug:",
+      "contextEn": "Bug triage notes:",
+      "statements": [
+        "Bấm Log out nhưng Network không có `POST /api/auth/logout` nào: giao cho frontend.",
+        "PATCH gửi đúng payload `{\"done\":true}` theo contract nhưng nhận 500: giao cho backend.",
+        "API trả đúng danh sách theo contract nhưng màn hình hiện sai thứ tự: giao cho backend.",
+        "`POST /api/todos` gửi `{\"name\":\"Buy milk\"}` thay vì trường `title`: giao cho frontend.",
+        "Request, status và body đều khớp contract và màn hình hiển thị đúng: xem lại chính yêu cầu."
+      ],
+      "statementsEn": [
+        "Log out clicked but Network shows no `POST /api/auth/logout`: assign to frontend.",
+        "PATCH sends the correct `{\"done\":true}` payload per the contract but gets 500: assign to backend.",
+        "The API returns the correct list per the contract but the screen shows the wrong order: assign to backend.",
+        "`POST /api/todos` sends `{\"name\":\"Buy milk\"}` instead of the `title` field: assign to frontend.",
+        "Request, status and body all match the contract and the screen shows them correctly: re-check the requirement itself."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về thứ tự sai: response đúng mà màn hình hiển thị sai là lỗi frontend (“right answer, wrong display”). Backend chỉ chịu trách nhiệm khi request đúng mà status hoặc body sai.",
+      "explanationEn": "The ordering statement is wrong: a correct response displayed wrongly is a frontend bug (“right answer, wrong display”). The backend owns it only when the request is right but the status or body is wrong."
+    }
+  ]
+}

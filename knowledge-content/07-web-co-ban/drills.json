@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI trang cần được tạo động (dynamic) khi có request.",
+      "promptEn": "Pick TWO pages that need to be generated dynamically on each request.",
+      "options": [
+        "Trang giới thiệu công ty",
+        "Trang số dư tài khoản ngân hàng của bạn",
+        "Trang tài liệu hướng dẫn giống nhau cho mọi người",
+        "Giỏ hàng của bạn trên một trang thương mại điện tử",
+        "Trang portfolio cá nhân của một nhà thiết kế"
+      ],
+      "optionsEn": [
+        "A company introduction page",
+        "Your bank account balance page",
+        "A documentation page that is the same for everyone",
+        "Your shopping cart on an e-commerce site",
+        "A designer's personal portfolio page"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Số dư và giỏ hàng phụ thuộc vào bạn là ai và dữ liệu vừa thay đổi, nên server phải chạy code, đọc database và dựng trang cho từng người. Trang giới thiệu, tài liệu, portfolio giống nhau với mọi người nên có thể làm static.",
+      "explanationEn": "A balance and a cart depend on who you are and what just changed, so the server must run code, read the database and build the page per user. Intro, docs and portfolio pages are the same for everyone, so they can be static."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Một response bắt đầu bằng `HTTP/1.1 200 OK`, `Content-Type: text/html`, `Content-Length: 1256`. Chọn HAI cách hiểu đúng.",
+      "promptEn": "A response starts with `HTTP/1.1 200 OK`, `Content-Type: text/html`, `Content-Length: 1256`. Pick TWO correct readings.",
+      "options": [
+        "`Content-Type` là một phần của body",
+        "Request đã được xử lý thành công",
+        "Status line báo rằng trang đã chuyển sang địa chỉ khác",
+        "Body của response dài 1.256 byte",
+        "Headers chứa toàn bộ HTML của trang"
+      ],
+      "optionsEn": [
+        "`Content-Type` is part of the body",
+        "The request was handled successfully",
+        "The status line says the page has moved elsewhere",
+        "The response body is 1,256 bytes long",
+        "The headers contain the page's full HTML"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`200 OK` thuộc nhóm 2xx thành công; `Content-Length` là metadata cho biết kích thước body. Headers chỉ là \"nhãn\" mô tả, còn HTML nằm trong body; chuyển hướng là mã 3xx.",
+      "explanationEn": "`200 OK` is a 2xx success; `Content-Length` is metadata giving the body size. Headers are only the descriptive \"label\" — the HTML is in the body — and a redirect would be a 3xx code."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Một website static không thể có slider JavaScript hay form.",
+      "promptEn": "A static website cannot have JavaScript sliders or forms.",
+      "answer": false,
+      "explanation": "Sai. \"Static\" chỉ có nghĩa là server gửi cùng một bộ file dựng sẵn cho mọi người; trang đó vẫn có thể chạy JavaScript và gọi backend để lấy dữ liệu trực tiếp.",
+      "explanationEn": "False. \"Static\" only means the server sends the same prebuilt files to everyone; the page can still run JavaScript and call the backend for live data."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trang có thể trông như chỉ tải được một nửa dù file HTML chính đã trả về `200 OK`.",
+      "promptEn": "A page can look half-loaded even though the main HTML file came back `200 OK`.",
+      "answer": true,
+      "explanation": "Đúng. Một trang gồm hàng chục đến hàng trăm file; nếu một ảnh bị 404 hay một script lỗi, phần đó hỏng dù HTML chính vẫn đến đầy đủ.",
+      "explanationEn": "True. A page is made of tens or hundreds of files; if an image returns 404 or a script breaks, that part fails even though the main HTML arrived fine."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Dữ liệu cá nhân như số dư ngân hàng thường không được cache trên CDN mà vẫn lấy từ origin server.",
+      "promptEn": "Personal data such as a bank balance is normally not cached on a CDN; it still comes from the origin server.",
+      "answer": true,
+      "explanation": "Đúng. CDN giữ bản sao của nội dung tĩnh như ảnh, CSS, JS ở gần người dùng. Dữ liệu riêng của từng người vẫn do origin server trả về.",
+      "explanationEn": "True. A CDN keeps copies of static content such as images, CSS and JS near users. Each person's private data still comes from the origin server."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "HTML mô tả [[1]] của trang, CSS quyết định [[2]], còn JavaScript lo [[3]] như menu hay pop-up.",
+      "textEn": "HTML describes the page's [[1]], CSS decides its [[2]], and JavaScript handles [[3]] such as menus and pop-ups.",
+      "options": [
+        "cấu trúc",
+        "hành vi",
+        "dữ liệu",
+        "bảo mật",
+        "giao diện"
+      ],
+      "optionsEn": [
+        "structure",
+        "behaviour",
+        "data",
+        "security",
+        "looks"
+      ],
+      "answers": [
+        0,
+        4,
+        1
+      ],
+      "explanation": "HTML là khung (tiêu đề, đoạn văn, nút), CSS là màu sắc, font, bố cục, JavaScript là hành vi. Dữ liệu được lưu ở database và bảo mật phải nằm ở backend.",
+      "explanationEn": "HTML is the skeleton (headings, paragraphs, buttons), CSS is colours, fonts and layout, JavaScript is behaviour. Data lives in the database and security belongs on the backend."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống.",
+      "promptEn": "Fill in the blanks.",
+      "text": "Sau khi nhận HTML, trình duyệt [[1]] nó để tìm các file CSS, JS, ảnh cần tải thêm, rồi [[2]] trang lên màn hình.",
+      "textEn": "After receiving the HTML, the browser [[1]] it to find the CSS, JS and image files to fetch, then [[2]] the page on screen.",
+      "options": [
+        "render",
+        "resolve",
+        "parse",
+        "purge"
+      ],
+      "optionsEn": [
+        "renders",
+        "resolves",
+        "parses",
+        "purges"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Trình duyệt parse HTML để biết cần tải gì thêm, rồi render — kết hợp HTML với CSS, vẽ pixel và chạy JavaScript. Resolve là việc DNS làm trước đó; purge là xoá cache CDN.",
+      "explanationEn": "The browser parses the HTML to see what else to fetch, then renders — combining HTML and CSS, painting pixels and running JavaScript. Resolving is the earlier DNS step; purging is clearing a CDN cache."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Trong ví dụ nhà hàng, ghép mỗi khái niệm với hình ảnh tương ứng.",
+      "promptEn": "In the restaurant analogy, match each concept to its image.",
+      "pairs": [
+        {
+          "left": "Trình duyệt",
+          "leftEn": "Browser",
+          "right": "Khách hàng gọi món",
+          "rightEn": "The customer placing an order"
+        },
+        {
+          "left": "Backend",
+          "leftEn": "Backend",
+          "right": "Nhà bếp, kho và công thức",
+          "rightEn": "The kitchen, storeroom and recipes"
+        },
+        {
+          "left": "CDN",
+          "leftEn": "CDN",
+          "right": "Chuỗi cửa hàng chi nhánh ở mỗi thành phố",
+          "rightEn": "Branch stores in every city"
+        },
+        {
+          "left": "Dev Tools",
+          "leftEn": "Dev Tools",
+          "right": "Ô kính nhìn vào bếp",
+          "rightEn": "A glass window into the kitchen"
+        }
+      ],
+      "explanation": "Trình duyệt gửi request như khách gọi món; backend xử lý logic và dữ liệu như nhà bếp; CDN phục vụ bản sao từ nơi gần nhất; Dev Tools cho bạn xem mọi request/response mà không ảnh hưởng người khác.",
+      "explanationEn": "The browser sends requests like a customer ordering; the backend handles logic and data like a kitchen; a CDN serves copies from the nearest branch; Dev Tools lets you watch every request and response without affecting anyone else."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các thành phần của URL `https://shop.example.com:443/products/detail?id=123#reviews` theo vị trí từ trái sang phải.",
+      "promptEn": "Put the parts of the URL `https://shop.example.com:443/products/detail?id=123#reviews` in order of position, left to right.",
+      "items": [
+        {
+          "text": "Scheme – `https`",
+          "textEn": "Scheme – `https`"
+        },
+        {
+          "text": "Host – `shop.example.com`",
+          "textEn": "Host – `shop.example.com`"
+        },
+        {
+          "text": "Port – `443`",
+          "textEn": "Port – `443`"
+        },
+        {
+          "text": "Path – `/products/detail`",
+          "textEn": "Path – `/products/detail`"
+        },
+        {
+          "text": "Query string – `id=123`",
+          "textEn": "Query string – `id=123`"
+        },
+        {
+          "text": "Fragment – `reviews`",
+          "textEn": "Fragment – `reviews`"
+        }
+      ],
+      "explanation": "URL đi từ tổng quát đến cụ thể: giao thức, server nào, cửa nào, tài nguyên nào, tham số gì, và cuối cùng là vị trí trong trang (chỉ trình duyệt xử lý).",
+      "explanationEn": "A URL goes from general to specific: which protocol, which server, which door, which resource, what parameters, and finally a position in the page (handled only by the browser)."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một PM viết tóm tắt buổi họp sau release. Chọn MỘT câu sai.",
+      "promptEn": "A PM wrote this post-release meeting summary. Pick the ONE wrong statement.",
+      "context": "Tóm tắt họp sau release 2.3:",
+      "contextEn": "Release 2.3 follow-up meeting summary:",
+      "statements": [
+        "Designer vẫn thấy logo cũ; nhiều khả năng CDN hoặc trình duyệt đang phục vụ bản cache.",
+        "Cách xử lý: purge cache của CDN hoặc chờ cache hết hạn.",
+        "Tester báo nút Pay trả `500` từ `POST /api/orders`, có ảnh chụp tab Network đính kèm.",
+        "Vì mã 500 nghĩa là request gửi lên bị sai, team frontend sẽ sửa phần kiểm tra form.",
+        "Việc tính giảm giá vẫn để ở backend vì ai cũng đọc và sửa được code frontend trên trình duyệt của mình."
+      ],
+      "statementsEn": [
+        "The designer still sees the old logo; most likely the CDN or browser is serving a cached copy.",
+        "Fix: purge the CDN cache or wait for it to expire.",
+        "A tester reports the Pay button returns `500` from `POST /api/orders`, with a Network tab screenshot attached.",
+        "Since a 500 means the request was malformed, the frontend team will fix the form validation.",
+        "Discount calculation stays on the backend because anyone can read and change frontend code in their browser."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Mã 5xx nghĩa là server bị lỗi khi xử lý — việc của backend. Request sai thường trả về 4xx, nên giao lỗi 500 này cho frontend là nhầm.",
+      "explanationEn": "A 5xx code means the server failed while handling the request — a backend job. A malformed request would usually get a 4xx, so handing this 500 to the frontend is a mistake."
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import LessonAudio from "@/components/learn/LessonAudio";
 import { PageError, PageLoading } from "@/components/learn/PageState";
 import { type Question } from "@/components/knowledge/QuizBlock";
 import {
+  courseWarmup,
   lessonKey,
   nextLesson,
   questionKey,
@@ -27,6 +28,7 @@ import {
   rankForReview,
   recordLessonPhase,
   recordVocab,
+  warmupDoneToday,
   type AnsweredQuestion,
 } from "@/lib/progress";
 import { lessonVocab, unseenVocabCount, vocabRound, type VocabItem } from "@/lib/vocab";
@@ -36,10 +38,14 @@ import { getGroup } from "@/lib/groups";
 import { cn } from "@/lib/utils";
 
 /**
- * How many earlier-lesson questions each phase mixes in: a range, drawn per
- * session, so warm-ups don't all look the same.
+ * The warm-up runs once per course per day and asks one question from every
+ * lesson finished in the course, at least WARMUP_MIN (topped up from those
+ * lessons) and at most WARMUP_MAX (weakest/stalest lessons first, the rest
+ * rotate in on later days).
  */
-const WARMUP_REVIEW: [number, number] = [3, 5];
+const WARMUP_MIN = 5;
+const WARMUP_MAX = 20;
+/** How many earlier-lesson questions the check mixes in: a range, drawn per session. */
 const CHECK_REVIEW: [number, number] = [1, 3];
 /** Recently studied topics the review draws from. */
 const REVIEW_TOPICS = 6;
@@ -155,9 +161,17 @@ export default function LessonPlayerPage() {
 
       // Review stays inside the course: an IT Fundamentals lesson must never
       // recall AWS questions just because AWS lessons were studied more recently.
-      const sameCourse = topic ? courseTopics(topics, topicGroup(topic)) : [];
+      const course = topic ? topicGroup(topic) : null;
+      const sameCourse = course ? courseTopics(topics, course) : [];
       const candidates = reviewCandidates(sameCourse, progress, { excludeKey: key, maxTopics: REVIEW_TOPICS });
-      const otherSlugs = Array.from(new Set(candidates.map((c) => c.slug))).filter((s) => s !== slug);
+      // The warm-up is once a day per course; later lessons that day skip it.
+      const warmCandidates =
+        course && !warmupDoneToday(progress, course)
+          ? courseWarmup(sameCourse, progress, { excludeKey: key, min: WARMUP_MIN, max: WARMUP_MAX })
+          : [];
+      const otherSlugs = Array.from(new Set([...candidates, ...warmCandidates].map((c) => c.slug))).filter(
+        (s) => s !== slug
+      );
 
       const fetched = await Promise.all(
         otherSlugs.map((s) =>
@@ -190,7 +204,9 @@ export default function LessonPlayerPage() {
       // the lesson about to be read. A lesson with nothing behind it (mini-lesson
       // 1 of a fresh study path) therefore has no warm-up at all, so a learner is
       // never shown a question before reading the content it is drawn from.
-      const warmReview = reviewQuestions.slice(0, between(WARMUP_REVIEW));
+      const warmReview = warmCandidates
+        .map((c) => toTestQuestion(c.slug, c.questionId, true))
+        .filter((q): q is TestQuestion => q !== null);
 
       // Check: this lesson's own questions (or a topic-wide draw for a recap),
       // plus review questions the warm-up did not already use.
@@ -232,10 +248,10 @@ export default function LessonPlayerPage() {
   const finishWarmup = useCallback(
     (answered: AnsweredQuestion[], pct: number) => {
       setWarmupPct(pct);
-      update((prev) => recordLessonPhase(prev, key, "warmup", pct, answered));
+      update((prev) => recordLessonPhase(prev, key, "warmup", pct, answered, topic ? topicGroup(topic) : undefined));
       setPhase("read");
     },
-    [key, update]
+    [key, update, topic]
   );
 
   const finishCheck = useCallback(
@@ -432,8 +448,8 @@ export default function LessonPlayerPage() {
           questions={warmupQs}
           heading={pick("Khởi động", "Warm-up")}
           blurb={pick(
-            "Ôn nhanh những gì bạn đã học ở các bài trước. Sai cũng không sao — đây là để đo, không phải để chấm.",
-            "A quick recall of what you learned in earlier lessons. Getting these wrong is fine — it is a gauge, not a grade."
+            "Khởi động của hôm nay cho khóa này: mỗi bài bạn đã học có một câu ôn. Làm xong một lần là các bài sau trong ngày bỏ qua bước này. Sai cũng không sao — đây là để đo, không phải để chấm.",
+            "Today's warm-up for this course: one question from each lesson you have finished. Do it once and the rest of today's lessons skip it. Getting these wrong is fine — it is a gauge, not a grade."
           )}
           ctaLabel={pick("Bắt đầu đọc →", "Start reading →")}
           onFinish={finishWarmup}

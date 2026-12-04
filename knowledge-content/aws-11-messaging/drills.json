@@ -145,6 +145,115 @@
       "explanation": "Bước cuối là bước hay bị quên: SQS KHÔNG tự xoá message. Không gọi DeleteMessage thì hết visibility timeout message sẽ quay lại queue.",
       "explanationEn": "That last step is the one people forget: SQS does not delete anything by itself. Skip DeleteMessage and the message returns to the queue when the visibility timeout expires.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Delay queue của SQS có thể hoãn việc hiển thị một message vừa gửi cho consumer tới 15 phút.",
+      "promptEn": "An SQS delay queue can postpone a newly sent message's visibility to consumers for up to 15 minutes.",
+      "answer": true,
+      "explanation": "Đúng. Delay queue hoãn message ngay sau khi gửi (tối đa 15 phút), khác với visibility timeout vốn ẩn message sau khi một consumer đã nhận nó.",
+      "explanationEn": "True. A delay queue holds a message back right after it is sent (up to 15 minutes), unlike the visibility timeout, which hides a message after a consumer has received it."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Kinesis Data Streams đảm bảo thứ tự trên toàn bộ stream, bất kể partition key của record.",
+      "promptEn": "Kinesis Data Streams guarantees ordering across the whole stream, regardless of a record's partition key.",
+      "answer": false,
+      "explanation": "Sai. Thứ tự chỉ được đảm bảo theo từng partition key: các record cùng partition key vào cùng một shard và giữ thứ tự.",
+      "explanationEn": "False. Ordering is guaranteed only per partition key: records with the same partition key go to the same shard and keep their order."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Kinesis Data Firehose ghi record thẳng tới đích mà không buffer, nên đạt độ trễ khoảng 200 ms như Data Streams.",
+      "promptEn": "Kinesis Data Firehose writes records straight to the destination without buffering, so it matches the ~200 ms latency of Data Streams.",
+      "answer": false,
+      "explanation": "Sai. Firehose buffer theo kích thước hoặc thời gian nên chỉ là near-real-time; độ trễ ~200 ms là của Kinesis Data Streams.",
+      "explanationEn": "False. Firehose buffers by size or time, so it is only near-real-time; the ~200 ms latency belongs to Kinesis Data Streams."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền thời gian lưu dữ liệu (retention) của Kinesis Data Streams.",
+      "promptEn": "Fill in the Kinesis Data Streams retention values.",
+      "text": "Kinesis Data Streams mặc định giữ dữ liệu [[1]] và có thể cấu hình tới [[2]], cho phép replay.",
+      "textEn": "Kinesis Data Streams keeps data for [[1]] by default and can be configured for up to [[2]], which enables replay.",
+      "options": [
+        "4 ngày",
+        "14 ngày",
+        "1 ngày",
+        "365 ngày"
+      ],
+      "optionsEn": [
+        "4 days",
+        "14 days",
+        "1 day",
+        "365 days"
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Kinesis Data Streams: mặc định 1 ngày, tối đa 365 ngày. 4 ngày và 14 ngày là retention mặc định và tối đa của SQS.",
+      "explanationEn": "Kinesis Data Streams: 1 day by default, up to 365 days. 4 days and 14 days are the default and maximum retention of SQS."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền khái niệm SQS phù hợp.",
+      "promptEn": "Fill in the matching SQS concepts.",
+      "text": "Message bị chuyển sang DLQ khi số lần nhận vượt [[1]]; sau khi sửa lỗi, dùng [[2]] để đẩy nó trở lại queue gốc.",
+      "textEn": "A message moves to the DLQ once its receive count exceeds [[1]]; after fixing the bug, use [[2]] to push it back to the source queue.",
+      "options": [
+        "visibility timeout",
+        "maxReceiveCount",
+        "redrive",
+        "delay queue",
+        "long polling"
+      ],
+      "optionsEn": [
+        "visibility timeout",
+        "maxReceiveCount",
+        "redrive",
+        "delay queue",
+        "long polling"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "`maxReceiveCount` quyết định khi nào message bị coi là poison message và chuyển sang DLQ; redrive đưa message từ DLQ về queue gốc.",
+      "explanationEn": "`maxReceiveCount` decides when a message counts as a poison message and moves to the DLQ; redrive sends messages from the DLQ back to the source queue."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là ghi chú thiết kế pipeline xử lý đơn hàng. Chọn HAI câu sai.",
+      "promptEn": "This is a design note for the order-processing pipeline. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế worker xử lý đơn hàng:",
+      "contextEn": "Design note for the order-processing workers:",
+      "statements": [
+        "Đơn hàng được đưa vào một SQS Standard queue để mỗi đơn được xử lý đúng một lần và đúng thứ tự.",
+        "Auto Scaling Group của worker scale theo metric `ApproximateNumberOfMessagesVisible`.",
+        "Visibility timeout được tăng lên 5 phút vì xử lý một đơn mất tối đa 3 phút.",
+        "Consumer dùng short polling để nhận message nhanh hơn và giảm số lời gọi API.",
+        "Đơn xử lý lỗi quá 5 lần được chuyển sang DLQ để điều tra."
+      ],
+      "statementsEn": [
+        "Orders go into an SQS Standard queue so each order is processed exactly once and in sequence.",
+        "The workers' Auto Scaling Group scales on the `ApproximateNumberOfMessagesVisible` metric.",
+        "The visibility timeout is raised to 5 minutes because one order takes up to 3 minutes to process.",
+        "Consumers use short polling to get messages faster and cut the number of API calls.",
+        "Orders that fail more than 5 times move to a DLQ for investigation."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Standard queue là at-least-once và thứ tự best-effort; cần đúng thứ tự, không trùng thì dùng FIFO. Short polling trả lời ngay cả khi queue rỗng nên làm tăng lời gọi lãng phí; long polling mới giảm chúng.",
+      "explanationEn": "A Standard queue is at-least-once with best-effort ordering; strict order without duplicates needs FIFO. Short polling answers even when the queue is empty, adding wasteful calls; long polling is what reduces them."
     }
   ]
 }

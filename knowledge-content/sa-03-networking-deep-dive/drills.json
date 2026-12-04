@@ -117,6 +117,117 @@
       "explanation": "DNS trước, rồi 1 RTT cho TCP, 1 RTT cho TLS 1.3, và request đi ngay cùng Finished của client. HTTP/3 gộp hai handshake giữa lại thành một vì QUIC mang TLS bên trong.",
       "explanationEn": "DNS first, then 1 RTT for TCP, 1 RTT for TLS 1.3, with the request riding along with the client's Finished. HTTP/3 merges the two middle handshakes into one because QUIC carries TLS inside it.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Câu trả lời DNS phủ định (NXDOMAIN) cũng được resolver cache lại, trong khoảng thời gian lấy từ bản ghi SOA của zone.",
+      "promptEn": "Negative DNS answers (NXDOMAIN) are cached by resolvers too, for a period taken from the zone's SOA record.",
+      "answer": true,
+      "explanation": "Đúng. Không chỉ câu trả lời có kết quả mới được cache: NXDOMAIN cũng được giữ trong một khoảng do SOA quy định, nên tạo bản ghi ngay sau khi ai đó vừa tra hụt có thể chưa thấy ngay.",
+      "explanationEn": "True. Not only positive answers are cached: NXDOMAIN is kept for a period set by the SOA, so a record created right after someone's failed lookup may not be visible immediately."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Vì NAT Gateway không cho Internet mở kết nối vào trong, instance phía sau nó không còn cần security group chặt chẽ.",
+      "promptEn": "Because a NAT Gateway does not let the internet open connections inward, instances behind it no longer need tight security groups.",
+      "answer": false,
+      "explanation": "Sai. NAT có trạng thái và chỉ cho kết nối khởi tạo từ trong ra, nhưng đó là tác dụng phụ chứ không phải firewall. Vẫn phải giữ security group.",
+      "explanationEn": "False. NAT is stateful and outbound-initiated, but that is a side effect, not a firewall. Keep the security groups."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Với TLS 1.3, nếu private key của server bị lộ sau này, kẻ tấn công vẫn không giải mã được lưu lượng đã ghi lại trước đó.",
+      "promptEn": "With TLS 1.3, if the server's private key leaks later, an attacker still cannot decrypt traffic recorded earlier.",
+      "answer": true,
+      "explanation": "Đúng. TLS 1.3 bắt buộc forward secrecy: trao đổi khoá RSA tĩnh bị bỏ, khoá phiên sinh từ ECDHE tạm thời, nên key bị đánh cắp không mở được lưu lượng cũ.",
+      "explanationEn": "True. TLS 1.3 makes forward secrecy mandatory: static RSA key exchange is gone and session keys come from ephemeral ECDHE, so a stolen key cannot open recorded traffic."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền con số ước lượng độ trễ do khoảng cách.",
+      "promptEn": "Fill in the rule-of-thumb latency figures for distance.",
+      "text": "Ánh sáng trong cáp quang đi khoảng 200.000 km/s, nên mỗi 1.000 km thêm chừng [[1]] ms một chiều và [[2]] ms khứ hồi.",
+      "textEn": "Light in fibre travels about 200,000 km/s, so every 1,000 km adds roughly [[1]] ms one way and [[2]] ms round trip.",
+      "options": [
+        "50",
+        "5",
+        "10",
+        "1",
+        "20"
+      ],
+      "optionsEn": [
+        "50",
+        "5",
+        "10",
+        "1",
+        "20"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "1.000 km ÷ 200.000 km/s = 5 ms một chiều, tức khoảng 10 ms RTT — chưa tính đường vòng và hàng đợi. Vì thế cần đưa endpoint lại gần người dùng.",
+      "explanationEn": "1,000 km ÷ 200,000 km/s = 5 ms one way, about 10 ms RTT — before routing detours and queuing. That is why endpoints must move closer to users."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Load balancer đóng kết nối rảnh sau 60 giây. Chọn giá trị phù hợp.",
+      "promptEn": "The load balancer closes idle connections after 60 seconds. Pick the right values.",
+      "text": "Đặt idle timeout của connection pool phía client là [[1]] giây; trên đường ra còn có NAT Gateway cắt kết nối rảnh sau [[2]] giây, nên keepalive phải được gửi thường xuyên hơn mức đó.",
+      "textEn": "Set the client connection pool's idle timeout to [[1]] seconds; the path out also crosses a NAT Gateway that drops idle connections after [[2]] seconds, so keepalives must fire more often than that.",
+      "options": [
+        "350",
+        "50",
+        "300",
+        "3600",
+        "120"
+      ],
+      "optionsEn": [
+        "350",
+        "50",
+        "300",
+        "3600",
+        "120"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Idle timeout của client phải ngắn hơn của mọi middlebox, nên phải dưới 60 giây; nếu giữ lâu hơn, client ghi vào socket đã chết và nhận reset. NAT Gateway cắt kết nối rảnh sau 350 giây.",
+      "explanationEn": "The client's idle timeout must be shorter than every middlebox's, so it must be under 60 seconds; otherwise the client writes into dead sockets and gets resets. NAT Gateway drops idle connections after 350 seconds."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là runbook chuyển `api.example.com` sang load balancer mới (TTL hiện tại 3600 giây). Chọn HAI câu sai.",
+      "promptEn": "This is the runbook for moving `api.example.com` to a new load balancer (current TTL 3600 seconds). Pick the TWO statements that are wrong.",
+      "context": "Runbook cutover, thứ Sáu:",
+      "contextEn": "Cutover runbook, Friday:",
+      "statements": [
+        "09:00 hạ TTL của `api.example.com` từ 3600 xuống 60, rồi 09:30 chuyển bản ghi sang LB mới.",
+        "Domain gốc `example.com` cũng trỏ vào ALB mới bằng alias record của Route 53, không dùng CNAME.",
+        "Chuỗi chứng chỉ mới gồm leaf và intermediate; kiểm tra bằng `openssl s_client -showcerts`, không chỉ bằng trình duyệt.",
+        "Vì SNI được mã hoá trong TLS 1.3, một IP không phân biệt được hostname nên mỗi host cần một IP riêng.",
+        "Sau khi xác nhận traffic chạy ổn trên LB mới, nâng TTL trở lại."
+      ],
+      "statementsEn": [
+        "09:00 lower the TTL of `api.example.com` from 3600 to 60, then at 09:30 switch the record to the new LB.",
+        "The apex `example.com` also points at the new ALB via a Route 53 alias record, not a CNAME.",
+        "The new certificate chain includes the leaf and intermediates; check it with `openssl s_client -showcerts`, not only a browser.",
+        "Because SNI is encrypted in TLS 1.3, one IP cannot tell hostnames apart, so each host needs its own IP.",
+        "Once traffic is confirmed healthy on the new LB, raise the TTL again."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Phải hạ TTL trước ít nhất một chu kỳ TTL cũ (3600 giây); chờ 30 phút thì resolver vẫn có thể giữ bản ghi cũ tới một giờ. Và SNI nằm trong ClientHello ở dạng rõ, chính nó cho phép một IP phục vụ nhiều chứng chỉ.",
+      "explanationEn": "The TTL must be lowered at least one old-TTL period (3600 seconds) ahead; after 30 minutes resolvers may still hold the old record for up to an hour. And SNI travels in clear text in the ClientHello — that is exactly what lets one IP serve many certificates."
     }
   ]
 }

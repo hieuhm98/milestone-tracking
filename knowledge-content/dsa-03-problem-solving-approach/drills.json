@@ -150,6 +150,117 @@
       "explanation": "Mỗi bước dựa trên bước trước: không thể viết ví dụ đúng khi chưa hiểu đề, không thể lập kế hoạch khi chưa chốt hành vi. Nếu một ví dụ chạy sai ở bước cuối, bạn quay lại bước trước đó.",
       "explanationEn": "Each step builds on the one before: you cannot write correct examples without understanding the problem, or plan without pinning down the behaviour. If an example fails at the end, you loop back to an earlier step.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Bản refactor của `charCount` (dùng `for...of`, `(result[key] || 0) + 1` và helper `isAlphaNumeric`) không đổi Big O, chỉ cải thiện độ dễ đọc và hằng số.",
+      "promptEn": "The refactored `charCount` (using `for...of`, `(result[key] || 0) + 1` and an `isAlphaNumeric` helper) keeps the same Big O and only improves readability and constant factors.",
+      "answer": true,
+      "explanation": "Đúng. Mọi phiên bản đều đi qua chuỗi một lượt, O(n) thời gian và O(k) bộ nhớ phụ; không phải lần refactor nào cũng nhằm giảm độ phức tạp.",
+      "explanationEn": "True. Every version makes one pass over the string, O(n) time and O(k) auxiliary space; not every refactor is about complexity."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Năm bước phải đi đúng một chiều; nếu một ví dụ cho thấy bạn hiểu sai đề thì quy trình đã thất bại.",
+      "promptEn": "The five steps must run strictly one way; if an example shows you misunderstood the problem, the process has failed.",
+      "answer": false,
+      "explanation": "Sai. Các bước không hoàn toàn tuyến tính: ví dụ thường lộ ra chỗ chưa hiểu đề, refactor có thể lộ ra bug. Quay lại bước trước chính là quy trình đang hoạt động đúng.",
+      "explanationEn": "False. The steps are not strictly linear: examples often reveal a misunderstanding and refactoring may expose a bug. Looping back is the process working, not failing."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trong `secondLargestSort` có thể bỏ comparator và gọi `.sort()` trơn, vì mặc định `sort()` so sánh các số theo giá trị.",
+      "promptEn": "In `secondLargestSort` you can drop the comparator and call a bare `.sort()`, because by default `sort()` compares numbers by value.",
+      "answer": false,
+      "explanation": "Sai. `sort()` mặc định so sánh phần tử như chuỗi, nên `[5, 10, 1].sort()` cho `[1, 10, 5]`; cần comparator `(a, b) => b - a` để sắp giảm dần theo giá trị.",
+      "explanationEn": "False. A default `sort()` compares elements as strings, so `[5, 10, 1].sort()` gives `[1, 10, 5]`; you need the comparator `(a, b) => b - a` to sort descending by value."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Ví dụ cụ thể ở bước 2 xuất hiện dưới dạng gì trong công việc thực tế?",
+      "promptEn": "What form do the concrete examples of step 2 take in professional work?",
+      "text": "Trong công việc chuyên nghiệp, ví dụ cụ thể mang hình thức [[1]] và [[2]], và các ví dụ đó trở thành phép kiểm tra cho lời giải sau này.",
+      "textEn": "In professional work, concrete examples take the form of [[1]] and [[2]], and they become sanity checks for the eventual solution.",
+      "options": [
+        "unit test",
+        "user story",
+        "benchmark",
+        "code review",
+        "pseudocode"
+      ],
+      "optionsEn": [
+        "unit tests",
+        "user stories",
+        "benchmarks",
+        "code reviews",
+        "pseudocode"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Bài nêu rõ ví dụ chính là user story và unit test; bảng ví dụ của `charCount` có thể dán thẳng vào các câu `assert`. Pseudocode thuộc bước 3, còn code review và benchmark không phải dạng của ví dụ.",
+      "explanationEn": "The article says examples take the form of user stories and unit tests; the `charCount` examples table can be pasted straight into `assert` calls. Pseudocode belongs to step 3, and code reviews or benchmarks are not forms of examples."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "So sánh hai lời giải bài \"số lớn thứ hai\".",
+      "promptEn": "Compare the two \"second largest\" solutions.",
+      "text": "Bản `secondLargest` một lượt chạy trong thời gian [[1]] với bộ nhớ [[2]], trong khi bản dùng Set rồi sort tốn thời gian [[3]].",
+      "textEn": "The single-pass `secondLargest` runs in [[1]] time with [[2]] space, while the Set-then-sort version takes [[3]] time.",
+      "options": [
+        "O(n log n)",
+        "O(1)",
+        "O(n)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "optionsEn": [
+        "O(n log n)",
+        "O(1)",
+        "O(n)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "answers": [
+        2,
+        1,
+        0
+      ],
+      "explanation": "Chỉ cần theo dõi hai giá trị lớn nhất nên một lượt O(n) với O(1) bộ nhớ là đủ; bản brute force bị chi phối bởi bước sort O(n log n).",
+      "explanationEn": "Only the top two values are needed, so one O(n) pass with O(1) space is enough; the brute force is dominated by its O(n log n) sort."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một người phỏng vấn ghi nhận xét sau buổi phỏng vấn. Chọn MỘT câu đi ngược lời khuyên của bài.",
+      "promptEn": "An interviewer wrote this feedback after a session. Pick the ONE statement that goes against the article's advice.",
+      "context": "Nhận xét ứng viên, bài \"số lớn thứ hai trong mảng\":",
+      "contextEn": "Candidate feedback, \"second largest in an array\" problem:",
+      "statements": [
+        "Ứng viên diễn đạt lại đề và hỏi `[5, 5, 3]` nên trả về 5 hay 3 — làm tốt bước hiểu đề.",
+        "Ví dụ được liệt kê từ đơn giản đến phức tạp, rồi đến mảng rỗng và mảng một phần tử.",
+        "Ứng viên viết pseudocode dạng comment trước khi code để tôi kịp góp ý kế hoạch.",
+        "Ứng viên bỏ qua brute force để lao thẳng vào bản O(n); dù chưa xong, đó vẫn là lựa chọn mạnh hơn một bản O(n log n) chạy được.",
+        "Cuối buổi, ứng viên chạy tay một ví dụ bình thường và một edge case qua từng dòng."
+      ],
+      "statementsEn": [
+        "The candidate restated the problem and asked whether `[5, 5, 3]` should return 5 or 3 — a solid understanding step.",
+        "Examples were listed from simple to complex, then an empty array and a one-element array.",
+        "The candidate wrote pseudocode as comments before coding so I could correct the plan early.",
+        "The candidate skipped the brute force and went straight for an O(n) version; although unfinished, that beats a working O(n log n) one.",
+        "At the end, the candidate traced one normal example and one edge case line by line."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Câu về việc bỏ qua brute force là sai: bài khuyên nêu brute force và Big O của nó trước rồi mới tối ưu, vì một lời giải chậm nhưng chạy được thắng một lời giải nhanh dang dở.",
+      "explanationEn": "The statement about skipping the brute force is wrong: the article advises stating the brute force and its Big O first, then optimising, because a working slower solution beats an unfinished faster one."
     }
   ]
 }

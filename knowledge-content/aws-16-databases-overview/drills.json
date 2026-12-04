@@ -142,6 +142,114 @@
       "explanation": "Thang này lý giải các kiến trúc nhiều tầng: cache đứng trước database, database đứng trước data lake. Mỗi bậc chậm hơn nhưng rẻ hơn và chứa được nhiều hơn.",
       "explanationEn": "This ladder explains layered architectures: a cache in front of a database, a database in front of a data lake. Each step is slower but cheaper and holds far more.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Redshift Spectrum cho phép truy vấn trực tiếp dữ liệu đang nằm trong S3.",
+      "promptEn": "Redshift Spectrum lets you query data directly where it sits in S3.",
+      "answer": true,
+      "explanation": "Đúng. Spectrum mở rộng Redshift để chạy truy vấn SQL lên dữ liệu trong S3 mà không cần nạp vào cluster trước.",
+      "explanationEn": "True. Spectrum extends Redshift to run SQL queries against data in S3 without loading it into the cluster first."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "DynamoDB hỗ trợ JOIN phức tạp giữa các bảng, nên có thể thiết kế schema mà không cần quan tâm access pattern.",
+      "promptEn": "DynamoDB supports complex JOINs across tables, so you can design the schema without worrying about access patterns.",
+      "answer": false,
+      "explanation": "Sai. DynamoDB không hỗ trợ JOIN phức tạp; bạn phải thiết kế theo access pattern (single-table design). Cần JOIN và ACID thì chọn RDS/Aurora.",
+      "explanationEn": "False. DynamoDB has no complex JOINs; you must design around access patterns (single-table design). If you need JOINs and ACID, choose RDS/Aurora."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Redshift lưu dữ liệu theo cột và nén nó, đó là lý do truy vấn tổng hợp trên bảng lớn chạy rất nhanh.",
+      "promptEn": "Redshift stores data in columns and compresses it, which is why aggregate queries over large tables run so fast.",
+      "answer": true,
+      "explanation": "Đúng. Lưu trữ columnar cộng nén dữ liệu giúp các truy vấn kiểu SUM, GROUP BY chỉ đọc những cột cần thiết, phù hợp cho OLAP chứ không phải OLTP.",
+      "explanationEn": "True. Columnar storage plus compression lets queries like SUM and GROUP BY read only the columns they need — great for OLAP, not for OLTP."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền ngôn ngữ truy vấn phù hợp.",
+      "promptEn": "Fill in the matching query languages.",
+      "text": "Neptune được truy vấn bằng các ngôn ngữ như [[1]], còn Keyspaces dùng [[2]] vì tương thích Cassandra.",
+      "textEn": "Neptune is queried with languages such as [[1]], while Keyspaces uses [[2]] because it is Cassandra-compatible.",
+      "options": [
+        "SQL",
+        "CQL",
+        "GraphQL",
+        "Gremlin"
+      ],
+      "optionsEn": [
+        "SQL",
+        "CQL",
+        "GraphQL",
+        "Gremlin"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Neptune hỗ trợ Gremlin, SPARQL và openCypher cho dữ liệu đồ thị; Keyspaces là wide-column tương thích Cassandra nên dùng CQL.",
+      "explanationEn": "Neptune supports Gremlin, SPARQL and openCypher for graph data; Keyspaces is Cassandra-compatible wide-column, so it uses CQL."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền tính năng RDS phù hợp.",
+      "promptEn": "Fill in the matching RDS features.",
+      "text": "Trong RDS, [[1]] giữ một bản sao đồng bộ để tự động failover, còn [[2]] là bản sao bất đồng bộ dùng để scale đọc.",
+      "textEn": "In RDS, [[1]] keeps a synchronous copy for automatic failover, while [[2]] are asynchronous copies used to scale reads.",
+      "options": [
+        "Redshift Spectrum",
+        "Global Tables",
+        "DAX",
+        "Read Replicas",
+        "Multi-AZ"
+      ],
+      "optionsEn": [
+        "Redshift Spectrum",
+        "Global Tables",
+        "DAX",
+        "Read Replicas",
+        "Multi-AZ"
+      ],
+      "answers": [
+        4,
+        3
+      ],
+      "explanation": "Multi-AZ là giải pháp HA/DR, không scale đọc; Read Replicas offload báo cáo và traffic đọc. Global Tables và DAX thuộc DynamoDB.",
+      "explanationEn": "Multi-AZ is an HA/DR feature that does not scale reads; Read Replicas offload reporting and read traffic. Global Tables and DAX belong to DynamoDB."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là bản đề xuất chọn database cho một hệ thống thương mại điện tử. Chọn MỘT câu sai.",
+      "promptEn": "This is a database selection proposal for an e-commerce system. Pick the ONE statement that is wrong.",
+      "context": "Đề xuất chọn database theo từng loại dữ liệu:",
+      "contextEn": "Proposal: database choice per type of data:",
+      "statements": [
+        "Danh mục sản phẩm dùng Redshift vì nó scale tới petabyte và trả lời tra cứu theo key trong vài mili-giây cho app mobile.",
+        "Đơn hàng ở lại Aurora PostgreSQL để có transaction ACID và JOIN.",
+        "Session người dùng lưu trong ElastiCache; nếu mất thì người dùng chỉ phải đăng nhập lại.",
+        "Dữ liệu telemetry từ thiết bị đưa vào Timestream để truy vấn theo khoảng thời gian.",
+        "Nhật ký kiểm toán thanh toán lưu trong QLDB để lịch sử bất biến và xác minh được."
+      ],
+      "statementsEn": [
+        "The product catalog uses Redshift because it scales to petabytes and answers key lookups in a few milliseconds for the mobile app.",
+        "Orders stay on Aurora PostgreSQL for ACID transactions and JOINs.",
+        "User sessions live in ElastiCache; if they are lost, users simply sign in again.",
+        "Device telemetry goes into Timestream for time-range queries.",
+        "The payment audit trail is stored in QLDB so the history is immutable and verifiable."
+      ],
+      "answers": [
+        0
+      ],
+      "explanation": "Redshift là data warehouse OLAP với độ trễ tính bằng giây, không dành cho tra cứu key của app. Danh mục key-value quy mô lớn, độ trễ mili-giây nên dùng DynamoDB.",
+      "explanationEn": "Redshift is an OLAP data warehouse with latency in seconds, not for app key lookups. A large-scale key-value catalog with millisecond latency belongs in DynamoDB."
     }
   ]
 }

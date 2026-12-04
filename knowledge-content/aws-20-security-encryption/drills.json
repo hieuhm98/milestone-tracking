@@ -143,6 +143,112 @@
       "explanation": "Đây là phòng thủ theo chiều sâu: mỗi lớp lọc bớt một phần, và lớp càng ngoài thì càng rẻ để chặn. Chặn DDoS ở edge rẻ hơn nhiều so với để nó tới tận instance.",
       "explanationEn": "This is defence in depth: each layer removes some of the traffic, and the further out you block, the cheaper it is. Stopping a DDoS at the edge costs far less than letting it reach the instance.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Chứng chỉ mua ở nơi khác rồi import vào ACM sẽ được ACM tự gia hạn giống chứng chỉ public do ACM cấp.",
+      "promptEn": "A certificate bought elsewhere and imported into ACM is auto-renewed by ACM just like an ACM-issued public certificate.",
+      "answer": false,
+      "explanation": "Sai. ACM chỉ lưu chứng chỉ import chứ không tự gia hạn; bạn phải import lại trước khi hết hạn. Chỉ chứng chỉ public do ACM cấp mới miễn phí và tự gia hạn.",
+      "explanationEn": "False. ACM stores imported certificates but does not renew them; you must re-import before expiry. Only ACM-issued public certificates are free and auto-renewing."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Nếu key policy của một KMS key không cho phép, chỉ riêng IAM policy không thể cấp quyền dùng key đó.",
+      "promptEn": "If a KMS key's key policy does not allow it, an IAM policy alone cannot grant access to that key.",
+      "answer": true,
+      "explanation": "Đúng. Key policy là bắt buộc và gắn trực tiếp lên key; IAM policy và grant chỉ có tác dụng khi key policy cho phép.",
+      "explanationEn": "True. The key policy is mandatory and attached to the key itself; IAM policies and grants only take effect when the key policy allows them."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Shield Advanced có thể hoàn lại chi phí scale hạ tầng phát sinh do một cuộc tấn công DDoS.",
+      "promptEn": "Shield Advanced can refund the infrastructure scaling costs caused by a DDoS attack.",
+      "answer": true,
+      "explanation": "Đúng. Ngoài bảo vệ L7 và đội DRT 24/7, Shield Advanced có cost protection — hoàn chi phí scale do DDoS. Shield Standard miễn phí không có tính năng này.",
+      "explanationEn": "True. Besides L7 protection and the 24/7 DRT, Shield Advanced offers cost protection that refunds DDoS-driven scaling costs. The free Shield Standard has no such feature."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền tên API KMS trong luồng envelope encryption.",
+      "promptEn": "Fill in the KMS APIs in the envelope encryption flow.",
+      "text": "Để mã hoá một file 500 MB, ứng dụng gọi [[1]] để nhận data key, mã hoá cục bộ; khi đọc lại, nó gọi [[2]] để KMS mở khoá data key đã mã hoá.",
+      "textEn": "To encrypt a 500 MB file, the app calls [[1]] to get a data key and encrypts locally; to read it back, it calls [[2]] so KMS unwraps the encrypted data key.",
+      "options": [
+        "Decrypt",
+        "Encrypt",
+        "ReEncrypt",
+        "GenerateDataKey"
+      ],
+      "optionsEn": [
+        "Decrypt",
+        "Encrypt",
+        "ReEncrypt",
+        "GenerateDataKey"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "`Encrypt` trực tiếp chỉ nhận tối đa 4KB, nên dữ liệu lớn dùng `GenerateDataKey`; chỉ data key nhỏ đi qua KMS, và `Decrypt` mở khoá nó khi cần giải mã.",
+      "explanationEn": "Direct `Encrypt` only takes up to 4KB, so large data uses `GenerateDataKey`; only the small data key goes through KMS, and `Decrypt` unwraps it when needed."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền tầng mạng phù hợp.",
+      "promptEn": "Fill in the matching network layers.",
+      "text": "Shield Standard tự động chống DDoS ở tầng [[1]] cho mọi tài khoản; muốn được bảo vệ thêm ở tầng [[2]] thì cần Shield Advanced.",
+      "textEn": "Shield Standard automatically protects every account against DDoS at [[1]]; protection at [[2]] as well requires Shield Advanced.",
+      "options": [
+        "L3/L4",
+        "L5",
+        "L2",
+        "L7"
+      ],
+      "optionsEn": [
+        "L3/L4",
+        "L5",
+        "L2",
+        "L7"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Shield Standard xử lý SYN flood, UDP reflection (L3/L4) miễn phí; Shield Advanced bổ sung L7. Lọc HTTP theo rule như SQLi/XSS vẫn là việc của WAF.",
+      "explanationEn": "Shield Standard handles SYN floods and UDP reflection (L3/L4) for free; Shield Advanced adds L7. Rule-based HTTP filtering such as SQLi/XSS remains WAF's job."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết checklist bảo mật sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this security checklist. Pick the ONE wrong statement.",
+      "context": "Checklist bảo mật trước khi ra mắt ứng dụng báo cáo:",
+      "contextEn": "Pre-launch security checklist for the reporting app:",
+      "statements": [
+        "Mật khẩu RDS lưu trong Secrets Manager và được xoay vòng tự động mỗi 30 ngày bằng Lambda.",
+        "Feature flag không nhạy cảm lưu ở Parameter Store bậc standard để tiết kiệm chi phí.",
+        "Chứng chỉ HTTPS lấy từ ACM và gắn trên ALB đứng trước các EC2.",
+        "Mỗi báo cáo xuất ra khoảng 200 MB được mã hoá bằng một lời gọi KMS `Encrypt` trực tiếp.",
+        "Bucket S3 chứa dữ liệu khách hàng được Macie quét định kỳ để phát hiện PII."
+      ],
+      "statementsEn": [
+        "The RDS password lives in Secrets Manager and is rotated automatically every 30 days via Lambda.",
+        "Non-sensitive feature flags live in Parameter Store standard tier to save cost.",
+        "The HTTPS certificate comes from ACM and is attached to the ALB in front of the EC2 instances.",
+        "Each exported report of about 200 MB is encrypted with a single direct KMS `Encrypt` call.",
+        "The S3 bucket holding customer data is scanned regularly by Macie to discover PII."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Lời gọi `Encrypt` trực tiếp chỉ xử lý tối đa 4KB; báo cáo 200 MB phải dùng envelope encryption với `GenerateDataKey`. Các mục còn lại đúng với vai trò từng dịch vụ.",
+      "explanationEn": "A direct `Encrypt` call handles at most 4KB; a 200 MB report needs envelope encryption with `GenerateDataKey`. The other items match each service's role."
     }
   ]
 }

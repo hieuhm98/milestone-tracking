@@ -26,7 +26,9 @@ import path from "node:path";
 const CONTENT_DIR = path.join(process.cwd(), "knowledge-content");
 const KNOWN_GROUPS = new Set(["it-fundamentals", "ba", "po", "pm", "req", "dev", "dsa", "sa"]);
 const prefix = process.argv[2] ?? "";
-const DRILL_TYPES = new Set(["multi", "recall", "match", "order"]);
+const DRILL_TYPES = new Set(["multi", "recall", "match", "order", "truefalse", "fill", "spot"]);
+/** `[[1]]`, `[[2]]`… mark the blanks of a fill drill. Mirrors BLANK_RE in lib/drills.ts. */
+const BLANK_RE = /\[\[(\d)\]\]/g;
 const VOCAB_POS = new Set(["n", "v", "adj", "adv", "prep", "conj", "phrase"]);
 
 /** Mirrors `normalizeAnswer` in lib/drills.ts — keep the two in step. */
@@ -190,7 +192,6 @@ for (const slug of slugs) {
       drills = [];
     }
 
-
     drills.forEach((d, i) => {
       const where = `drills[${i}]${d?.id ? ` (${d.id})` : ""}`;
       const nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
@@ -312,6 +313,94 @@ for (const slug of slugs) {
         d.items.forEach((item, ii) => {
           for (const field of ["text", "textEn"]) {
             if (!nonEmpty(item?.[field])) fail(slug, `${where} items[${ii}] missing "${field}"`);
+          }
+        });
+      }
+
+      if (d.type === "truefalse") {
+        if (typeof d.answer !== "boolean") fail(slug, `${where} "answer" must be true or false`);
+      }
+
+      if (d.type === "fill") {
+        for (const field of ["text", "textEn"]) {
+          if (!nonEmpty(d?.[field])) fail(slug, `${where} missing "${field}"`);
+        }
+
+        if (!Array.isArray(d.options) || !Array.isArray(d.optionsEn) || !Array.isArray(d.answers)) {
+          fail(slug, `${where} options/optionsEn/answers must all be arrays`);
+
+          return;
+        }
+
+        const blanks = d.answers.length;
+
+        if (blanks < 1 || blanks > 3) fail(slug, `${where} needs 1–3 blanks, has ${blanks}`);
+
+        // Every blank must appear exactly once in BOTH sentences. The marker
+        // number, not its position, says which answer it takes — Vietnamese and
+        // English word order differ, so the blanks may come in a different order.
+        for (const field of ["text", "textEn"]) {
+          const found = [...String(d[field] ?? "").matchAll(BLANK_RE)].map((m) => Number(m[1])).sort();
+          const expected = Array.from({ length: blanks }, (_, k) => k + 1);
+
+          if (found.join(",") !== expected.join(",")) {
+            fail(slug, `${where} "${field}" must contain ${expected.map((k) => `[[${k}]]`).join(" ")} exactly once each (found ${found.join(",") || "none"})`);
+          }
+        }
+
+        if (d.options.length !== d.optionsEn.length) {
+          fail(slug, `${where} options (${d.options.length}) and optionsEn (${d.optionsEn.length}) differ in length`);
+        }
+
+        if (d.options.length < blanks + 2) fail(slug, `${where} word bank needs at least 2 distractors`);
+
+        if (d.options.length > 6) fail(slug, `${where} word bank has ${d.options.length} words — 6 at most`);
+
+        if (d.options.some((o) => !nonEmpty(o)) || d.optionsEn.some((o) => !nonEmpty(o))) {
+          fail(slug, `${where} has an empty option`);
+        }
+
+        for (const field of ["options", "optionsEn"]) {
+          if (new Set(d[field]).size !== d[field].length) fail(slug, `${where} "${field}" has duplicate words`);
+        }
+
+        if (new Set(d.answers).size !== d.answers.length) fail(slug, `${where} answers contains a duplicate index`);
+
+        d.answers.forEach((n) => {
+          if (!Number.isInteger(n) || n < 0 || n >= d.options.length) {
+            fail(slug, `${where} answer ${n} is out of range 0..${d.options.length - 1}`);
+          }
+        });
+      }
+
+      if (d.type === "spot") {
+        if (d.context !== undefined || d.contextEn !== undefined) {
+          if (!nonEmpty(d.context) || !nonEmpty(d.contextEn)) fail(slug, `${where} context/contextEn must both be set or both absent`);
+        }
+
+        if (!Array.isArray(d.statements) || !Array.isArray(d.statementsEn) || !Array.isArray(d.answers)) {
+          fail(slug, `${where} statements/statementsEn/answers must all be arrays`);
+
+          return;
+        }
+
+        if (d.statements.length !== d.statementsEn.length) {
+          fail(slug, `${where} statements (${d.statements.length}) and statementsEn (${d.statementsEn.length}) differ in length`);
+        }
+
+        if (d.statements.length < 4 || d.statements.length > 6) fail(slug, `${where} needs 4–6 statements`);
+
+        if (d.statements.some((o) => !nonEmpty(o)) || d.statementsEn.some((o) => !nonEmpty(o))) {
+          fail(slug, `${where} has an empty statement`);
+        }
+
+        if (d.answers.length < 1 || d.answers.length > 2) fail(slug, `${where} needs 1–2 inconsistent statements`);
+
+        if (new Set(d.answers).size !== d.answers.length) fail(slug, `${where} answers contains a duplicate index`);
+
+        d.answers.forEach((n) => {
+          if (!Number.isInteger(n) || n < 0 || n >= d.statements.length) {
+            fail(slug, `${where} answer ${n} is out of range 0..${d.statements.length - 1}`);
           }
         });
       }

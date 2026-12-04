@@ -141,6 +141,115 @@
       "explanation": "Client chỉ nhận được xác nhận sau khi standby đã giữ bản ghi, nên leader chết ngay sau đó cũng không mất commit. Đó là lý do replication đồng bộ cho RPO = 0 nhưng mỗi commit phải trả thêm một vòng mạng.",
       "explanationEn": "The client is only acknowledged once the standby holds the record, so a leader crash right afterwards loses no commit. That is why synchronous replication gives RPO = 0 but every commit pays an extra network round trip.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Khi PgBouncer chạy ở pool_mode = transaction, các trạng thái gắn với session như `SET` hay `LISTEN` có thể không hoạt động như mong đợi.",
+      "promptEn": "When PgBouncer runs with pool_mode = transaction, session-bound state such as `SET` or `LISTEN` may not behave as expected.",
+      "answer": true,
+      "explanation": "Đúng. Ở transaction mode, mỗi transaction có thể chạy trên một server connection khác, nên trạng thái session (SET, advisory lock theo session, LISTEN, prepared statement nếu chưa cấu hình) bị phá vỡ.",
+      "explanationEn": "True. In transaction mode each transaction may run on a different server connection, so session state (SET, session advisory locks, LISTEN, prepared statements unless configured) breaks."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trên MySQL InnoDB, dùng UUIDv4 ngẫu nhiên làm primary key giúp INSERT nhanh hơn vì các dòng mới được rải đều khắp các trang.",
+      "promptEn": "On MySQL InnoDB, using random UUIDv4 primary keys speeds up INSERTs because new rows are spread evenly across pages.",
+      "answer": false,
+      "explanation": "Sai. InnoDB là clustered: dòng nằm ngay trong cây primary key, nên key ngẫu nhiên chèn vào giữa các trang và gây page split. Key tăng dần như UUIDv7 phù hợp hơn.",
+      "explanationEn": "False. InnoDB is clustered: rows live inside the primary-key tree, so random keys insert into the middle of pages and cause page splits. Ordered keys such as UUIDv7 suit it better."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Chữ C trong CAP và chữ C trong ACID là cùng một khái niệm: các ràng buộc dữ liệu vẫn được giữ sau mỗi lần ghi.",
+      "promptEn": "The C in CAP and the C in ACID are the same concept: data constraints still hold after every write.",
+      "answer": false,
+      "explanation": "Sai. C trong CAP là đọc linearizable (mọi node thấy giá trị mới nhất); C trong ACID là các ràng buộc như FK, unique, check vẫn đúng sau khi commit.",
+      "explanationEn": "False. The C in CAP means linearizable reads (every node sees the latest value); the C in ACID means constraints such as FK, unique and check still hold after commit."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Một cluster leaderless có N = 5 bản sao và mỗi lần ghi chờ W = 3 xác nhận. Điền vào chỗ trống.",
+      "promptEn": "A leaderless cluster has N = 5 replicas and each write waits for W = 3 acknowledgements. Fill in the blank.",
+      "text": "Để mọi lần đọc chắc chắn chồng lấn lần ghi mới nhất, mỗi lần đọc phải hỏi ít nhất [[1]] node.",
+      "textEn": "For every read to be sure to overlap the latest write, each read must query at least [[1]] nodes.",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "1"
+      ],
+      "optionsEn": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "1"
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Điều kiện quorum là W + R > N, tức 3 + R > 5, nên R tối thiểu là 3. Với R = 2 thì tổng bằng 5, có thể đọc trúng toàn node chưa nhận lần ghi.",
+      "explanationEn": "The quorum rule is W + R > N, so 3 + R > 5 and R must be at least 3. With R = 2 the sum equals 5 and a read could hit only nodes that missed the write."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về thứ tự mở rộng database.",
+      "promptEn": "Fill in the blanks about the order of database scaling steps.",
+      "text": "Sau khi sửa query và thêm index, bậc tiếp theo thường là [[1]], còn [[2]] là bậc cuối cùng vì chi phí phức tạp vĩnh viễn.",
+      "textEn": "After fixing queries and adding indexes, the next rung is usually [[1]], while [[2]] is the last rung because of its permanent complexity.",
+      "options": [
+        "sharding",
+        "cache",
+        "connection pooling",
+        "read replica",
+        "partitioning"
+      ],
+      "optionsEn": [
+        "sharding",
+        "caching",
+        "connection pooling",
+        "read replicas",
+        "partitioning"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Thứ tự là index/query → pooling → cache → replica → partitioning → sharding. Sharding đứng cuối vì kéo theo định tuyến, truy vấn scatter-gather và reshard.",
+      "explanationEn": "The order is indexes/queries → pooling → cache → replicas → partitioning → sharding. Sharding comes last because it brings routing, scatter-gather queries and resharding."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú review sau. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote this review note. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú review database của dịch vụ thanh toán trên PostgreSQL:",
+      "contextEn": "Database review note for the payment service on PostgreSQL:",
+      "statements": [
+        "Primary replication đồng bộ tới một standby để failover không làm mất commit đã xác nhận.",
+        "Báo cáo đọc từ một read replica bất đồng bộ và chấp nhận dữ liệu trễ vài giây.",
+        "Read replica đó đồng thời là bản backup, nên không cần snapshot riêng.",
+        "Ứng dụng kết nối qua PgBouncer ở transaction mode với pool nhỏ cho mỗi database.",
+        "Sau khi người dùng sửa hồ sơ, request của họ đọc từ leader trong vài giây để đảm bảo read-your-writes."
+      ],
+      "statementsEn": [
+        "The primary replicates synchronously to one standby so failover loses no acknowledged commit.",
+        "Reports read from an asynchronous read replica and accept data a few seconds stale.",
+        "That read replica also serves as the backup, so no separate snapshot is needed.",
+        "The application connects through PgBouncer in transaction mode with a small pool per database.",
+        "After a user edits their profile, their requests read from the leader for a few seconds to ensure read-your-writes."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Replica không phải backup: một `DROP TABLE` hay lỗi xoá dữ liệu trên leader cũng được nhân bản ngay sang replica. Vẫn cần snapshot hoặc backup độc lập.",
+      "explanationEn": "A replica is not a backup: a `DROP TABLE` or bad delete on the leader replicates straight to it. An independent snapshot or backup is still required."
     }
   ]
 }

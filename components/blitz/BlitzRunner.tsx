@@ -12,6 +12,7 @@ import { recordBlitz, blitzBest, type AnsweredQuestion } from "@/lib/progress";
 import {
   BASE_POINTS,
   BLITZ_DURATIONS,
+  BLITZ_FORMATS,
   COMBO_CAP,
   DEFAULT_DURATION,
   comboMultiplier,
@@ -29,7 +30,7 @@ import GroupIcon from "@/components/GroupIcon";
 
 type Phase = "setup" | "running" | "results";
 
-const FORMATS: BlitzItemFormat[] = ["mcq", "multi", "recall", "match", "order"];
+const FORMATS: BlitzItemFormat[] = BLITZ_FORMATS;
 /** Default track — the AWS course is the one this was built for. */
 const DEFAULT_GROUP_ID = "dev";
 /** How long a correct answer's green flash stays up before the next item. */

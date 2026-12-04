@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI loại dữ liệu thuộc Level 3 — Confidential (chứ không phải Level 4 — Restricted).",
+      "promptEn": "Pick TWO kinds of data that are Level 3 — Confidential (not Level 4 — Restricted).",
+      "options": [
+        "Mật khẩu đã hash",
+        "Số điện thoại của khách hàng",
+        "CVV của thẻ tín dụng",
+        "Dữ liệu y tế, sức khỏe",
+        "Secret key của API"
+      ],
+      "optionsEn": [
+        "Hashed passwords",
+        "Customers' phone numbers",
+        "Credit card CVVs",
+        "Medical and health data",
+        "API secret keys"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Số điện thoại và dữ liệu sức khỏe là Confidential: lộ ra gây hại nghiêm trọng. Mật khẩu (kể cả đã hash), CVV và secret key là Restricted — lộ ra là thảm họa, không được log và không hiển thị kể cả với admin.",
+      "explanationEn": "Phone numbers and health data are Confidential: exposure does serious harm. Passwords (even hashed), CVVs and secret keys are Restricted — exposure is a catastrophe, so they are never logged or shown, even to admins."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Tính năng upload ảnh đại diện. Chọn HAI requirement bảo mật đúng theo bài.",
+      "promptEn": "Profile-picture upload feature. Pick TWO security requirements that follow the article.",
+      "options": [
+        "Chỉ chấp nhận JPG, PNG, WEBP",
+        "Chặn riêng các file .exe, còn lại cho phép",
+        "Lưu file với tên ngẫu nhiên",
+        "Giữ nguyên tên file gốc để dễ tra cứu",
+        "Kiểm tra định dạng ở frontend là đủ"
+      ],
+      "optionsEn": [
+        "Accept only JPG, PNG and WEBP",
+        "Block .exe files specifically and allow everything else",
+        "Store the file under a random name",
+        "Keep the original file name for easy lookup",
+        "Checking the format on the frontend is enough"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "File type dùng whitelist (chỉ JPG/PNG/WEBP), không dùng blacklist kiểu chặn .exe. File lưu với tên ngẫu nhiên, và phải được scan, validate ở server — không tin vào kiểm tra phía client.",
+      "explanationEn": "File types use a whitelist (only JPG/PNG/WEBP), not a blacklist like blocking .exe. Files get a random name and must be scanned and validated on the server — never trust a client-side check."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Validation ở frontend chủ yếu để có UX tốt; validation ở backend mới là bắt buộc.",
+      "promptEn": "Frontend validation is mainly there for good UX; backend validation is the mandatory part.",
+      "answer": true,
+      "explanation": "Đúng. Mọi dữ liệu từ client phải được validate lại ở BE, vì frontend có thể bị bỏ qua; thiếu validation ở BE dẫn tới SQL injection, XSS hoặc vượt qua business logic.",
+      "explanationEn": "True. All client data must be validated again on the BE because the frontend can be bypassed; without BE validation you get SQL injection, XSS or business-logic bypass."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Dữ liệu Level 4 (Restricted) có thể hiển thị cho admin, miễn là không được ghi vào log.",
+      "promptEn": "Level 4 (Restricted) data may be shown to admins, as long as it is never written to logs.",
+      "answer": false,
+      "explanation": "Sai. Dữ liệu Level 4 vừa không được log, vừa không được hiển thị — kể cả với admin.",
+      "explanationEn": "False. Level 4 data must not be logged and must not be displayed — not even to admins."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Audit trail cần ghi cả những lần đăng nhập thất bại, không chỉ những lần thành công.",
+      "promptEn": "The audit trail should record failed logins too, not just successful ones.",
+      "answer": true,
+      "explanation": "Đúng. Bài liệt kê login (cả thành công lẫn thất bại) là hành động luôn cần audit, kèm RESULT success/failure, IP và thời điểm.",
+      "explanationEn": "True. The article lists login (both success and failure) as always needing an audit, with RESULT success/failure, the IP and the timestamp."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Hoàn thiện requirement chống IDOR cho API /api/orders/12345.",
+      "promptEn": "Complete the anti-IDOR requirement for the /api/orders/12345 API.",
+      "text": "Trả về chi tiết đơn 12345 NẾU đơn đó thuộc về user đang đăng nhập; nếu không, trả về [[1]].",
+      "textEn": "Return the details of order 12345 IF it belongs to the logged-in user; otherwise return [[1]].",
+      "options": [
+        "301 Moved Permanently",
+        "200 OK",
+        "403 Forbidden",
+        "500 Internal Server Error"
+      ],
+      "optionsEn": [
+        "301 Moved Permanently",
+        "200 OK",
+        "403 Forbidden",
+        "500 Internal Server Error"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Requirement phải nói rõ kiểm tra quyền sở hữu và trả 403 Forbidden. Nếu chỉ ghi “trả về chi tiết đơn 12345”, user A đổi thành 12346 là xem được đơn của user B.",
+      "explanationEn": "The requirement must spell out the ownership check and the 403 Forbidden. If it only says “return order 12345”, user A can change it to 12346 and see user B's order."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền các thông số authentication mà bài đưa làm ví dụ.",
+      "promptEn": "Fill in the authentication settings the article uses as examples.",
+      "text": "Đăng nhập sai [[1]] lần thì khóa tài khoản 15 phút, và idle [[2]] phút thì tự động logout.",
+      "textEn": "After [[1]] failed logins the account is locked for 15 minutes, and after [[2]] idle minutes the user is logged out.",
+      "options": [
+        "30",
+        "24",
+        "5",
+        "60",
+        "8"
+      ],
+      "optionsEn": [
+        "30",
+        "24",
+        "5",
+        "60",
+        "8"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Ví dụ trong bài: account lockout sau 5 lần sai (khóa 15 phút) và session timeout khi idle 30 phút. Số 8 là độ dài tối thiểu của mật khẩu, không phải số lần thử.",
+      "explanationEn": "The article's examples: lock the account after 5 failures (for 15 minutes) and time out the session after 30 idle minutes. 8 is the minimum password length, not an attempt count."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi quyền của người dùng theo GDPR với tính năng BA cần đặc tả.",
+      "promptEn": "Match each GDPR user right to the feature the BA must specify.",
+      "pairs": [
+        {
+          "left": "Right to Erasure",
+          "leftEn": "Right to Erasure",
+          "right": "Xóa thật dữ liệu, trừ dữ liệu giao dịch tài chính luật yêu cầu giữ",
+          "rightEn": "Truly delete data, except financial records the law requires keeping"
+        },
+        {
+          "left": "Right to Rectification",
+          "leftEn": "Right to Rectification",
+          "right": "Cho user sửa thông tin sai về chính mình",
+          "rightEn": "Let users correct wrong information about themselves"
+        },
+        {
+          "left": "Right to Portability",
+          "leftEn": "Right to Portability",
+          "right": "Xuất JSON/CSV để chuyển sang dịch vụ khác",
+          "rightEn": "Export JSON/CSV to move to another service"
+        },
+        {
+          "left": "Right to Object",
+          "leftEn": "Right to Object",
+          "right": "Opt out email marketing và analytics tracking",
+          "rightEn": "Opt out of marketing emails and analytics tracking"
+        }
+      ],
+      "explanation": "Erasure là xóa thật (không chỉ deactivate), Rectification là sửa dữ liệu sai, Portability là xuất theo định dạng chuẩn để mang đi, Object là từ chối marketing/tracking.",
+      "explanationEn": "Erasure means real deletion (not just deactivation), Rectification fixes wrong data, Portability exports in a standard format to take elsewhere, and Object opts out of marketing/tracking."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp các dữ liệu theo mức độ nhạy cảm, từ thấp nhất đến cao nhất.",
+      "promptEn": "Order the data from least to most sensitive.",
+      "items": [
+        {
+          "text": "Giá và mô tả sản phẩm",
+          "textEn": "Product price and description"
+        },
+        {
+          "text": "Kế hoạch kinh doanh nội bộ",
+          "textEn": "Internal business plans"
+        },
+        {
+          "text": "Số CCCD của khách hàng",
+          "textEn": "Customers' national ID numbers"
+        },
+        {
+          "text": "Số thẻ tín dụng đầy đủ",
+          "textEn": "Full credit card numbers"
+        }
+      ],
+      "explanation": "Theo 4 mức phân loại: Public (giá sản phẩm) → Internal (kế hoạch kinh doanh) → Confidential (CCCD, PII) → Restricted (số thẻ đầy đủ).",
+      "explanationEn": "Following the four levels: Public (product price) → Internal (business plans) → Confidential (national ID, PII) → Restricted (full card number)."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA viết requirement sau. Chọn MỘT câu vi phạm nguyên tắc bảo mật trong bài.",
+      "promptEn": "A BA wrote this requirement. Pick the ONE statement that breaks a security rule from the article.",
+      "context": "Requirement — tính năng quên mật khẩu:",
+      "contextEn": "Requirement — forgot-password feature:",
+      "statements": [
+        "User nhập email, hệ thống gửi link đặt lại mật khẩu qua email.",
+        "Link hết hạn sau 30 phút và token chỉ dùng được một lần.",
+        "Mật khẩu mới tối thiểu 8 ký tự, có chữ hoa, số và ký tự đặc biệt.",
+        "Mật khẩu mới được hash bằng bcrypt trước khi lưu.",
+        "Application log ghi toàn bộ request body của API đặt lại mật khẩu, riêng email được mask dạng an***@example.com."
+      ],
+      "statementsEn": [
+        "The user enters an email and the system emails a password-reset link.",
+        "The link expires after 30 minutes and its token can be used only once.",
+        "The new password needs 8+ characters with an uppercase letter, a number and a special character.",
+        "The new password is hashed with bcrypt before it is stored.",
+        "The application log records the full request body of the reset-password API, with the email masked as an***@example.com."
+      ],
+      "answers": [
+        4
+      ],
+      "explanation": "Mask email là đúng, nhưng ghi toàn bộ request body nghĩa là mật khẩu mới nằm trong log — vi phạm red line “không log mật khẩu, OTP, số thẻ”. Phải loại bỏ hoặc mask các trường nhạy cảm này.",
+      "explanationEn": "Masking the email is right, but logging the full request body puts the new password in the log — breaking the red line “never log passwords, OTPs or card numbers”. Those fields must be dropped or masked."
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Story: “User có thể tìm kiếm sản phẩm.” Chọn HAI acceptance criteria thuộc loại non-functional.",
+      "promptEn": "Story: “A user can search for products.” Pick TWO acceptance criteria that are non-functional.",
+      "options": [
+        "Tìm kiếm được theo tên sản phẩm",
+        "Kết quả trả về < 500ms trên catalog 100.000 sản phẩm",
+        "Kết quả hiển thị tên, ảnh, giá",
+        "Hiển thị empty state khi không có kết quả",
+        "Search vẫn hoạt động khi 200 user tìm cùng lúc"
+      ],
+      "optionsEn": [
+        "Search by product name",
+        "Results return in < 500ms across a 100,000-product catalog",
+        "Results show name, image and price",
+        "An empty state appears when there are no results",
+        "Search still works when 200 users search at the same time"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Thời gian phản hồi < 500ms và chịu 200 user đồng thời mô tả hệ thống làm TỐT đến đâu (performance, scalability). Tìm theo tên, hiển thị tên/ảnh/giá và empty state mô tả hệ thống LÀM GÌ — là functional.",
+      "explanationEn": "A < 500ms response and coping with 200 concurrent users describe how WELL the system works (performance, scalability). Searching by name, showing name/image/price and the empty state describe WHAT it does — functional."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "NFR: “Xử lý 10.000 đơn/phút vào Black Friday.” Chọn HAI thay đổi kiến trúc mà bài nêu là cần thiết.",
+      "promptEn": "NFR: “Process 10,000 orders/minute on Black Friday.” Pick TWO architectural changes the article says are needed.",
+      "options": [
+        "Message queue (RabbitMQ, Kafka) để đệm request",
+        "Viết lại code cho tối ưu hơn trên một server duy nhất",
+        "Xử lý bất đồng bộ: đặt đơn xong, email gửi sau",
+        "Xử lý mọi bước đồng bộ trong cùng một request",
+        "Tắt HTTPS để giảm độ trễ"
+      ],
+      "optionsEn": [
+        "A message queue (RabbitMQ, Kafka) to buffer requests",
+        "Rewriting the code to be more efficient on a single server",
+        "Async processing: the order is placed, the email goes later",
+        "Handling every step synchronously within one request",
+        "Turning off HTTPS to cut latency"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Tải lớn như vậy không giải quyết được bằng “viết code tốt hơn”: cần queue, xử lý async, sharding/read replica, CDN và auto-scaling. Synchronous single-server chính là thiết kế sẽ sập vào Black Friday.",
+      "explanationEn": "Load like that isn't solved by “writing better code”: it needs a queue, async processing, sharding/read replicas, a CDN and auto-scaling. A synchronous single server is exactly the design that crashes on Black Friday."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Vertical scaling (nâng cấp lên server mạnh hơn) linh hoạt hơn horizontal scaling vì không bị giới hạn bởi số lượng máy.",
+      "promptEn": "Vertical scaling (moving to a more powerful server) is more flexible than horizontal scaling because it isn't limited by the number of machines.",
+      "answer": false,
+      "explanation": "Sai. Vertical scaling bị giới hạn và đắt; horizontal scaling (thêm server) mới là cách linh hoạt hơn.",
+      "explanationEn": "False. Vertical scaling is limited and expensive; horizontal scaling (adding servers) is the more flexible option."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "NFR “người dùng có thể khôi phục dữ liệu đã xóa trong 30 ngày” ngầm yêu cầu dev dùng soft delete.",
+      "promptEn": "The NFR “a user can restore deleted data within 30 days” implicitly requires the devs to use soft delete.",
+      "answer": true,
+      "explanation": "Đúng. Hard delete xóa vĩnh viễn record nên không thể khôi phục; soft delete chỉ đánh dấu deleted_at và giữ record trong DB.",
+      "explanationEn": "True. Hard delete removes the record for good, so nothing can be restored; soft delete just sets deleted_at and keeps the record in the DB."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Yêu cầu thanh toán idempotent — gọi API hai lần không trừ tiền hai lần — thuộc nhóm Availability.",
+      "promptEn": "Requiring payments to be idempotent — calling the API twice must not charge twice — is an Availability requirement.",
+      "answer": false,
+      "explanation": "Sai. Đây là Reliability: hệ thống xử lý ĐÚNG kể cả khi có lỗi hay request lặp. Availability chỉ nói hệ thống có đang chạy hay không.",
+      "explanationEn": "False. It is Reliability: the system processes CORRECTLY even with errors or repeated requests. Availability only says whether the system is up."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "Điền thời gian downtime tối đa mỗi năm theo uptime SLA.",
+      "promptEn": "Fill in the maximum yearly downtime for each uptime SLA.",
+      "text": "Uptime 99.95% cho phép khoảng [[1]] downtime mỗi năm, còn mức mission-critical 99.999% chỉ cho phép khoảng [[2]].",
+      "textEn": "A 99.95% uptime allows about [[1]] of downtime a year, while mission-critical 99.999% allows only about [[2]].",
+      "options": [
+        "8.76 giờ",
+        "52.6 phút",
+        "5.26 phút",
+        "87.6 giờ",
+        "4.38 giờ"
+      ],
+      "optionsEn": [
+        "8.76 hours",
+        "52.6 minutes",
+        "5.26 minutes",
+        "87.6 hours",
+        "4.38 hours"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "99.95% ≈ 4.38 giờ/năm; 99.999% ≈ 5.26 phút/năm (ngân hàng, y tế). 8.76 giờ là 99.9%, 52.6 phút là 99.99%, 87.6 giờ là 99%.",
+      "explanationEn": "99.95% ≈ 4.38 hours/year; 99.999% ≈ 5.26 minutes/year (banking, healthcare). 8.76 hours is 99.9%, 52.6 minutes is 99.99%, and 87.6 hours is 99%."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "NFR nào dẫn tới quyết định database nào?",
+      "promptEn": "Which NFR leads to which database decision?",
+      "text": "NFR “dashboard tổng quan được phép trễ tối đa 5 phút” cho dev biết có thể dùng [[1]], còn NFR “danh sách đơn của một khách có 10.000 đơn phải load < 1s” cho biết cần [[2]] trên customer_id.",
+      "textEn": "The NFR “the overview dashboard may lag up to 5 minutes” tells devs they may use [[1]], while “one customer's 10,000-order list must load in < 1s” tells them to add [[2]] on customer_id.",
+      "options": [
+        "CDN",
+        "cache",
+        "message queue",
+        "index",
+        "soft delete"
+      ],
+      "optionsEn": [
+        "a CDN",
+        "a cache",
+        "a message queue",
+        "an index",
+        "soft delete"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Độ trễ dữ liệu cho phép là tín hiệu được cache (ví dụ Redis 5 phút). Truy vấn theo customer_id nhanh trên bảng lớn cần index để tra trực tiếp thay vì quét cả bảng.",
+      "explanationEn": "An allowed data lag is the signal that caching is fine (e.g. Redis for 5 minutes). A fast lookup by customer_id on a big table needs an index to go straight to the rows instead of scanning the whole table."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi NFR với nhóm NFR của nó.",
+      "promptEn": "Match each NFR to its category.",
+      "pairs": [
+        {
+          "left": "Đăng nhập sai 5 lần → chặn IP 15 phút",
+          "leftEn": "5 failed logins → block the IP for 15 minutes",
+          "right": "Security",
+          "rightEn": "Security"
+        },
+        {
+          "left": "User mới hoàn thành tác vụ cơ bản < 5 phút mà không cần đào tạo",
+          "leftEn": "A new user completes a basic task in < 5 minutes without training",
+          "right": "Usability",
+          "rightEn": "Usability"
+        },
+        {
+          "left": "Log đủ để debug sự cố production trong < 30 phút",
+          "leftEn": "Logs are enough to debug a production issue in < 30 minutes",
+          "right": "Maintainability",
+          "rightEn": "Maintainability"
+        },
+        {
+          "left": "Mở rộng lên 5.000 user đồng thời trong 6 tháng mà không viết lại",
+          "leftEn": "Grow to 5,000 concurrent users within 6 months without a rewrite",
+          "right": "Scalability",
+          "rightEn": "Scalability"
+        }
+      ],
+      "explanation": "Chặn IP bảo vệ truy cập (Security); tác vụ dễ học (Usability); log hỗ trợ sửa lỗi nhanh (Maintainability); tăng tải không viết lại (Scalability).",
+      "explanationEn": "Blocking IPs protects access (Security); learnable tasks (Usability); logs that speed up fixes (Maintainability); growing load without a rewrite (Scalability)."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp chuỗi hậu quả khi BA bỏ sót NFR về tải Black Friday theo đúng thứ tự.",
+      "promptEn": "Put the chain of consequences of the BA missing the Black Friday load NFR in the correct order.",
+      "items": [
+        {
+          "text": "BA không ghi NFR 10.000 đơn/phút",
+          "textEn": "The BA doesn't record the 10,000 orders/minute NFR"
+        },
+        {
+          "text": "Dev xây hệ thống synchronous trên một server",
+          "textEn": "Devs build a synchronous, single-server system"
+        },
+        {
+          "text": "Black Friday: hệ thống sập",
+          "textEn": "Black Friday: the system crashes"
+        },
+        {
+          "text": "Phải viết lại kiến trúc, mất nhiều tháng",
+          "textEn": "The architecture must be rewritten, taking months"
+        }
+      ],
+      "explanation": "Đây là lý do NFR phải được xác định sớm: thiếu NFR thì dev chọn kiến trúc đơn giản, lỗi chỉ lộ ra khi gặp tải thật, và lúc đó sửa kiến trúc rất đắt.",
+      "explanationEn": "This is why NFRs must be set early: without them devs pick a simple architecture, the flaw only shows under real load, and fixing architecture at that point is very expensive."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một BA viết bản NFR sau cho trang thương mại điện tử. Chọn HAI câu sai.",
+      "promptEn": "A BA wrote these NFRs for an e-commerce site. Pick the TWO statements that are wrong.",
+      "context": "NFR — trang thương mại điện tử 10.000 user, chạy 24/7:",
+      "contextEn": "NFRs — e-commerce site, 10,000 users, running 24/7:",
+      "statements": [
+        "Availability: 99.9%, tức cho phép khoảng 52 phút downtime mỗi năm.",
+        "Performance: trang sản phẩm load < 2s, checkout < 1s.",
+        "Scalability: chịu được spike gấp 5 lần vào Flash Sale.",
+        "Số dư ví điện tử của khách được cache Redis 5 phút để giảm tải database.",
+        "Security: tuân thủ PCI DSS vì có thanh toán bằng thẻ."
+      ],
+      "statementsEn": [
+        "Availability: 99.9%, which allows about 52 minutes of downtime a year.",
+        "Performance: product page loads in < 2s, checkout in < 1s.",
+        "Scalability: handle a 5x spike during a Flash Sale.",
+        "Customers' e-wallet balances are cached in Redis for 5 minutes to reduce database load.",
+        "Security: comply with PCI DSS because card payments are involved."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "99.9% cho phép khoảng 8.76 giờ downtime/năm; 52 phút là mức 99.99%. Số dư tài khoản phải real-time và không được cache — cache 5 phút chỉ phù hợp với dashboard tổng quan.",
+      "explanationEn": "99.9% allows about 8.76 hours of downtime a year; 52 minutes is the 99.99% level. Account balances must be real-time and never cached — a 5-minute cache only suits the overview dashboard."
+    }
+  ]
+}

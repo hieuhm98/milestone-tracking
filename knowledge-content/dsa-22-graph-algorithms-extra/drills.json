@@ -151,6 +151,120 @@
       "explanation": "Kruskal cần cạnh đã sắp xếp và Union-Find sẵn sàng trước khi duyệt; mỗi cạnh được kiểm tra rồi mới gộp; khi có V − 1 cạnh thì cây khung đã hoàn chỉnh.",
       "explanationEn": "Kruskal needs sorted edges and a ready Union-Find before scanning; each edge is checked before merging; once V − 1 edges are taken the spanning tree is complete.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Union-Find cho phép tách lại một tập đã gộp, ví dụ khi hai người dùng huỷ kết bạn thì có thể cập nhật lại nhóm của họ.",
+      "promptEn": "Union-Find can split a merged set again, for example updating groups when two users unfriend each other.",
+      "answer": false,
+      "explanation": "Sai. Union-Find chỉ GỘP được các tập, không bao giờ tách ra được; nó cũng không mô hình được khả năng đi tới trong đồ thị có hướng.",
+      "explanationEn": "False. Union-Find can only MERGE sets, never split them; it also does not model directed reachability."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Chạy `topoSortDFS` (không tô màu) trên đồ thị có chu trình sẽ không báo lỗi mà âm thầm trả về một thứ tự vô nghĩa.",
+      "promptEn": "Running `topoSortDFS` (without colouring) on a cyclic graph raises no error and silently returns a meaningless order.",
+      "answer": true,
+      "explanation": "Đúng. Bản DFS này giả định đồ thị là DAG; nếu có thể có chu trình, hãy thêm tô màu WHITE/GRAY/BLACK hoặc dùng Kahn, vốn phát hiện được khi kết quả ít hơn V đỉnh.",
+      "explanationEn": "True. This DFS version assumes a DAG; if a cycle is possible, add WHITE/GRAY/BLACK colouring or use Kahn, which detects it when fewer than V vertices are output."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Chỉ dùng union by rank, không có path compression, `find` vẫn đảm bảo O(log n) trong worst case.",
+      "promptEn": "With union by rank alone, without path compression, `find` is still guaranteed O(log n) in the worst case.",
+      "answer": true,
+      "explanation": "Đúng. Gắn cây thấp hơn dưới cây cao hơn chỉ làm chiều cao tăng khi hai cây cùng rank gộp lại, nên chiều cao giữ ≤ log n. Kết hợp cả hai tối ưu mới đạt O(α(n)) amortized.",
+      "explanationEn": "True. Attaching the shorter tree under the taller one only grows height when two equal-rank trees merge, so height stays ≤ log n. Combining both optimisations gives O(α(n)) amortized."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Dùng đồ thị `tasks` trong bài (install → lint, build; lint → test; build → test; test → deploy).",
+      "promptEn": "Use the article's `tasks` graph (install → lint, build; lint → test; build → test; test → deploy).",
+      "text": "Ban đầu in-degree của `test` là [[1]] và của `install` là [[2]], nên Kahn bắt đầu với queue chỉ chứa `install`.",
+      "textEn": "Initially `test` has an in-degree of [[1]] and `install` has [[2]], so Kahn starts with only `install` in the queue.",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "optionsEn": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "3"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Hai cạnh `lint -> test` và `build -> test` trỏ vào `test`; không cạnh nào trỏ vào `install`, nên nó không có phụ thuộc chưa xong.",
+      "explanationEn": "Two edges, `lint -> test` and `build -> test`, point into `test`; none point into `install`, so it has no unmet dependencies."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền độ phức tạp của các thuật toán MST.",
+      "promptEn": "Fill in the cost of the MST algorithms.",
+      "text": "Kruskal tốn [[1]] do bước sort cạnh; Prim quét mảng tốn [[2]], còn Prim dùng binary heap tốn [[3]].",
+      "textEn": "Kruskal costs [[1]] because of sorting the edges; Prim with an array scan costs [[2]], while Prim with a binary heap costs [[3]].",
+      "options": [
+        "O(V³)",
+        "O(E log E)",
+        "O(α(V))",
+        "O(E log V)",
+        "O(V²)",
+        "O(V + E)"
+      ],
+      "optionsEn": [
+        "O(V³)",
+        "O(E log E)",
+        "O(α(V))",
+        "O(E log V)",
+        "O(V²)",
+        "O(V + E)"
+      ],
+      "answers": [
+        1,
+        4,
+        3
+      ],
+      "explanation": "Union-Find chỉ thêm O(E · α(V)) cho Kruskal nên bước sort chiếm ưu thế. Prim quét mảng hợp với đồ thị dày, bản dùng heap hợp với đồ thị thưa.",
+      "explanationEn": "Union-Find adds only O(E · α(V)) to Kruskal, so sorting dominates. Array-scan Prim suits dense graphs; the heap version suits sparse ones."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế sau. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote this design note. Pick the TWO statements that are wrong.",
+      "context": "Ghi chú thiết kế bộ lập lịch các bước build:",
+      "contextEn": "Design note for the build-step scheduler:",
+      "statements": [
+        "Các bước build tạo thành đồ thị có hướng: cạnh `a -> b` nghĩa là `a` phải chạy trước `b`.",
+        "Thứ tự chạy được tính bằng thuật toán Kahn, bắt đầu từ các bước có in-degree 0.",
+        "Nếu Kahn xuất ra ít bước hơn tổng số bước, cấu hình có phụ thuộc vòng và build bị từ chối.",
+        "Thứ tự topo của một DAG là duy nhất, nên mọi cách sắp hợp lệ đều liệt kê các bước theo cùng một thứ tự.",
+        "Khi chuyển sang DFS, chỉ cần một tập `visited`: gặp lại một đỉnh đã thăm nghĩa là có chu trình."
+      ],
+      "statementsEn": [
+        "Build steps form a directed graph: an edge `a -> b` means `a` must run before `b`.",
+        "The run order is computed with Kahn's algorithm, starting from the steps with in-degree 0.",
+        "If Kahn outputs fewer steps than exist, the config has a circular dependency and the build is rejected.",
+        "A DAG's topological order is unique, so every valid ordering lists the steps in the same sequence.",
+        "If we switch to DFS, a plain `visited` set is enough: reaching an already-visited vertex means a cycle."
+      ],
+      "answers": [
+        3,
+        4
+      ],
+      "explanation": "Thứ tự topo thường không duy nhất: các bước độc lập như `lint` và `build` có thể đổi chỗ. Trong đồ thị có hướng, gặp lại đỉnh đã duyệt xong (BLACK) không phải chu trình; chỉ cạnh tới đỉnh GRAY, còn trên đường hiện tại, mới là chu trình.",
+      "explanationEn": "Topological order is usually not unique: independent steps like `lint` and `build` can swap. In a directed graph, reaching a finished (BLACK) vertex is not a cycle; only an edge to a GRAY vertex, still on the current path, is."
     }
   ]
 }

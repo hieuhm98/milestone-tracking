@@ -140,6 +140,117 @@
       "explanation": "Fail fast: lỗi vặt bị bắt trong vài giây trước khi tốn phút cho test và build. Scan cần artifact đã build, và chỉ artifact đã qua mọi cổng kiểm soát mới được publish.",
       "explanationEn": "Fail fast: trivial errors are caught in seconds before minutes are spent on tests and builds. Scanning needs the built artifact, and only an artifact that passed every gate gets published.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Nếu không đặt `timeout-minutes`, một job GitHub Actions bị treo có thể chạy tới 6 giờ trước khi bị huỷ.",
+      "promptEn": "Without `timeout-minutes`, a hung GitHub Actions job can run for up to 6 hours before it is cancelled.",
+      "answer": true,
+      "explanation": "Đúng. Giá trị mặc định của `timeout-minutes` là 360 phút, nên nên đặt một giới hạn sát thực tế để job treo không chiếm runner.",
+      "explanationEn": "True. `timeout-minutes` defaults to 360 minutes, so set a realistic limit so a hung job does not tie up a runner."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với semantic-release và Conventional Commits, một commit `feat:` làm tăng phiên bản PATCH, ví dụ từ 1.4.2 lên 1.4.3.",
+      "promptEn": "With semantic-release and Conventional Commits, a `feat:` commit bumps the PATCH version, for example from 1.4.2 to 1.4.3.",
+      "answer": false,
+      "explanation": "Sai. `fix:` tăng PATCH, `feat:` tăng MINOR (1.4.2 lên 1.5.0), còn `feat!:` hoặc `BREAKING CHANGE:` tăng MAJOR.",
+      "explanationEn": "False. `fix:` bumps PATCH, `feat:` bumps MINOR (1.4.2 to 1.5.0), and `feat!:` or `BREAKING CHANGE:` bumps MAJOR."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Trên GitHub Actions, workflow của một PR có thể đọc cache do nhánh `main` tạo nhưng không ghi đè được cache đó.",
+      "promptEn": "On GitHub Actions, a PR's workflow can read caches created by `main` but cannot overwrite them.",
+      "answer": true,
+      "explanation": "Đúng. GitHub phân phạm vi cache theo nhánh để chống cache poisoning: PR được dùng cache của `main` nhưng chỉ ghi vào phạm vi của chính nó.",
+      "explanationEn": "True. GitHub scopes caches by branch to prevent cache poisoning: a PR may use `main`'s cache but writes only into its own scope."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các chuẩn SBOM.",
+      "promptEn": "Fill in the blanks about SBOM standards.",
+      "text": "Hai chuẩn SBOM phổ biến là [[1]] của Linux Foundation (ISO/IEC 5962) và [[2]] của OWASP.",
+      "textEn": "Two common SBOM standards are [[1]] from the Linux Foundation (ISO/IEC 5962) and [[2]] from OWASP.",
+      "options": [
+        "SLSA",
+        "cosign",
+        "CycloneDX",
+        "CodeQL",
+        "SPDX"
+      ],
+      "optionsEn": [
+        "SLSA",
+        "cosign",
+        "CycloneDX",
+        "CodeQL",
+        "SPDX"
+      ],
+      "answers": [
+        4,
+        2
+      ],
+      "explanation": "SPDX và CycloneDX là định dạng SBOM. SLSA là thang đánh giá độ an toàn của quá trình build, cosign dùng để ký, CodeQL là công cụ SAST.",
+      "explanationEn": "SPDX and CycloneDX are SBOM formats. SLSA grades build tamper-resistance, cosign signs artifacts, and CodeQL is a SAST tool."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về cách đặt phiên bản image cho một service.",
+      "promptEn": "Fill in the blanks about versioning a service's image.",
+      "text": "Image của service nên được tag theo [[1]] để truy vết về commit, và được deploy theo [[2]] vì giá trị đó không thể bị trỏ sang image khác.",
+      "textEn": "A service image should be tagged by [[1]] for traceability to the commit, and deployed by [[2]] because that value can never point to another image.",
+      "options": [
+        "tên nhánh",
+        "digest",
+        "latest",
+        "ngày build",
+        "git SHA"
+      ],
+      "optionsEn": [
+        "branch name",
+        "digest",
+        "latest",
+        "build date",
+        "git SHA"
+      ],
+      "answers": [
+        4,
+        1
+      ],
+      "explanation": "Git SHA là duy nhất và truy vết được; digest (`app@sha256:…`) gắn với đúng nội dung image nên không thể di chuyển. `latest` và tên nhánh đều bị ghi đè theo thời gian.",
+      "explanationEn": "A git SHA is unique and traceable; a digest (`app@sha256:…`) is bound to the exact image content, so it cannot move. `latest` and branch names get overwritten over time."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp mô tả pipeline CI mới. Chọn HAI câu sai so với thực hành tốt trong bài.",
+      "promptEn": "A teammate describes the new CI pipeline. Pick the TWO statements that go against the good practice in the article.",
+      "context": "Mô tả pipeline CI của repo shop trên GitHub Actions:",
+      "contextEn": "Description of the shop repo's CI pipeline on GitHub Actions:",
+      "statements": [
+        "Lint, unit test và SAST chạy song song; job build có `needs` trên cả ba.",
+        "Job publish đẩy image lên registry cho mọi PR để reviewer có thể chạy thử.",
+        "Cache được key theo hash của `package-lock.json`, và job vẫn chạy `npm ci` sau khi khôi phục.",
+        "`GITHUB_TOKEN` mặc định có `contents: write` để job nào cũng có thể tạo tag khi cần.",
+        "Action bên thứ ba được pin theo full commit SHA, Renovate tự cập nhật các pin."
+      ],
+      "statementsEn": [
+        "Lint, unit tests and SAST run in parallel; the build job has `needs` on all three.",
+        "The publish job pushes an image to the registry for every PR so reviewers can try it.",
+        "The cache is keyed on the `package-lock.json` hash, and the job still runs `npm ci` after restoring it.",
+        "`GITHUB_TOKEN` defaults to `contents: write` so any job can create tags when needed.",
+        "Third-party actions are pinned by full commit SHA, and Renovate bumps the pins."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Chỉ publish từ ref tin cậy (`main` hoặc tag); PR chỉ nên chạy tới bước scan. `GITHUB_TOKEN` nên bắt đầu ở `contents: read` và chỉ cấp thêm cho job thật sự cần.",
+      "explanationEn": "Publish only from trusted refs (`main` or a tag); PRs should run only up to the scan stage. `GITHUB_TOKEN` should start at `contents: read`, granting more only to the job that needs it."
     }
   ]
 }

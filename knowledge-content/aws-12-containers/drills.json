@@ -144,6 +144,116 @@
       "explanation": "Task definition là bản thiết kế, task là một bản chạy của nó, service là thứ giữ cho số bản chạy luôn đúng như mong muốn. Ba khái niệm này bị hỏi rất nhiều.",
       "explanationEn": "The task definition is the blueprint, a task is one running copy of it, and the service is what keeps the right number of copies alive. The exam asks about these three constantly.",
       "id": "d6"
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "ECS Service Auto Scaling chỉ thay đổi số task, nên với EC2 launch type có thể bạn cũng cần EC2 Auto Scaling để thêm instance.",
+      "promptEn": "ECS Service Auto Scaling only changes the task count, so with the EC2 launch type you may also need EC2 Auto Scaling to add instances.",
+      "answer": true,
+      "explanation": "Đúng. Service Auto Scaling scale số task, còn EC2 Auto Scaling scale số instance; với EC2 launch type, task mới cần đủ instance để được đặt lên.",
+      "explanationEn": "True. Service Auto Scaling scales the number of tasks, while EC2 Auto Scaling scales the number of instances; on the EC2 launch type, new tasks need enough instances to land on."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Với chiến lược `spread`, ECS xếp task vào các instance đầy nhất trước để dùng ít EC2 instance nhất.",
+      "promptEn": "With the `spread` strategy, ECS places tasks on the fullest instances first to use the fewest EC2 instances.",
+      "answer": false,
+      "explanation": "Sai. Đó là `binpack` (tiết kiệm chi phí). `spread` rải task đều theo một thuộc tính như AZ hoặc instance để tăng tính sẵn sàng.",
+      "explanationEn": "False. That describes `binpack` (cost saving). `spread` distributes tasks evenly across an attribute such as AZ or instance to increase availability."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Worker node của EKS có thể chạy trên Fargate, nên workload Kubernetes không nhất thiết phải quản lý node nào.",
+      "promptEn": "EKS worker nodes can run on Fargate, so a Kubernetes workload does not have to manage any nodes.",
+      "answer": true,
+      "explanation": "Đúng. EKS hỗ trợ managed node group, self-managed node và Fargate; Fargate là compute engine dùng chung cho cả ECS và EKS.",
+      "explanationEn": "True. EKS supports managed node groups, self-managed nodes and Fargate; Fargate is a compute engine shared by both ECS and EKS."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền khái niệm Docker phù hợp.",
+      "promptEn": "Fill in the matching Docker concepts.",
+      "text": "Một [[1]] mô tả các bước build; kết quả là một [[2]] bất biến (read-only), từ đó có thể tạo nhiều container giống nhau.",
+      "textEn": "The build steps are written in the [[1]]; the result is a read-only [[2]] from which many identical containers can be started.",
+      "options": [
+        "image",
+        "Task Definition",
+        "volume",
+        "registry",
+        "Dockerfile"
+      ],
+      "optionsEn": [
+        "image",
+        "Task Definition",
+        "volume",
+        "registry",
+        "Dockerfile"
+      ],
+      "answers": [
+        4,
+        0
+      ],
+      "explanation": "Dockerfile liệt kê base image, copy code, cài dependency và lệnh `CMD`; build ra image bất biến. Registry như ECR chỉ là nơi lưu image.",
+      "explanationEn": "A Dockerfile lists the base image, code copy, dependency install and `CMD`; building it yields an immutable image. A registry such as ECR is just where images are stored."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền dịch vụ AWS phía sau Amazon ECR.",
+      "promptEn": "Fill in the AWS services behind Amazon ECR.",
+      "text": "ECR lưu image trên [[1]] ở phía dưới và dùng [[2]] để kiểm soát ai được push/pull.",
+      "textEn": "ECR stores images on [[1]] under the hood and uses [[2]] to control who may push and pull.",
+      "options": [
+        "App Runner",
+        "IAM",
+        "EBS",
+        "S3",
+        "EFS"
+      ],
+      "optionsEn": [
+        "App Runner",
+        "IAM",
+        "EBS",
+        "S3",
+        "EFS"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Image trong ECR được lưu trên S3 và mã hóa at-rest; quyền push/pull được quản lý bằng IAM.",
+      "explanationEn": "ECR images are stored on S3 and encrypted at rest; push/pull permissions are managed with IAM."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ticket chuyển dịch vụ xử lý ảnh lên ECS. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote a ticket for moving the image-processing service to ECS. Pick the ONE statement that is wrong.",
+      "context": "Ticket: chạy dịch vụ xử lý ảnh trên ECS Fargate",
+      "contextEn": "Ticket: run the image-processing service on ECS Fargate",
+      "statements": [
+        "Image được build trong CI và push lên một repo ECR private có bật image scanning.",
+        "Container nhận quyền ghi S3 qua EC2 instance role, vì chúng ta chạy trên Fargate.",
+        "File upload được ghi vào một volume EFS mount vào mọi task để tồn tại qua các lần restart.",
+        "Service duy trì 3 task được đăng ký vào target group của ALB.",
+        "Scaling dùng Target Tracking theo `ALBRequestCountPerTarget`."
+      ],
+      "statementsEn": [
+        "Images are built in CI and pushed to a private ECR repo with image scanning enabled.",
+        "The containers get S3 write access through the EC2 instance role, since we run on Fargate.",
+        "Uploaded files go to an EFS volume mounted into every task so they survive restarts.",
+        "The Service keeps 3 tasks registered in an ALB target group.",
+        "Scaling uses Target Tracking on `ALBRequestCountPerTarget`."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Fargate không có EC2 instance của bạn, và quyền gọi S3 cho container phải cấp qua ECS Task Role. Instance role chỉ dành cho ECS agent trên host ở EC2 launch type.",
+      "explanationEn": "Fargate has no EC2 instances of yours, and a container's S3 access must come from the ECS Task Role. The instance role is only for the ECS agent on the host in the EC2 launch type."
     }
   ]
 }

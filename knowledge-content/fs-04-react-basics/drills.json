@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI giá trị mà `TodoPage` tính lại mỗi lần render thay vì lưu trong state.",
+      "promptEn": "Pick the TWO values `TodoPage` recalculates on every render instead of keeping in state.",
+      "options": [
+        "`visible` (danh sách đã lọc)",
+        "`remaining` (số mục chưa xong)",
+        "`todos`",
+        "`newTitle`",
+        "`filter`"
+      ],
+      "optionsEn": [
+        "`visible` (the filtered list)",
+        "`remaining` (the unfinished count)",
+        "`todos`",
+        "`newTitle`",
+        "`filter`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`visible` và `remaining` là derived value, tính từ `todos` và `filter`, nên không bao giờ lệch với danh sách. `todos`, `newTitle` và `filter` là state thật, tạo bằng `useState`.",
+      "explanationEn": "`visible` and `remaining` are derived values computed from `todos` and `filter`, so they can never disagree with the list. `todos`, `newTitle` and `filter` are real state created with `useState`."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI callback prop mà component cha truyền xuống trong app To-do.",
+      "promptEn": "Pick the TWO callback props a parent passes down in the To-do app.",
+      "options": [
+        "`onLogout` truyền cho `TodoPage`",
+        "`onLoggedIn` truyền cho `AuthForm`",
+        "`user` truyền cho `TodoPage`",
+        "`filter` của `TodoPage`",
+        "`todos` của `TodoPage`"
+      ],
+      "optionsEn": [
+        "`onLogout` passed to `TodoPage`",
+        "`onLoggedIn` passed to `AuthForm`",
+        "`user` passed to `TodoPage`",
+        "`filter` in `TodoPage`",
+        "`todos` in `TodoPage`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Callback prop là hàm cha đưa xuống để con báo “có chuyện xảy ra”: `onLogout()` và `onLoggedIn(user)` đi ngược lên `App`. `user` là data prop chỉ để đọc; `filter` và `todos` là state riêng của `TodoPage`, không phải prop.",
+      "explanationEn": "A callback prop is a function the parent hands down so the child can report an event: `onLogout()` and `onLoggedIn(user)` flow back up to `App`. `user` is a read-only data prop; `filter` and `todos` are `TodoPage`'s own state, not props."
+    },
+    {
+      "id": "d3",
+      "type": "truefalse",
+      "prompt": "Sau khi tải lại trang, bộ lọc đang chọn vẫn được giữ, còn danh sách to-do phải được tải lại từ server.",
+      "promptEn": "After a page refresh, the selected filter is kept, while the to-do list has to be loaded again from the server.",
+      "answer": true,
+      "explanation": "Đúng. State chỉ sống khi trang còn mở; `filter` sống sót vì cũng được lưu trong `localStorage` (`todo:filter`), còn `todos` mất đi và được lấy lại từ API.",
+      "explanationEn": "True. State only lives while the page is open; `filter` survives because it is also saved in `localStorage` (`todo:filter`), while `todos` is lost and fetched again from the API."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Để đổi lời chào, `TodoPage` có thể tự gán lại `user.name` vì props thuộc về component nhận chúng.",
+      "promptEn": "To change the greeting, `TodoPage` may reassign `user.name` itself, because props belong to the component that receives them.",
+      "answer": false,
+      "explanation": "Sai. Một component không bao giờ sửa props của chính nó; props thuộc về cha. `user` là state của `App`, nên muốn đổi thì cha phải đổi (ví dụ qua `setUser`), dữ liệu đi xuống còn sự kiện đi lên.",
+      "explanationEn": "False. A component never changes its own props; they belong to the parent. `user` is `App`'s state, so the parent must change it (for example via `setUser`): data flows down, events flow up."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong tab Components của React DevTools, bạn có thể sửa trực tiếp một giá trị state của `TodoPage` để thử một trạng thái mà không cần bấm qua app.",
+      "promptEn": "In the React DevTools Components tab, you can edit one of `TodoPage`'s state values directly to try a state without clicking through the app.",
+      "answer": true,
+      "explanation": "Đúng. Panel bên phải hiện props và các hook theo thứ tự khai báo dưới dạng `State`; sửa một giá trị ở đó sẽ khiến component render lại với state mới.",
+      "explanationEn": "True. The right-hand panel shows the props and the hooks, in declaration order, as `State` values; editing one there re-renders the component with the new state."
+    },
+    {
+      "id": "d6",
+      "type": "fill",
+      "prompt": "App Vite + React khởi động như thế nào?",
+      "promptEn": "How does the Vite + React app boot?",
+      "text": "Trình duyệt tải [[1]] có một `div#root` trống; script của nó là [[2]], nơi `createRoot(...).render(<App />)` giao `div` đó cho React.",
+      "textEn": "The browser loads [[1]], which has an empty `div#root`; its script is [[2]], where `createRoot(...).render(<App />)` hands that `div` to React.",
+      "options": [
+        "`src/styles.css`",
+        "`src/main.jsx`",
+        "`src/App.jsx`",
+        "`vite.config.js`",
+        "`index.html`"
+      ],
+      "optionsEn": [
+        "`src/styles.css`",
+        "`src/main.jsx`",
+        "`src/App.jsx`",
+        "`vite.config.js`",
+        "`index.html`"
+      ],
+      "answers": [
+        4,
+        1
+      ],
+      "explanation": "Chuỗi khởi động là `index.html` → `src/main.jsx` (entry point) → `<App />`. `App.jsx` chỉ chọn màn hình; `vite.config.js` cấu hình dev server và proxy.",
+      "explanationEn": "The boot chain is `index.html` → `src/main.jsx` (the entry point) → `<App />`. `App.jsx` only picks the screen; `vite.config.js` configures the dev server and proxy."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Chọn dạng conditional rendering phù hợp.",
+      "promptEn": "Pick the right form of conditional rendering.",
+      "text": "Để hiện hộp lỗi chỉ khi có lỗi, dùng [[1]]; để hiện `TodoPage` hoặc `AuthForm` tuỳ theo `user`, dùng [[2]].",
+      "textEn": "To show the error box only when there is an error, use [[1]]; to show either `TodoPage` or `AuthForm` depending on `user`, use [[2]].",
+      "options": [
+        "`a && b`",
+        "`key={...}`",
+        "`.map(...)`",
+        "`a ? b : c`"
+      ],
+      "optionsEn": [
+        "`a && b`",
+        "`key={...}`",
+        "`.map(...)`",
+        "`a ? b : c`"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "`&&` hiện phần sau chỉ khi vế trước truthy, hợp cho “có thì hiện”; toán tử ba ngôi chọn giữa hai nhánh. `.map` dùng để render danh sách, còn `key` giúp React khớp các dòng.",
+      "explanationEn": "`&&` shows the right side only when the left is truthy, ideal for “show if present”; the ternary picks one of two branches. `.map` renders lists, and `key` helps React match rows."
+    },
+    {
+      "id": "d8",
+      "type": "match",
+      "prompt": "Ghép mỗi state của `TodoPage` với thứ nó giữ.",
+      "promptEn": "Match each piece of `TodoPage` state to what it holds.",
+      "pairs": [
+        {
+          "left": "`newTitle`",
+          "leftEn": "`newTitle`",
+          "right": "Chữ đang gõ trong ô nhập",
+          "rightEn": "The text being typed in the input"
+        },
+        {
+          "left": "`filter`",
+          "leftEn": "`filter`",
+          "right": "`'all'`, `'active'` hoặc `'done'`",
+          "rightEn": "`'all'`, `'active'` or `'done'`"
+        },
+        {
+          "left": "`loading`",
+          "leftEn": "`loading`",
+          "right": "`true` cho tới khi danh sách về tới",
+          "rightEn": "`true` until the list has arrived"
+        },
+        {
+          "left": "`error`",
+          "leftEn": "`error`",
+          "right": "Thông báo cần hiện, hoặc chuỗi rỗng",
+          "rightEn": "The message to show, or an empty string"
+        }
+      ],
+      "explanation": "Mỗi state ứng với một thứ màn hình cần nhớ: chữ trong ô nhập (controlled input), lựa chọn lọc, trạng thái đang tải và thông báo lỗi.",
+      "explanationEn": "Each piece of state is something the screen must remember: the input text (a controlled input), the filter choice, the loading status and the error message."
+    },
+    {
+      "id": "d9",
+      "type": "order",
+      "prompt": "Sắp xếp chu trình khi người dùng bấm nút đếm trong ví dụ `Counter`.",
+      "promptEn": "Put the cycle that runs when the user clicks the `Counter` button in order.",
+      "items": [
+        {
+          "text": "Người dùng bấm nút, `onClick` chạy",
+          "textEn": "The user clicks and `onClick` runs"
+        },
+        {
+          "text": "`setCount(count + 1)` được gọi",
+          "textEn": "`setCount(count + 1)` is called"
+        },
+        {
+          "text": "React gọi lại hàm `Counter()` (re-render)",
+          "textEn": "React calls `Counter()` again (a re-render)"
+        },
+        {
+          "text": "Hàm trả về JSX mới “Clicked 1 times”",
+          "textEn": "The function returns new JSX “Clicked 1 times”"
+        },
+        {
+          "text": "React cập nhật đúng phần DOM đã thay đổi",
+          "textEn": "React updates just the part of the DOM that changed"
+        }
+      ],
+      "explanation": "Sự kiện gọi setter; setter báo cho React, React render lại component để có JSX mới rồi so sánh và chỉ vá phần DOM khác đi. Gán trực tiếp biến sẽ bỏ qua cả chu trình này.",
+      "explanationEn": "The event calls the setter; the setter tells React, which re-renders the component for new JSX, then compares and patches only the DOM that differs. Assigning the variable directly skips this whole cycle."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Một developer mô tả cách `TodoPage` hoạt động trong buổi review. Chọn MỘT câu sai.",
+      "promptEn": "A developer describes how `TodoPage` works in a review. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú review component `TodoPage`:",
+      "contextEn": "Review notes for the `TodoPage` component:",
+      "statements": [
+        "Danh sách dùng `.map` với `key={todo.id}` vì id từ database ổn định và duy nhất.",
+        "Bộ đếm “N left” được tính từ `todos` mỗi lần render, không có state riêng.",
+        "Thông báo “Nothing here yet.” chỉ hiện với người dùng mới chưa có to-do nào.",
+        "Ô nhập là controlled input, nên `setNewTitle('')` sau khi thêm sẽ làm trống ô.",
+        "Hộp lỗi dùng `{error && …}`, nên khi `error` là chuỗi rỗng thì không hiện gì."
+      ],
+      "statementsEn": [
+        "The list uses `.map` with `key={todo.id}` because the database id is stable and unique.",
+        "The “N left” counter is computed from `todos` on every render, with no state of its own.",
+        "The “Nothing here yet.” message only appears for a brand-new user with no to-dos.",
+        "The input is a controlled input, so `setNewTitle('')` after adding empties the box.",
+        "The error box uses `{error && …}`, so nothing shows when `error` is an empty string."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về “Nothing here yet.” sai: thông báo này hiện bất cứ khi nào `visible` rỗng, kể cả khi người dùng có to-do nhưng bộ lọc “Done” không khớp mục nào. Đây chính là trạng thái empty mà BA nên làm rõ.",
+      "explanationEn": "The “Nothing here yet.” statement is wrong: the message shows whenever `visible` is empty, including when the user has to-dos but the “Done” filter matches none. That is exactly the empty state a BA should clarify."
+    }
+  ]
+}

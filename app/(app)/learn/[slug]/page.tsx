@@ -9,6 +9,7 @@ import { useProgress } from "@/context/progress";
 import { lessonKey, type LessonTopic } from "@/lib/lessons";
 import { GROUPS, DEFAULT_GROUP, GROUP_ACCENT } from "@/lib/groups";
 import { cn } from "@/lib/utils";
+import PracticeBlock from "@/components/knowledge/PracticeBlock";
 import GroupIcon from "@/components/GroupIcon";
 import { PageError, PageLoading } from "@/components/learn/PageState";
 
@@ -140,6 +141,8 @@ export default function LearnTopicPage() {
           );
         })}
       </ul>
+
+      <PracticeBlock slug={topic.slug} />
 
       <Link
         href={`/knowledge/${topic.slug}`}

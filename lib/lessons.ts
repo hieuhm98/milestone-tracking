@@ -8,7 +8,7 @@
 // Topics without a lessons.json simply have no study mode; the full article and
 // its quiz still work as before.
 
-import { type ProgressData } from "./progress";
+import { rankForReview, type ProgressData } from "./progress";
 
 export interface Lesson {
   id: string;
@@ -126,6 +126,57 @@ export function reviewCandidates(
     .sort((a, b) => b.lastAt.localeCompare(a.lastAt))
     .slice(0, maxTopics)
     .flatMap((entry) => entry.candidates);
+}
+
+/**
+ * The daily course warm-up: one question from **every** lesson already
+ * completed in the course (not just the last few topics), so a single session
+ * touches everything learnt so far.
+ *
+ * Questions are ranked with `rankForReview` and each lesson contributes its
+ * highest-priority question. When more lessons are done than `max` allows, the
+ * lessons whose best question is weakest or stalest win — and because a right
+ * answer rests that question for a while, the next days rotate through the
+ * rest. With few lessons done, extra questions from them top the set up to
+ * `min`. Pass the topics of one course only.
+ */
+export function courseWarmup(
+  topics: LessonTopic[],
+  progress: ProgressData,
+  options: { excludeKey?: string; min: number; max: number; now?: number }
+): ReviewCandidate[] {
+  const { excludeKey, min, max, now } = options;
+  const pool: (ReviewCandidate & { lesson: string })[] = [];
+
+  for (const topic of topics) {
+    for (const lesson of topic.lessons) {
+      const key = lessonKey(topic.slug, lesson.id);
+
+      if (!progress.lessons[key]?.completed || key === excludeKey) continue;
+
+      lesson.questionIds.forEach((questionId) => {
+        pool.push({ slug: topic.slug, questionId, key: questionKey(topic.slug, questionId), lesson: key });
+      });
+    }
+  }
+
+  const ranked = rankForReview(progress, pool, now);
+  const covered = new Set<string>();
+  const picked: typeof pool = [];
+  const rest: typeof pool = [];
+
+  for (const candidate of ranked) {
+    if (!covered.has(candidate.lesson) && picked.length < max) {
+      covered.add(candidate.lesson);
+      picked.push(candidate);
+    } else {
+      rest.push(candidate);
+    }
+  }
+
+  const topUp = rest.slice(0, Math.max(0, min - picked.length));
+
+  return [...picked, ...topUp].map(({ slug, questionId, key }) => ({ slug, questionId, key }));
 }
 
 /** Flatten the curriculum into study order: topic order, then lesson order. */

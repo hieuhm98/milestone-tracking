@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Một ước lượng Monte Carlo dùng 2.500 mẫu, độ lệch chuẩn mẫu của payoff là 5. Sai số chuẩn của ước lượng là bao nhiêu?",
+    "questionEn": "A Monte Carlo estimate uses 2,500 samples and the payoff's sample standard deviation is 5. What is the estimate's standard error?",
+    "options": [
+      "0.002",
+      "0.1",
+      "2",
+      "0.05"
+    ],
+    "optionsEn": [
+      "0.002",
+      "0.1",
+      "2",
+      "0.05"
+    ],
+    "answer": 1,
+    "explanation": "`SE = s / sqrt(N) = 5 / sqrt(2500) = 5 / 50 = 0.1`.",
+    "explanationEn": "`SE = s / sqrt(N) = 5 / sqrt(2500) = 5 / 50 = 0.1`.",
+    "optionExplanations": [
+      "Sai: 0.002 là chia cho N thay vì `sqrt(N)`.",
+      "Đúng: `5 / 50 = 0.1`.",
+      "Sai: với 2.500 mẫu, sai số chuẩn phải nhỏ hơn s rất nhiều.",
+      "Sai: 0.05 chia thêm cho 2, không khớp công thức `s / sqrt(N)`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 0.002 divides by N instead of `sqrt(N)`.",
+      "Correct: `5 / 50 = 0.1`.",
+      "Wrong: the standard error must be much smaller than s with 2,500 samples.",
+      "Wrong: 0.05 divides by an extra 2; it does not match `s / sqrt(N)`."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trường hợp nào Monte Carlo là công cụ tự nhiên nhất?",
+    "questionEn": "In which case is Monte Carlo the most natural tool?",
+    "options": [
+      "Call châu Âu trên một cổ phiếu theo GBM chuẩn",
+      "Quyền chọn giá trung bình trên rổ 20 cổ phiếu tương quan",
+      "Lợi suất kỳ vọng danh mục 60/40 khi đã biết μ của từng tài sản",
+      "Phương sai danh mục `wᵀΣw` khi ma trận hiệp phương sai Σ đã có"
+    ],
+    "optionsEn": [
+      "A European call on a single stock under standard GBM",
+      "An average-price option on a basket of 20 correlated stocks",
+      "The expected return of a 60/40 portfolio when μ is known",
+      "Portfolio variance `wᵀΣw` once the covariance matrix Σ is known"
+    ],
+    "answer": 1,
+    "explanation": "Payoff phụ thuộc đường đi trên nhiều tài sản tương quan không có công thức gọn, mà mô phỏng thì dễ. Ba trường hợp còn lại đều có lời giải đóng (Black–Scholes, `wᵀμ`, `wᵀΣw`).",
+    "explanationEn": "A path-dependent payoff on many correlated assets has no neat formula but is easy to simulate. The other three all have closed forms (Black–Scholes, `wᵀμ`, `wᵀΣw`).",
+    "optionExplanations": [
+      "Sai: Black–Scholes cho đáp án chính xác; Monte Carlo chỉ hữu ích để test engine.",
+      "Đúng: nhiều chiều và phụ thuộc đường đi là đất diễn của Monte Carlo.",
+      "Sai: đó chỉ là tích vô hướng `wᵀμ`.",
+      "Sai: đó là một phép nhân ma trận, không cần mô phỏng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Black–Scholes gives the exact answer; Monte Carlo is useful only to test the engine.",
+      "Correct: many dimensions and path dependence are where Monte Carlo shines.",
+      "Wrong: that is just the dot product `wᵀμ`.",
+      "Wrong: that is a matrix product, no simulation needed."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "8 worker mỗi cái chạy 100.000 đường, và mỗi worker khởi tạo bằng `np.random.default_rng(7)`. Thực chất lần chạy có bao nhiêu đường độc lập?",
+    "questionEn": "8 workers each run 100,000 paths, and each starts with `np.random.default_rng(7)`. How many independent paths does the run really have?",
+    "options": [
+      "800.000",
+      "700.000",
+      "100.000",
+      "12.500"
+    ],
+    "optionsEn": [
+      "800,000",
+      "700,000",
+      "100,000",
+      "12,500"
+    ],
+    "answer": 2,
+    "explanation": "Cùng seed cho cùng dãy số, nên tám worker mô phỏng y hệt nhau. Trung bình tám ước lượng giống hệt nhau vẫn chỉ là một ước lượng 100.000 đường. Sửa bằng `SeedSequence(7).spawn(8)`.",
+    "explanationEn": "The same seed gives the same numbers, so all eight workers simulate identical paths. Averaging eight identical estimates is still one 100,000-path estimate. Fix it with `SeedSequence(7).spawn(8)`.",
+    "optionExplanations": [
+      "Sai: đó là con số trên giấy; các đường trùng nhau không phải đường độc lập.",
+      "Sai: seed 7 không liên quan tới số lượng đường.",
+      "Đúng: tám bản sao của cùng 100.000 đường.",
+      "Sai: mỗi worker vẫn có đủ 100.000 đường, chỉ là trùng nhau."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the paper count; duplicated paths are not independent.",
+      "Wrong: the seed value 7 has nothing to do with the path count.",
+      "Correct: eight copies of the same 100,000 paths.",
+      "Wrong: each worker still has 100,000 paths; they are just duplicates."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "GBM với `S_0 = 100`, `μ = 10%`, `σ = 30%`, `T = 1`. Trung vị của `S_T` là khoảng bao nhiêu?",
+    "questionEn": "GBM with `S_0 = 100`, `μ = 10%`, `σ = 30%`, `T = 1`. Roughly what is the median of `S_T`?",
+    "options": [
+      "110.5",
+      "100.0",
+      "105.7",
+      "96.1"
+    ],
+    "optionsEn": [
+      "110.5",
+      "100.0",
+      "105.7",
+      "96.1"
+    ],
+    "answer": 2,
+    "explanation": "Trung vị `= 100·e^{0.10 − 0.045} = 100·e^{0.055} ≈ 105.65` (`σ²/2 = 0.09/2 = 0.045`). Trung bình cao hơn: `100·e^{0.10} ≈ 110.5`.",
+    "explanationEn": "Median `= 100·e^{0.10 − 0.045} = 100·e^{0.055} ≈ 105.65` (`σ²/2 = 0.09/2 = 0.045`). The mean is higher: `100·e^{0.10} ≈ 110.5`.",
+    "optionExplanations": [
+      "Sai: 110.5 là trung bình, không phải trung vị.",
+      "Sai: với drift dương lớn hơn `σ²/2`, trung vị nằm trên 100.",
+      "Đúng: `100·e^{0.055} ≈ 105.7`.",
+      "Sai: con số này không theo công thức trung vị `S_0·e^{(μ − σ²/2)T}`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 110.5 is the mean, not the median.",
+      "Wrong: with drift above `σ²/2` the median is above 100.",
+      "Correct: `100·e^{0.055} ≈ 105.7`.",
+      "Wrong: this does not follow the GBM median formula `S_0·e^{(μ − σ²/2)T}`."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao nên mô phỏng GBM trong không gian log (cộng dồn log return rồi lấy mũ) thay vì nhân 252 thừa số `(1 + r)`?",
+    "questionEn": "Why simulate GBM in log space (sum log returns, then exponentiate) rather than multiply 252 factors of `(1 + r)`?",
+    "options": [
+      "Bước log là nghiệm chính xác và ổn định số học",
+      "Không gian log cho phép giá âm, giống thị trường thật hơn",
+      "Phép lấy mũ chạy nhanh hơn phép nhân trên mọi CPU hiện đại",
+      "Log return luôn có trung bình đúng bằng 0 qua một năm"
+    ],
+    "optionsEn": [
+      "The log step is exact and numerically stable",
+      "Log space allows negative prices, which matches real markets",
+      "Exponentiation runs faster than multiplication on every modern CPU",
+      "Log returns always have a mean of exactly zero over a year"
+    ],
+    "answer": 0,
+    "explanation": "`S_{t+dt} = S_t·exp((μ − σ²/2)dt + σ·sqrt(dt)·Z)` là nghiệm chính xác, nên không có sai số rời rạc hoá; cộng trong log cũng tránh tích luỹ sai số làm tròn từ hàng trăm phép nhân.",
+    "explanationEn": "`S_{t+dt} = S_t·exp((μ − σ²/2)dt + σ·sqrt(dt)·Z)` is exact, so there is no discretisation error; summing in logs also avoids rounding error piling up over hundreds of multiplications.",
+    "optionExplanations": [
+      "Đúng: chính xác và ổn định số học.",
+      "Sai: lấy mũ luôn cho giá dương; GBM không bao giờ cho giá âm.",
+      "Sai: lý do là độ chính xác, không phải tốc độ.",
+      "Sai: log return có trung bình `(μ − σ²/2)dt`, không bằng 0."
+    ],
+    "optionExplanationsEn": [
+      "Correct: exact and numerically stable.",
+      "Wrong: exponentiating always gives positive prices; GBM never goes negative.",
+      "Wrong: the reason is accuracy, not speed.",
+      "Wrong: log returns have mean `(μ − σ²/2)dt`, not zero."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Khi định giá quyền chọn bằng Monte Carlo dưới GBM, drift nào dùng để mô phỏng `S_T`?",
+    "questionEn": "When pricing an option by Monte Carlo under GBM, which drift do you use to simulate `S_T`?",
+    "options": [
+      "Lợi suất kỳ vọng thực tế μ của cổ phiếu",
+      "Bằng 0, vì quyền chọn không phụ thuộc drift",
+      "Lãi suất phi rủi ro r, và chiết khấu theo r",
+      "Lợi suất trung bình lịch sử 10 năm"
+    ],
+    "optionsEn": [
+      "The stock's real-world expected return μ",
+      "Zero, since options do not depend on drift",
+      "The risk-free rate r, discounting at r",
+      "The 10-year historical average return"
+    ],
+    "answer": 2,
+    "explanation": "Định giá risk-neutral: mô phỏng với drift r rồi chiết khấu payoff theo `e^{−rT}`. Dùng μ cho ra một con số khác Black–Scholes và không phải giá không chênh lệch giá.",
+    "explanationEn": "Risk-neutral pricing: simulate with drift r and discount the payoff by `e^{−rT}`. Using μ gives a number that disagrees with Black–Scholes and is not an arbitrage-free price.",
+    "optionExplanations": [
+      "Sai: μ thuộc về độ đo thực tế, dùng cho risk chứ không cho định giá.",
+      "Sai: drift r vẫn xuất hiện; chỉ μ là không xuất hiện trong giá.",
+      "Đúng: drift r và chiết khấu theo r.",
+      "Sai: trung bình lịch sử là một ước lượng của μ, cũng không dùng để định giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: μ belongs to the real-world measure, used for risk, not pricing.",
+      "Wrong: the drift r still appears; only μ drops out of the price.",
+      "Correct: drift r and discount at r.",
+      "Wrong: a historical average is an estimate of μ, also not used for pricing."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Engine của bạn định giá một call ra 10.21 với sai số chuẩn 0.05. Black–Scholes cho 10.45. Kết luận nào hợp lý nhất?",
+    "questionEn": "Your engine prices a call at 10.21 with standard error 0.05. Black–Scholes gives 10.45. Which conclusion is most reasonable?",
+    "options": [
+      "Bình thường: nhiễu Monte Carlo luôn cỡ vài phần trăm của giá",
+      "Cần gấp 4 lần số đường thì khoảng cách sẽ tự biến mất",
+      "Black–Scholes sai vì nó giả định phân phối chuẩn",
+      "Khoảng cách gần 5 sai số chuẩn: nhiều khả năng có bug"
+    ],
+    "optionsEn": [
+      "Normal: Monte Carlo noise is always a few percent of the price",
+      "Use 4× the paths and the gap will disappear on its own",
+      "Black–Scholes is wrong because it assumes normality",
+      "The gap is almost 5 standard errors: probably a bug"
+    ],
+    "answer": 3,
+    "explanation": "`(10.45 − 10.21) / 0.05 = 4.8` sai số chuẩn — gần như không thể do may rủi. Kiểm tra drift (r chứ không phải μ), số hạng `−σ²/2` và việc chiết khấu.",
+    "explanationEn": "`(10.45 − 10.21) / 0.05 = 4.8` standard errors — virtually impossible by chance. Check the drift (r, not μ), the `−σ²/2` term and the discounting.",
+    "optionExplanations": [
+      "Sai: nhiễu được đo bằng sai số chuẩn, và ở đây khoảng cách vượt xa nó.",
+      "Sai: thêm đường chỉ làm sai số chuẩn nhỏ đi; một bias do bug vẫn còn nguyên.",
+      "Sai: engine mô phỏng chính GBM, nên phải khớp Black–Scholes.",
+      "Đúng: 4.8 sai số chuẩn là tín hiệu bug."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: noise is measured by the standard error, and this gap is far beyond it.",
+      "Wrong: more paths only shrink the standard error; a bias from a bug stays.",
+      "Wrong: the engine simulates GBM itself, so it must match Black–Scholes.",
+      "Correct: 4.8 standard errors signals a bug."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Với 10.000 đường, sai số chuẩn là 0.2. Cần khoảng bao nhiêu đường để sai số chuẩn còn 0.05?",
+    "questionEn": "With 10,000 paths the standard error is 0.2. About how many paths give a standard error of 0.05?",
+    "options": [
+      "40.000",
+      "80.000",
+      "1.000.000",
+      "160.000"
+    ],
+    "optionsEn": [
+      "40,000",
+      "80,000",
+      "1,000,000",
+      "160,000"
+    ],
+    "answer": 3,
+    "explanation": "Sai số nhỏ đi 4 lần cần gấp `4² = 16` lần số đường: `10,000 × 16 = 160,000`.",
+    "explanationEn": "Cutting the error 4× needs `4² = 16×` the paths: `10,000 × 16 = 160,000`.",
+    "optionExplanations": [
+      "Sai: gấp 4 số đường chỉ giảm sai số một nửa.",
+      "Sai: gấp 8 lần chưa đủ; cần bình phương tỷ lệ sai số.",
+      "Sai: gấp 100 lần là để giảm sai số 10 lần.",
+      "Đúng: `(0.2 / 0.05)² × 10,000 = 160,000`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 4× the paths only halves the error.",
+      "Wrong: 8× is not enough; the error ratio must be squared.",
+      "Wrong: 100× is what a 10× smaller error costs.",
+      "Correct: `(0.2 / 0.05)² × 10,000 = 160,000`."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Với antithetic variates dùng 50.000 cặp (100.000 payoff), vì sao sai số chuẩn phải tính trên 50.000 trung bình cặp?",
+    "questionEn": "With antithetic variates over 50,000 pairs (100,000 payoffs), why must the standard error be computed from the 50,000 pair averages?",
+    "options": [
+      "Vì numpy không tính được độ lệch chuẩn của 100.000 phần tử",
+      "Vì hai payoff trong một cặp không độc lập với nhau",
+      "Vì một nửa số payoff là âm và phải loại bỏ",
+      "Vì sai số chuẩn của antithetic luôn bằng 0"
+    ],
+    "optionsEn": [
+      "Because numpy cannot take the std of 100,000 elements",
+      "Because the two payoffs in a pair are not independent",
+      "Because half of the payoffs are negative and must be dropped",
+      "Because the antithetic standard error is always zero"
+    ],
+    "answer": 1,
+    "explanation": "`f(Z)` và `f(−Z)` tương quan (âm) theo thiết kế. Công thức `s / sqrt(N)` giả định các mẫu độc lập, nên đơn vị độc lập ở đây là trung bình của từng cặp.",
+    "explanationEn": "`f(Z)` and `f(−Z)` are (negatively) correlated by design. The `s / sqrt(N)` formula assumes independent samples, so the independent unit here is each pair's average.",
+    "optionExplanations": [
+      "Sai: numpy xử lý hàng triệu phần tử dễ dàng.",
+      "Đúng: các mẫu tương quan làm công thức SE thông thường sai.",
+      "Sai: payoff của call không bao giờ âm, và không có gì bị loại.",
+      "Sai: antithetic giảm phương sai, không xoá nó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: numpy handles millions of elements easily.",
+      "Correct: correlated samples break the usual SE formula.",
+      "Wrong: call payoffs are never negative, and nothing is dropped.",
+      "Wrong: antithetic sampling reduces variance; it does not remove it."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Control variate: trung bình payoff mô phỏng 10.50, trung bình control mô phỏng 100.8, kỳ vọng thật của control là 100, `b = 0.6`. Ước lượng đã hiệu chỉnh là?",
+    "questionEn": "Control variate: simulated mean payoff 10.50, simulated mean control 100.8, the control's true mean 100, `b = 0.6`. What is the adjusted estimate?",
+    "options": [
+      "10.02",
+      "10.98",
+      "10.50",
+      "9.70"
+    ],
+    "optionsEn": [
+      "10.02",
+      "10.98",
+      "10.50",
+      "9.70"
+    ],
+    "answer": 0,
+    "explanation": "`X_adj = 10.50 − 0.6 × (100.8 − 100) = 10.50 − 0.48 = 10.02`. Các đường mô phỏng kết thúc cao hơn kỳ vọng, nên ước lượng được kéo xuống.",
+    "explanationEn": "`X_adj = 10.50 − 0.6 × (100.8 − 100) = 10.50 − 0.48 = 10.02`. The simulated paths ended above expectation, so the estimate is pulled down.",
+    "optionExplanations": [
+      "Đúng: `10.50 − 0.48 = 10.02`.",
+      "Sai: con số này cộng phần hiệu chỉnh thay vì trừ.",
+      "Sai: đây là ước lượng chưa hiệu chỉnh.",
+      "Sai: con số này trừ cả độ lệch 0.8 mà quên nhân với b."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `10.50 − 0.48 = 10.02`.",
+      "Wrong: this adds the correction instead of subtracting it.",
+      "Wrong: that is the unadjusted estimate.",
+      "Wrong: this subtracts the full 0.8 gap and forgets to multiply by b."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Bạn dùng antithetic variates để ước lượng `E[Z²]` với Z chuẩn tắc. Điều gì xảy ra?",
+    "questionEn": "You use antithetic variates to estimate `E[Z²]` for standard normal Z. What happens?",
+    "options": [
+      "Phương sai giảm khoảng một nửa, giống hệt như với call",
+      "Phương sai về 0 vì mỗi cặp triệt tiêu nhau hoàn toàn",
+      "Ước lượng bị lệch xuống do các lần rút đối xứng",
+      "Không giảm phương sai: mỗi cặp chứa cùng giá trị hai lần"
+    ],
+    "optionsEn": [
+      "Variance drops by about half, just as it does for a call",
+      "Variance goes to zero because each pair cancels out completely",
+      "The estimate becomes biased downward by the mirrored draws",
+      "No variance reduction: each pair holds the same value twice"
+    ],
+    "answer": 3,
+    "explanation": "`(−Z)² = Z²`, nên trung bình cặp bằng đúng một lần rút, nhưng tốn gấp đôi số lần tính. Antithetic chỉ có ích khi `f(Z)` và `f(−Z)` tương quan âm.",
+    "explanationEn": "`(−Z)² = Z²`, so the pair average equals a single draw but costs two evaluations. Antithetic sampling helps only when `f(Z)` and `f(−Z)` are negatively correlated.",
+    "optionExplanations": [
+      "Sai: lợi ích với call đến từ payoff đơn điệu; `Z²` thì đối xứng.",
+      "Sai: các cặp giống hệt nhau, không triệt tiêu.",
+      "Sai: ước lượng vẫn không lệch, chỉ là không hiệu quả hơn.",
+      "Đúng: payoff đối xứng làm antithetic vô dụng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the gain for a call comes from a monotone payoff; `Z²` is symmetric.",
+      "Wrong: the pairs are identical, not cancelling.",
+      "Wrong: the estimate stays unbiased; it is just no more efficient.",
+      "Correct: a symmetric payoff makes antithetic sampling useless."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một chiến lược có lợi suất kỳ vọng năm 20% và volatility năm 10% (Sharpe 2, rf = 0). Giả định lợi suất năm chuẩn, xác suất một năm lỗ khoảng bao nhiêu?",
+    "questionEn": "A strategy has 20% expected annual return and 10% annual volatility (Sharpe 2, rf = 0). Assuming normal annual returns, roughly what is the probability of a losing year?",
+    "options": [
+      "Khoảng 2.3%",
+      "Khoảng 15.9%",
+      "Gần như 0%",
+      "Khoảng 5.0%"
+    ],
+    "optionsEn": [
+      "About 2.3%",
+      "About 15.9%",
+      "Essentially 0%",
+      "About 5.0%"
+    ],
+    "answer": 0,
+    "explanation": "`P(R < 0) = N((0 − 0.20) / 0.10) = N(−2) ≈ 2.3%`. Ngay cả Sharpe 2 cũng thua khoảng một năm trong bốn mươi năm.",
+    "explanationEn": "`P(R < 0) = N((0 − 0.20) / 0.10) = N(−2) ≈ 2.3%`. Even Sharpe 2 loses roughly one year in forty.",
+    "optionExplanations": [
+      "Đúng: `N(−2) ≈ 0.023`.",
+      "Sai: 15.9% là `N(−1)`, ứng với Sharpe 1.",
+      "Sai: phân phối chuẩn luôn có xác suất dương ở phía âm.",
+      "Sai: 5% ứng với khoảng `N(−1.645)`, không phải N(−2)."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `N(−2) ≈ 0.023`.",
+      "Wrong: 15.9% is `N(−1)`, for Sharpe 1.",
+      "Wrong: a normal distribution always puts some probability below zero.",
+      "Wrong: 5% corresponds to about `N(−1.645)`, not N(−2)."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Mô phỏng một chiến lược Sharpe 1 (vol 10%) cho median max drawdown một năm 7.5% và phân vị 95 là 14%. PM muốn kill-switch ở drawdown 8%. Điều gì nhiều khả năng xảy ra?",
+    "questionEn": "Simulating a Sharpe-1 strategy (10% vol) gives a median one-year max drawdown of 7.5% and a 95th percentile of 14%. The PM wants a kill switch at an 8% drawdown. What is likely to happen?",
+    "options": [
+      "Kill-switch gần như không bao giờ kích hoạt trong năm bình thường",
+      "Nó chỉ kích hoạt khi chiến lược thật sự đã hỏng",
+      "Nó sẽ tắt chiến lược trong gần nửa số năm bình thường",
+      "Kill-switch sẽ làm tăng Sharpe ratio dài hạn của chiến lược"
+    ],
+    "optionsEn": [
+      "The kill switch will almost never trigger in a normal year",
+      "It will trigger only when the strategy is genuinely broken",
+      "It will stop the strategy in nearly half of normal years",
+      "The kill switch will raise the strategy's long-run Sharpe ratio"
+    ],
+    "answer": 2,
+    "explanation": "Median max drawdown 7.5% nghĩa là khoảng một nửa số năm *bình thường* chạm gần hoặc vượt 8%. Ngưỡng hợp lý phải nằm ở đuôi của phân phối mô phỏng, không phải ở giữa.",
+    "explanationEn": "A median max drawdown of 7.5% means about half of *normal* years reach close to or beyond 8%. A sensible threshold sits in the tail of the simulated distribution, not in its middle.",
+    "optionExplanations": [
+      "Sai: 8% chỉ hơi trên trung vị, nên sẽ thường xuyên bị chạm.",
+      "Sai: ở ngưỡng này, drawdown bình thường không phân biệt được với chiến lược hỏng.",
+      "Đúng: ngưỡng gần trung vị kích hoạt trong khoảng nửa số năm.",
+      "Sai: tắt chiến lược trong các đợt drawdown bình thường thường làm hiệu quả tệ đi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 8% is just above the median, so it will be hit often.",
+      "Wrong: at this level a normal drawdown is indistinguishable from a broken strategy.",
+      "Correct: a threshold near the median fires in about half of years.",
+      "Wrong: stopping during normal drawdowns usually hurts performance."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Lợi suất ngày lịch sử của chiến lược có tự tương quan dương (momentum). Bootstrap i.i.d. từng ngày sẽ làm gì với ước lượng drawdown?",
+    "questionEn": "A strategy's historical daily returns have positive autocorrelation (momentum). What does an i.i.d. day-by-day bootstrap do to the drawdown estimate?",
+    "options": [
+      "Đánh giá thấp drawdown vì phá vỡ các chuỗi cùng chiều",
+      "Đánh giá cao drawdown vì việc lấy mẫu lại thêm đuôi dày hơn",
+      "Không ảnh hưởng, vì phân phối lợi suất từng ngày được giữ nguyên",
+      "Drawdown biến mất vì xáo trộn triệt tiêu mọi xu hướng"
+    ],
+    "optionsEn": [
+      "Understates drawdowns by breaking up same-direction runs",
+      "Overstates drawdowns because resampling adds fatter tails",
+      "No effect, because the daily return distribution is preserved",
+      "Drawdowns vanish because shuffling cancels out every trend"
+    ],
+    "answer": 0,
+    "explanation": "Xáo trộn ngày phá huỷ tự tương quan, nên các chuỗi ngày lỗ liên tiếp ngắn lại. Trong ví dụ của bài, block bootstrap 20 ngày cho độ lệch chuẩn năm lớn hơn 1.18 lần và drawdown sâu hơn.",
+    "explanationEn": "Shuffling days destroys the autocorrelation, so runs of losing days get shorter. In the article's example, a 20-day block bootstrap gave a 1.18× larger annual sd and deeper drawdowns.",
+    "optionExplanations": [
+      "Đúng: bootstrap i.i.d. đánh giá thấp rủi ro khi lợi suất có trí nhớ.",
+      "Sai: bootstrap không thêm đuôi; nó chỉ dùng lại những ngày đã có.",
+      "Sai: phân phối từng ngày giữ nguyên nhưng cấu trúc thời gian thì mất.",
+      "Sai: drawdown vẫn xảy ra với lợi suất ngẫu nhiên; chỉ là nông hơn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: an i.i.d. bootstrap understates risk when returns have memory.",
+      "Wrong: bootstrapping adds no tails; it only reuses existing days.",
+      "Wrong: the daily distribution is kept but the time structure is lost.",
+      "Wrong: drawdowns still happen with random returns; they are just shallower."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Hạn chế cơ bản nào của bootstrap từ 6 năm lợi suất lịch sử?",
+    "questionEn": "What is a fundamental limitation of bootstrapping from 6 years of historical returns?",
+    "options": [
+      "Nó buộc lợi suất về phân phối chuẩn trước khi lấy mẫu lại",
+      "Nó cần một dự báo volatility tương lai thì mới chạy được",
+      "Không tạo được ngày nào tệ hơn ngày tệ nhất trong mẫu",
+      "Nó chỉ chạy được khi lịch sử có tần suất theo phút"
+    ],
+    "optionsEn": [
+      "It forces returns into a normal distribution before resampling",
+      "It needs a forecast of future volatility before it can run",
+      "It cannot create a day worse than the sample's worst day",
+      "It only works when the history is sampled minute by minute"
+    ],
+    "answer": 2,
+    "explanation": "Bootstrap chỉ phát lại những gì đã xảy ra. Nếu 6 năm đó không có cú sập lớn, mô phỏng cũng không có — nên kết hợp với stress test và kịch bản giả định.",
+    "explanationEn": "A bootstrap only replays what happened. If those 6 years had no big crash, neither will the simulation — so combine it with stress tests and hypothetical scenarios.",
+    "optionExplanations": [
+      "Sai: ưu điểm của bootstrap chính là không giả định phân phối.",
+      "Sai: bootstrap chỉ dùng dữ liệu quá khứ.",
+      "Đúng: không có ngày nào tệ hơn ngày tệ nhất trong mẫu.",
+      "Sai: bootstrap dùng được với dữ liệu ở mọi tần suất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the bootstrap's strength is that it assumes no distribution.",
+      "Wrong: the bootstrap uses only past data.",
+      "Correct: no day can be worse than the sample's worst.",
+      "Wrong: bootstrapping works at any data frequency."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn cần mô phỏng 500.000 đường, mỗi đường 1.000 bước, float64. Một mảng `(n_paths, n_steps)` chiếm bao nhiêu bộ nhớ?",
+    "questionEn": "You need 500,000 paths of 1,000 steps each in float64. How much memory does one `(n_paths, n_steps)` array take?",
+    "options": [
+      "Khoảng 4 GB",
+      "Khoảng 0.5 GB",
+      "Khoảng 40 GB",
+      "Khoảng 2 GB"
+    ],
+    "optionsEn": [
+      "About 4 GB",
+      "About 0.5 GB",
+      "About 40 GB",
+      "About 2 GB"
+    ],
+    "answer": 0,
+    "explanation": "`500,000 × 1,000 × 8 byte = 4 × 10⁹ byte = 4 GB` — cho mỗi mảng, chưa kể mảng trung gian. Chia chunk và chỉ giữ thống kê cần thiết.",
+    "explanationEn": "`500,000 × 1,000 × 8 bytes = 4 × 10⁹ bytes = 4 GB` — per array, before intermediates. Chunk the paths and keep only the statistics you need.",
+    "optionExplanations": [
+      "Đúng: `5 × 10⁸ × 8 = 4 × 10⁹` byte.",
+      "Sai: con số này quên nhân với 8 byte mỗi float64.",
+      "Sai: lệch một bậc mười.",
+      "Sai: 2 GB là kích thước nếu dùng float32 (4 byte)."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `5 × 10⁸ × 8 = 4 × 10⁹` bytes.",
+      "Wrong: this forgets the 8 bytes per float64.",
+      "Wrong: off by a factor of ten.",
+      "Wrong: 2 GB would be the float32 size (4 bytes)."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bạn muốn ước lượng chênh lệch giá giữa call strike 100 và strike 105. Cách mô phỏng nào cho hiệu số chính xác nhất với cùng số đường?",
+    "questionEn": "You want the price difference between a strike-100 and a strike-105 call. Which simulation gives the most precise difference for the same path count?",
+    "options": [
+      "Hai lần chạy với hai seed khác nhau rồi trừ kết quả",
+      "Dùng cùng các lần rút Z cho cả hai strike",
+      "Dùng antithetic cho strike 100 và thường cho strike 105",
+      "Mô phỏng strike 105 với drift μ thay vì r"
+    ],
+    "optionsEn": [
+      "Two runs with different seeds, then subtract",
+      "Use the same Z draws for both strikes",
+      "Antithetic for strike 100 and plain sampling for strike 105",
+      "Simulate the 105 strike with drift μ instead of r"
+    ],
+    "answer": 1,
+    "explanation": "Common random numbers: nhiễu được chia sẻ và phần lớn triệt tiêu khi trừ. Trong bài, sai số chuẩn của hiệu số giảm từ 0.142 xuống 0.016 với cùng 20.000 đường.",
+    "explanationEn": "Common random numbers: the noise is shared and largely cancels in the subtraction. In the article the difference's standard error fell from 0.142 to 0.016 with the same 20,000 paths.",
+    "optionExplanations": [
+      "Sai: hai lần chạy độc lập cộng dồn nhiễu của cả hai.",
+      "Đúng: cùng các lần rút làm nhiễu triệt tiêu trong hiệu số.",
+      "Sai: trộn hai phương pháp không giúp nhiễu triệt tiêu với nhau.",
+      "Sai: dùng μ làm sai giá; nó không liên quan tới độ chính xác."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: two independent runs add up both runs' noise.",
+      "Correct: shared draws make the noise cancel in the difference.",
+      "Wrong: mixing methods does not make the noise cancel.",
+      "Wrong: using μ makes the price wrong; it is unrelated to precision."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Từ 10.000 đường mô phỏng, team risk báo cáo phân vị 99.9 của lỗ. Vấn đề với con số này là gì?",
+    "questionEn": "From 10,000 simulated paths, the risk team reports the 99.9th percentile loss. What is the problem with that number?",
+    "options": [
+      "numpy không có hàm nào tính được phân vị 99.9",
+      "Monte Carlo ước lượng được trung bình nhưng không bao giờ ước lượng được phân vị",
+      "Nó luôn bằng đúng ba lần mức lỗ trung bình mô phỏng",
+      "Nó dựa trên khoảng 10 đường tệ nhất nên rất nhiễu"
+    ],
+    "optionsEn": [
+      "numpy has no function that computes a 99.9th percentile",
+      "Monte Carlo can estimate means but never percentiles",
+      "It always equals exactly three times the mean simulated loss",
+      "It rests on about 10 worst paths, so it is very noisy"
+    ],
+    "answer": 3,
+    "explanation": "0.1% của 10.000 là 10 đường. Ước lượng đuôi cần nhiều đường hơn hẳn (hoặc bootstrap khoảng tin cậy cho phân vị) trước khi đem đi ra quyết định.",
+    "explanationEn": "0.1% of 10,000 is 10 paths. Tail estimates need far more paths (or a bootstrap interval on the percentile) before they drive decisions.",
+    "optionExplanations": [
+      "Sai: `np.percentile(x, 99.9)` chạy bình thường.",
+      "Sai: Monte Carlo ước lượng được phân vị, chỉ là cần nhiều mẫu ở đuôi.",
+      "Sai: không có quan hệ cố định như vậy.",
+      "Đúng: quá ít điểm ở đuôi để ước lượng ổn định."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `np.percentile(x, 99.9)` works fine.",
+      "Wrong: Monte Carlo can estimate percentiles; it just needs many tail samples.",
+      "Wrong: there is no such fixed relationship.",
+      "Correct: too few tail points for a stable estimate."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Call châu Âu (S_0 = K = 100, r = 5%, T = 1) có giá 10.45, và `K·e^{−rT} = 95.12`. Theo put–call parity, put cùng strike có giá bao nhiêu?",
+    "questionEn": "A European call (S_0 = K = 100, r = 5%, T = 1) is worth 10.45, and `K·e^{−rT} = 95.12`. By put–call parity, what is the same-strike put worth?",
+    "options": [
+      "10.45",
+      "4.88",
+      "15.33",
+      "5.57"
+    ],
+    "optionsEn": [
+      "10.45",
+      "4.88",
+      "15.33",
+      "5.57"
+    ],
+    "answer": 3,
+    "explanation": "`P = C − S_0 + K·e^{−rT} = 10.45 − 100 + 95.12 = 5.57`. Monte Carlo trong bài cho 5.589 với sai số chuẩn 0.019 — khớp.",
+    "explanationEn": "`P = C − S_0 + K·e^{−rT} = 10.45 − 100 + 95.12 = 5.57`. The article's Monte Carlo gave 5.589 with standard error 0.019 — consistent.",
+    "optionExplanations": [
+      "Sai: put và call at-the-money chỉ bằng nhau khi r = 0.",
+      "Sai: 4.88 là `100 − 95.12`, quên cộng giá call.",
+      "Sai: 15.33 là cộng thay vì trừ phần `S_0 − K·e^{−rT}`.",
+      "Đúng: `10.45 − 4.88 = 5.57`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an at-the-money put and call are equal only when r = 0.",
+      "Wrong: 4.88 is `100 − 95.12`, forgetting the call price.",
+      "Wrong: 15.33 adds `S_0 − K·e^{−rT}` instead of subtracting it.",
+      "Correct: `10.45 − 4.88 = 5.57`."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Kiểm toán viên yêu cầu tái lập chính xác một con số VaR Monte Carlo của sáu tháng trước. Bạn cần đã log những gì?",
+    "questionEn": "An auditor asks you to reproduce exactly a Monte Carlo VaR number from six months ago. What must you have logged?",
+    "options": [
+      "Chỉ con số VaR cuối cùng cùng với ngày đã chạy job",
+      "Seed gốc, version code, tham số, N, version dữ liệu",
+      "Thời gian chạy của job và lượng RAM cao nhất đã dùng",
+      "Tên người đã khởi chạy job và tên máy chủ đã chạy nó"
+    ],
+    "optionsEn": [
+      "Only the final VaR number together with the date it ran",
+      "Root seed, code version, parameters, N, data version",
+      "The job's runtime and the peak amount of RAM it used",
+      "Who launched the job and the name of the host it ran on"
+    ],
+    "answer": 1,
+    "explanation": "Với cùng seed, code, tham số, N và dữ liệu, một mô phỏng dùng `SeedSequence` cho ra kết quả giống hệt. Thiếu bất kỳ thứ nào trong số đó thì không tái lập được.",
+    "explanationEn": "With the same seed, code, parameters, N and data, a `SeedSequence`-based simulation produces identical results. Missing any one of them makes it irreproducible.",
+    "optionExplanations": [
+      "Sai: con số cuối cùng không cho phép chạy lại để kiểm chứng.",
+      "Đúng: đó là các đầu vào quyết định kết quả.",
+      "Sai: thông tin vận hành hữu ích nhưng không quyết định kết quả.",
+      "Sai: con người và máy chủ không ảnh hưởng tới các con số."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the final number alone cannot be re-run to verify it.",
+      "Correct: those are the inputs that determine the result.",
+      "Wrong: useful operational data, but it does not determine the result.",
+      "Wrong: people and hosts do not affect the numbers."
+    ]
+  }
+]

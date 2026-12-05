@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao quant có kinh nghiệm coi một backtest đẹp là \"có tội cho tới khi chứng minh vô tội\"?",
+    "questionEn": "Why do experienced quants treat a good backtest as \"guilty until proven innocent\"?",
+    "options": [
+      "Gần như mọi lỗi backtest đều đẩy kết quả theo hướng đẹp hơn",
+      "Vì dữ liệu lịch sử luôn chứa lỗi do sàn cố ý cài vào",
+      "Vì backtest không bao giờ dùng được cho chiến lược theo ngày",
+      "Vì Sharpe ratio chỉ có ý nghĩa với dữ liệu tick"
+    ],
+    "optionsEn": [
+      "Almost every backtest error flatters the result",
+      "Because historical data always contains errors planted by exchanges",
+      "Because backtests never work for daily strategies",
+      "Because the Sharpe ratio only means something on tick data"
+    ],
+    "answer": 0,
+    "explanation": "Look-ahead, survivorship, snooping, thiếu chi phí và bỏ qua capacity đều thổi phồng kết quả. Lỗi bất đối xứng nên kết quả đẹp cần được nghi ngờ trước.",
+    "explanationEn": "Look-ahead, survivorship, snooping, missing costs and ignored capacity all inflate results. The errors are asymmetric, so a good result deserves suspicion first.",
+    "optionExplanations": [
+      "Đúng: các lỗi bất đối xứng, hầu hết theo hướng lên.",
+      "Sai: dữ liệu có thể có lỗi nhưng không phải lý do chính.",
+      "Sai: backtest theo ngày vẫn hữu ích nếu làm cẩn thận.",
+      "Sai: Sharpe dùng được ở mọi tần suất."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the errors are asymmetric, mostly upward.",
+      "Wrong: data can have errors, but that is not the main reason.",
+      "Wrong: daily backtests are useful when done carefully.",
+      "Wrong: Sharpe works at any frequency."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Tín hiệu nào vẫn có look-ahead dù giao dịch đã được dịch sang ngày hôm sau bằng `shift(1)`?",
+    "questionEn": "Which signal still has look-ahead even though trading is moved to the next day with `shift(1)`?",
+    "options": [
+      "z-score so với trung bình 100 ngày trước đó",
+      "z-score so với `rolling(100, center=True).mean()`",
+      "Dấu của lợi nhuận 20 ngày gần nhất",
+      "Giao cắt trung bình 10 ngày và 30 ngày"
+    ],
+    "optionsEn": [
+      "A z-score against a trailing 100-day rolling mean",
+      "A z-score against `rolling(100, center=True).mean()`",
+      "The sign of the last 20 days' return",
+      "A 10-day versus 30-day crossover"
+    ],
+    "answer": 1,
+    "explanation": "Cửa sổ căn giữa lấy trung bình cả 50 bar tương lai, nên tín hiệu đã biết trước. Trong bài nó biến nhiễu thành Sharpe 2,08; shift chỉ làm trễ giao dịch chứ không làm sạch tín hiệu.",
+    "explanationEn": "A centered window averages 50 future bars, so the signal already knows ahead. In the article it turned noise into a Sharpe of 2.08; the shift delays the trade but does not clean the signal.",
+    "optionExplanations": [
+      "Sai: cửa sổ trailing chỉ dùng quá khứ.",
+      "Đúng: center=True dùng dữ liệu tương lai.",
+      "Sai: tổng lợi nhuận quá khứ không nhìn trước.",
+      "Sai: hai trung bình trailing chỉ dùng quá khứ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a trailing window uses only the past.",
+      "Correct: center=True uses future data.",
+      "Wrong: a past-return sum does not look ahead.",
+      "Wrong: two trailing averages use only the past."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "\"Truncation test\" cho pipeline feature kiểm tra điều gì?",
+    "questionEn": "What does a \"truncation test\" on a feature pipeline check?",
+    "options": [
+      "Pipeline vẫn chạy được khi xoá bớt một nửa số cột",
+      "Feature được làm tròn đúng số chữ số thập phân",
+      "Feature tới ngày D không đổi khi thêm dữ liệu sau D",
+      "Pipeline chạy xong trong giới hạn thời gian cho phép"
+    ],
+    "optionsEn": [
+      "The pipeline still runs after half the columns are dropped",
+      "Features are rounded to the right number of decimals",
+      "Features up to D stay fixed when later data is appended",
+      "The pipeline finishes within its time budget"
+    ],
+    "answer": 2,
+    "explanation": "Nếu thêm dữ liệu tương lai làm thay đổi feature của quá khứ, feature đó đang dùng tương lai. Trong bài, z-score trailing qua được, bản căn giữa thì 49 giá trị cuối thay đổi.",
+    "explanationEn": "If appending future data changes past features, those features use the future. In the article the trailing z-score passed, while the centered one changed its last 49 values.",
+    "optionExplanations": [
+      "Sai: đó là test độ bền, không phải look-ahead.",
+      "Sai: làm tròn không liên quan.",
+      "Đúng: bất biến khi nối thêm tương lai.",
+      "Sai: đó là test hiệu năng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a robustness test, not look-ahead.",
+      "Wrong: rounding is unrelated.",
+      "Correct: invariance to appended future data.",
+      "Wrong: that is a performance test."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Trong universe chỉ toàn cổ phiếu sống sót, loại chiến lược nào bị thổi phồng nặng nhất?",
+    "questionEn": "In a survivor-only universe, which kind of strategy is flattered the most?",
+    "options": [
+      "Chiến lược bán khống các cổ phiếu yếu nhất",
+      "Chiến lược chỉ nắm giữ trái phiếu chính phủ",
+      "Chiến lược theo xu hướng trên chỉ số tương lai",
+      "Mua các cổ phiếu bị bán tháo"
+    ],
+    "optionsEn": [
+      "Shorting the weakest stocks",
+      "Holding only government bonds",
+      "Trend following on index futures",
+      "Buying sold-off stocks"
+    ],
+    "answer": 3,
+    "explanation": "Những cổ phiếu thua lỗ không hồi phục đã bị huỷ niêm yết và biến mất, nên mọi cổ phiếu bị bán tháo còn trong dữ liệu đều \"đã hồi phục\". Bán khống cổ phiếu yếu thì ngược lại, trông tệ hơn thực tế.",
+    "explanationEn": "Losers that never recovered were delisted and are missing, so every sold-off stock left in the data \"recovered\". Shorting weak stocks is the opposite: it looks worse than reality.",
+    "optionExplanations": [
+      "Sai: bán khống cổ phiếu yếu bị làm cho trông tệ hơn.",
+      "Sai: trái phiếu chính phủ hầu như không có vấn đề sống sót.",
+      "Sai: hợp đồng chỉ số không bị loại theo kiểu này.",
+      "Đúng: người thua cuộc thật đã biến khỏi dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: shorting weak stocks is made to look worse.",
+      "Wrong: government bonds barely have a survivorship problem.",
+      "Wrong: index contracts are not dropped this way.",
+      "Correct: the real losers have vanished from the data."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bạn muốn backtest một chiến lược trên \"cổ phiếu S&P 500\" từ 2010. Bộ dữ liệu nào đúng?",
+    "questionEn": "You want to backtest a strategy on \"S&P 500 stocks\" since 2010. Which dataset is right?",
+    "options": [
+      "Danh sách thành viên hôm nay, lấy giá từ 2010",
+      "Thành viên theo từng ngày, kể cả mã đã bị loại",
+      "500 cổ phiếu vốn hoá lớn nhất hôm nay",
+      "Chỉ các cổ phiếu có đủ dữ liệu từ 2010 tới nay"
+    ],
+    "optionsEn": [
+      "Today's member list, with prices back to 2010",
+      "Members as of each date, removed names included",
+      "Today's 500 largest stocks by market cap",
+      "Only stocks with complete data from 2010 to today"
+    ],
+    "answer": 1,
+    "explanation": "Dữ liệu point-in-time phản ánh universe mà bạn thật sự đã có thể giao dịch vào mỗi ngày, gồm cả những công ty về sau biến mất.",
+    "explanationEn": "Point-in-time membership reflects the universe you could actually have traded on each date, including companies that later disappeared.",
+    "optionExplanations": [
+      "Sai: đây chính là survivorship bias.",
+      "Đúng: thành phần point-in-time kèm mã đã chết.",
+      "Sai: chọn theo dữ liệu hôm nay là nhìn trước.",
+      "Sai: đòi đủ dữ liệu tới nay là loại hết mã đã chết."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is survivorship bias itself.",
+      "Correct: point-in-time membership with dead names.",
+      "Wrong: selecting on today's data looks ahead.",
+      "Wrong: requiring data up to today drops every dead name."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Việc nào dưới đây PHẢI được tính là một \"lần thử\" khi đánh giá rủi ro data snooping?",
+    "questionEn": "Which of these MUST be counted as a \"trial\" when judging data-snooping risk?",
+    "options": [
+      "Bỏ năm 2020 ra khỏi test sau khi thấy nó làm kết quả xấu",
+      "Chạy lại đúng backtest đó để kiểm tra tính tất định",
+      "Sửa lỗi tính phí do unit test phát hiện",
+      "Tải thêm lịch sử trước khi chạy bất kỳ test nào"
+    ],
+    "optionsEn": [
+      "Dropping 2020 from the test after seeing it hurt results",
+      "Re-running the identical backtest to check determinism",
+      "Fixing a fee bug that a unit test caught",
+      "Downloading more history before running any test"
+    ],
+    "answer": 0,
+    "explanation": "Mọi lựa chọn đưa ra SAU khi nhìn kết quả đều là một lối rẽ trong khu vườn lối rẽ. Chạy lại để kiểm tra, sửa bug độc lập với kết quả, hay lấy thêm dữ liệu trước khi test thì không.",
+    "explanationEn": "Any choice made AFTER seeing results is a fork in the garden of forking paths. A re-run to check, a bug fix independent of results, or more data before testing are not.",
+    "optionExplanations": [
+      "Đúng: loại dữ liệu sau khi xem kết quả là lần thử.",
+      "Sai: chạy lại giống hệt không thêm lựa chọn nào.",
+      "Sai: sửa bug theo unit test không dựa vào kết quả backtest.",
+      "Sai: thêm dữ liệu trước khi test không phải lựa chọn theo kết quả."
+    ],
+    "optionExplanationsEn": [
+      "Correct: excluding data after seeing results is a trial.",
+      "Wrong: an identical re-run adds no choice.",
+      "Wrong: a unit-test bug fix does not depend on backtest results.",
+      "Wrong: more data before testing is not a result-driven choice."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trong minh hoạ trên nhiễu, 50 biến thể tốt nhất in-sample có Sharpe out-of-sample trung vị 0,22, còn mọi biến thể là 0,26. Điều đó nói gì?",
+    "questionEn": "In the noise demo, the top 50 in-sample variants had a median out-of-sample Sharpe of 0.22, against 0.26 for all variants. What does that say?",
+    "options": [
+      "Top 50 tốt hơn vì Sharpe out-of-sample của chúng vẫn dương",
+      "Nên chọn biến thể có Sharpe out-of-sample cao nhất thay thế",
+      "Dữ liệu out-of-sample quá ngắn nên không kết luận được gì",
+      "Xếp hạng in-sample không mang thông tin gì cho tương lai"
+    ],
+    "optionsEn": [
+      "The top 50 are good because their out-of-sample Sharpe is still positive",
+      "You should pick the variant with the best out-of-sample Sharpe instead",
+      "The out-of-sample period is too short to conclude anything",
+      "The in-sample ranking carried no information about the future"
+    ],
+    "answer": 3,
+    "explanation": "Biến thể được chọn không hơn tập không được chọn. Sharpe dương là do giai đoạn đó tình cờ có xu hướng — luôn so với tập chưa chọn, không so với 0.",
+    "explanationEn": "The selected variants did no better than the unselected ones. The positive Sharpe came from that period happening to trend — compare with the unselected set, not with zero.",
+    "optionExplanations": [
+      "Sai: so với 0 bỏ qua may mắn của giai đoạn.",
+      "Sai: chọn theo OOS biến OOS thành in-sample.",
+      "Sai: gần 5 năm dữ liệu là đủ để thấy điều này.",
+      "Đúng: lựa chọn không thêm giá trị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: comparing with zero ignores the period's luck.",
+      "Wrong: selecting on OOS turns it into in-sample.",
+      "Wrong: about 5 years is enough to see this.",
+      "Correct: the selection added nothing."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Một researcher kiểm tra dữ liệu out-of-sample sau mỗi lần chỉnh sửa trong ba tháng. Vấn đề là gì?",
+    "questionEn": "A researcher checks the out-of-sample data after every tweak for three months. What is the problem?",
+    "options": [
+      "Dữ liệu out-of-sample bị hỏng khi đọc quá nhiều lần",
+      "Không có vấn đề, vì OOS vẫn chưa được dùng để fit",
+      "OOS dần thành in-sample vì nó định hướng lựa chọn",
+      "OOS chỉ nên dùng cho chiến lược crypto"
+    ],
+    "optionsEn": [
+      "The out-of-sample data gets corrupted when read too often",
+      "No problem, since the OOS data was never used for fitting",
+      "OOS slowly turns into in-sample by steering choices",
+      "OOS should only be used for crypto strategies"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi lần nhìn OOS rồi chỉnh tiếp, bạn đang chọn theo nó. Hãy giữ một holdout cuối mà chỉ nhìn một lần.",
+    "explanationEn": "Every look at the OOS followed by another tweak is selection on it. Keep a final holdout that is looked at once.",
+    "optionExplanations": [
+      "Sai: đọc dữ liệu không làm hỏng nó.",
+      "Sai: không fit trực tiếp nhưng vẫn chọn theo nó.",
+      "Đúng: OOS bị rò rỉ vào quá trình phát triển.",
+      "Sai: nguyên tắc này áp dụng cho mọi thị trường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: reading data does not corrupt it.",
+      "Wrong: no direct fit, but choices are still made on it.",
+      "Correct: the OOS leaks into development.",
+      "Wrong: the principle applies to every market."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Theo quy tắc kinh nghiệm `sqrt(252/T)·sqrt(2·ln N)`, thử N = 100 biến thể trên T = 252 ngày thì Sharpe tốt nhất do may mắn vào khoảng bao nhiêu?",
+    "questionEn": "With the rule of thumb `sqrt(252/T)·sqrt(2·ln N)`, trying N = 100 variants on T = 252 days gives a luck-only best Sharpe of roughly what?",
+    "options": [
+      "2.1",
+      "1.5",
+      "3.0",
+      "4.6"
+    ],
+    "optionsEn": [
+      "2.1",
+      "1.5",
+      "3.0",
+      "4.6"
+    ],
+    "answer": 2,
+    "explanation": "`sqrt(252/252) = 1`, `sqrt(2·ln 100) = sqrt(9.21) ≈ 3.03`. Với chỉ một năm dữ liệu, Sharpe 3 từ 100 lần thử là điều nhiễu làm được.",
+    "explanationEn": "`sqrt(252/252) = 1`, `sqrt(2·ln 100) = sqrt(9.21) ≈ 3.03`. With only one year of data, a Sharpe of 3 from 100 tries is what noise can do.",
+    "optionExplanations": [
+      "Sai: đó là kết quả cho 2 năm dữ liệu.",
+      "Sai: quá thấp; ln 100 ≈ 4,6.",
+      "Đúng: 1 × 3,03.",
+      "Sai: đó là ln 100, chưa nhân 2 và lấy căn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the 2-year answer.",
+      "Wrong: too low; ln 100 ≈ 4.6.",
+      "Correct: 1 × 3.03.",
+      "Wrong: that is ln 100 without doubling and the square root."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Cùng số lần thử, bạn kéo dài dữ liệu từ 2 năm lên 8 năm. Nhiễu trong ước lượng Sharpe thay đổi thế nào?",
+    "questionEn": "Same number of trials, but you extend the data from 2 years to 8. How does the noise in the Sharpe estimate change?",
+    "options": [
+      "Giảm còn một phần tư",
+      "Không đổi, vì số lần thử vẫn vậy",
+      "Tăng gấp đôi vì có nhiều regime hơn",
+      "Còn khoảng một nửa"
+    ],
+    "optionsEn": [
+      "It drops to a quarter",
+      "It stays the same, since the trial count is unchanged",
+      "It doubles because there are more regimes",
+      "Roughly halves"
+    ],
+    "answer": 3,
+    "explanation": "Sai số chuẩn của Sharpe tỉ lệ với `1/sqrt(T)`: gấp 4 lần dữ liệu thì sai số còn `1/sqrt(4) = 1/2`.",
+    "explanationEn": "The Sharpe standard error scales like `1/sqrt(T)`: four times the data gives `1/sqrt(4) = 1/2` the error.",
+    "optionExplanations": [
+      "Sai: nhầm 1/T với 1/sqrt(T).",
+      "Sai: độ dài mẫu ảnh hưởng trực tiếp tới nhiễu.",
+      "Sai: nhiều dữ liệu hơn làm nhiễu giảm chứ không tăng.",
+      "Đúng: 1/sqrt(4)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: confuses 1/T with 1/sqrt(T).",
+      "Wrong: sample length directly affects the noise.",
+      "Wrong: more data reduces the noise.",
+      "Correct: 1/sqrt(4)."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Một chiến lược giao dịch 60 lần vốn mỗi năm (một chiều) với chi phí 8 bps mỗi đơn vị. Chi phí năm xấp xỉ bao nhiêu phần trăm vốn?",
+    "questionEn": "A strategy trades 60 times its capital a year (one-way) at 8 bps per unit. Roughly what is the annual cost as a share of capital?",
+    "options": [
+      "0.48%",
+      "4.8%",
+      "8%",
+      "48%"
+    ],
+    "optionsEn": [
+      "0.48%",
+      "4.8%",
+      "8%",
+      "48%"
+    ],
+    "answer": 1,
+    "explanation": "Chi phí năm ≈ turnover × chi phí mỗi đơn vị = 60 × 0.0008 = 0.048 = 4,8%.",
+    "explanationEn": "Annual cost ≈ turnover × cost per unit = 60 × 0.0008 = 0.048 = 4.8%.",
+    "optionExplanations": [
+      "Sai: lệch một bậc mười.",
+      "Đúng: 60 × 8 bps.",
+      "Sai: lẫn bps với phần trăm.",
+      "Sai: lệch một bậc mười theo chiều ngược lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by a factor of ten.",
+      "Correct: 60 × 8 bps.",
+      "Wrong: mixes up bps and percent.",
+      "Wrong: off by ten the other way."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Backtest một chiến lược long/short trên BTC perpetual. Thiếu sót nào làm kết quả sai lệch có hệ thống?",
+    "questionEn": "A long/short backtest on a BTC perpetual. Which omission systematically distorts the result?",
+    "options": [
+      "Không tính các khoản funding đã trả và đã nhận",
+      "Lưu timestamp theo UTC thay vì giờ máy",
+      "Dùng seed cố định cho các phần ngẫu nhiên",
+      "Tính Sharpe theo năm với 365 ngày"
+    ],
+    "optionsEn": [
+      "Ignoring the funding payments paid and received",
+      "Storing timestamps in UTC rather than local",
+      "Using a fixed seed for random parts",
+      "Annualising Sharpe with 365 days"
+    ],
+    "answer": 0,
+    "explanation": "Perpetual định kỳ thanh toán funding giữa long và short; bỏ qua nó có thể làm lệch PnL đáng kể, nhất là với vị thế giữ lâu.",
+    "explanationEn": "Perpetuals settle funding between longs and shorts periodically; ignoring it can shift PnL materially, especially for positions held long.",
+    "optionExplanations": [
+      "Đúng: funding là một dòng chi phí/thu nhập thật.",
+      "Sai: UTC là thực hành đúng.",
+      "Sai: seed cố định giúp tái lập kết quả.",
+      "Sai: crypto giao dịch 24/7 nên 365 ngày là hợp lý."
+    ],
+    "optionExplanationsEn": [
+      "Correct: funding is a real cost or income.",
+      "Wrong: UTC is correct practice.",
+      "Wrong: a fixed seed makes results reproducible.",
+      "Wrong: crypto trades 24/7, so 365 days is reasonable."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Dùng `impact ≈ σ_daily · sqrt(Q/V)` với biến động ngày 3% và lệnh bằng 4% khối lượng ngày. Impact xấp xỉ bao nhiêu?",
+    "questionEn": "Using `impact ≈ σ_daily · sqrt(Q/V)` with 3% daily volatility and an order of 4% of daily volume. What is the impact, roughly?",
+    "options": [
+      "12 bps",
+      "20 bps",
+      "120 bps",
+      "60 bps"
+    ],
+    "optionsEn": [
+      "12 bps",
+      "20 bps",
+      "120 bps",
+      "60 bps"
+    ],
+    "answer": 3,
+    "explanation": "`sqrt(0.04) = 0.2`, nhân 0.03 được 0.006 = 60 bps.",
+    "explanationEn": "`sqrt(0.04) = 0.2`, times 0.03 is 0.006 = 60 bps.",
+    "optionExplanations": [
+      "Sai: nhân 3% với 4% mà không lấy căn.",
+      "Sai: đó là sqrt(Q/V) đọc như bps, quên nhân biến động.",
+      "Sai: nhân đôi kết quả đúng.",
+      "Đúng: 0.03 × 0.2."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: multiplies 3% by 4% without the square root.",
+      "Wrong: reads sqrt(Q/V) as bps and forgets the volatility.",
+      "Wrong: double the right answer.",
+      "Correct: 0.03 × 0.2."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Cách nào giúp tự vệ tốt nhất trước regime change?",
+    "questionEn": "Which practice best defends against regime change?",
+    "options": [
+      "Chỉ dùng 12 tháng dữ liệu gần nhất để mọi thứ luôn mới",
+      "Chia kết quả theo regime, ưu tiên lợi thế có lý do",
+      "Loại các giai đoạn khủng hoảng khỏi backtest vì chúng hiếm",
+      "Tối ưu lại tham số mỗi ngày trên toàn bộ lịch sử"
+    ],
+    "optionsEn": [
+      "Use only the last 12 months so everything stays fresh",
+      "Report per regime and favour edges with an economic reason",
+      "Drop crisis periods from the backtest because they are rare",
+      "Re-optimise parameters daily on the full history"
+    ],
+    "answer": 1,
+    "explanation": "Thấy chiến lược cư xử ra sao ở từng chế độ thị trường, và có câu chuyện kinh tế, giúp bạn biết khi nào nó có thể gãy. Bỏ khủng hoảng là che giấu rủi ro.",
+    "explanationEn": "Seeing how the strategy behaves in each regime, plus an economic story, tells you when it may break. Dropping crises hides the risk.",
+    "optionExplanations": [
+      "Sai: 12 tháng chỉ bao một regime và rất nhiễu.",
+      "Đúng: chia theo regime và có lý do kinh tế.",
+      "Sai: khủng hoảng chính là nơi chiến lược chết.",
+      "Sai: tối ưu trên toàn lịch sử là rò rỉ và overfit."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 12 months covers one regime and is very noisy.",
+      "Correct: per-regime results and an economic reason.",
+      "Wrong: crises are exactly where strategies die.",
+      "Wrong: optimising on the full history leaks and overfits."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong walk-forward analysis, thứ gì phải nằm BÊN TRONG mỗi cửa sổ huấn luyện?",
+    "questionEn": "In walk-forward analysis, what must happen INSIDE each training window?",
+    "options": [
+      "Toàn bộ pipeline: chọn feature, tinh chỉnh tham số, chọn mô hình",
+      "Chỉ việc tinh chỉnh tham số; chọn feature làm một lần trên toàn mẫu",
+      "Chỉ việc tính Sharpe; mọi lựa chọn khác làm trước",
+      "Không gì cả; walk-forward chỉ là cách chia dữ liệu"
+    ],
+    "optionsEn": [
+      "The whole pipeline: feature selection, tuning, model choice",
+      "Only parameter tuning; feature selection is done once on the full sample",
+      "Only computing the Sharpe; every other choice is made beforehand",
+      "Nothing; walk-forward is just a way to split data"
+    ],
+    "answer": 0,
+    "explanation": "Bất cứ lựa chọn nào làm trên toàn mẫu đều đã nhìn thấy dữ liệu test. Chỉ khi mọi quyết định nằm trong cửa sổ huấn luyện, kết quả OOS mới trung thực.",
+    "explanationEn": "Any choice made on the full sample has already seen the test data. Only when every decision lives inside the training window is the OOS result honest.",
+    "optionExplanations": [
+      "Đúng: mọi quyết định nằm trong cửa sổ.",
+      "Sai: chọn feature trên toàn mẫu là rò rỉ.",
+      "Sai: các lựa chọn làm trước đã nhìn thấy dữ liệu test.",
+      "Sai: chia dữ liệu mà không đưa quyết định vào cửa sổ thì vô nghĩa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: every decision lives inside the window.",
+      "Wrong: full-sample feature selection leaks.",
+      "Wrong: choices made beforehand have seen the test data.",
+      "Wrong: splitting without putting decisions inside is pointless."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Kết quả: chuỗi nhiễu có Sharpe toàn mẫu tốt nhất 0,55 và walk-forward 0,04; chuỗi có lợi thế 1,47 và walk-forward 0,95. Kết luận đúng?",
+    "questionEn": "Results: the noise series has a best full-sample Sharpe of 0.55 and walk-forward 0.04; the edge series 1.47 and walk-forward 0.95. Which conclusion is right?",
+    "options": [
+      "Walk-forward vô dụng vì nó hạ thấp cả hai chuỗi",
+      "Nên tin con số toàn mẫu vì dùng nhiều dữ liệu hơn",
+      "Tin con số OOS; chúng tách lợi thế thật khỏi nhiễu",
+      "Hai chuỗi giống nhau vì cả hai đều giảm khi walk-forward"
+    ],
+    "optionsEn": [
+      "Walk-forward is useless because it lowers both series",
+      "Trust the full-sample numbers because they use more data",
+      "Trust the OOS figures; they tell a real edge from noise",
+      "The two series are alike since both drop under walk-forward"
+    ],
+    "answer": 2,
+    "explanation": "Chọn trên toàn mẫu luôn làm đẹp kết quả, nên cả hai đều giảm. Nhưng nhiễu rơi về gần 0 còn lợi thế thật vẫn giữ 0,95 — đó là thông tin cần.",
+    "explanationEn": "Full-sample selection always flatters, so both drop. But noise falls to about zero while the real edge keeps 0.95 — that is the information you need.",
+    "optionExplanations": [
+      "Sai: giảm là đúng bản chất; điều quan trọng là giảm tới đâu.",
+      "Sai: con số toàn mẫu đã bị lựa chọn làm đẹp.",
+      "Đúng: walk-forward phân biệt được hai chuỗi.",
+      "Sai: mức giảm rất khác nhau."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a drop is expected; what matters is how far.",
+      "Wrong: the full-sample number is flattered by selection.",
+      "Correct: walk-forward tells the two apart.",
+      "Wrong: the drops are very different."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bảng Sharpe theo lookback cho thấy: L=20 đạt 1,9 nhưng L=15 và L=25 âm; L=40–60 đều quanh 1,1. Bạn chọn gì?",
+    "questionEn": "A Sharpe-by-lookback table shows L=20 at 1.9 but L=15 and L=25 negative; L=40–60 all around 1.1. What do you pick?",
+    "options": [
+      "Khoảng L=50, giữa vùng ổn định",
+      "L=20, vì Sharpe cao nhất",
+      "L=15, giá trị nhỏ nhất đã thử",
+      "Bỏ vì có giá trị âm"
+    ],
+    "optionsEn": [
+      "Around L=50, the middle of the stable region",
+      "L=20, because it has the highest Sharpe",
+      "L=15, the smallest value tried",
+      "Drop it since some values are negative"
+    ],
+    "answer": 0,
+    "explanation": "Đỉnh nhọn bị kẹp giữa các giá trị âm là dấu hiệu overfit; một cao nguyên rộng đáng tin hơn. Chọn tâm cao nguyên để còn biên an toàn khi thị trường dịch chuyển.",
+    "explanationEn": "A sharp peak between negative neighbours signals overfitting; a broad plateau is more trustworthy. Pick its centre to keep a margin when the market shifts.",
+    "optionExplanations": [
+      "Đúng: tâm của cao nguyên.",
+      "Sai: đỉnh cô lập là overfit điển hình.",
+      "Sai: giá trị đó cho Sharpe âm.",
+      "Sai: có vùng ổn định đáng xem xét."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the centre of the plateau.",
+      "Wrong: an isolated peak is classic overfitting.",
+      "Wrong: that value has a negative Sharpe.",
+      "Wrong: there is a stable region worth considering."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Phát hiện nào trong báo cáo backtest là dấu hiệu đỏ?",
+    "questionEn": "Which finding in a backtest report is a red flag?",
+    "options": [
+      "Kết quả được chia theo từng năm và từng regime",
+      "Số biến thể đã thử được ghi rõ cùng kết quả",
+      "Có holdout năm cuối chưa ai xem tới",
+      "Phần lớn PnL đến từ năm ngày giao dịch"
+    ],
+    "optionsEn": [
+      "Results are broken down by year and by regime",
+      "The number of variants tried is reported with the result",
+      "The final year is a holdout nobody has looked at",
+      "Most of the PnL comes from five trading days"
+    ],
+    "answer": 3,
+    "explanation": "PnL tập trung vào vài ngày nghĩa là kết quả phụ thuộc vào vài sự kiện có thể là may mắn, lỗi dữ liệu hoặc khớp lệnh phi thực tế. Ba cái còn lại là thực hành tốt.",
+    "explanationEn": "PnL concentrated in a few days means the result hangs on a handful of events that may be luck, bad data or unrealistic fills. The other three are good practice.",
+    "optionExplanations": [
+      "Sai: đây là thực hành tốt.",
+      "Sai: đây là thực hành tốt.",
+      "Sai: đây là thực hành tốt.",
+      "Đúng: PnL tập trung là dấu hiệu đỏ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this is good practice.",
+      "Wrong: this is good practice.",
+      "Wrong: this is good practice.",
+      "Correct: concentrated PnL is a red flag."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Bạn thử 50 biến thể trên 4 năm (1.008 ngày). Theo quy tắc kinh nghiệm, Sharpe tốt nhất do may mắn vào khoảng bao nhiêu?",
+    "questionEn": "You try 50 variants on 4 years (1,008 days). By the rule of thumb, what best Sharpe could luck alone produce?",
+    "options": [
+      "0.7",
+      "1.4",
+      "2.8",
+      "3.9"
+    ],
+    "optionsEn": [
+      "0.7",
+      "1.4",
+      "2.8",
+      "3.9"
+    ],
+    "answer": 1,
+    "explanation": "`sqrt(252/1008) = 0.5`, `sqrt(2·ln 50) = sqrt(7.82) ≈ 2.80`; tích ≈ 1,40.",
+    "explanationEn": "`sqrt(252/1008) = 0.5`, `sqrt(2·ln 50) = sqrt(7.82) ≈ 2.80`; product ≈ 1.40.",
+    "optionExplanations": [
+      "Sai: nhân thêm 0,5 một lần nữa.",
+      "Đúng: 0,5 × 2,80.",
+      "Sai: quên hệ số sqrt(252/T).",
+      "Sai: dùng ln 50 thay vì sqrt(2·ln 50)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: multiplies by 0.5 twice.",
+      "Correct: 0.5 × 2.80.",
+      "Wrong: forgets the sqrt(252/T) factor.",
+      "Wrong: uses ln 50 instead of sqrt(2·ln 50)."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Chiến lược lãi gộp 15% mỗi năm, turnover 40 lần vốn mỗi năm, chi phí 10 bps mỗi đơn vị. Lợi nhuận ròng xấp xỉ bao nhiêu?",
+    "questionEn": "A strategy earns 15% a year gross, turns over 40 times its capital a year and pays 10 bps per unit. What is the net return, roughly?",
+    "options": [
+      "14.6%",
+      "5%",
+      "11%",
+      "13%"
+    ],
+    "optionsEn": [
+      "14.6%",
+      "5%",
+      "11%",
+      "13%"
+    ],
+    "answer": 2,
+    "explanation": "Chi phí ≈ 40 × 0.001 = 4%; ròng ≈ 15% − 4% = 11%.",
+    "explanationEn": "Cost ≈ 40 × 0.001 = 4%; net ≈ 15% − 4% = 11%.",
+    "optionExplanations": [
+      "Sai: dùng 1 bps thay vì 10 bps.",
+      "Sai: trừ 10% như thể chi phí là 25 bps.",
+      "Đúng: 15% − 4%.",
+      "Sai: chi phí bị tính bằng một nửa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: uses 1 bp instead of 10.",
+      "Wrong: subtracts 10% as if costs were 25 bps.",
+      "Correct: 15% − 4%.",
+      "Wrong: counts only half the cost."
+    ]
+  }
+]

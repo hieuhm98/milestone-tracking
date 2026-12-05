@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Best bid 100,00, best ask 100,05. Bạn gửi lệnh mua limit 100,02 và nó nằm chờ trong sổ. Bạn đang đóng vai trò gì?",
+    "questionEn": "Best bid 100.00, best ask 100.05. You send a buy limit at 100.02 and it rests in the book. What role are you playing?",
+    "options": [
+      "Taker, vì lệnh mua luôn lấy thanh khoản",
+      "Maker, vì lệnh nằm chờ và tạo thanh khoản",
+      "Taker, vì giá của bạn tốt hơn best bid",
+      "Không phải cả hai cho tới khi lệnh bị huỷ"
+    ],
+    "optionsEn": [
+      "Taker, since buy orders always take liquidity",
+      "Maker, since the order rests and adds liquidity",
+      "Taker, since your price improves on the best bid",
+      "Neither, until the order is cancelled"
+    ],
+    "answer": 1,
+    "explanation": "100,02 thấp hơn best ask 100,05 nên không khớp ngay; lệnh nằm trong sổ và thành best bid mới. Lệnh chờ là maker, bất kể chiều mua hay bán.",
+    "explanationEn": "100.02 is below the 100.05 best ask, so it can't trade at once; it rests and becomes the new best bid. A resting order is a maker, whichever side it is on.",
+    "optionExplanations": [
+      "Sai: maker hay taker tuỳ việc lệnh nằm chờ hay khớp ngay, không tuỳ chiều.",
+      "Đúng: lệnh chờ là maker.",
+      "Sai: cải thiện best bid vẫn là nằm chờ, không khớp với ai.",
+      "Sai: vai trò được xác định khi lệnh vào sổ, không phải khi huỷ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: maker vs taker depends on resting vs trading, not on side.",
+      "Correct: a resting order is a maker.",
+      "Wrong: improving the best bid still rests; it trades with no one.",
+      "Wrong: the role is set when the order enters the book, not when cancelled."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Chân thứ hai của một giao dịch arbitrage phải mua đúng 10 BTC; khớp một phần sẽ để lại rủi ro chưa hedge. Loại lệnh nào phù hợp nhất?",
+    "questionEn": "The second leg of an arbitrage must buy exactly 10 BTC; a partial fill would leave unhedged risk. Which order type fits best?",
+    "options": [
+      "IOC, vì nó huỷ ngay mọi phần chưa khớp được",
+      "Post-only, để chắc chắn luôn nhận phí maker",
+      "Limit GTC, để phần còn lại chờ khớp về sau",
+      "FOK, vì nó khớp đủ 10 BTC hoặc không gì cả"
+    ],
+    "optionsEn": [
+      "IOC, since it cancels any unfilled part at once",
+      "Post-only, to be sure of always earning maker fees",
+      "Limit GTC, so any remainder can fill later on",
+      "FOK, since it fills all 10 BTC now or nothing"
+    ],
+    "answer": 3,
+    "explanation": "FOK là tất-cả-hoặc-không: không bao giờ để lại một chân khớp nửa chừng. IOC vẫn có thể khớp một phần.",
+    "explanationEn": "FOK is all-or-nothing: it never leaves a half-filled leg. IOC can still partially fill.",
+    "optionExplanations": [
+      "Sai: IOC có thể khớp, ví dụ, 6 BTC rồi huỷ 4 — đúng điều bạn muốn tránh.",
+      "Sai: post-only không khớp ngay, nên chân arbitrage không được thực hiện.",
+      "Sai: phần còn lại nằm chờ là rủi ro chưa hedge kéo dài.",
+      "Đúng: tất-cả-hoặc-không."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: IOC can fill, say, 6 BTC and cancel 4 — exactly what you must avoid.",
+      "Wrong: post-only never trades immediately, so the leg isn't executed.",
+      "Wrong: a resting remainder is prolonged unhedged risk.",
+      "Correct: all or nothing."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Sổ ask: 100,02 × 200, 100,04 × 100, 100,06 × 500. Bạn gửi lệnh mua limit 100,05 khối lượng 500. Chuyện gì xảy ra?",
+    "questionEn": "Asks: 100.02 × 200, 100.04 × 100, 100.06 × 500. You send a buy limit at 100.05 for 500. What happens?",
+    "options": [
+      "Khớp 300 qua hai mức; 200 nằm chờ ở 100,05",
+      "Khớp đủ 500, phần cuối cùng ở mức giá 100,06",
+      "Bị sàn từ chối vì giá limit cao hơn best ask",
+      "Toàn bộ 500 nằm chờ ở 100,05 như một lệnh maker"
+    ],
+    "optionsEn": [
+      "300 fill over two levels; 200 rest at 100.05",
+      "All 500 fill, with the last part at 100.06",
+      "Rejected because the limit is above the best ask",
+      "All 500 rest at 100.05 as a maker order"
+    ],
+    "answer": 0,
+    "explanation": "Lệnh limit marketable khớp như taker tới giá giới hạn: lấy hết 100,02 và 100,04; 100,06 vượt giới hạn nên 200 còn lại nằm chờ ở 100,05.",
+    "explanationEn": "A marketable limit trades as a taker up to its limit: it takes 100.02 and 100.04; 100.06 is beyond the limit, so the remaining 200 rest at 100.05.",
+    "optionExplanations": [
+      "Đúng: khớp tới giới hạn, phần dư nằm chờ.",
+      "Sai: 100,06 cao hơn giá giới hạn 100,05.",
+      "Sai: lệnh limit vượt best ask là hợp lệ — nó marketable.",
+      "Sai: lệnh khớp ngay phần có thể khớp, không chỉ nằm chờ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: trades up to the limit, the rest rests.",
+      "Wrong: 100.06 is above the 100.05 limit.",
+      "Wrong: a limit through the best ask is valid — it is marketable.",
+      "Wrong: it trades what it can immediately rather than only resting."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Market maker gửi lệnh post-only mua ở 50,10 trong khi best ask đang là 50,10. Sàn thường xử lý thế nào?",
+    "questionEn": "A market maker sends a post-only buy at 50.10 while the best ask is 50.10. What does the exchange typically do?",
+    "options": [
+      "Khớp ngay ở 50,10 và vẫn tính phí maker",
+      "Khớp ngay ở 50,10 và tính phí taker như thường",
+      "Từ chối hoặc dời giá vì lệnh sẽ khớp ngay",
+      "Tự động chuyển lệnh này thành một lệnh IOC"
+    ],
+    "optionsEn": [
+      "Trade at 50.10 at once and still charge maker fees",
+      "Trade at 50.10 at once and charge the taker fee",
+      "Reject or reprice it, since it would trade",
+      "Automatically convert the order into an IOC"
+    ],
+    "answer": 2,
+    "explanation": "Post-only đảm bảo lệnh chỉ nằm chờ như maker. Nếu nó sẽ khớp ngay với ask, sàn từ chối hoặc dời giá lệnh về một tick thấp hơn, tuỳ quy tắc sàn.",
+    "explanationEn": "Post-only guarantees the order only rests as a maker. If it would trade against the ask immediately, the venue rejects it or reprices it a tick lower, depending on its rules.",
+    "optionExplanations": [
+      "Sai: khớp ngay là hành vi taker, không thể tính phí maker.",
+      "Sai: đó chính là điều post-only ngăn chặn.",
+      "Đúng: post-only không bao giờ lấy thanh khoản.",
+      "Sai: không sàn nào đổi post-only thành IOC."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: trading at once is taker behaviour; it can't earn a maker fee.",
+      "Wrong: that is exactly what post-only prevents.",
+      "Correct: post-only never takes liquidity.",
+      "Wrong: venues don't convert post-only into IOC."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Order book bạn tự dựng từ feed L2 cho thấy best bid 60.011 và best ask 60.010 trên cùng một sàn. Kết luận nào đúng?",
+    "questionEn": "The order book you rebuild from an L2 feed shows best bid 60,011 and best ask 60,010 on the same venue. What should you conclude?",
+    "options": [
+      "Có arbitrage: mua ở 60.010 rồi bán ngay ở 60.011",
+      "Thị trường biến động mạnh nên sổ chéo là bình thường",
+      "Bug dữ liệu; dừng lại và đồng bộ từ snapshot",
+      "Sàn đang trong phiên đấu giá nên sổ được phép chéo"
+    ],
+    "optionsEn": [
+      "An arbitrage: buy at 60,010 and sell at 60,011 now",
+      "The market is volatile, so crossed books are normal",
+      "A data bug; stop and resync from a snapshot",
+      "The venue is in an auction, so crossing is allowed"
+    ],
+    "answer": 2,
+    "explanation": "Trong khớp lệnh liên tục, bid ≥ ask trên cùng một sàn sẽ khớp ngay, nên sổ thật không thể chéo. Sổ của bạn chéo nghĩa là sót delta hoặc áp sai thứ tự — đồng bộ lại từ snapshot.",
+    "explanationEn": "In continuous trading, a bid ≥ ask on one venue would match instantly, so the real book can't be crossed. Yours being crossed means missed or misordered deltas — resync from a snapshot.",
+    "optionExplanations": [
+      "Sai: các lệnh đó không tồn tại trên sàn; đây là lỗi dữ liệu.",
+      "Sai: biến động không làm sổ một sàn chéo trong khớp liên tục.",
+      "Đúng: dấu hiệu kinh điển của lỗi sequencing.",
+      "Sai: dù trong pha gom lệnh có thể chéo, đó không phải giải thích khi đang khớp liên tục."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: those orders don't exist on the venue; it is a data error.",
+      "Wrong: volatility doesn't cross a single venue's book in continuous trading.",
+      "Correct: the classic sign of a sequencing bug.",
+      "Wrong: even if call phases can show crossed interest, that doesn't explain it in continuous trading."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Một cổ phiếu yết bid 24,98 / ask 25,02. Spread tính theo bps của giá mid là bao nhiêu?",
+    "questionEn": "A stock is quoted 24.98 bid / 25.02 ask. What is the spread in bps of the mid price?",
+    "options": [
+      "16 bps",
+      "4 bps",
+      "8 bps",
+      "1,6 bps"
+    ],
+    "optionsEn": [
+      "16 bps",
+      "4 bps",
+      "8 bps",
+      "1.6 bps"
+    ],
+    "answer": 0,
+    "explanation": "Spread 0,04; mid 25,00. `0,04 / 25 × 10.000 = 16 bps`. Một vòng mua ngay rồi bán ngay tốn khoảng 16 bps trước phí.",
+    "explanationEn": "Spread 0.04; mid 25.00. `0.04 / 25 × 10,000 = 16 bps`. An immediate buy-then-sell round trip costs about 16 bps before fees.",
+    "optionExplanations": [
+      "Đúng: 0,04 / 25 × 10.000.",
+      "Sai: đó là spread theo cent, không phải bps.",
+      "Sai: đó là nửa spread (khoảng cách từ mid tới một phía).",
+      "Sai: sai một bậc độ lớn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 0.04 / 25 × 10,000.",
+      "Wrong: that is the spread in cents, not bps.",
+      "Wrong: that is the half-spread (mid to one side).",
+      "Wrong: off by a factor of ten."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Đỉnh sổ: bid 100,00 × 900, ask 100,10 × 100. Microprice là bao nhiêu?",
+    "questionEn": "Top of book: bid 100.00 × 900, ask 100.10 × 100. What is the microprice?",
+    "options": [
+      "100,05",
+      "100,01",
+      "100,10",
+      "100,09"
+    ],
+    "optionsEn": [
+      "100.05",
+      "100.01",
+      "100.10",
+      "100.09"
+    ],
+    "answer": 3,
+    "explanation": "`(ask × bid_size + bid × ask_size)/(tổng) = (100,10 × 900 + 100,00 × 100)/1.000 = 100,09`. Phía ask mỏng nên microprice nghiêng hẳn về ask.",
+    "explanationEn": "`(ask × bid_size + bid × ask_size)/(total) = (100.10 × 900 + 100.00 × 100)/1,000 = 100.09`. The ask side is thin, so the microprice leans hard toward the ask.",
+    "optionExplanations": [
+      "Sai: đó là mid, không tính khối lượng.",
+      "Sai: nhân ngược trọng số (giá mỗi phía nhân khối lượng của chính nó).",
+      "Sai: microprice nằm giữa bid và ask, không bằng ask.",
+      "Đúng: trọng số theo khối lượng phía đối diện."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the mid, ignoring sizes.",
+      "Wrong: weights reversed (each price times its own side's size).",
+      "Wrong: the microprice lies between bid and ask, not at the ask.",
+      "Correct: weighted by the opposite side's size."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Dashboard định giá vị thế giữa phiên bằng giá giao dịch cuối, vốn đã cũ 40 giây trên một mã ít thanh khoản. Nên dùng giá nào thay thế?",
+    "questionEn": "A dashboard values positions intraday using the last trade price, which is 40 seconds old on an illiquid name. What should it use instead?",
+    "options": [
+      "Giá mở cửa của phiên hôm nay",
+      "Mid (hoặc microprice) từ sổ hiện tại",
+      "Giá ask, để định giá thận trọng mọi vị thế",
+      "Giá trung bình của 100 giao dịch gần nhất"
+    ],
+    "optionsEn": [
+      "Today's opening price",
+      "The mid (or microprice) from the current book",
+      "The ask, to value every position conservatively",
+      "The average of the last 100 trades"
+    ],
+    "answer": 1,
+    "explanation": "Giao dịch cuối có thể cũ và nằm ở bất kỳ phía nào của spread. Mid từ sổ hiện tại phản ánh giá hợp lý lúc này; định giá thận trọng thì dùng bid cho long, ask cho short.",
+    "explanationEn": "The last trade can be stale and on either side of the spread. The mid from the current book reflects fair value now; a conservative mark uses bid for longs and ask for shorts.",
+    "optionExplanations": [
+      "Sai: giá mở cửa còn cũ hơn.",
+      "Đúng: phản ánh sổ hiện tại.",
+      "Sai: ask định giá cao vị thế long — không thận trọng chút nào.",
+      "Sai: trung bình các giao dịch cũ vẫn chậm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the open is even staler.",
+      "Correct: it reflects the current book.",
+      "Wrong: the ask overvalues long positions — not conservative at all.",
+      "Wrong: an average of old trades still lags."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Sổ ask: 10,00 × 500, 10,01 × 300, 10,03 × 1.000. Lệnh mua market 1.000 cổ phiếu nhận giá trung bình bao nhiêu?",
+    "questionEn": "Asks: 10.00 × 500, 10.01 × 300, 10.03 × 1,000. What average price does a 1,000-share market buy get?",
+    "options": [
+      "10,000",
+      "10,013",
+      "10,009",
+      "10,030"
+    ],
+    "optionsEn": [
+      "10.000",
+      "10.013",
+      "10.009",
+      "10.030"
+    ],
+    "answer": 2,
+    "explanation": "`500 × 10,00 + 300 × 10,01 + 200 × 10,03 = 5.000 + 3.003 + 2.006 = 10.009`, chia 1.000 = 10,009.",
+    "explanationEn": "`500 × 10.00 + 300 × 10.01 + 200 × 10.03 = 5,000 + 3,003 + 2,006 = 10,009`, divided by 1,000 = 10.009.",
+    "optionExplanations": [
+      "Sai: chỉ dùng mức đầu tiên, bỏ qua việc ăn sâu vào sổ.",
+      "Sai: trung bình đơn giản của ba mức giá, không theo khối lượng.",
+      "Đúng: trung bình theo khối lượng qua ba mức.",
+      "Sai: giả định toàn bộ khớp ở mức sâu nhất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: uses only the first level, ignoring the walk.",
+      "Wrong: a plain average of the three prices, not size-weighted.",
+      "Correct: the size-weighted average across three levels.",
+      "Wrong: assumes everything fills at the deepest level."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Vì sao chi phí so với mid của lệnh market tăng nhanh hơn tuyến tính theo khối lượng?",
+    "questionEn": "Why does a market order's cost versus mid grow faster than linearly with size?",
+    "options": [
+      "Mỗi phần thêm vào khớp ở mức giá xa mid hơn",
+      "Sàn thu phí luỹ tiến theo quy mô với các lệnh lớn",
+      "Lệnh lớn luôn bị sàn chuyển vào phiên đấu giá",
+      "Spread tự nới rộng theo công thức khi có lệnh lớn"
+    ],
+    "optionsEn": [
+      "Each extra unit fills at a level further from mid",
+      "Exchanges charge progressive fees that scale with size",
+      "Large orders are always routed into an auction",
+      "Spreads widen by a formula whenever a big order arrives"
+    ],
+    "answer": 0,
+    "explanation": "Mỗi đơn vị thêm vào khớp ở mức giá xa hơn, nên cả chi phí mỗi đơn vị lẫn số đơn vị đều tăng — tổng chi phí tăng siêu tuyến tính. Đó là khởi đầu của market impact.",
+    "explanationEn": "Each extra unit fills at a worse level, so both the cost per unit and the number of units rise — total cost grows super-linearly. That is the start of market impact.",
+    "optionExplanations": [
+      "Đúng: hiệu ứng ăn sâu vào sổ.",
+      "Sai: phí sàn thường tỷ lệ tuyến tính với giá trị.",
+      "Sai: lệnh lớn không tự động vào phiên đấu giá.",
+      "Sai: spread không đổi theo công thức nào như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the walk-the-book effect.",
+      "Wrong: exchange fees are usually linear in value.",
+      "Wrong: large orders aren't automatically sent to auctions.",
+      "Wrong: spreads don't change by any such formula."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Các lệnh bán đang chờ: X ở 50,02 (đến 10:00:01), Y ở 50,01 (đến 10:00:05), Z ở 50,02 (đến 10:00:00). Lệnh mua market đến. Thứ tự khớp là gì?",
+    "questionEn": "Resting sells: X at 50.02 (arrived 10:00:01), Y at 50.01 (10:00:05), Z at 50.02 (10:00:00). A market buy arrives. What is the fill order?",
+    "options": [
+      "Z, X, Y",
+      "Y, Z, X",
+      "Y, X, Z",
+      "Z, Y, X"
+    ],
+    "optionsEn": [
+      "Z, X, Y",
+      "Y, Z, X",
+      "Y, X, Z",
+      "Z, Y, X"
+    ],
+    "answer": 1,
+    "explanation": "Giá trước: Y ở 50,01 là ask tốt nhất. Rồi ở 50,02, thời gian quyết định: Z (10:00:00) trước X (10:00:01).",
+    "explanationEn": "Price first: Y at 50.01 is the best ask. Then at 50.02, time decides: Z (10:00:00) before X (10:00:01).",
+    "optionExplanations": [
+      "Sai: chỉ xét thời gian, bỏ qua giá.",
+      "Đúng: giá rồi đến thời gian.",
+      "Sai: ở 50,02 Z đến trước X.",
+      "Sai: Y có giá tốt hơn nên phải khớp trước Z."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: uses time only and ignores price.",
+      "Correct: price, then time.",
+      "Wrong: at 50.02, Z arrived before X.",
+      "Wrong: Y has the better price, so it fills before Z."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Lệnh bid của bạn đang đứng đầu hàng ở 20,00. Bạn sửa giá lên 20,01 rồi lại sửa về 20,00. Trên phần lớn sàn FIFO, vị trí của bạn giờ ở đâu?",
+    "questionEn": "Your bid is first in the queue at 20.00. You amend it to 20.01, then back to 20.00. On most FIFO venues, where are you now?",
+    "options": [
+      "Vẫn đứng đầu hàng, vì giá cuối cùng không hề đổi",
+      "Ở giữa hàng, theo timestamp của lệnh gốc ban đầu",
+      "Đầu hàng, vì sửa lệnh không ảnh hưởng tới ưu tiên",
+      "Cuối hàng, vì sửa giá làm mất ưu tiên thời gian"
+    ],
+    "optionsEn": [
+      "Still first, since the final price never changed",
+      "Mid-queue, based on the original order's timestamp",
+      "First, since amendments never affect queue priority",
+      "At the back, since a price change loses priority"
+    ],
+    "answer": 3,
+    "explanation": "Sửa giá được xử lý như huỷ và đặt lại: lệnh nhận timestamp mới và về cuối hàng. Hai lần sửa đã vứt bỏ vị trí đầu hàng quý giá.",
+    "explanationEn": "A price amendment is treated as cancel-and-replace: the order gets a new timestamp and goes to the back. Two amendments threw away a valuable front-of-queue spot.",
+    "optionExplanations": [
+      "Sai: sàn không nhớ vị trí cũ sau khi sửa giá.",
+      "Sai: timestamp gốc đã mất khi sửa giá.",
+      "Sai: sửa giá (và thường cả tăng khối lượng) làm mất ưu tiên.",
+      "Đúng: lệnh được xếp lại cuối hàng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the venue doesn't remember the old spot after a price change.",
+      "Wrong: the original timestamp is lost on a price amendment.",
+      "Wrong: price changes (and usually size increases) lose priority.",
+      "Correct: the order rejoins at the back."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Backtest cho lệnh limit mua khớp ngay khi giá thấp nhất chạm mức giới hạn. Vì sao kết quả bị lạc quan?",
+    "questionEn": "A backtest fills a buy limit as soon as the low touches its price. Why is the result optimistic?",
+    "options": [
+      "Vì giá chạm luôn là giá khớp tệ nhất trong cả ngày",
+      "Vì lệnh limit không bao giờ khớp đúng ở giá giới hạn",
+      "Vị trí hàng đợi và lựa chọn bất lợi bị bỏ qua",
+      "Vì backtest quên tính phí taker cho các lệnh limit"
+    ],
+    "optionsEn": [
+      "Because a touch is always the day's worst fill price",
+      "Because limit orders never fill exactly at their limit",
+      "It ignores queue position and adverse selection",
+      "Because the backtest forgets taker fees on limit orders"
+    ],
+    "answer": 2,
+    "explanation": "Vị trí hàng đợi và lựa chọn bất lợi: bạn có thể đứng sau hàng nghìn cổ phiếu, và những lúc bạn thực sự khớp thường là lúc giá sắp đi xuyên qua mức của bạn.",
+    "explanationEn": "Queue position and adverse selection: thousands of shares may be ahead of you, and the times you do fill tend to be when the price is about to run through your level.",
+    "optionExplanations": [
+      "Sai: không có quy luật như vậy.",
+      "Sai: lệnh limit thường khớp đúng ở giá giới hạn.",
+      "Đúng: hàng đợi và adverse selection.",
+      "Sai: lệnh limit chờ trả phí maker; vấn đề chính là giả định khớp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no such rule.",
+      "Wrong: limit orders often fill exactly at the limit.",
+      "Correct: the queue and adverse selection.",
+      "Wrong: resting limits pay maker fees; the real issue is the fill assumption."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Bạn muốn mô hình hoá chính xác vị trí lệnh của mình trong hàng đợi ở một mức giá. Cần loại dữ liệu nào?",
+    "questionEn": "You want to model your order's exact position in the queue at a price level. Which data do you need?",
+    "options": [
+      "L3 (market by order): từng lệnh thêm, sửa, huỷ",
+      "L1, vì nó có khối lượng ở cả best bid và best ask",
+      "L2 sâu 10 mức, vì nó có khối lượng của từng mức giá",
+      "Nến OHLCV 1 giây có đủ khối lượng giao dịch"
+    ],
+    "optionsEn": [
+      "L3 (market by order): every add, cancel, fill",
+      "L1, since it has sizes at both the best bid and ask",
+      "L2 ten levels deep, since it has the size per level",
+      "One-second OHLCV bars with full traded volume"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ L3 cho biết từng lệnh riêng lẻ và thứ tự của chúng, nên mới biết lệnh huỷ nằm trước hay sau bạn. L2 chỉ có tổng khối lượng mỗi mức, nên phải ước lượng.",
+    "explanationEn": "Only L3 shows individual orders and their order, so you know whether a cancel was ahead of or behind you. L2 has only the total per level, so you must estimate.",
+    "optionExplanations": [
+      "Đúng: dữ liệu theo từng lệnh.",
+      "Sai: L1 chỉ có tổng khối lượng đỉnh sổ.",
+      "Sai: L2 không phân biệt lệnh nào ở trước hay sau bạn.",
+      "Sai: nến không có thông tin sổ lệnh."
+    ],
+    "optionExplanationsEn": [
+      "Correct: per-order data.",
+      "Wrong: L1 has only top-of-book totals.",
+      "Wrong: L2 can't tell which orders are ahead of or behind you.",
+      "Wrong: bars carry no order book information."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Collector L2 nhận delta với sequence 501, 502, rồi 505. Nên làm gì?",
+    "questionEn": "An L2 collector receives deltas with sequence numbers 501, 502, then 505. What should it do?",
+    "options": [
+      "Áp delta 505 rồi chạy tiếp, vì chỉ sót hai message",
+      "Bỏ qua 505 và ngồi chờ 503 tới muộn hơn",
+      "Nội suy 503 và 504 từ dữ liệu của 502 và 505",
+      "Đánh dấu sổ hỏng và đồng bộ lại từ snapshot"
+    ],
+    "optionsEn": [
+      "Apply 505 and carry on; only two messages are missing",
+      "Drop 505 and wait for 503 to arrive later",
+      "Interpolate 503 and 504 from the data in 502 and 505",
+      "Mark the book invalid and resync from a snapshot"
+    ],
+    "answer": 3,
+    "explanation": "Thiếu số thứ tự nghĩa là sổ đã sai ở chỗ nào đó bạn không biết. Cách an toàn là đánh dấu không hợp lệ, ngừng giao dịch trên nó và đồng bộ lại từ snapshot (bài 32).",
+    "explanationEn": "A sequence gap means the book is wrong somewhere you can't see. The safe path is to mark it invalid, stop trading on it and resync from a snapshot (topic 32).",
+    "optionExplanations": [
+      "Sai: hai message bị sót có thể đã xoá hoặc thêm cả một mức giá.",
+      "Sai: với feed thời gian thực, chờ vô thời hạn là không an toàn.",
+      "Sai: không thể nội suy các sự kiện sổ lệnh.",
+      "Đúng: phát hiện khoảng trống rồi đồng bộ lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the missing messages could have removed or added whole levels.",
+      "Wrong: waiting indefinitely on a live feed is unsafe.",
+      "Wrong: order book events can't be interpolated.",
+      "Correct: detect the gap and resync."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Cổ phiếu giá $4,00 với tick $0,01. Spread một tick bằng bao nhiêu bps?",
+    "questionEn": "A $4.00 stock has a $0.01 tick. How many bps is a one-tick spread?",
+    "options": [
+      "2,5 bps",
+      "25 bps",
+      "1 bps",
+      "4 bps"
+    ],
+    "optionsEn": [
+      "2.5 bps",
+      "25 bps",
+      "1 bps",
+      "4 bps"
+    ],
+    "answer": 1,
+    "explanation": "`0,01 / 4,00 × 10.000 = 25 bps`. Đó là công cụ tick lớn: spread bị ghim ở một tick và hàng đợi dài.",
+    "explanationEn": "`0.01 / 4.00 × 10,000 = 25 bps`. That is a large-tick instrument: the spread is pinned at one tick and queues are long.",
+    "optionExplanations": [
+      "Sai: lệch một bậc độ lớn.",
+      "Đúng: 0,01 / 4 × 10.000.",
+      "Sai: nhầm tick 1 cent là 1 bps.",
+      "Sai: lấy giá cổ phiếu làm số bps."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by a factor of ten.",
+      "Correct: 0.01 / 4 × 10,000.",
+      "Wrong: treats a 1-cent tick as 1 bps.",
+      "Wrong: uses the share price as the bps figure."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Phiên đấu giá: mua 500 @ 20,3, 400 @ 20,2, 300 @ 20,1; bán 300 @ 20,0, 400 @ 20,1, 500 @ 20,2. Giá khớp tối đa hoá khối lượng là bao nhiêu?",
+    "questionEn": "Auction: buys 500 @ 20.3, 400 @ 20.2, 300 @ 20.1; sells 300 @ 20.0, 400 @ 20.1, 500 @ 20.2. Which price maximises matched volume?",
+    "options": [
+      "20,1, khớp 700",
+      "20,3, khớp 500",
+      "20,2, khớp 900",
+      "20,0, khớp 300"
+    ],
+    "optionsEn": [
+      "20.1, matching 700",
+      "20.3, matching 500",
+      "20.2, matching 900",
+      "20.0, matching 300"
+    ],
+    "answer": 2,
+    "explanation": "Ở 20,2: cầu 500 + 400 = 900, cung 300 + 400 + 500 = 1.200 → khớp 900, nhiều nhất trong các mức.",
+    "explanationEn": "At 20.2: demand 500 + 400 = 900, supply 300 + 400 + 500 = 1,200 → 900 matched, the most of any price.",
+    "optionExplanations": [
+      "Sai: ở 20,1 cung chỉ có 700.",
+      "Sai: ở 20,3 cầu chỉ có 500.",
+      "Đúng: min(900, 1.200) = 900 là lớn nhất.",
+      "Sai: ở 20,0 cung chỉ có 300."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: at 20.1 supply is only 700.",
+      "Wrong: at 20.3 demand is only 500.",
+      "Correct: min(900, 1,200) = 900 is the largest.",
+      "Wrong: at 20.0 supply is only 300."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Giám sát cho thấy một thuật toán nội bộ liên tục đặt lệnh bid lớn ở xa đỉnh sổ rồi huỷ trong vài mili giây, tỷ lệ huỷ/khớp trên 500:1, trong khi nó bán ở phía ask. Đây là rủi ro gì?",
+    "questionEn": "Surveillance shows an in-house algo repeatedly placing large bids away from the top and cancelling them within milliseconds, a cancel-to-fill ratio above 500:1, while it sells on the ask. What risk is this?",
+    "options": [
+      "Không sao, huỷ nhanh là bình thường với market maker",
+      "Rủi ro tick size, vì các lệnh không nằm ở đỉnh sổ",
+      "Rủi ro vị trí hàng đợi, vì lệnh luôn về cuối hàng",
+      "Dấu hiệu spoofing; dừng thuật toán, điều tra"
+    ],
+    "optionsEn": [
+      "Nothing; fast cancels are normal for market makers",
+      "Tick-size risk, since the orders sit away from the top",
+      "Queue-position risk, since the orders go to the back",
+      "Looks like spoofing; halt the algo and investigate"
+    ],
+    "answer": 3,
+    "explanation": "Đặt lệnh lớn không định khớp để tạo ấn tượng cầu giả trong khi bán ở phía kia là mẫu hình spoofing kinh điển, bất hợp pháp ở Mỹ và nhiều nơi. Kiểm tra rủi ro nên cảnh báo tỷ lệ huỷ/khớp bất thường.",
+    "explanationEn": "Placing large orders not meant to fill, to fake demand while selling on the other side, is the classic spoofing pattern, illegal in the US and many other places. Risk checks should flag abnormal cancel-to-fill ratios.",
+    "optionExplanations": [
+      "Sai: huỷ nhanh có thể bình thường, nhưng mẫu hình kết hợp này thì không.",
+      "Sai: tick size không liên quan.",
+      "Sai: vị trí hàng đợi không phải vấn đề ở đây.",
+      "Đúng: rủi ro pháp lý nghiêm trọng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fast cancels can be normal, but this combined pattern is not.",
+      "Wrong: tick size is irrelevant.",
+      "Wrong: queue position isn't the issue here.",
+      "Correct: a serious legal risk."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Bộ dựng sổ dùng `dict[float, size]`. Một cập nhật ở giá tính bằng `0.1 + 0.2` tạo ra một mức mới thay vì sửa mức `0.3`. Cách sửa đúng là gì?",
+    "questionEn": "A book builder uses `dict[float, size]`. An update at a price computed as `0.1 + 0.2` creates a new level instead of updating level `0.3`. What is the right fix?",
+    "options": [
+      "Lưu giá dạng số nguyên tick, ví dụ `round(price / tick)`",
+      "Làm tròn giá tới 2 chữ số thập phân mỗi lần so sánh",
+      "Dùng `math.isclose` để tìm mức gần nhất mỗi lần cập nhật",
+      "Chuyển sang `float32` để giảm sai số"
+    ],
+    "optionsEn": [
+      "Store prices as integer ticks, e.g. `round(price / tick)`",
+      "Round prices to 2 decimals at every comparison",
+      "Use `math.isclose` to find the nearest level on each update",
+      "Switch to `float32` to reduce the error"
+    ],
+    "answer": 0,
+    "explanation": "`0.1 + 0.2 = 0.30000000000000004` là khoá khác với `0.3`. Số nguyên tick là chính xác và nhanh; chỉ đổi ra số thực khi hiển thị.",
+    "explanationEn": "`0.1 + 0.2 = 0.30000000000000004` is a different key from `0.3`. Integer ticks are exact and fast; convert to decimals only for display.",
+    "optionExplanations": [
+      "Đúng: khoá chính xác, không phụ thuộc số thực.",
+      "Sai: dễ quên, và không đúng với tick không phải 0,01.",
+      "Sai: chậm và mơ hồ khi hai mức gần nhau.",
+      "Sai: float32 còn kém chính xác hơn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: exact keys, independent of floating point.",
+      "Wrong: easy to forget, and wrong for ticks other than 0.01.",
+      "Wrong: slow, and ambiguous when levels are close.",
+      "Wrong: float32 is even less precise."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Bạn vào bid ở một mức giá sau 6.000 cổ phiếu. Tại mức đó khớp khoảng 400 cổ phiếu/phút, và lệnh phía trước bạn bị huỷ khoảng 200 cổ phiếu/phút. Ước lượng thô thời gian tới đầu hàng là bao lâu?",
+    "questionEn": "You join a bid level behind 6,000 shares. About 400 shares/minute trade at that level and about 200 shares/minute ahead of you cancel. Roughly how long until you reach the front?",
+    "options": [
+      "15 phút",
+      "10 phút",
+      "30 phút",
+      "5 phút"
+    ],
+    "optionsEn": [
+      "15 minutes",
+      "10 minutes",
+      "30 minutes",
+      "5 minutes"
+    ],
+    "answer": 1,
+    "explanation": "`6.000 / (400 + 200) = 10 phút`. Cả khớp lẫn huỷ đều làm hàng phía trước ngắn lại.",
+    "explanationEn": "`6,000 / (400 + 200) = 10 minutes`. Both fills and cancels shrink the queue ahead.",
+    "optionExplanations": [
+      "Sai: chỉ tính khớp, bỏ qua huỷ.",
+      "Đúng: khối lượng phía trước chia tổng tốc độ.",
+      "Sai: chỉ tính huỷ.",
+      "Sai: cộng thừa tốc độ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: counts trades only, ignoring cancels.",
+      "Correct: queue ahead divided by the combined rate.",
+      "Wrong: counts cancels only.",
+      "Wrong: overstates the rate."
+    ]
+  }
+]

@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao trailing stop khó vector hoá bằng NumPy?",
+    "questionEn": "Why is a trailing stop hard to vectorize with NumPy?",
+    "options": [
+      "Vì NumPy không có hàm tính giá cao nhất tích luỹ theo thời gian",
+      "Mỗi bước phụ thuộc trạng thái bước trước để lại",
+      "Vì dữ liệu giá có kiểu float64",
+      "Vì mảng một triệu phần tử quá lớn"
+    ],
+    "optionsEn": [
+      "Because NumPy has no function for a running maximum of prices",
+      "Each step depends on state left by earlier steps",
+      "Because price data is stored as float64",
+      "Because a million-element array is too large"
+    ],
+    "answer": 1,
+    "explanation": "Phụ thuộc đường đi (path dependence) là dấu hiệu nên viết vòng lặp rồi biên dịch nó.",
+    "explanationEn": "Path dependence is the signal to write the loop and compile it.",
+    "optionExplanations": [
+      "Sai: có `np.maximum.accumulate`; vấn đề nằm ở chỗ khác.",
+      "Đúng: đỉnh tính từ lần vào lệnh, mà lần vào phụ thuộc lần thoát trước.",
+      "Sai: kiểu dữ liệu không liên quan.",
+      "Sai: NumPy xử lý mảng lớn hơn nhiều dễ dàng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `np.maximum.accumulate` exists; the problem lies elsewhere.",
+      "Correct: the peak runs from your entry, which depends on your last exit.",
+      "Wrong: the dtype is irrelevant.",
+      "Wrong: NumPy handles far larger arrays easily."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trong cProfile, `tottime` khác `cumtime` thế nào?",
+    "questionEn": "In cProfile, how does `tottime` differ from `cumtime`?",
+    "options": [
+      "tottime là tổng của mọi lần chạy chương trình",
+      "tottime gồm cả thời gian chờ đọc ghi I/O, cumtime thì không",
+      "Hai cột giống nhau, chỉ khác đơn vị",
+      "tottime chỉ trong hàm; cumtime gồm cả hàm nó gọi"
+    ],
+    "optionsEn": [
+      "tottime sums over every run of the program",
+      "tottime includes time spent waiting on I/O, cumtime does not",
+      "They are the same, only in different units",
+      "tottime is the function alone; cumtime adds callees"
+    ],
+    "answer": 3,
+    "explanation": "Hàm có cumtime lớn nhưng tottime nhỏ chỉ đang gọi một hàm chậm khác.",
+    "explanationEn": "A function with large cumtime but small tottime is just calling something slow.",
+    "optionExplanations": [
+      "Sai: cProfile đo một lần chạy.",
+      "Sai: đó không phải ranh giới giữa hai cột.",
+      "Sai: cả hai đều tính bằng giây.",
+      "Đúng: tottime là thời gian riêng, cumtime cộng cả các hàm con."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: cProfile measures one run.",
+      "Wrong: that is not the line between the two columns.",
+      "Wrong: both are in seconds.",
+      "Correct: tottime is self time, cumtime includes the callees."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Profile cho thấy trailing stop chiếm 0.447 s trên 0.494 s. Bước tiếp theo hợp lý nhất?",
+    "questionEn": "The profile shows the trailing stop takes 0.447 s of 0.494 s. What is the most sensible next step?",
+    "options": [
+      "Chỉ tăng tốc riêng hàm chiếm thời gian đó",
+      "Viết lại cả pipeline bằng C++",
+      "Tối ưu phần tạo dữ liệu trước vì nó chạy đầu tiên",
+      "Chuyển dữ liệu sang float32 cho nhẹ"
+    ],
+    "optionsEn": [
+      "Speed up only the function that dominates",
+      "Rewrite the whole pipeline in C++",
+      "Optimise data generation first since it runs first",
+      "Switch the data to float32 to make it lighter"
+    ],
+    "answer": 0,
+    "explanation": "Profile trước, rồi chỉ sửa phần chiếm phần lớn thời gian.",
+    "explanationEn": "Profile first, then fix only the part that dominates.",
+    "optionExplanations": [
+      "Đúng: khoảng 90% thời gian nằm ở đó.",
+      "Sai: tốn công cho 10% thời gian không đáng kể.",
+      "Sai: thứ tự chạy không quan trọng, tỉ lệ thời gian mới quan trọng.",
+      "Sai: không đụng tới chỗ chậm là vòng lặp Python."
+    ],
+    "optionExplanationsEn": [
+      "Correct: about 90% of the time is there.",
+      "Wrong: wasted effort on the 10% that does not matter.",
+      "Wrong: run order does not matter, the share of time does.",
+      "Wrong: it does not touch the slow part, the Python loop."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một job chạy nhiều giờ trên server production đang chậm bất thường. Bạn không được khởi động lại nó. Công cụ nào hợp nhất?",
+    "questionEn": "A long-running production job is unusually slow and you cannot restart it. Which tool fits best?",
+    "options": [
+      "line_profiler với `kernprof -l -v`",
+      "`timeit` trên từng hàm",
+      "py-spy gắn vào PID của tiến trình",
+      "cProfile qua `python -m cProfile`"
+    ],
+    "optionsEn": [
+      "line_profiler with `kernprof -l -v`",
+      "`timeit` on each function",
+      "py-spy attached to the process PID",
+      "cProfile via `python -m cProfile`"
+    ],
+    "answer": 2,
+    "explanation": "Profiler lấy mẫu như py-spy hợp với tiến trình đang chạy thật.",
+    "explanationEn": "A sampling profiler like py-spy suits live processes.",
+    "optionExplanations": [
+      "Sai: cần sửa code và chạy lại script.",
+      "Sai: timeit đo đoạn code riêng lẻ, không gắn vào tiến trình đang chạy.",
+      "Đúng: lấy mẫu từ bên ngoài, không sửa code, chi phí thấp.",
+      "Sai: phải khởi động chương trình dưới cProfile từ đầu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it needs code changes and a fresh run.",
+      "Wrong: timeit measures isolated snippets, not a running process.",
+      "Correct: it samples from outside, with no code change and low overhead.",
+      "Wrong: the program must be started under cProfile."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Giá 100, 104, 110, 107, 104; vào lệnh ở bước 0; trail 5%. Ở bước nào lệnh thoát?",
+    "questionEn": "Prices 100, 104, 110, 107, 104; entry at step 0; 5% trail. At which step does the position exit?",
+    "options": [
+      "Bước 1",
+      "Bước 3",
+      "Bước 4",
+      "Không thoát"
+    ],
+    "optionsEn": [
+      "Step 1",
+      "Step 3",
+      "Step 4",
+      "It never exits"
+    ],
+    "answer": 2,
+    "explanation": "Stop = đỉnh × (1 − 0.05). Đỉnh 110 → 104.5.",
+    "explanationEn": "Stop = peak × (1 − 0.05). A 110 peak → 104.5.",
+    "optionExplanations": [
+      "Sai: 104 cao hơn stop 95.",
+      "Sai: 107 > 104.5 nên vẫn giữ.",
+      "Đúng: đỉnh 110 cho stop 104.5, và 104 ≤ 104.5.",
+      "Sai: 104 chạm stop 104.5."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 104 is above the 95 stop.",
+      "Wrong: 107 > 104.5, so it holds.",
+      "Correct: the 110 peak sets a 104.5 stop, and 104 ≤ 104.5.",
+      "Wrong: 104 hits the 104.5 stop."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Hàm `@njit` mất 539 ms ở lần gọi đầu và 2 ms ở các lần sau. Vì sao?",
+    "questionEn": "An `@njit` function takes 539 ms on the first call and 2 ms afterwards. Why?",
+    "options": [
+      "Lần đầu gồm cả biên dịch JIT",
+      "Lần đầu dữ liệu chưa nằm trong cache CPU",
+      "Numba chạy lần đầu bằng Python thuần để kiểm tra",
+      "Hệ điều hành đang nạp thư viện NumPy"
+    ],
+    "optionsEn": [
+      "The first call includes JIT compilation",
+      "The data was not yet in the CPU cache",
+      "Numba runs the first call in pure Python to check it",
+      "The operating system is loading NumPy"
+    ],
+    "answer": 0,
+    "explanation": "Hãy khởi động (warm up) trước khi đo; `cache=True` lưu mã máy xuống đĩa.",
+    "explanationEn": "Warm up before timing; `cache=True` saves the machine code to disk.",
+    "optionExplanations": [
+      "Đúng: Numba sinh mã máy cho signature đó ở lần gọi đầu.",
+      "Sai: cache chỉ giải thích chênh lệch nhỏ, không phải 500 ms.",
+      "Sai: nó biên dịch rồi chạy mã máy ngay.",
+      "Sai: NumPy đã được import trước đó."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Numba generates machine code for that signature on the first call.",
+      "Wrong: caches explain small gaps, not 500 ms.",
+      "Wrong: it compiles and then runs machine code.",
+      "Wrong: NumPy was already imported."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`@njit` (chế độ nopython) làm gì khi gặp code nó không suy ra được kiểu?",
+    "questionEn": "What does `@njit` (nopython mode) do when it meets code it cannot type?",
+    "options": [
+      "Chạy phần đó bằng trình thông dịch Python",
+      "Bỏ qua dòng đó và chạy tiếp",
+      "Chuyển sang float64 cho mọi biến",
+      "Báo lỗi TypingError khi biên dịch"
+    ],
+    "optionsEn": [
+      "Runs that part with the Python interpreter",
+      "Skips that line and carries on",
+      "Converts every variable to float64",
+      "Raises a TypingError at compile time"
+    ],
+    "answer": 3,
+    "explanation": "Lỗi rõ ràng là điều bạn muốn: biết ngay code chưa được tăng tốc.",
+    "explanationEn": "A loud error is what you want: you know at once the code is not accelerated.",
+    "optionExplanations": [
+      "Sai: đó là hành vi object mode cũ, không phải nopython.",
+      "Sai: Numba không bao giờ bỏ qua code.",
+      "Sai: không có chuyển đổi tự động như vậy.",
+      "Đúng: thất bại rõ ràng thay vì lặng lẽ chạy chậm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that was the old object-mode behaviour, not nopython.",
+      "Wrong: Numba never skips code.",
+      "Wrong: there is no such automatic conversion.",
+      "Correct: it fails loudly instead of running slowly in silence."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Bạn muốn đưa một `pd.Series` giá vào kernel Numba. Cách đúng là gì?",
+    "questionEn": "You want to feed a `pd.Series` of prices into a Numba kernel. What is the right way?",
+    "options": [
+      "Truyền thẳng Series, Numba tự đổi",
+      "Truyền `series.to_numpy()`",
+      "Dùng `@jit(forceobj=True)` cho chạy được",
+      "Đổi Series thành list Python"
+    ],
+    "optionsEn": [
+      "Pass the Series directly; Numba converts it",
+      "Pass `series.to_numpy()`",
+      "Use `@jit(forceobj=True)` to make it work",
+      "Convert the Series to a Python list"
+    ],
+    "answer": 1,
+    "explanation": "Giữ pandas bên ngoài, đưa mảng NumPy vào kernel.",
+    "explanationEn": "Keep pandas outside; pass NumPy arrays into the kernel.",
+    "optionExplanations": [
+      "Sai: Series bị gán kiểu pyobject và bị từ chối.",
+      "Đúng: kernel nhận mảng NumPy thuần.",
+      "Sai: chạy được nhưng mất hết lợi ích tốc độ.",
+      "Sai: list Python là kiểu phản chiếu chậm, không nên dùng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the Series is typed as pyobject and rejected.",
+      "Correct: the kernel takes a plain NumPy array.",
+      "Wrong: it runs but loses all the speed-up.",
+      "Wrong: reflected Python lists are slow and discouraged."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Một hàm Numba được gọi với mảng float64 rồi với mảng int64. Điều gì xảy ra?",
+    "questionEn": "A Numba function is called with a float64 array, then with an int64 array. What happens?",
+    "options": [
+      "Nó biên dịch thêm một signature thứ hai",
+      "Nó báo lỗi vì kiểu đã khoá ở lần gọi đầu",
+      "Nó đổi mảng int64 sang float64 im lặng",
+      "Nó chạy bản float64 trên dữ liệu int64"
+    ],
+    "optionsEn": [
+      "It compiles a second signature",
+      "It errors because types were fixed on the first call",
+      "It silently casts the int64 array to float64",
+      "It runs the float64 machine code on int64 data"
+    ],
+    "answer": 0,
+    "explanation": "Chuẩn hoá dtype ở ranh giới để tránh biên dịch bất ngờ.",
+    "explanationEn": "Normalise dtypes at the boundary to avoid surprise compilations.",
+    "optionExplanations": [
+      "Đúng: mỗi tổ hợp kiểu mới được biên dịch riêng.",
+      "Sai: lazy `@njit` chấp nhận nhiều signature.",
+      "Sai: nó biên dịch bản riêng cho int64.",
+      "Sai: làm vậy sẽ cho kết quả rác."
+    ],
+    "optionExplanationsEn": [
+      "Correct: each new type combination is compiled separately.",
+      "Wrong: lazy `@njit` accepts several signatures.",
+      "Wrong: it compiles a separate int64 version.",
+      "Wrong: that would produce garbage."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Rủi ro chính khi bật `fastmath=True` là gì?",
+    "questionEn": "What is the main risk of `fastmath=True`?",
+    "options": [
+      "Hàm không còn chạy song song được",
+      "Mảng bị copy trước khi tính",
+      "Chữ số cuối đổi, kiểm tra NaN có thể mất",
+      "Thời gian biên dịch tăng từ dưới một giây lên hàng phút"
+    ],
+    "optionsEn": [
+      "The function can no longer run in parallel",
+      "Arrays get copied before the computation",
+      "Last digits may change and NaN checks may vanish",
+      "Compile time grows from under a second to several minutes"
+    ],
+    "answer": 2,
+    "explanation": "Dùng cho feature thì được; tránh ở nơi cần khớp tuyệt đối với bản tham chiếu.",
+    "explanationEn": "Fine for features; avoid where results must match a reference exactly.",
+    "optionExplanations": [
+      "Sai: fastmath không liên quan tới song song.",
+      "Sai: fastmath không thêm copy.",
+      "Đúng: LLVM được phép sắp xếp lại phép toán số thực.",
+      "Sai: biên dịch không chậm đi đáng kể."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fastmath is unrelated to parallelism.",
+      "Wrong: fastmath adds no copies.",
+      "Correct: LLVM may reorder floating-point maths.",
+      "Wrong: compilation is not noticeably slower."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Trên giá kiểu BTC quanh 60,000, vì sao Welford chính xác hơn công thức cumsum cho phương sai trượt?",
+    "questionEn": "On BTC-like prices near 60,000, why is Welford more accurate than the cumsum formula for rolling variance?",
+    "options": [
+      "Vì Welford dùng float128",
+      "Nó không trừ hai tổng khổng lồ gần bằng nhau",
+      "Vì Welford tính lại toàn bộ cửa sổ từ đầu ở mỗi bước",
+      "Vì Numba tự sửa lỗi làm tròn"
+    ],
+    "optionsEn": [
+      "Because Welford uses float128",
+      "It never subtracts two huge, nearly equal sums",
+      "Because Welford recomputes the full window from scratch at every step",
+      "Because Numba fixes rounding errors itself"
+    ],
+    "answer": 1,
+    "explanation": "Cumsum của x² lên tới ~3.6·10¹⁵ nên mất hết chữ số nhỏ; Welford sai số 5e-6.",
+    "explanationEn": "The cumsum of x² reaches ~3.6·10¹⁵ and loses the small digits; Welford's error is 5e-6.",
+    "optionExplanations": [
+      "Sai: cả hai đều dùng float64.",
+      "Đúng: nó theo dõi độ lệch so với trung bình, tránh triệt tiêu.",
+      "Sai: nó cập nhật O(1) mỗi bước.",
+      "Sai: Numba không đổi thuật toán."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both use float64.",
+      "Correct: it tracks deviations from the mean, avoiding cancellation.",
+      "Wrong: it updates in O(1) per step.",
+      "Wrong: Numba does not change the algorithm."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Cửa sổ `[3, 4, 10]`: độ lệch chuẩn mẫu (ddof=1) là bao nhiêu?",
+    "questionEn": "Window `[3, 4, 10]`: what is the sample standard deviation (ddof=1)?",
+    "options": [
+      "3.091",
+      "14.333",
+      "5.667",
+      "3.786"
+    ],
+    "optionsEn": [
+      "3.091",
+      "14.333",
+      "5.667",
+      "3.786"
+    ],
+    "answer": 3,
+    "explanation": "Trung bình 5.667, tổng bình phương độ lệch 28.667, chia 2, lấy căn.",
+    "explanationEn": "Mean 5.667, squared deviations sum to 28.667, divide by 2, take the root.",
+    "optionExplanations": [
+      "Sai: đó là chia cho 3 (ddof=0).",
+      "Sai: đó là phương sai, chưa lấy căn.",
+      "Sai: đó là trung bình.",
+      "Đúng: √(28.667 / 2)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that divides by 3 (ddof=0).",
+      "Wrong: that is the variance, before the square root.",
+      "Wrong: that is the mean.",
+      "Correct: √(28.667 / 2)."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Với `parallel=True`, vòng lặp nào nên viết bằng `prange`?",
+    "questionEn": "With `parallel=True`, which loop should use `prange`?",
+    "options": [
+      "Vòng lặp theo thời gian bên trong một backtest",
+      "Mọi vòng lặp trong hàm",
+      "Vòng lặp cộng dồn vào một ô mảng chung",
+      "Vòng ngoài qua các mức tham số độc lập"
+    ],
+    "optionsEn": [
+      "The time loop inside one backtest",
+      "Every loop in the function",
+      "A loop accumulating every result into one shared array slot",
+      "The outer loop over independent parameter values"
+    ],
+    "answer": 3,
+    "explanation": "Song song hoá phần việc độc lập ở ngoài; giữ vòng lặp phụ thuộc đường đi tuần tự.",
+    "explanationEn": "Parallelise the independent outer work; keep the path-dependent loop serial.",
+    "optionExplanations": [
+      "Sai: bước i cần bước i − 1, không thể chia ra.",
+      "Sai: vòng phụ thuộc đường đi sẽ sai.",
+      "Sai: đó là data race.",
+      "Đúng: mỗi lần lặp là một backtest riêng, ghi ô riêng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: step i needs step i − 1; it cannot be split.",
+      "Wrong: path-dependent loops would break.",
+      "Wrong: that is a data race.",
+      "Correct: each iteration is its own backtest writing its own slot."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trong `prange`, `counts[0] += 1` cho kết quả sai còn `total += 1` (biến vô hướng) thì đúng. Vì sao?",
+    "questionEn": "Inside `prange`, `counts[0] += 1` gives wrong counts while `total += 1` (a scalar) is right. Why?",
+    "options": [
+      "Vì số nguyên trong mảng bị tràn",
+      "Numba gộp biến vô hướng an toàn, ô mảng thì race",
+      "Vì mảng chưa được khởi tạo bằng 0 trước vòng lặp",
+      "Vì `prange` bỏ qua một số vòng lặp"
+    ],
+    "optionsEn": [
+      "Because integers in the array overflow",
+      "Numba reduces scalars safely; array slots race",
+      "Because the array was never zero-initialised before the loop",
+      "Because `prange` skips some iterations"
+    ],
+    "answer": 1,
+    "explanation": "Các thread đọc, cộng rồi ghi đè lên nhau: mất khoảng 80% số đếm.",
+    "explanationEn": "Threads read, add and overwrite each other: about 80% of the counts lost.",
+    "optionExplanations": [
+      "Sai: 5 triệu còn xa giới hạn int64.",
+      "Đúng: scalar reduction được nhận ra, ghi chung vào mảng thì không.",
+      "Sai: nó được tạo bằng `np.zeros`.",
+      "Sai: mọi vòng lặp đều chạy; cập nhật bị ghi đè."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 5 million is far from the int64 limit.",
+      "Correct: scalar reductions are recognised; shared array writes are not.",
+      "Wrong: it was created with `np.zeros`.",
+      "Wrong: every iteration runs; updates get overwritten."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong Cython, `const double[:] price` là gì?",
+    "questionEn": "In Cython, what is `const double[:] price`?",
+    "options": [
+      "Một list Python các số thực tạo từ mảng",
+      "Một bản sao của mảng NumPy",
+      "Typed memoryview truy cập thẳng buffer mảng",
+      "Một hằng số dấu phẩy động"
+    ],
+    "optionsEn": [
+      "A Python list of floats built from the array",
+      "A copy of the NumPy array",
+      "A typed memoryview into the array buffer",
+      "A floating-point constant"
+    ],
+    "answer": 2,
+    "explanation": "Typed memoryview là cách nhanh để Cython đọc mảng NumPy.",
+    "explanationEn": "Typed memoryviews are Cython's fast way to read NumPy arrays.",
+    "optionExplanations": [
+      "Sai: list chứa object Python, chậm.",
+      "Sai: không có copy nào.",
+      "Đúng: truy cập trực tiếp, có kiểu, không object Python.",
+      "Sai: `[:]` nghĩa là một chiều mảng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a list holds Python objects and is slow.",
+      "Wrong: there is no copy.",
+      "Correct: direct, typed access without Python objects.",
+      "Wrong: `[:]` means a one-dimensional view."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Đặt `boundscheck=False` trong Cython có hậu quả gì?",
+    "questionEn": "What is the consequence of `boundscheck=False` in Cython?",
+    "options": [
+      "Chỉ số vượt biên làm hỏng bộ nhớ thay vì báo lỗi",
+      "Chỉ số âm đếm từ cuối như Python",
+      "Module không biên dịch được trên Linux",
+      "Mảng tự động được copy trước mỗi vòng lặp cho an toàn"
+    ],
+    "optionsEn": [
+      "An out-of-range index corrupts memory instead of erroring",
+      "Negative indices count from the end as in Python",
+      "The module no longer compiles on Linux",
+      "Arrays are copied automatically before each loop for safety"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ tắt kiểm tra biên sau khi code đã được test kỹ.",
+    "explanationEn": "Disable bounds checking only after the code is well tested.",
+    "optionExplanations": [
+      "Đúng: nhanh hơn nhưng mất lưới an toàn IndexError.",
+      "Sai: đó là việc của wraparound, và tắt nó thì ngược lại.",
+      "Sai: không liên quan tới nền tảng.",
+      "Sai: không có copy nào được thêm."
+    ],
+    "optionExplanationsEn": [
+      "Correct: faster, but the IndexError safety net is gone.",
+      "Wrong: that is wraparound, and disabling it does the opposite.",
+      "Wrong: it has nothing to do with the platform.",
+      "Wrong: no copies are added."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Thành phần nào nên viết bằng C++ hoặc Rust ngay từ đầu?",
+    "questionEn": "Which component should be written in C++ or Rust from the start?",
+    "options": [
+      "Notebook phân tích lợi suất hằng ngày",
+      "Script chạy hằng đêm tải các file dữ liệu trong ngày từ sàn",
+      "Order gateway cần phản hồi trong vài micro giây",
+      "Bộ quét 64 tham số cho trailing stop"
+    ],
+    "optionsEn": [
+      "A notebook analysing daily returns",
+      "A nightly script that downloads the day's exchange data files",
+      "An order gateway that must answer in microseconds",
+      "A 64-value parameter sweep of a trailing stop"
+    ],
+    "answer": 2,
+    "explanation": "Đường live nhạy độ trễ là lý do điển hình để viết native.",
+    "explanationEn": "The latency-critical live path is the classic reason to go native.",
+    "optionExplanations": [
+      "Sai: NumPy/pandas vector hoá là đủ.",
+      "Sai: bị giới hạn bởi I/O, Python ổn.",
+      "Đúng: cần độ trễ dự đoán được, không có GC hay GIL.",
+      "Sai: Numba `prange` xử lý tốt việc này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: vectorized NumPy/pandas is enough.",
+      "Wrong: it is I/O-bound; Python is fine.",
+      "Correct: it needs predictable latency without GC or GIL pauses.",
+      "Wrong: Numba `prange` handles this well."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Bốn thread chạy bốn backtest Python thuần mất 0.76 s, một thread mất 0.81 s. Vì sao gần như không nhanh hơn?",
+    "questionEn": "Four threads running four pure-Python backtests take 0.76 s; one thread takes 0.81 s. Why almost no gain?",
+    "options": [
+      "GIL chỉ cho một thread chạy bytecode mỗi lúc",
+      "Máy chỉ có một nhân CPU",
+      "Thread phải pickle dữ liệu qua lại",
+      "ThreadPoolExecutor mặc định chỉ dùng một thread"
+    ],
+    "optionsEn": [
+      "The GIL lets one thread run bytecode at a time",
+      "The machine has only one CPU core",
+      "Threads must pickle data back and forth",
+      "ThreadPoolExecutor uses only one thread by default"
+    ],
+    "answer": 0,
+    "explanation": "Với tính toán Python thuần, dùng process; hoặc biên dịch với `nogil`.",
+    "explanationEn": "For pure-Python CPU work, use processes, or compile with `nogil`.",
+    "optionExplanations": [
+      "Đúng: các vòng lặp Python bị chạy lần lượt.",
+      "Sai: M1 Pro có 8 nhân; process đạt 3.9 lần.",
+      "Sai: thread dùng chung bộ nhớ; pickle là chuyện của process.",
+      "Sai: code tạo 4 thread."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the Python loops are serialised.",
+      "Wrong: the M1 Pro has 8 cores; processes reached 3.9x.",
+      "Wrong: threads share memory; pickling is a process cost.",
+      "Wrong: the code created 4 threads."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Điều nào đúng về Python free-threaded (không GIL) vào cuối năm 2026?",
+    "questionEn": "Which is true about free-threaded (no-GIL) Python as of late 2026?",
+    "options": [
+      "Nó là bản build mặc định từ Python 3.13",
+      "Hỗ trợ chính thức từ 3.14 nhưng vẫn là tuỳ chọn",
+      "Nó đã bị huỷ bỏ sau khi thử nghiệm",
+      "Mọi thư viện extension C đều đã chạy được trên nó mà không cần sửa"
+    ],
+    "optionsEn": [
+      "It has been the default build since Python 3.13",
+      "Officially supported since 3.14 but still optional",
+      "It was abandoned after the 3.13 experiment ended",
+      "Every C extension library already runs on it unchanged"
+    ],
+    "answer": 1,
+    "explanation": "Đừng xây hệ thống dựa trên nó trước khi kiểm tra mọi thư viện phụ thuộc.",
+    "explanationEn": "Do not build on it before checking every dependency.",
+    "optionExplanations": [
+      "Sai: 3.13 chỉ có bản thử nghiệm, tuỳ chọn.",
+      "Đúng: PEP 779; cần kiểm tra extension C bạn dùng.",
+      "Sai: nó tiến lên mức hỗ trợ chính thức.",
+      "Sai: nhiều extension vẫn đang theo kịp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 3.13 only shipped it as an optional experiment.",
+      "Correct: PEP 779; check the C extensions you depend on.",
+      "Wrong: it moved up to official support.",
+      "Wrong: many extensions are still catching up."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "32 mô phỏng Python thuần độc lập, mỗi cái 30 s, máy 8 nhân. Cách chạy nhanh nhất mà không viết lại code?",
+    "questionEn": "32 independent pure-Python simulations of 30 s each, on 8 cores. Fastest way without rewriting code?",
+    "options": [
+      "ThreadPoolExecutor với 8 thread",
+      "Chạy tuần tự nhưng bật `cache=True`",
+      "Một vòng `prange` bao quanh các mô phỏng",
+      "ProcessPoolExecutor với 8 process"
+    ],
+    "optionsEn": [
+      "A ThreadPoolExecutor with 8 threads",
+      "Run them serially with `cache=True`",
+      "A `prange` loop around the simulations",
+      "A ProcessPoolExecutor with 8 processes"
+    ],
+    "answer": 3,
+    "explanation": "Gửi seed hoặc đường dẫn cho process, không gửi dữ liệu lớn.",
+    "explanationEn": "Send seeds or paths to processes, not large data.",
+    "optionExplanations": [
+      "Sai: GIL làm thread gần như vô dụng ở đây.",
+      "Sai: `cache=True` là của Numba, không giúp Python thuần.",
+      "Sai: prange chỉ dùng trong hàm Numba đã biên dịch.",
+      "Đúng: mỗi process có GIL riêng, nhanh khoảng 8 lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the GIL makes threads nearly useless here.",
+      "Wrong: `cache=True` is a Numba option; it does not help pure Python.",
+      "Wrong: prange only works inside a compiled Numba function.",
+      "Correct: each process has its own GIL; roughly 8x faster."
+    ]
+  }
+]

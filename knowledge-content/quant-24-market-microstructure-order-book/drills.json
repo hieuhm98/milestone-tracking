@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI loại lệnh không bao giờ để lại lệnh nằm chờ trong sổ.",
+      "promptEn": "Pick TWO order types that never leave a resting order in the book.",
+      "options": ["Limit GTC", "IOC", "Post-only", "FOK", "Limit Day"],
+      "optionsEn": ["Limit GTC", "IOC", "Post-only", "FOK", "Limit Day"],
+      "answers": [1, 3],
+      "explanation": "IOC huỷ phần chưa khớp ngay; FOK hoặc khớp hết ngay hoặc huỷ hết. Limit GTC/Day và post-only đều được thiết kế để nằm chờ.",
+      "explanationEn": "IOC cancels whatever doesn't fill at once; FOK fills everything at once or cancels it all. Limit GTC/Day and post-only are all designed to rest."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI lý do khiến lệnh limit bị động của bạn khớp ít hơn hoặc tệ hơn so với backtest \"khớp khi chạm\".",
+      "promptEn": "Pick TWO reasons your passive limit orders fill less often, or worse, than a \"fill on touch\" backtest says.",
+      "options": [
+        "Có nhiều khối lượng đứng trước bạn trong hàng đợi",
+        "Lệnh limit luôn trả phí taker",
+        "Lần khớp thường đến ngay trước khi giá đi ngược bạn",
+        "Sàn ưu tiên lệnh lớn hơn trong khớp FIFO",
+        "Lệnh limit chỉ khớp được trong phiên đấu giá"
+      ],
+      "optionsEn": [
+        "There is size ahead of you in the queue",
+        "Limit orders always pay taker fees",
+        "Fills tend to come just before the price moves against you",
+        "FIFO venues give priority to larger orders",
+        "Limit orders can only fill in auctions"
+      ],
+      "answers": [0, 2],
+      "explanation": "Vị trí hàng đợi làm bạn khớp ít hơn, và adverse selection làm những lần khớp đó tệ hơn. FIFO ưu tiên thời gian chứ không ưu tiên khối lượng; lệnh limit chờ trả phí maker và khớp được trong khớp liên tục.",
+      "explanationEn": "Queue position makes you fill less, and adverse selection makes those fills worse. FIFO prioritises time, not size; resting limits pay maker fees and fill in continuous trading."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Tên của mức giá hợp lý ngắn hạn tính bằng `(ask × bid_size + bid × ask_size) / (bid_size + ask_size)` là gì?",
+      "promptEn": "What is the name of the short-term fair price computed as `(ask × bid_size + bid × ask_size) / (bid_size + ask_size)`?",
+      "answer": "microprice",
+      "answerEn": "microprice",
+      "accept": ["microprice", "micro-price", "micro price", "Microprice"],
+      "explanation": "Microprice — mid được kéo về phía mỏng hơn của đỉnh sổ, vì phía đó dễ bị ăn hết trước.",
+      "explanationEn": "The microprice — the mid pulled toward the thinner side of the top of book, since that side is likelier to be consumed first."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Với ưu tiên giá-thời gian, một lệnh đến muộn nhưng có giá tốt hơn vẫn khớp trước các lệnh đến sớm ở giá kém hơn.",
+      "promptEn": "Under price-time priority, a late order at a better price still fills before earlier orders at a worse price.",
+      "answer": true,
+      "explanation": "Đúng. Giá được xét trước; thời gian chỉ phá thế hoà giữa các lệnh cùng giá.",
+      "explanationEn": "True. Price is checked first; time only breaks ties between orders at the same price."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Lệnh market luôn khớp ở đúng giá best ask hoặc best bid đang hiển thị lúc bạn bấm gửi.",
+      "promptEn": "A market order always fills at exactly the best ask or bid displayed when you click send.",
+      "answer": false,
+      "explanation": "Sai. Nó khớp với bất cứ thứ gì có trong sổ lúc lệnh tới: sổ có thể đã đổi, và lệnh lớn hơn khối lượng đỉnh sổ sẽ ăn sâu vào các mức tệ hơn.",
+      "explanationEn": "False. It fills against whatever is in the book on arrival: the book may have changed, and an order larger than the top size walks into worse levels."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Trong phiên đấu giá định kỳ, mọi lệnh được khớp đều giao dịch ở cùng một giá, kể cả lệnh mua đặt giá cao hơn giá khớp.",
+      "promptEn": "In a call auction, every executed order trades at the same price, including buy orders priced above the clearing price.",
+      "answer": true,
+      "explanation": "Đúng. Phiên đấu giá dùng một giá khớp duy nhất tối đa hoá khối lượng; người mua đặt cao hơn vẫn chỉ trả giá khớp.",
+      "explanationEn": "True. The auction uses a single volume-maximising clearing price; buyers who bid higher still pay only the clearing price."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền đại lượng đúng từ đỉnh sổ.",
+      "promptEn": "Fill in the right top-of-book measure.",
+      "text": "Hiệu ask − bid là [[1]], còn trung bình cộng của chúng là giá [[2]].",
+      "textEn": "Ask minus bid is the [[1]], and their simple average is the [[2]] price.",
+      "options": ["depth", "spread", "microprice", "mid", "tick"],
+      "optionsEn": ["depth", "spread", "microprice", "mid", "tick"],
+      "answers": [1, 3],
+      "explanation": "Spread = ask − bid (chi phí của sự tức thời); mid = (bid + ask) / 2. Microprice là trung bình có trọng số theo khối lượng, không phải trung bình cộng.",
+      "explanationEn": "Spread = ask − bid (the cost of immediacy); mid = (bid + ask) / 2. The microprice is size-weighted, not a simple average."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền mức dữ liệu thị trường phù hợp.",
+      "promptEn": "Fill in the right market-data level.",
+      "text": "Khối lượng tổng ở mỗi mức giá là dữ liệu [[1]]; từng lệnh riêng lẻ với order ID là dữ liệu [[2]].",
+      "textEn": "Total size per price level is [[1]] data; individual orders with order IDs are [[2]] data.",
+      "options": ["OHLCV", "L3", "L1", "L2", "NBBO"],
+      "optionsEn": ["OHLCV", "L3", "L1", "L2", "NBBO"],
+      "answers": [3, 1],
+      "explanation": "L2 là market by price (tổng theo mức), L3 là market by order (từng lệnh). L1 chỉ có đỉnh sổ; NBBO là giá tốt nhất hợp nhất trên các sàn Mỹ.",
+      "explanationEn": "L2 is market by price (totals per level), L3 is market by order (each order). L1 is only the top of book; the NBBO is the consolidated best price across US venues."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi loại lệnh với tình huống phù hợp nhất.",
+      "promptEn": "Match each order type to the situation it fits best.",
+      "pairs": [
+        {
+          "left": "Post-only",
+          "leftEn": "Post-only",
+          "right": "Market maker chỉ muốn nhận phí maker",
+          "rightEn": "A market maker that only wants maker fees"
+        },
+        {
+          "left": "FOK",
+          "leftEn": "FOK",
+          "right": "Chân arbitrage không chấp nhận khớp một phần",
+          "rightEn": "An arbitrage leg that can't accept a partial fill"
+        },
+        {
+          "left": "IOC",
+          "leftEn": "IOC",
+          "right": "Lấy thanh khoản đang có mà không để lại lệnh chờ",
+          "rightEn": "Take available liquidity without leaving anything resting"
+        },
+        {
+          "left": "Stop",
+          "leftEn": "Stop",
+          "right": "Cắt lỗ khi giá giao dịch chạm một mức kích hoạt",
+          "rightEn": "Cut a loss when a trigger price trades"
+        }
+      ],
+      "explanation": "Mỗi loại lệnh mã hoá một ý định: chỉ làm maker (post-only), tất-cả-hoặc-không (FOK), lấy ngay rồi huỷ (IOC), kích hoạt theo giá (stop).",
+      "explanationEn": "Each order type encodes an intent: maker only (post-only), all or nothing (FOK), take now then cancel (IOC), triggered by price (stop)."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự xử lý của matching engine FIFO khi một lệnh mua limit marketable đến.",
+      "promptEn": "Put in order how a FIFO matching engine handles an incoming marketable buy limit.",
+      "items": [
+        {
+          "text": "Kiểm tra rủi ro trước giao dịch và tính hợp lệ của lệnh",
+          "textEn": "Run pre-trade risk and validity checks on the order"
+        },
+        {
+          "text": "Tìm mức ask tốt nhất có giá không vượt giá giới hạn",
+          "textEn": "Find the best ask level priced within the limit"
+        },
+        {
+          "text": "Khớp với các lệnh ở mức đó theo thứ tự thời gian đến",
+          "textEn": "Match against that level's orders in arrival order"
+        },
+        {
+          "text": "Chuyển sang mức ask kế tiếp cho tới khi hết khối lượng hoặc chạm giới hạn",
+          "textEn": "Move to the next ask level until filled or the limit is reached"
+        },
+        {
+          "text": "Đặt phần còn lại vào sổ làm bid ở giá giới hạn",
+          "textEn": "Rest any remainder in the book as a bid at the limit price"
+        }
+      ],
+      "explanation": "Kiểm tra trước, rồi giá trước (mức tốt nhất), thời gian sau (FIFO trong mức), đi qua các mức cho tới giới hạn, và phần dư trở thành lệnh chờ.",
+      "explanationEn": "Checks first, then price (best level), then time (FIFO within the level), walk levels up to the limit, and the remainder becomes a resting order."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đọc ghi chú thiết kế fill model cho backtester. Chọn HAI câu sai.",
+      "promptEn": "Read this design note for a backtester's fill model. Pick the TWO statements that are wrong.",
+      "context": "Fill model v1 cho chiến lược BTC perp:",
+      "contextEn": "Fill model v1 for a BTC perp strategy:",
+      "statements": [
+        "Lệnh market khớp bằng cách ăn sâu vào snapshot L2 tại thời điểm gửi.",
+        "Lệnh mua limit chờ được coi là khớp ngay khi giá thấp nhất của nến chạm giá giới hạn.",
+        "Giá được lưu dạng số nguyên tick để tránh lỗi so sánh số thực.",
+        "Mọi lệnh khớp ở mid, vì spread của BTC rất nhỏ nên có thể bỏ qua.",
+        "Tỷ lệ khớp của backtest sẽ được so với tỷ lệ khớp thực tế khi paper trading."
+      ],
+      "statementsEn": [
+        "Market orders fill by walking the L2 snapshot at send time.",
+        "A resting buy limit counts as filled as soon as the bar's low touches the limit price.",
+        "Prices are stored as integer ticks to avoid floating-point comparison bugs.",
+        "All orders fill at mid, since BTC's spread is small enough to ignore.",
+        "The backtest's fill rate will be compared with the live paper-trading fill rate."
+      ],
+      "answers": [1, 3],
+      "explanation": "Khớp-khi-chạm bỏ qua vị trí hàng đợi và adverse selection — cần trade-through hoặc mô hình hàng đợi. Và khớp ở mid bỏ qua spread cùng việc ăn sâu vào sổ; với chiến lược giao dịch nhiều, chi phí nhỏ mỗi lần cộng lại thành lớn.",
+      "explanationEn": "Fill-on-touch ignores queue position and adverse selection — require a trade-through or model the queue. And filling at mid ignores the spread and the walk; for a high-turnover strategy, a small per-trade cost adds up to a large one."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đọc bản phân tích một snapshot order book. Chọn MỘT câu sai.",
+      "promptEn": "Read this analysis of an order book snapshot. Pick the ONE statement that is wrong.",
+      "context": "Snapshot BTC-USDT: bid 60.010,0 × 2,4; ask 60.010,5 × 0,8:",
+      "contextEn": "BTC-USDT snapshot: bid 60,010.0 × 2.4; ask 60,010.5 × 0.8:",
+      "statements": [
+        "Spread là 0,5 USDT, tức một tick.",
+        "Mid là 60.010,25.",
+        "Microprice nằm gần bid hơn vì phía bid có nhiều khối lượng hơn.",
+        "Lệnh mua market 0,5 BTC khớp hết ở 60.010,5."
+      ],
+      "statementsEn": [
+        "The spread is 0.5 USDT, one tick.",
+        "The mid is 60,010.25.",
+        "The microprice sits closer to the bid because the bid side has more size.",
+        "A 0.5 BTC market buy fills entirely at 60,010.5."
+      ],
+      "answers": [2],
+      "explanation": "Ngược lại: microprice nghiêng về phía **mỏng** hơn. Phía ask chỉ có 0,8 nên dễ bị ăn hết trước; microprice = 60.010,375, gần ask hơn.",
+      "explanationEn": "The opposite: the microprice leans toward the **thinner** side. The ask has only 0.8, so it is likelier to be consumed first; the microprice is 60,010.375, nearer the ask."
+    }
+  ]
+}

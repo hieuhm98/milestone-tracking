@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Rack của bạn trong colo dùng cáp quang dài hơn của đối thủ 200 m. Bạn chậm hơn khoảng bao nhiêu mỗi chiều (cáp quang ≈ 4,9 µs/km)?",
+    "questionEn": "Your colo rack uses 200 m more fibre than a competitor's. Roughly how much slower are you each way (fibre ≈ 4.9 µs/km)?",
+    "options": [
+      "Khoảng 98 ns",
+      "Khoảng 0,98 µs",
+      "Khoảng 9,8 µs",
+      "Khoảng 0,67 µs"
+    ],
+    "optionsEn": [
+      "About 98 ns",
+      "About 0.98 µs",
+      "About 9.8 µs",
+      "About 0.67 µs"
+    ],
+    "answer": 1,
+    "explanation": "0,2 km × 4,9 µs/km = 0,98 µs. Đó là lý do các sàn cấp cáp dài bằng nhau cho mọi khách colo.",
+    "explanationEn": "0.2 km × 4.9 µs/km = 0.98 µs. This is why venues give every colo customer equal cable lengths.",
+    "optionExplanations": [
+      "Sai: lệch một bậc thập phân — 200 m là 0,2 km chứ không phải 0,02 km.",
+      "Đúng: 0,2 × 4,9 = 0,98 µs.",
+      "Sai: đó là con số cho 2 km cáp.",
+      "Sai: 0,67 µs là tốc độ trong không khí (3,34 µs/km), không phải cáp quang."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by ten — 200 m is 0.2 km, not 0.02 km.",
+      "Correct: 0.2 × 4.9 = 0.98 µs.",
+      "Wrong: that would be 2 km of fibre.",
+      "Wrong: 0.67 µs uses the speed in air (3.34 µs/km), not fibre."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Mất bao lâu để đưa một gói 200 byte lên dây ở 10 Gb/s?",
+    "questionEn": "How long does it take to put a 200-byte packet on the wire at 10 Gb/s?",
+    "options": [
+      "16 ns",
+      "1,6 µs",
+      "20 ns",
+      "160 ns"
+    ],
+    "optionsEn": [
+      "16 ns",
+      "1.6 µs",
+      "20 ns",
+      "160 ns"
+    ],
+    "answer": 3,
+    "explanation": "200 byte × 8 = 1.600 bit; 1.600 / 10e9 giây = 160 ns.",
+    "explanationEn": "200 bytes × 8 = 1,600 bits; 1,600 / 10e9 s = 160 ns.",
+    "optionExplanations": [
+      "Sai: lệch một bậc mười.",
+      "Sai: đó là thời gian ở 1 Gb/s.",
+      "Sai: quên nhân 8 bit mỗi byte.",
+      "Đúng: 1.600 bit ở 10 Gb/s là 160 ns."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by a factor of ten.",
+      "Wrong: that is the time at 1 Gb/s.",
+      "Wrong: forgets the 8 bits per byte.",
+      "Correct: 1,600 bits at 10 Gb/s is 160 ns."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Vì sao các sàn truyền thống phát market data qua UDP multicast thay vì TCP?",
+    "questionEn": "Why do traditional exchanges publish market data over UDP multicast rather than TCP?",
+    "options": [
+      "Một gói tới mọi bên cùng lúc, mất gói không làm kẹt feed",
+      "UDP tự gửi lại các gói bị mất nhanh hơn nhiều so với TCP",
+      "UDP mã hoá dữ liệu trên đường truyền, còn TCP gửi bản rõ",
+      "TCP không được phép chạy bên trong data centre của sàn"
+    ],
+    "optionsEn": [
+      "One packet reaches everyone, and a loss doesn't stall the feed",
+      "UDP retransmits lost packets much faster than TCP ever can",
+      "UDP encrypts data on the wire, while TCP sends it in plain text",
+      "TCP is not allowed to run inside an exchange's data centre"
+    ],
+    "answer": 0,
+    "explanation": "Multicast để mạng nhân bản gói một cách công bằng tới hàng trăm bên nhận; mất gói thì xử lý tiếp dữ liệu mới và khôi phục riêng, không có head-of-line blocking.",
+    "explanationEn": "Multicast lets the network copy one packet fairly to hundreds of receivers; on loss you keep processing newer data and recover separately, with no head-of-line blocking.",
+    "optionExplanations": [
+      "Đúng: một-tới-nhiều và không head-of-line blocking.",
+      "Sai: UDP không gửi lại gì cả; khôi phục do sàn cung cấp riêng.",
+      "Sai: cả hai đều không tự mã hoá.",
+      "Sai: các sàn dùng TCP cho gửi lệnh ngay trong data centre."
+    ],
+    "optionExplanationsEn": [
+      "Correct: one-to-many and no head-of-line blocking.",
+      "Wrong: UDP retransmits nothing; recovery is a separate exchange service.",
+      "Wrong: neither encrypts by itself.",
+      "Wrong: exchanges use TCP for order entry in the same data centre."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Gateway gửi header rồi body bằng hai lần `send()` nhỏ, rồi chờ phản hồi; round trip trên Linux thỉnh thoảng lên ~40 ms. Cách sửa tốt nhất?",
+    "questionEn": "A gateway sends a header then a body in two small `send()` calls, then waits for the reply; on Linux some round trips hit ~40 ms. Best fix?",
+    "options": [
+      "Tăng `SO_SNDBUF` để kernel có thêm chỗ đệm dữ liệu gửi",
+      "Chuyển kết nối gửi lệnh sang UDP để khỏi phải chờ ACK",
+      "Bật `TCP_NODELAY` và gửi cả message bằng một `send()`",
+      "Thêm `sleep` ngắn giữa hai lần `send()` cho kernel kịp xử lý"
+    ],
+    "optionsEn": [
+      "Raise `SO_SNDBUF` so the kernel has more room to buffer sends",
+      "Move the order connection to UDP so there are no ACKs to wait for",
+      "Set `TCP_NODELAY` and send the whole message in one `send()`",
+      "Add a short `sleep` between the two `send()` calls"
+    ],
+    "answer": 2,
+    "explanation": "Mẫu write-write-read kích hoạt Nagle + delayed ACK. Tắt Nagle và dựng message trong một buffer giải quyết cả gốc rễ lẫn overhead.",
+    "explanationEn": "The write-write-read pattern triggers Nagle + delayed ACK. Disabling Nagle and building the message in one buffer fixes both the cause and the overhead.",
+    "optionExplanations": [
+      "Sai: buffer không phải vấn đề; Nagle đang cố tình giữ dữ liệu.",
+      "Sai: lệnh cần giao nhận tin cậy; UDP bỏ đi đúng thứ bạn cần.",
+      "Đúng: đây là cách sửa chuẩn.",
+      "Sai: sleep chỉ thêm độ trễ, không giải quyết việc giữ dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: buffer space is not the issue; Nagle is holding data on purpose.",
+      "Wrong: orders need reliable delivery; UDP drops exactly what you need.",
+      "Correct: this is the standard fix.",
+      "Wrong: sleeping adds delay and does not stop the holding."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một team đã bật `TCP_NODELAY` nhưng code vẫn gọi năm lần `send()` nhỏ cho mỗi lệnh. Hệ quả là gì?",
+    "questionEn": "A team set `TCP_NODELAY` but the code still makes five small `send()` calls per order. What is the consequence?",
+    "options": [
+      "Mỗi lệnh thành năm gói riêng, thêm syscall và overhead",
+      "Kernel vẫn tự gộp năm lần ghi thành một gói như trước đây",
+      "Sàn sẽ từ chối các lệnh bị chia thành nhiều gói",
+      "Kết nối tự chuyển sang chế độ UDP để giảm overhead"
+    ],
+    "optionsEn": [
+      "Five separate packets each time: more syscalls and overhead",
+      "The kernel still merges the five writes into one packet as before",
+      "The exchange rejects orders that arrive split across packets",
+      "The connection switches itself to UDP to cut the overhead"
+    ],
+    "answer": 0,
+    "explanation": "`TCP_NODELAY` chỉ ngừng việc giữ dữ liệu; mỗi `send()` có thể thành một gói riêng. Hãy dựng cả message rồi gửi một lần.",
+    "explanationEn": "`TCP_NODELAY` only stops the holding; each `send()` can now become its own packet. Build the whole message, then send once.",
+    "optionExplanations": [
+      "Đúng: latency tốt hơn nhưng tốn gói và syscall hơn.",
+      "Sai: gộp lại chính là việc Nagle làm, và bạn đã tắt nó.",
+      "Sai: TCP là dòng byte; sàn ghép lại message bất kể chia gói thế nào.",
+      "Sai: một socket TCP không bao giờ tự đổi sang UDP."
+    ],
+    "optionExplanationsEn": [
+      "Correct: better latency, but more packets and syscalls.",
+      "Wrong: merging is what Nagle did, and you turned it off.",
+      "Wrong: TCP is a byte stream; the exchange reassembles regardless of packets.",
+      "Wrong: a TCP socket never turns itself into UDP."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Subscriber multicast đã `bind()` đúng cổng nhưng không nhận được gói nào, dù `tcpdump` trên switch thấy feed vẫn chạy. Bước nào nhiều khả năng bị thiếu?",
+    "questionEn": "A multicast subscriber has `bind()`-ed the right port but receives nothing, although the feed is flowing on the switch. Which step is most likely missing?",
+    "options": [
+      "Gọi `connect()` tới địa chỉ IP của sàn",
+      "Bật `TCP_NODELAY` trên socket nhận",
+      "Join nhóm bằng `IP_ADD_MEMBERSHIP`",
+      "Gửi một gói chào tới địa chỉ nhóm"
+    ],
+    "optionsEn": [
+      "Calling `connect()` to the exchange's IP address",
+      "Setting `TCP_NODELAY` on the receiving socket",
+      "Joining the group with `IP_ADD_MEMBERSHIP`",
+      "Sending a hello packet to the group address"
+    ],
+    "answer": 2,
+    "explanation": "Switch chỉ chuyển lưu lượng multicast tới cổng có bên nhận đã join nhóm (IGMP). Không join thì không nhận được gì.",
+    "explanationEn": "Switches forward multicast only to ports where a receiver joined the group (IGMP). No join, no packets.",
+    "optionExplanations": [
+      "Sai: multicast UDP không có kết nối với sàn.",
+      "Sai: `TCP_NODELAY` là tuỳ chọn của TCP, vô nghĩa với UDP.",
+      "Đúng: join nhóm là bước bắt buộc.",
+      "Sai: bên nhận không cần gửi gì; join được thực hiện qua IGMP."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: multicast UDP has no connection to the exchange.",
+      "Wrong: `TCP_NODELAY` is a TCP option and means nothing for UDP.",
+      "Correct: joining the group is mandatory.",
+      "Wrong: a receiver sends nothing; the join happens through IGMP."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao sàn phát cùng một feed trên hai đường multicast A và B?",
+    "questionEn": "Why does an exchange publish the same feed on two multicast lines, A and B?",
+    "options": [
+      "Đường A chỉ chở lệnh mua, còn đường B chỉ chở lệnh bán",
+      "Để chia đôi băng thông, mỗi đường chở một nửa số mã",
+      "Đường B chỉ được bật lên khi sàn bảo trì đường A",
+      "Đường này rớt gói thì đường kia thường vẫn còn bản sao"
+    ],
+    "optionsEn": [
+      "Line A carries only buy orders and line B only sell orders",
+      "To split bandwidth, each line carrying half the symbols",
+      "Line B is used only while line A is under maintenance",
+      "If one line drops a packet, the other usually has it"
+    ],
+    "answer": 3,
+    "explanation": "Hai đường giống hệt nhau qua hai đường mạng riêng; bên nhận lấy bản đến trước (line arbitration), nên chỉ mất trên CẢ HAI mới là gap thật.",
+    "explanationEn": "Two identical lines over separate paths; the receiver takes whichever copy arrives first (line arbitration), so only a loss on BOTH is a real gap.",
+    "optionExplanations": [
+      "Sai: hai đường chở cùng nội dung.",
+      "Sai: chia mã là việc của các kênh khác nhau, không phải A/B.",
+      "Sai: cả hai đường chạy song song mọi lúc.",
+      "Đúng: dư thừa để che mất gói."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both lines carry identical content.",
+      "Wrong: splitting symbols is done with separate channels, not A/B.",
+      "Wrong: both lines run in parallel all the time.",
+      "Correct: redundancy that hides packet loss."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Bên nhận đang chờ `expected = 105` và gói tiếp theo mang seq 107. Hành động đúng là gì?",
+    "questionEn": "The receiver expects `expected = 105` and the next packet carries seq 107. What is the right action?",
+    "options": [
+      "Xử lý 107 như bình thường rồi đặt `expected = 108`",
+      "Tìm 105–106 trên đường kia, thiếu thì khôi phục",
+      "Bỏ 107 vì nó là bản lặp của một gói cũ",
+      "Khởi động lại process feed handler ngay"
+    ],
+    "optionsEn": [
+      "Process 107 as usual and then set `expected = 108`",
+      "Look for 105–106 on the other line, else recover",
+      "Drop 107 because it duplicates an older packet",
+      "Restart the feed handler process right away"
+    ],
+    "answer": 1,
+    "explanation": "`seq > expected` là gap: 105 và 106 bị thiếu. Trước hết phân xử với đường kia; mất cả hai thì yêu cầu gửi lại hoặc dựng lại từ snapshot, và đánh dấu sổ lệnh stale.",
+    "explanationEn": "`seq > expected` is a gap: 105 and 106 are missing. Arbitrate with the other line first; if both lost them, request a retransmission or rebuild from a snapshot, and mark the book stale.",
+    "optionExplanations": [
+      "Sai: bỏ qua gap khiến sổ lệnh thiếu cập nhật mà không ai biết.",
+      "Đúng: phân xử rồi khôi phục.",
+      "Sai: bản lặp là seq < expected, không phải lớn hơn.",
+      "Sai: khởi động lại không lấy lại được message đã mất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: skipping the gap silently leaves the book missing updates.",
+      "Correct: arbitrate, then recover.",
+      "Wrong: a duplicate is seq < expected, not greater.",
+      "Wrong: restarting does not bring the lost messages back."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Đường A giao seq 1, 2, 5, 6. Đường B giao 1, 3, 6. Sau khi phân xử, còn khoảng trống nào?",
+    "questionEn": "Line A delivers seq 1, 2, 5, 6. Line B delivers 1, 3, 6. After arbitration, which gap remains?",
+    "options": [
+      "Không còn gap nào",
+      "Thiếu seq 3 và 4",
+      "Thiếu seq 4",
+      "Thiếu seq 3"
+    ],
+    "optionsEn": [
+      "No gap at all",
+      "Seq 3 and 4 missing",
+      "Seq 4 missing",
+      "Seq 3 missing"
+    ],
+    "answer": 2,
+    "explanation": "Hợp của hai đường là 1, 2, 3, 5, 6. Chỉ seq 4 mất trên cả hai, nên đó là gap thật cần khôi phục.",
+    "explanationEn": "The union of both lines is 1, 2, 3, 5, 6. Only seq 4 is missing on both, so it is the real gap to recover.",
+    "optionExplanations": [
+      "Sai: seq 4 không có trên đường nào.",
+      "Sai: seq 3 đã có trên đường B.",
+      "Đúng: chỉ thiếu 4.",
+      "Sai: B đã lấp seq 3."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: seq 4 is on neither line.",
+      "Wrong: seq 3 arrived on line B.",
+      "Correct: only 4 is missing.",
+      "Wrong: line B filled seq 3."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Feed handler phát hiện một gap mất trên cả hai đường. Strategy market making nên làm gì trong lúc khôi phục?",
+    "questionEn": "The feed handler detects a gap lost on both lines. What should a market-making strategy do during recovery?",
+    "options": [
+      "Coi sổ lệnh là stale và rút hoặc ngừng báo giá",
+      "Tiếp tục báo giá vì chỉ thiếu một message",
+      "Báo giá với spread hẹp hơn để bù phần mất",
+      "Tự đoán nội dung message bị thiếu rồi giao dịch tiếp"
+    ],
+    "optionsEn": [
+      "Treat the book as stale and pull or pause its quotes",
+      "Keep quoting, since only one message is missing",
+      "Quote a tighter spread to make up for the loss",
+      "Guess the missing message's content and keep trading"
+    ],
+    "answer": 0,
+    "explanation": "Message bị thiếu có thể là một lệnh huỷ hay một giao dịch; sổ lệnh không xác định cho tới khi khôi phục xong, nên không được giao dịch dựa trên nó.",
+    "explanationEn": "The missing message could be a cancel or a trade; the book is unknown until recovery completes, so do not trade on it.",
+    "optionExplanations": [
+      "Đúng: sổ lệnh sai thì không giao dịch.",
+      "Sai: một message thiếu cũng đủ làm sổ lệnh sai.",
+      "Sai: spread hẹp hơn trên dữ liệu sai càng dễ bị bắn tỉa.",
+      "Sai: đoán là cách chắc chắn để giao dịch trên thanh khoản ảo."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no trading on a book you know is wrong.",
+      "Wrong: one missing message is enough to make the book wrong.",
+      "Wrong: a tighter spread on bad data invites getting picked off.",
+      "Wrong: guessing is a sure way to trade on phantom liquidity."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Tuỳ chọn nào, vẫn trong kernel Linux, cho thread nhận tự thăm dò hàng đợi thiết bị thay vì ngủ chờ interrupt?",
+    "questionEn": "Which option, still inside the Linux kernel, lets the receiving thread poll the device queue instead of sleeping until an interrupt?",
+    "options": [
+      "Bật `TCP_NODELAY` trên socket",
+      "Busy polling (`SO_BUSY_POLL`)",
+      "Tăng `SO_RCVBUF` lên vài MB",
+      "`sendfile()` cho socket nhận"
+    ],
+    "optionsEn": [
+      "`TCP_NODELAY` on the socket",
+      "Busy polling (`SO_BUSY_POLL`)",
+      "Raising `SO_RCVBUF` to a few MB",
+      "`sendfile()` on the receiving socket"
+    ],
+    "answer": 1,
+    "explanation": "Busy polling đổi CPU lấy latency: thread quay trên hàng đợi, bỏ được độ trễ interrupt và đánh thức, mà không cần bỏ kernel.",
+    "explanationEn": "Busy polling trades CPU for latency: the thread spins on the queue, skipping interrupt and wake-up delay, without leaving the kernel.",
+    "optionExplanations": [
+      "Sai: `TCP_NODELAY` tác động tới việc gửi, không phải nhận.",
+      "Đúng: đây là busy polling của kernel.",
+      "Sai: buffer lớn chống mất gói khi bùng nổ, không giảm độ trễ đánh thức.",
+      "Sai: `sendfile` là để gửi file, không liên quan tới nhận."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `TCP_NODELAY` affects sending, not receiving.",
+      "Correct: this is kernel busy polling.",
+      "Wrong: big buffers prevent drops in bursts; they don't cut wake-up delay.",
+      "Wrong: `sendfile` sends files and has nothing to do with receiving."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn có một feed handler dùng socket thông thường và muốn thử kernel bypass mà không sửa code. Lựa chọn nào hợp nhất?",
+    "questionEn": "You have a feed handler built on ordinary sockets and want to try kernel bypass without changing code. Which option fits best?",
+    "options": [
+      "Viết lại phần nhận bằng DPDK poll-mode driver",
+      "Chuyển sang API ef_vi để đọc frame Ethernet thô",
+      "Dùng `io_uring` với chế độ polling của kernel",
+      "Chạy dưới OpenOnload: `onload ./feed_handler`"
+    ],
+    "optionsEn": [
+      "Rewrite the receive path with a DPDK poll-mode driver",
+      "Switch to the ef_vi API to read raw Ethernet frames",
+      "Use `io_uring` with kernel-side polling",
+      "Run it under OpenOnload: `onload ./feed_handler`"
+    ],
+    "answer": 3,
+    "explanation": "OpenOnload chặn các lời gọi socket và chạy stack TCP/UDP ở user space, nên nhiều ứng dụng chạy được mà không sửa code (cần NIC tương thích).",
+    "explanationEn": "OpenOnload intercepts socket calls and runs a user-space TCP/UDP stack, so many apps run unmodified (on a compatible NIC).",
+    "optionExplanations": [
+      "Sai: DPDK bỏ hẳn socket, phải viết lại nhiều.",
+      "Sai: ef_vi là API cấp thấp, cần viết lại toàn bộ.",
+      "Sai: `io_uring` cần sửa code và không phải bypass.",
+      "Đúng: tăng tốc trong suốt với ứng dụng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: DPDK drops sockets entirely and needs a big rewrite.",
+      "Wrong: ef_vi is a low-level API and needs a full rewrite.",
+      "Wrong: `io_uring` needs code changes and is not bypass.",
+      "Correct: acceleration that is transparent to the app."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Phát biểu nào đúng về `io_uring`?",
+    "questionEn": "Which statement about `io_uring` is correct?",
+    "options": [
+      "Nó đưa NIC ra khỏi tay kernel giống DPDK",
+      "Nó chỉ dùng được cho file trên đĩa, không dùng được cho socket",
+      "Nó thay thế hoàn toàn nhu cầu về `TCP_NODELAY`",
+      "Gom nhiều thao tác I/O qua hai vòng chia sẻ, ít syscall"
+    ],
+    "optionsEn": [
+      "It takes the NIC away from the kernel, like DPDK",
+      "It only works for files on disk, never for network sockets",
+      "It removes the need for `TCP_NODELAY` entirely",
+      "Batches I/O via two shared rings, with fewer syscalls"
+    ],
+    "answer": 3,
+    "explanation": "`io_uring` dùng một vòng submission và một vòng completion chia sẻ với kernel; network stack của kernel vẫn chạy, nên nó không phải bypass.",
+    "explanationEn": "`io_uring` uses a submission ring and a completion ring shared with the kernel; the kernel network stack still runs, so it is not bypass.",
+    "optionExplanations": [
+      "Sai: kernel vẫn xử lý mạng; đó là điểm khác với bypass.",
+      "Sai: `io_uring` hỗ trợ cả socket.",
+      "Sai: Nagle là chuyện của TCP, không liên quan tới cách nộp I/O.",
+      "Đúng: giảm chi phí syscall bằng hai vòng chia sẻ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the kernel still does networking; that is the difference from bypass.",
+      "Wrong: `io_uring` supports sockets too.",
+      "Wrong: Nagle is a TCP matter, unrelated to how I/O is submitted.",
+      "Correct: it cuts syscall cost with two shared rings."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trường hợp nào `sendfile()` mang lại lợi ích rõ nhất?",
+    "questionEn": "In which case does `sendfile()` help the most?",
+    "options": [
+      "Gửi một lệnh FIX 80 byte tới sàn càng nhanh càng tốt",
+      "Phục vụ file market data đã ghi cho các máy research",
+      "Nhận các gói multicast đến từ cả đường A lẫn đường B",
+      "Phân tích tại chỗ một message SBE trong buffer"
+    ],
+    "optionsEn": [
+      "Sending one 80-byte FIX order to the exchange quickly",
+      "Serving recorded market data files to research boxes",
+      "Receiving multicast packets arriving on both lines A and B",
+      "Parsing an SBE message in place inside a buffer"
+    ],
+    "answer": 1,
+    "explanation": "`sendfile()` chuyển dữ liệu từ file sang socket hoàn toàn trong kernel, rất có lợi với file lớn; với message nhỏ thì gần như không khác.",
+    "explanationEn": "`sendfile()` moves data from a file to a socket entirely inside the kernel, which pays off for large files and barely matters for small messages.",
+    "optionExplanations": [
+      "Sai: message nhỏ không có gì đáng kể để tiết kiệm.",
+      "Đúng: file lớn, không cần chép qua user space.",
+      "Sai: `sendfile` là để gửi, không phải nhận.",
+      "Sai: phân tích tại chỗ là kỹ thuật trong process, không phải syscall."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a tiny message has little copying to save.",
+      "Correct: large files, no trip through user space.",
+      "Wrong: `sendfile` is for sending, not receiving.",
+      "Wrong: in-place parsing is an in-process technique, not a syscall."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Bạn chạy bot market making cho một sàn crypto có API trên cloud. Bước đơn giản nhất để giảm latency mạng là gì?",
+    "questionEn": "You run a market-making bot for a crypto exchange whose API runs in the cloud. What is the simplest step to cut network latency?",
+    "options": [
+      "Đặt máy chạy bot cùng region với endpoint của sàn",
+      "Mua card mạng FPGA cho máy chủ chạy bot ở văn phòng",
+      "Thuê microwave từ văn phòng tới data centre cloud gần nhất",
+      "Đề nghị sàn chuyển feed WebSocket sang UDP multicast"
+    ],
+    "optionsEn": [
+      "Host it in the same cloud region as the exchange's endpoints",
+      "Buy an FPGA network card for the bot's office server",
+      "Lease a microwave link from the office to the nearest cloud data centre",
+      "Ask the exchange to move its WebSocket feed to UDP multicast"
+    ],
+    "answer": 0,
+    "explanation": "Với sàn chạy trên cloud, \"colocation\" nghĩa là đặt bot cùng region (thậm chí cùng availability zone) với endpoint của sàn. Hãy kiểm tra region hiện tại vì nó có thể đổi.",
+    "explanationEn": "For a cloud-hosted exchange, \"colocation\" means running in the same region (even the same availability zone) as its endpoints. Check the current region, as it can change.",
+    "optionExplanations": [
+      "Đúng: đó là tương đương colo trong thế giới crypto.",
+      "Sai: phần cứng đắt ở văn phòng không bù được quãng đường internet.",
+      "Sai: không thực tế và vẫn không vào được mạng của cloud.",
+      "Sai: sàn crypto không cung cấp multicast qua internet."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the crypto equivalent of colo.",
+      "Wrong: expensive office hardware cannot beat the internet distance.",
+      "Wrong: impractical, and it still does not get you inside the cloud network.",
+      "Wrong: crypto exchanges do not offer multicast over the internet."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn muốn đo tick-to-trade của một máy. Cặp timestamp nào đáng tin nhất?",
+    "questionEn": "You want to measure one box's tick-to-trade. Which pair of timestamps is most trustworthy?",
+    "options": [
+      "Giờ gửi do sàn ghi trong message và giờ `std::chrono` lúc gửi lệnh",
+      "Giờ `std::chrono` lúc decode xong và lúc gọi `send()`",
+      "Hardware timestamp lúc NIC nhận gói và lúc NIC gửi lệnh",
+      "Giờ NTP của server log và giờ trên xác nhận của sàn"
+    ],
+    "optionsEn": [
+      "The exchange's send time in the message and `std::chrono` at send",
+      "`std::chrono` after decoding and when calling `send()`",
+      "NIC hardware timestamps on packet receive and on order send",
+      "The log server's NTP time and the time on the exchange's ack"
+    ],
+    "answer": 2,
+    "explanation": "Cả hai timestamp đến từ cùng một đồng hồ (NIC) và được lấy ở cổng mạng, nên bao trọn kernel, ứng dụng và đường gửi.",
+    "explanationEn": "Both come from one clock (the NIC) and are taken at the port, so they cover the kernel, the application and the send path.",
+    "optionExplanations": [
+      "Sai: trộn hai đồng hồ, chỉ tốt bằng mức đồng bộ giữa chúng.",
+      "Sai: bỏ sót phần kernel và NIC ở cả hai đầu.",
+      "Đúng: cùng đồng hồ, đo tại cổng.",
+      "Sai: trộn đồng hồ và NTP quá thô để đo micro-giây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: mixes two clocks; only as good as their sync.",
+      "Wrong: misses the kernel and NIC time at both ends.",
+      "Correct: one clock, measured at the port.",
+      "Wrong: mixes clocks, and NTP is too coarse for microseconds."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Theo MiFID II (RTS 25), đồng hồ của một công ty giao dịch tần suất cao ở EU được phép lệch tối đa bao nhiêu so với UTC?",
+    "questionEn": "Under MiFID II (RTS 25), how far may an EU high-frequency trading firm's clocks diverge from UTC at most?",
+    "options": [
+      "1 mili-giây",
+      "100 micro-giây",
+      "1 micro-giây",
+      "500 micro-giây"
+    ],
+    "optionsEn": [
+      "1 millisecond",
+      "100 microseconds",
+      "1 microsecond",
+      "500 microseconds"
+    ],
+    "answer": 1,
+    "explanation": "Với giao dịch tần suất cao: lệch tối đa 100 µs so với UTC và timestamp có độ mịn 1 µs hoặc tốt hơn.",
+    "explanationEn": "For high-frequency trading: at most 100 µs from UTC, with timestamps at 1 µs granularity or finer.",
+    "optionExplanations": [
+      "Sai: 1 ms là mức cho các hình thức giao dịch không phải HFT.",
+      "Đúng: 100 µs cho HFT.",
+      "Sai: 1 µs là độ mịn của timestamp, không phải mức lệch cho phép.",
+      "Sai: 500 µs không phải một mức trong RTS 25; HFT là 100 µs."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 1 ms applies to non-HFT trading.",
+      "Correct: 100 µs for HFT.",
+      "Wrong: 1 µs is the timestamp granularity, not the allowed divergence.",
+      "Wrong: 500 µs is not an RTS 25 tier; HFT is 100 µs."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một benchmark vòng kín (gửi, chờ trả lời, gửi tiếp) báo p99 = 40 µs, dù hệ thống có một lần khựng 200 ms. Vì sao con số này gây hiểu lầm?",
+    "questionEn": "A closed-loop benchmark (send, wait for reply, send again) reports p99 = 40 µs even though the system stalled once for 200 ms. Why is this misleading?",
+    "options": [
+      "Vì theo định nghĩa p99 luôn phải lớn hơn giá trị max",
+      "Vì 200 ms chắc chắn là lỗi đo và nên bị loại khỏi dữ liệu",
+      "Vì benchmark vòng kín luôn đo bằng một đồng hồ sai",
+      "Nó ngừng gửi lúc khựng nên bỏ sót các message xếp hàng"
+    ],
+    "optionsEn": [
+      "Because by definition p99 must always be larger than the max",
+      "Because 200 ms is surely a measurement error and must be removed",
+      "Because closed-loop benchmarks always use the wrong clock",
+      "It stopped sending during the stall and skipped queued messages"
+    ],
+    "answer": 3,
+    "explanation": "Đây là coordinated omission: thị trường vẫn gửi trong lúc khựng. Trong mô phỏng của bài, đo vòng mở cho p99 ≈ 121 ms và 2.520 message chờ quá 1 ms.",
+    "explanationEn": "This is coordinated omission: the market keeps sending during a stall. In the topic's simulation, open-loop measurement gave p99 ≈ 121 ms and 2,520 messages waiting over 1 ms.",
+    "optionExplanations": [
+      "Sai: p99 luôn nhỏ hơn hoặc bằng max.",
+      "Sai: cú khựng là thật; loại nó đi là tự lừa mình.",
+      "Sai: vấn đề là cách lấy mẫu, không phải đồng hồ.",
+      "Đúng: mẫu bị bỏ sót đúng lúc tệ nhất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: p99 is always less than or equal to the max.",
+      "Wrong: the stall is real; removing it is fooling yourself.",
+      "Wrong: the problem is sampling, not the clock.",
+      "Correct: samples are missing exactly when things are worst."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Một quyết định giao dịch phải chờ 20 message độc lập, mỗi cái có 1% khả năng chậm hơn p99. Xác suất ít nhất một message chậm là khoảng bao nhiêu?",
+    "questionEn": "A trading decision waits on 20 independent messages, each with a 1% chance of being slower than p99. Roughly what is the chance at least one is slow?",
+    "options": [
+      "1%",
+      "20%",
+      "18,2%",
+      "81,8%"
+    ],
+    "optionsEn": [
+      "1%",
+      "20%",
+      "18.2%",
+      "81.8%"
+    ],
+    "answer": 2,
+    "explanation": "1 − 0,99^20 ≈ 0,182. Tail của từng phần bị khuếch đại khi quyết định phụ thuộc nhiều phần.",
+    "explanationEn": "1 − 0.99^20 ≈ 0.182. Each part's tail is amplified when a decision depends on many parts.",
+    "optionExplanations": [
+      "Sai: đó là xác suất của một message.",
+      "Sai: cộng thẳng 20 × 1% là ước lượng thô, hơi cao.",
+      "Đúng: 1 − 0,99^20 ≈ 18,2%.",
+      "Sai: 81,8% = 0,99^20 là xác suất KHÔNG message nào chậm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the chance for one message.",
+      "Wrong: adding 20 × 1% is a rough overestimate.",
+      "Correct: 1 − 0.99^20 ≈ 18.2%.",
+      "Wrong: 81.8% = 0.99^20 is the chance that NO message is slow."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Hệ thống nào hưởng lợi rõ nhất từ kernel bypass?",
+    "questionEn": "Which system benefits most from kernel bypass?",
+    "options": [
+      "Market maker futures trong colo cạnh matching engine",
+      "Bộ thu WebSocket crypto qua internet, ghi dữ liệu vào S3",
+      "Job backtest chạy hằng đêm trên AWS Batch",
+      "Dịch vụ REST hỏi trạng thái lệnh mỗi phút một lần"
+    ],
+    "optionsEn": [
+      "A futures market maker in colo by the matching engine",
+      "An internet crypto WebSocket collector writing to S3",
+      "A nightly backtest job running on AWS Batch Spot instances",
+      "A REST service polling order status once a minute"
+    ],
+    "answer": 0,
+    "explanation": "Trong colo đường mạng ngắn và ổn định, nên kernel chiếm phần lớn latency còn lại; bypass mới tạo khác biệt. Các hệ còn lại bị chi phối bởi internet hoặc không nhạy latency.",
+    "explanationEn": "In colo the network path is short and steady, so the kernel is a big share of what remains and bypass makes a difference. The others are dominated by the internet or are not latency-sensitive.",
+    "optionExplanations": [
+      "Đúng: đây là nơi từng micro-giây có giá trị.",
+      "Sai: jitter internet tính bằng mili-giây, lấn át vài micro-giây của kernel.",
+      "Sai: backtest đo bằng throughput, không phải latency mạng.",
+      "Sai: mỗi phút một lần thì micro-giây không có ý nghĩa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: this is where microseconds pay.",
+      "Wrong: internet jitter in milliseconds swamps the kernel's microseconds.",
+      "Wrong: a backtest is about throughput, not network latency.",
+      "Wrong: once a minute, microseconds do not matter."
+    ]
+  }
+]

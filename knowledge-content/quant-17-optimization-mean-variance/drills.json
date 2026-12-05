@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn BA phương pháp phân bổ KHÔNG cần ước lượng lợi suất kỳ vọng `μ`.",
+      "promptEn": "Pick THREE allocation methods that need NO expected-return estimate `μ`.",
+      "options": [
+        "Global minimum-variance",
+        "Danh mục tangency (max-Sharpe)",
+        "Risk parity (đóng góp rủi ro bằng nhau)",
+        "Một điểm trên frontier với lợi suất mục tiêu 6%",
+        "Inverse volatility"
+      ],
+      "optionsEn": [
+        "Global minimum-variance",
+        "The tangency (max-Sharpe) portfolio",
+        "Risk parity (equal risk contributions)",
+        "A frontier point with a 6% target return",
+        "Inverse volatility"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Min-variance và risk parity chỉ dùng Σ, inverse vol chỉ dùng phương sai. Tangency cần `μ − r_f`, còn điểm frontier có ràng buộc `wᵀμ = 0.06`.",
+      "explanationEn": "Min-variance and risk parity use only Σ, inverse vol only the variances. Tangency needs `μ − r_f`, and a frontier point has the constraint `wᵀμ = 0.06`."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Optimiser max-Sharpe cho tỷ trọng nhảy lung tung vì `μ` nhiễu. Chọn HAI thay đổi trực tiếp làm giảm độ nhạy với sai số đó.",
+      "promptEn": "A max-Sharpe optimiser's weights jump around because `μ` is noisy. Pick TWO changes that directly reduce that sensitivity.",
+      "options": [
+        "Kéo trung bình ước lượng của mỗi tài sản về trung bình chung",
+        "Lấy mẫu lợi suất theo phút thay vì theo ngày trong cùng một năm",
+        "Bỏ ràng buộc long-only để solver tự do hơn",
+        "Thêm trần tỷ trọng từng tài sản và giới hạn gross leverage",
+        "Thay `np.linalg.solve` bằng `np.linalg.inv`"
+      ],
+      "optionsEn": [
+        "Shrink each asset's estimated mean toward the common average",
+        "Sample returns every minute instead of daily over the same year",
+        "Drop the long-only constraint to give the solver more freedom",
+        "Add per-asset weight caps and a gross-leverage limit",
+        "Replace `np.linalg.solve` with `np.linalg.inv`"
+      ],
+      "answers": [0, 3],
+      "explanation": "Shrink trung bình làm đầu vào bớt nhiễu; ràng buộc giới hạn mức optimiser có thể đặt cược vào nhiễu. Lấy mẫu dày hơn không làm trung bình chính xác hơn (phụ thuộc độ dài thời gian), bỏ long-only làm tệ hơn, và `inv` chỉ kém ổn định hơn `solve`.",
+      "explanationEn": "Shrinking the means makes the inputs less noisy; constraints limit how hard the optimiser can bet on noise. Finer sampling does not sharpen the mean (precision depends on time span), dropping long-only makes it worse, and `inv` is only less stable than `solve`."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Danh mục nằm tại điểm capital market line (xuất phát từ `r_f`) vừa chạm efficient frontier gọi là danh mục gì? (một từ tiếng Anh)",
+      "promptEn": "What is the portfolio called where the capital market line (starting at `r_f`) just touches the efficient frontier? (one English word)",
+      "answer": "tangency",
+      "answerEn": "tangency",
+      "accept": [
+        "tangency",
+        "tangency portfolio",
+        "danh mục tangency",
+        "tangent portfolio"
+      ],
+      "explanation": "Tangency portfolio — danh mục có Sharpe cao nhất, tỷ lệ với `Σ⁻¹(μ − r_f)`. Mọi nhà đầu tư trong mô hình giữ nó và điều chỉnh rủi ro bằng cách thêm tiền mặt hoặc vay.",
+      "explanationEn": "The tangency portfolio — the highest-Sharpe portfolio, proportional to `Σ⁻¹(μ − r_f)`. In the model every investor holds it and adjusts risk by adding cash or borrowing."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Với hai tài sản long-only, tỷ trọng risk parity luôn bằng tỷ trọng inverse volatility, bất kể tương quan giữa chúng.",
+      "promptEn": "For two long-only assets, the risk-parity weights always equal the inverse-volatility weights, whatever their correlation.",
+      "answer": true,
+      "explanation": "Đúng. `RC1 = w1²σ1² + w1w2σ12` và `RC2 = w2²σ2² + w1w2σ12`; số hạng chéo giống nhau, nên bằng nhau khi `w1σ1 = w2σ2`, tức `w ∝ 1/σ`. Từ ba tài sản trở lên thì không còn đúng.",
+      "explanationEn": "True. `RC1 = w1²σ1² + w1w2σ12` and `RC2 = w2²σ2² + w1w2σ12`; the cross terms match, so they are equal when `w1σ1 = w2σ2`, i.e. `w ∝ 1/σ`. With three or more assets this no longer holds."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Dùng lợi suất theo phút thay vì theo ngày trong cùng một năm sẽ làm ước lượng lợi suất trung bình năm chính xác hơn nhiều.",
+      "promptEn": "Using minute returns instead of daily returns over the same year makes the estimate of the annual mean return much more precise.",
+      "answer": false,
+      "explanation": "Sai. Sai số chuẩn của trung bình năm xấp xỉ `vol năm / sqrt(số năm)` — chỉ phụ thuộc độ dài thời gian. Lấy mẫu dày hơn giúp ước lượng volatility và covariance, không giúp trung bình.",
+      "explanationEn": "False. The standard error of the annual mean is about `annual vol / sqrt(years)` — it depends only on the time span. Finer sampling helps estimate volatility and covariance, not the mean."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Trong `scipy.optimize.minimize` với SLSQP, ràng buộc `{\"type\": \"ineq\", \"fun\": f}` yêu cầu `f(w) ≤ 0`.",
+      "promptEn": "In `scipy.optimize.minimize` with SLSQP, the constraint `{\"type\": \"ineq\", \"fun\": f}` requires `f(w) ≤ 0`.",
+      "answer": false,
+      "explanation": "Sai. `ineq` nghĩa là `f(w) ≥ 0`. Muốn `w[0] ≤ 0.3` thì viết `lambda w: 0.3 - w[0]`; viết ngược dấu sẽ ép điều kiện ngược lại mà không có lỗi nào báo.",
+      "explanationEn": "False. `ineq` means `f(w) ≥ 0`. For `w[0] ≤ 0.3` write `lambda w: 0.3 - w[0]`; flipping the sign silently enforces the opposite condition."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền kết quả của công thức shrinkage `Σ_shrunk = δ·F + (1 − δ)·S` ở hai đầu mút.",
+      "promptEn": "Fill in what the shrinkage formula `Σ_shrunk = δ·F + (1 − δ)·S` gives at its two extremes.",
+      "text": "Với `δ = 0` ta nhận lại [[1]]; với `δ = 1` ta nhận được [[2]].",
+      "textEn": "With `δ = 0` you get back [[1]]; with `δ = 1` you get [[2]].",
+      "options": [
+        "ma trận đơn vị",
+        "target F",
+        "ma trận toàn số 0",
+        "covariance mẫu S"
+      ],
+      "optionsEn": [
+        "the identity matrix",
+        "the target F",
+        "the all-zero matrix",
+        "the sample covariance S"
+      ],
+      "answers": [3, 1],
+      "explanation": "`δ = 0` bỏ hẳn target và giữ nguyên covariance mẫu; `δ = 1` bỏ hẳn dữ liệu và chỉ dùng target. Giá trị tốt thường ở giữa, như mô phỏng 20 tài sản cho thấy.",
+      "explanationEn": "`δ = 0` ignores the target and keeps the sample covariance; `δ = 1` ignores the data and uses only the target. The best value usually lies in between, as the 20-asset simulation showed."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Danh mục có tỷ trọng `(0.7, −0.2, 0.5)`. Điền gross và net exposure.",
+      "promptEn": "A portfolio has weights `(0.7, −0.2, 0.5)`. Fill in its gross and net exposure.",
+      "text": "Gross exposure `sum(|w|)` bằng [[1]], còn net exposure `sum(w)` bằng [[2]].",
+      "textEn": "Gross exposure `sum(|w|)` is [[1]], and net exposure `sum(w)` is [[2]].",
+      "options": [
+        "1.2",
+        "1.4",
+        "0.8",
+        "1.0",
+        "1.6"
+      ],
+      "optionsEn": [
+        "1.2",
+        "1.4",
+        "0.8",
+        "1.0",
+        "1.6"
+      ],
+      "answers": [1, 3],
+      "explanation": "Gross = `0.7 + 0.2 + 0.5 = 1.4`; net = `0.7 − 0.2 + 0.5 = 1.0`. Danh mục đầu tư hết vốn (net 1.0) nhưng dùng 140% gross nhờ vị thế short — đó là thứ trần gross leverage giới hạn.",
+      "explanationEn": "Gross = `0.7 + 0.2 + 0.5 = 1.4`; net = `0.7 − 0.2 + 0.5 = 1.0`. The portfolio is fully invested (net 1.0) yet uses 140% gross thanks to the short — exactly what a gross-leverage cap limits."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm với ý nghĩa của nó.",
+      "promptEn": "Match each concept to its meaning.",
+      "pairs": [
+        {
+          "left": "Hàm mục tiêu",
+          "leftEn": "Objective function",
+          "right": "Con số solver làm nhỏ nhất hoặc lớn nhất",
+          "rightEn": "The number the solver drives down or up"
+        },
+        {
+          "left": "Ràng buộc",
+          "leftEn": "Constraint",
+          "right": "Luật mà mọi lời giải hợp lệ phải tuân theo",
+          "rightEn": "A rule every allowed solution must obey"
+        },
+        {
+          "left": "Shrinkage",
+          "leftEn": "Shrinkage",
+          "right": "Trộn ước lượng nhiễu với một target ổn định",
+          "rightEn": "Blending a noisy estimate with a stable target"
+        },
+        {
+          "left": "Risk contribution",
+          "leftEn": "Risk contribution",
+          "right": "Phần phương sai danh mục đến từ một tài sản",
+          "rightEn": "One asset's slice of portfolio variance"
+        }
+      ],
+      "explanation": "Ba khái niệm đầu là ngôn ngữ chung của mọi bài toán tối ưu và ước lượng; risk contribution `w_i · (Σw)_i` là nền tảng của risk parity.",
+      "explanationEn": "The first three are the shared language of any optimisation and estimation problem; risk contribution `w_i · (Σw)_i` is the building block of risk parity."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước của một lần chạy optimiser hằng tuần trong production.",
+      "promptEn": "Put the steps of a weekly production optimiser run in order.",
+      "items": [
+        {
+          "text": "Nạp lợi suất, kiểm tra shape và đơn vị (ngày hay năm)",
+          "textEn": "Load returns and check shapes and units (daily vs annual)"
+        },
+        {
+          "text": "Ước lượng μ và Σ, áp shrinkage và sửa PSD nếu cần",
+          "textEn": "Estimate μ and Σ, apply shrinkage and repair PSD if needed"
+        },
+        {
+          "text": "Giải bài toán với ràng buộc của mandate và phạt turnover",
+          "textEn": "Solve with the mandate's constraints and a turnover penalty"
+        },
+        {
+          "text": "Kiểm tra `res.success` và so tỷ trọng với lần chạy trước",
+          "textEn": "Check `res.success` and diff the weights against the last run"
+        },
+        {
+          "text": "Tính lệnh bằng tỷ trọng mục tiêu trừ vị thế hiện tại",
+          "textEn": "Compute orders as target weights minus current positions"
+        }
+      ],
+      "explanation": "Dữ liệu được kiểm tra trước khi ước lượng, ước lượng trước khi tối ưu, và không lệnh nào được tạo khi kết quả chưa qua kiểm tra trạng thái solver và mức thay đổi.",
+      "explanationEn": "Data is validated before estimation, estimation comes before optimisation, and no orders are generated until the result passes the solver-status and weight-change checks."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho optimiser mới. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for the new optimiser. Pick the TWO statements that are wrong.",
+      "context": "Optimiser phân bổ cho 3 sleeve, chạy mỗi thứ Sáu:",
+      "contextEn": "Allocation optimiser for 3 sleeves, runs every Friday:",
+      "statements": [
+        "Covariance tính bằng `np.cov(returns, rowvar=False)` trên lợi suất ngày, rồi nhân 252.",
+        "Vì bài toán lồi, solver báo hội tụ là đủ đảm bảo tỷ trọng tốt ngoài mẫu.",
+        "Long-only và trần 50% mỗi sleeve được khai báo bằng `bounds=[(0, 0.5)] * 3`.",
+        "Dùng `np.linalg.inv(cov)` thay cho `solve` để kết quả ổn định số học hơn.",
+        "Nếu `res.success` là False, job giữ tỷ trọng tuần trước và gửi cảnh báo."
+      ],
+      "statementsEn": [
+        "Covariance is `np.cov(returns, rowvar=False)` on daily returns, then multiplied by 252.",
+        "Since the problem is convex, the solver reporting convergence guarantees good out-of-sample weights.",
+        "Long-only and a 50% cap per sleeve are declared as `bounds=[(0, 0.5)] * 3`.",
+        "We use `np.linalg.inv(cov)` instead of `solve` for better numerical stability.",
+        "If `res.success` is False, the job keeps last week's weights and sends an alert."
+      ],
+      "answers": [1, 3],
+      "explanation": "Tính lồi chỉ đảm bảo tìm được tối ưu cho đầu vào đã cho; đầu vào nhiễu vẫn cho tỷ trọng tệ ngoài mẫu. Và `solve` mới là lựa chọn ổn định hơn — tạo ma trận nghịch đảo tường minh chậm hơn và kém chính xác hơn.",
+      "explanationEn": "Convexity only guarantees the optimum for the given inputs; noisy inputs still give poor out-of-sample weights. And `solve` is the more stable choice — forming an explicit inverse is slower and less accurate."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một báo cáo nghiên cứu so sánh các cách phân bổ. Chọn MỘT câu sai.",
+      "promptEn": "A research memo compares allocation methods. Pick the ONE statement that is wrong.",
+      "context": "Kết quả trên 20 tài sản, 60 ngày dữ liệu, vol đo bằng covariance thật:",
+      "contextEn": "Results on 20 assets, 60 days of data, vol measured with the true covariance:",
+      "statements": [
+        "Min-variance dùng covariance mẫu thô cho vol 16.7%, cao hơn hẳn mức oracle 13.7%.",
+        "Shrink 25–50% về đường chéo đưa vol xuống khoảng 15.1%.",
+        "Vì shrink 25% có lợi, shrink 100% về đường chéo chắc chắn còn tốt hơn nữa.",
+        "Condition number của covariance mẫu (70) cao hơn nhiều so với covariance thật (24)."
+      ],
+      "statementsEn": [
+        "Min-variance on the raw sample covariance gives 16.7% vol, well above the 13.7% oracle.",
+        "Shrinking 25–50% toward the diagonal brings vol down to about 15.1%.",
+        "Since 25% shrinkage helps, shrinking 100% toward the diagonal must be even better.",
+        "The sample covariance's condition number (70) is much higher than the true one's (24)."
+      ],
+      "answers": [2],
+      "explanation": "Shrink 100% về đường chéo vứt bỏ toàn bộ tương quan, kể cả tương quan thật; trong mô phỏng, 75% đã tệ hơn 25–50%. Shrinkage có một điểm ngọt ở giữa.",
+      "explanationEn": "Shrinking 100% toward the diagonal throws away every correlation, including the real ones; in the simulation 75% was already worse than 25–50%. Shrinkage has a sweet spot in the middle."
+    }
+  ]
+}

@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao `[p[i] / p[i-1] - 1 for i in range(1, n)]` chậm hơn nhiều so với `p[1:] / p[:-1] - 1`?",
+    "questionEn": "Why is `[p[i] / p[i-1] - 1 for i in range(1, n)]` much slower than `p[1:] / p[:-1] - 1`?",
+    "options": [
+      "Phép chia số thực vốn chậm ở mức phần cứng",
+      "Python dùng float 32 bit nên phải đổi kiểu",
+      "Chi phí thông dịch từng phần tử",
+      "List bị sao chép lại ở mỗi vòng lặp"
+    ],
+    "optionsEn": [
+      "Floating-point division is slow in hardware",
+      "Python uses 32-bit floats and must convert them",
+      "Interpreter overhead per element",
+      "The list is copied on every iteration"
+    ],
+    "answer": 2,
+    "explanation": "Phép tính thật rất rẻ; thứ đắt là chi phí quanh nó: object float đóng hộp, kiểm tra kiểu động, tra phép toán và cấp phát kết quả — cho từng phần tử.",
+    "explanationEn": "The arithmetic is cheap; what costs is everything around it: boxed float objects, dynamic type checks, operator lookup and result allocation — per element.",
+    "optionExplanations": [
+      "Sai: phép chia mất cỡ nano giây; NumPy cũng phải chia y hệt.",
+      "Sai: float của Python là số 64 bit.",
+      "Đúng: chi phí trình thông dịch lặp lại cho từng phần tử.",
+      "Sai: append không sao chép cả list."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the division takes about a nanosecond, and NumPy does the same divisions.",
+      "Wrong: Python floats are 64-bit.",
+      "Correct: the interpreter overhead is paid again for every element.",
+      "Wrong: append does not copy the whole list."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Phép `x * 2` trên một mảng float64 10 triệu phần tử thường chạy trên bao nhiêu core CPU?",
+    "questionEn": "How many CPU cores does `x * 2` on a 10-million-element float64 array typically use?",
+    "options": [
+      "Một core, chạy vòng lặp đã biên dịch",
+      "Tất cả các core, vì NumPy tự song song mọi ufunc",
+      "GPU, nếu máy có GPU",
+      "Hai core: một core đọc, một core ghi"
+    ],
+    "optionsEn": [
+      "One core, compiled loop",
+      "Every core, because NumPy parallelises every ufunc",
+      "The GPU, if the machine has one",
+      "Two cores: one reads while the other writes"
+    ],
+    "answer": 0,
+    "explanation": "Tốc độ của NumPy chủ yếu đến từ việc bỏ chi phí trình thông dịch và dùng bộ nhớ gọn, không phải đa luồng.",
+    "explanationEn": "NumPy's speed comes mainly from removing interpreter overhead and compact memory, not from multi-threading.",
+    "optionExplanations": [
+      "Đúng: ufunc từng phần tử mặc định là đơn luồng.",
+      "Sai: chỉ một số phép đại số tuyến tính (BLAS) mới đa luồng.",
+      "Sai: NumPy không tự dùng GPU.",
+      "Sai: không có cơ chế chia đọc/ghi như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: element-wise ufuncs are single-threaded by default.",
+      "Wrong: only some linear algebra (BLAS) is multi-threaded.",
+      "Wrong: NumPy never uses a GPU on its own.",
+      "Wrong: there is no such read/write split."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Trong bảng benchmark của bài, với n = 10 thì NumPy chỉ nhanh ngang vòng lặp (1x). Vì sao?",
+    "questionEn": "In the article's benchmark table, NumPy is only as fast as the loop (1x) for n = 10. Why?",
+    "options": [
+      "NumPy quay về vòng lặp Python với mảng nhỏ",
+      "Mảng nhỏ được NumPy lưu dưới dạng list",
+      "Cache miss chiếm phần lớn thời gian với mảng nhỏ",
+      "Chi phí cố định mỗi lần gọi NumPy lấn át phần việc"
+    ],
+    "optionsEn": [
+      "NumPy falls back to Python loops for small arrays",
+      "NumPy stores small arrays as Python lists",
+      "Cache misses dominate the time for small arrays",
+      "Fixed per-call overhead swamps the work"
+    ],
+    "answer": 3,
+    "explanation": "Vector hoá đáng giá khi mảng đủ lớn để chi phí cố định của mỗi lần gọi trở nên không đáng kể.",
+    "explanationEn": "Vectorization pays off once arrays are large enough for the fixed per-call overhead to become negligible.",
+    "optionExplanations": [
+      "Sai: NumPy luôn chạy vòng lặp biên dịch.",
+      "Sai: kích thước không đổi cách lưu trữ.",
+      "Sai: mảng 10 phần tử nằm gọn trong cache.",
+      "Đúng: khoảng một micro giây chi phí gọi lấn át 10 phép tính."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: NumPy always runs its compiled loops.",
+      "Wrong: size does not change the storage format.",
+      "Wrong: a 10-element array fits easily in cache.",
+      "Correct: about a microsecond of call overhead swamps 10 operations."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`np.zeros((500, 20), dtype=np.float32).strides` bằng bao nhiêu?",
+    "questionEn": "What is `np.zeros((500, 20), dtype=np.float32).strides`?",
+    "options": [
+      "`(20, 1)`",
+      "`(80, 4)`",
+      "`(4, 80)`",
+      "`(160, 8)`"
+    ],
+    "optionsEn": [
+      "`(20, 1)`",
+      "`(80, 4)`",
+      "`(4, 80)`",
+      "`(160, 8)`"
+    ],
+    "answer": 1,
+    "explanation": "Với C order, stride trục cuối = itemsize (4 byte cho float32), stride trục đầu = số cột × itemsize.",
+    "explanationEn": "In C order the last-axis stride is the itemsize (4 bytes for float32) and the first-axis stride is columns × itemsize.",
+    "optionExplanations": [
+      "Sai: strides tính bằng byte, không phải số phần tử.",
+      "Đúng: mỗi phần tử 4 byte, mỗi hàng 20 × 4 = 80 byte.",
+      "Sai: đó là strides của F order (column-major).",
+      "Sai: đó là của float64."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: strides are in bytes, not elements.",
+      "Correct: 4 bytes per element, 20 × 4 = 80 bytes per row.",
+      "Wrong: that would be F (column-major) order.",
+      "Wrong: that is float64."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Ma trận `m` (ngày × tài sản, C order) có shape 5000 × 2000. Vòng lặp tính thống kê cho từng tài sản qua `m[:, j]` chạy chậm. Giải thích và cách sửa hợp lý nhất?",
+    "questionEn": "Matrix `m` (days × assets, C order) has shape 5000 × 2000. A loop computing stats per asset via `m[:, j]` is slow. What is the best explanation and fix?",
+    "options": [
+      "Phần tử của cột cách nhau cả hàng; lưu theo tài sản",
+      "Mỗi cột là một bản copy nên mỗi lần truy cập phải cấp phát",
+      "Cột float64 không dùng được ufunc",
+      "Python phải đổi từng cột thành list trước"
+    ],
+    "optionsEn": [
+      "Column elements are a row apart; store per asset",
+      "Each column is a copy, so every access allocates memory",
+      "float64 columns cannot use ufuncs",
+      "Python must turn each column into a list first"
+    ],
+    "answer": 0,
+    "explanation": "Bố cục bộ nhớ nên khớp với cách truy cập: xử lý theo tài sản thì để dữ liệu của mỗi tài sản liền nhau.",
+    "explanationEn": "Memory layout should match the access pattern: if you work per asset, keep each asset's data contiguous.",
+    "optionExplanations": [
+      "Đúng: truy cập có stride lớn tốn một cache line mỗi phần tử.",
+      "Sai: `m[:, j]` là view, không phải copy.",
+      "Sai: ufunc chạy được trên view có stride.",
+      "Sai: không có bước chuyển sang list nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: large-stride access costs a cache line per element.",
+      "Wrong: `m[:, j]` is a view, not a copy.",
+      "Wrong: ufuncs work on strided views.",
+      "Wrong: there is no list conversion."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "`r` là ma trận lợi nhuận ngày × tài sản. `r.mean(axis=0)` trả về gì?",
+    "questionEn": "`r` is a days × assets return matrix. What does `r.mean(axis=0)` return?",
+    "options": [
+      "Mỗi ngày một trung bình, shape `(days,)`",
+      "Một trung bình duy nhất cho cả ma trận",
+      "Mỗi tài sản một trung bình, shape `(assets,)`",
+      "Cùng shape với `r`, các trung bình được lặp lại"
+    ],
+    "optionsEn": [
+      "One mean per day, shape `(days,)`",
+      "A single mean for the whole matrix",
+      "One mean per asset, shape `(assets,)`",
+      "The same shape as `r`, with means repeated"
+    ],
+    "answer": 2,
+    "explanation": "`axis` là trục bị gộp lại. Gộp trục 0 (ngày) để lại một giá trị cho mỗi cột (tài sản).",
+    "explanationEn": "`axis` names the axis that is collapsed. Collapsing axis 0 (days) leaves one value per column (asset).",
+    "optionExplanations": [
+      "Sai: đó là `axis=1`.",
+      "Sai: đó là `r.mean()` không có axis.",
+      "Đúng: axis=0 gộp trục ngày lại.",
+      "Sai: reduction làm mất một trục (trừ khi keepdims)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `axis=1`.",
+      "Wrong: that is `r.mean()` with no axis.",
+      "Correct: axis=0 collapses the days axis.",
+      "Wrong: a reduction removes an axis (unless keepdims)."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`r` có shape `(252, 10)`. Chuyện gì xảy ra với `r - r.mean(axis=1)`?",
+    "questionEn": "`r` has shape `(252, 10)`. What happens with `r - r.mean(axis=1)`?",
+    "options": [
+      "Trả về `(252, 10)`, đã trừ trung bình từng ngày",
+      "Trả về ma trận `(252, 252)`",
+      "NumPy tự transpose rồi trả về `(10, 252)`",
+      "`ValueError` vì `(252,)` khớp với trục cuối 10"
+    ],
+    "optionsEn": [
+      "It returns `(252, 10)` with each day's mean removed",
+      "It returns a `(252, 252)` matrix",
+      "NumPy auto-transposes and returns `(10, 252)`",
+      "`ValueError`: `(252,)` meets the last axis (10)"
+    ],
+    "answer": 3,
+    "explanation": "Broadcasting so shape từ trục cuối. `(252,)` được coi là `(1, 252)`, không khớp với `(252, 10)`.",
+    "explanationEn": "Broadcasting compares shapes from the last axis. `(252,)` is treated as `(1, 252)`, which does not match `(252, 10)`.",
+    "optionExplanations": [
+      "Sai: cần `keepdims=True` hoặc `[:, None]` mới đúng như vậy.",
+      "Sai: broadcasting không tạo ra tích ngoài ở đây.",
+      "Sai: NumPy không bao giờ tự transpose.",
+      "Đúng: so từ trục cuối, 10 và 252 không khớp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that needs `keepdims=True` or `[:, None]`.",
+      "Wrong: broadcasting does not build an outer product here.",
+      "Wrong: NumPy never transposes on its own.",
+      "Correct: compared from the last axis, 10 and 252 do not match."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`r = [[2, -1], [0, 4]]` (%, ngày × tài sản), `w = [0.25, 0.75]`. `r @ w` bằng bao nhiêu?",
+    "questionEn": "`r = [[2, -1], [0, 4]]` (%, days × assets), `w = [0.25, 0.75]`. What is `r @ w`?",
+    "options": [
+      "`[0.5, 2.75]`",
+      "`[-0.25, 3.0]`",
+      "`[0.5, 2.0]`",
+      "`[0.25, 2.25]`"
+    ],
+    "optionsEn": [
+      "`[0.5, 2.75]`",
+      "`[-0.25, 3.0]`",
+      "`[0.5, 2.0]`",
+      "`[0.25, 2.25]`"
+    ],
+    "answer": 1,
+    "explanation": "Lợi nhuận danh mục mỗi ngày = tích vô hướng của hàng ngày đó với vector trọng số.",
+    "explanationEn": "Each day's portfolio return is the dot product of that day's row with the weight vector.",
+    "optionExplanations": [
+      "Sai: đó là `r.T @ w`, áp trọng số theo sai trục.",
+      "Đúng: 0.25·2 + 0.75·(−1) = −0.25; 0 + 0.75·4 = 3.0.",
+      "Sai: đó là trung bình đều mỗi ngày, bỏ qua trọng số.",
+      "Sai: không khớp với phép nhân nào hợp lý."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `r.T @ w`, weights on the wrong axis.",
+      "Correct: 0.25·2 + 0.75·(−1) = −0.25; 0 + 0.75·4 = 3.0.",
+      "Wrong: that is an equal-weight average, ignoring the weights.",
+      "Wrong: it matches no sensible product."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Ba giao dịch: giá `[10, 11, 12]`, khối lượng `[100, 100, 300]`. VWAP là bao nhiêu?",
+    "questionEn": "Three trades: prices `[10, 11, 12]`, sizes `[100, 100, 300]`. What is the VWAP?",
+    "options": [
+      "11.4",
+      "11.0",
+      "11.6",
+      "12.0"
+    ],
+    "optionsEn": [
+      "11.4",
+      "11.0",
+      "11.6",
+      "12.0"
+    ],
+    "answer": 0,
+    "explanation": "VWAP = Σ(giá × khối lượng) / Σ khối lượng; vector hoá thành `(price * size).sum() / size.sum()`.",
+    "explanationEn": "VWAP = Σ(price × size) / Σ size; vectorized as `(price * size).sum() / size.sum()`.",
+    "optionExplanations": [
+      "Đúng: (1000 + 1100 + 3600) / 500 = 11.4.",
+      "Sai: đó là trung bình giá đơn giản, bỏ qua khối lượng.",
+      "Sai: tính nhầm trọng số.",
+      "Sai: đó chỉ là giá của giao dịch lớn nhất."
+    ],
+    "optionExplanationsEn": [
+      "Correct: (1000 + 1100 + 3600) / 500 = 11.4.",
+      "Wrong: that is the simple average price, ignoring size.",
+      "Wrong: the weights are miscomputed.",
+      "Wrong: that is just the largest trade's price."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Giá đi 100 → 125 → 100. Tổng hai simple return và lợi nhuận thật của cả giai đoạn là?",
+    "questionEn": "Prices go 100 → 125 → 100. What are the sum of the two simple returns and the true total return?",
+    "options": [
+      "0% và 0%",
+      "+5% và +5%",
+      "+5% và 0%",
+      "0% và +5%"
+    ],
+    "optionsEn": [
+      "0% and 0%",
+      "+5% and +5%",
+      "+5% and 0%",
+      "0% and +5%"
+    ],
+    "answer": 2,
+    "explanation": "Simple return phải nhân gộp theo thời gian. Log return thì cộng được: ln(1.25) + ln(0.8) = 0.2231 − 0.2231 = 0.",
+    "explanationEn": "Simple returns compound over time. Log returns add: ln(1.25) + ln(0.8) = 0.2231 − 0.2231 = 0.",
+    "optionExplanations": [
+      "Sai: +25% và −20% cộng lại là +5%.",
+      "Sai: giá quay về 100 nên lợi nhuận thật là 0%.",
+      "Đúng: cộng simple return là sai; phải nhân (1.25 × 0.8 − 1 = 0).",
+      "Sai: đảo ngược hai con số."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: +25% and −20% add up to +5%.",
+      "Wrong: the price is back at 100, so the true return is 0%.",
+      "Correct: adding simple returns is wrong; compound them (1.25 × 0.8 − 1 = 0).",
+      "Wrong: the two figures are swapped."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Danh mục chia đều cho hai tài sản; trong ngày, một tài sản +20%, tài sản kia −10%. Lợi nhuận danh mục ngày đó?",
+    "questionEn": "A portfolio is split equally between two assets; on the day one returns +20% and the other −10%. What is the portfolio return?",
+    "options": [
+      "+3.92%",
+      "+10%",
+      "+2%",
+      "+5%"
+    ],
+    "optionsEn": [
+      "+3.92%",
+      "+10%",
+      "+2%",
+      "+5%"
+    ],
+    "answer": 3,
+    "explanation": "Simple return cộng có trọng số theo tài sản trong một kỳ; log return thì không.",
+    "explanationEn": "Simple returns add across assets with weights within one period; log returns do not.",
+    "optionExplanations": [
+      "Sai: đó là trung bình log return đổi ngược lại — không gộp theo danh mục được.",
+      "Sai: đó là tổng, không phải trung bình có trọng số.",
+      "Sai: không khớp với phép tính nào đúng.",
+      "Đúng: 0.5 × 20% + 0.5 × (−10%) = 5%."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the averaged log return converted back — it does not aggregate across assets.",
+      "Wrong: that is the sum, not the weighted average.",
+      "Wrong: no correct calculation gives this.",
+      "Correct: 0.5 × 20% + 0.5 × (−10%) = 5%."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn có lợi nhuận ngày của 5 năm và cần lợi nhuận tổng. Cách đơn giản và đúng nhất?",
+    "questionEn": "You have five years of daily returns and need the total return. What is the simplest correct way?",
+    "options": [
+      "Cộng tất cả simple return theo ngày",
+      "Cộng log return rồi lấy `exp(tổng) − 1`",
+      "Lấy trung bình các log return theo ngày",
+      "Nhân các log return với nhau"
+    ],
+    "optionsEn": [
+      "Add up all the daily simple returns",
+      "Sum log returns, then `exp(sum) − 1`",
+      "Average the daily log returns over the period",
+      "Multiply the log returns together"
+    ],
+    "answer": 1,
+    "explanation": "Tổng log return = log(giá cuối / giá đầu), nên `np.exp(log_r.sum()) - 1` cho lợi nhuận tổng. Cách tương đương: `np.prod(1 + simple) - 1`.",
+    "explanationEn": "The total log return equals log(last / first), so `np.exp(log_r.sum()) - 1` gives the total. Equivalent: `np.prod(1 + simple) - 1`.",
+    "optionExplanations": [
+      "Sai: simple return phải nhân gộp, không cộng.",
+      "Đúng: log return cộng được theo thời gian.",
+      "Sai: trung bình là mức theo ngày, không phải tổng.",
+      "Sai: log return phải cộng, không nhân."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: simple returns compound; they do not add.",
+      "Correct: log returns add over time.",
+      "Wrong: the average is a per-day figure, not the total.",
+      "Wrong: log returns are added, not multiplied."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`x = [4, 1, 3, 2, 6]`, `c = np.cumsum(np.insert(x, 0, 0))`. `c[2:] - c[:-2]` bằng bao nhiêu?",
+    "questionEn": "`x = [4, 1, 3, 2, 6]`, `c = np.cumsum(np.insert(x, 0, 0))`. What is `c[2:] - c[:-2]`?",
+    "options": [
+      "`[5, 4, 5, 8]`",
+      "`[4, 5, 8, 10, 16]`",
+      "`[2.5, 2, 2.5, 4]`",
+      "`[5, 8, 10, 16]`"
+    ],
+    "optionsEn": [
+      "`[5, 4, 5, 8]`",
+      "`[4, 5, 8, 10, 16]`",
+      "`[2.5, 2, 2.5, 4]`",
+      "`[5, 8, 10, 16]`"
+    ],
+    "answer": 0,
+    "explanation": "c = [0, 4, 5, 8, 10, 16]; c[2:] − c[:-2] = [5−0, 8−4, 10−5, 16−8] = [5, 4, 5, 8].",
+    "explanationEn": "c = [0, 4, 5, 8, 10, 16]; c[2:] − c[:-2] = [5−0, 8−4, 10−5, 16−8] = [5, 4, 5, 8].",
+    "optionExplanations": [
+      "Đúng: tổng trượt cửa sổ 2: 4+1, 1+3, 3+2, 2+6.",
+      "Sai: đó là chính cumsum (bỏ số 0 đầu).",
+      "Sai: đó là trung bình trượt; chưa chia cho k.",
+      "Sai: đó chỉ là `c[2:]`, quên trừ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: window-2 rolling sums: 4+1, 1+3, 3+2, 2+6.",
+      "Wrong: that is the cumsum itself (without the leading 0).",
+      "Wrong: those are rolling means; nothing was divided by k.",
+      "Wrong: that is just `c[2:]`, without the subtraction."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Rolling std tính bằng cumsum của `x` và `x²` trên giá BTC thô (~60.000) sai tới 0,49. Nguyên nhân?",
+    "questionEn": "A rolling std built from cumsums of `x` and `x²` on raw BTC prices (~60,000) is off by up to 0.49. What is the cause?",
+    "options": [
+      "cumsum bị tràn số kiểu int64",
+      "Các cửa sổ chồng lên nhau nên bị đếm hai lần",
+      "float64 không biểu diễn được số 60.000",
+      "Trừ hai tổng x² khổng lồ gần bằng nhau"
+    ],
+    "optionsEn": [
+      "The cumsum overflows int64",
+      "Overlapping windows make it double-count",
+      "float64 cannot represent 60,000",
+      "Huge, nearly equal sums of x² cancel out"
+    ],
+    "answer": 3,
+    "explanation": "Tổng x² lên tới ~3.6e15; float64 chỉ có ~16 chữ số có nghĩa nên phần chênh lệch nhỏ bị mất. Dịch dữ liệu về gần 0 trước sẽ sửa được.",
+    "explanationEn": "The sum of x² reaches ~3.6e15; float64 keeps only ~16 significant digits, so the small difference is lost. Centring the data first fixes it.",
+    "optionExplanations": [
+      "Sai: dữ liệu là float64, không tràn ở mức 1e15.",
+      "Sai: hiệu cumsum cho đúng tổng từng cửa sổ.",
+      "Sai: 60.000 biểu diễn chính xác được.",
+      "Đúng: catastrophic cancellation."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the data is float64 and does not overflow at 1e15.",
+      "Wrong: the cumsum difference gives each window's exact sum.",
+      "Wrong: 60,000 is represented exactly.",
+      "Correct: catastrophic cancellation."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Đoạn code in ra gì? `a = np.arange(5.0); b = a[::2]; b[1] = 99; print(a)`",
+    "questionEn": "What does this print? `a = np.arange(5.0); b = a[::2]; b[1] = 99; print(a)`",
+    "options": [
+      "`[0. 1. 2. 3. 4.]`",
+      "`[ 0. 99.  2.  3.  4.]`",
+      "`[ 0.  1. 99.  3.  4.]`",
+      "`[ 0.  1.  2. 99.  4.]`"
+    ],
+    "optionsEn": [
+      "`[0. 1. 2. 3. 4.]`",
+      "`[ 0. 99.  2.  3.  4.]`",
+      "`[ 0.  1. 99.  3.  4.]`",
+      "`[ 0.  1.  2. 99.  4.]`"
+    ],
+    "answer": 2,
+    "explanation": "Slice có bước vẫn là view với stride 16 byte; ghi vào view là ghi vào mảng gốc.",
+    "explanationEn": "A stepped slice is still a view (stride 16 bytes); writing to the view writes to the original.",
+    "optionExplanations": [
+      "Sai: `a[::2]` là view, nên `a` bị đổi.",
+      "Sai: `b[1]` ứng với `a[2]`, không phải `a[1]`.",
+      "Đúng: b = a[0], a[2], a[4]; b[1] là a[2].",
+      "Sai: nhầm vị trí; bước nhảy là 2."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `a[::2]` is a view, so `a` changes.",
+      "Wrong: `b[1]` maps to `a[2]`, not `a[1]`.",
+      "Correct: b = a[0], a[2], a[4]; b[1] is a[2].",
+      "Wrong: wrong position; the step is 2."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Với `a = np.arange(5.0)`, biểu thức nào trả về một bản copy?",
+    "questionEn": "With `a = np.arange(5.0)`, which expression returns a copy?",
+    "options": [
+      "`a[2:5]`",
+      "`a[[2, 3, 4]]`",
+      "`a.T`",
+      "`a.reshape(5, 1)`"
+    ],
+    "optionsEn": [
+      "`a[2:5]`",
+      "`a[[2, 3, 4]]`",
+      "`a.T`",
+      "`a.reshape(5, 1)`"
+    ],
+    "answer": 1,
+    "explanation": "Slice, transpose và reshape (khi được) là view; fancy indexing và boolean mask tạo copy. `np.shares_memory` giúp kiểm tra.",
+    "explanationEn": "Slices, transposes and (when possible) reshapes are views; fancy indexing and boolean masks copy. `np.shares_memory` checks it.",
+    "optionExplanations": [
+      "Sai: slice cơ bản là view.",
+      "Đúng: fancy indexing bằng list số nguyên luôn sao chép.",
+      "Sai: transpose chỉ đổi strides, là view.",
+      "Sai: reshape dữ liệu liền mạch là view."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a basic slice is a view.",
+      "Correct: fancy indexing with an integer list always copies.",
+      "Wrong: a transpose only swaps strides; it is a view.",
+      "Wrong: reshaping contiguous data gives a view."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Giá 1.13, tick 0.01. `int(1.13 / 0.01)` trả về gì?",
+    "questionEn": "Price 1.13, tick 0.01. What does `int(1.13 / 0.01)` return?",
+    "options": [
+      "112",
+      "113",
+      "113.0",
+      "114"
+    ],
+    "optionsEn": [
+      "112",
+      "113",
+      "113.0",
+      "114"
+    ],
+    "answer": 0,
+    "explanation": "Giá thập phân không biểu diễn chính xác ở hệ nhị phân. Luôn `round()` trước khi đổi sang tick nguyên.",
+    "explanationEn": "Decimal prices are not exact in binary. Always `round()` before converting to integer ticks.",
+    "optionExplanations": [
+      "Đúng: 1.13/0.01 = 112.99999999999999 và `int()` cắt phần thập phân.",
+      "Sai: đó là kết quả của `round()`.",
+      "Sai: `int()` trả về số nguyên, và giá trị là 112.",
+      "Sai: không có phép làm tròn lên nào ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 1.13/0.01 = 112.99999999999999 and `int()` truncates.",
+      "Wrong: that is what `round()` gives.",
+      "Wrong: `int()` returns an integer, and the value is 112.",
+      "Wrong: nothing rounds up here."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vấn đề khi lưu giá BTC (~67.000) bằng float32 là gì?",
+    "questionEn": "What is the problem with storing BTC prices (~67,000) as float32?",
+    "options": [
+      "float32 không biểu diễn được số lớn hơn 65.504",
+      "Phép toán float32 chậm hơn float64 trên CPU",
+      "float32 làm tròn mọi giá về số nguyên",
+      "~7 chữ số có nghĩa nên quanh 67.000 mất hàng cent"
+    ],
+    "optionsEn": [
+      "float32 cannot represent numbers above 65,504",
+      "float32 arithmetic is slower than float64 on CPUs",
+      "float32 rounds every price to an integer",
+      "~7 significant digits, so cents are lost near 67,000"
+    ],
+    "answer": 3,
+    "explanation": "`np.spacing(np.float32(67123.45))` là 0.0078125, nên giá không giữ được hàng cent. Dùng float64 cho giá.",
+    "explanationEn": "`np.spacing(np.float32(67123.45))` is 0.0078125, so prices cannot keep their cents. Use float64 for prices.",
+    "optionExplanations": [
+      "Sai: giới hạn 65.504 là của float16.",
+      "Sai: float32 thường nhanh bằng hoặc nhanh hơn.",
+      "Sai: nó làm tròn về bội số ~0,008 gần đó, không phải số nguyên.",
+      "Đúng: 67123.45 bị lưu thành 67123.453125."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the 65,504 limit belongs to float16.",
+      "Wrong: float32 is usually as fast or faster.",
+      "Wrong: it rounds to a nearby multiple of ~0.008, not an integer.",
+      "Correct: 67123.45 is stored as 67123.453125."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Khi benchmark bằng `timeit.repeat`, vì sao nên lấy giá trị nhỏ nhất thay vì trung bình?",
+    "questionEn": "When benchmarking with `timeit.repeat`, why take the minimum rather than the mean?",
+    "options": [
+      "Giá trị nhỏ nhất chính là trung bình của các lần chạy",
+      "Lần chạy đầu tiên luôn là nhanh nhất",
+      "Nhiễu chỉ làm chậm đi nên min là ước lượng sạch nhất",
+      "Giá trị lớn nhất luôn chứa thời gian biên dịch JIT"
+    ],
+    "optionsEn": [
+      "The minimum equals the mean of all the runs",
+      "The first run is always the fastest",
+      "Noise only adds time, so the minimum is cleanest",
+      "The maximum run always includes JIT compile time"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi nguồn nhiễu đều cộng thêm thời gian, nên lần chạy nhanh nhất gần nhất với chi phí thật của đoạn code.",
+    "explanationEn": "Every source of noise adds time, so the fastest run is closest to the code's true cost.",
+    "optionExplanations": [
+      "Sai: hai đại lượng khác nhau.",
+      "Sai: lần đầu thường chậm nhất (cache, JIT).",
+      "Đúng: tiến trình khác, ngắt, cache lạnh chỉ cộng thêm thời gian.",
+      "Sai: không phải lý do chọn min, và không phải lúc nào cũng có JIT."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: they are different quantities.",
+      "Wrong: the first run is often the slowest (caches, JIT).",
+      "Correct: other processes, interrupts and cold caches only add time.",
+      "Wrong: that is not why min is used, and there is not always a JIT."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Việc nào cần vòng lặp đã biên dịch thay vì vector hoá bằng NumPy?",
+    "questionEn": "Which task needs a compiled loop rather than NumPy vectorization?",
+    "options": [
+      "Log return ngày cho 500 cổ phiếu",
+      "Trailing stop phụ thuộc vị thế đã mở trước đó",
+      "Cross-sectional z-score cho từng ngày",
+      "Max drawdown từ một chuỗi giá"
+    ],
+    "optionsEn": [
+      "Daily log returns for 500 stocks",
+      "A trailing stop tied to the entry price",
+      "Cross-sectional z-scores for each day",
+      "Max drawdown from a price series"
+    ],
+    "answer": 1,
+    "explanation": "Logic phụ thuộc đường đi (trạng thái ở t phụ thuộc quyết định ở t−1) không diễn đạt gọn bằng phép toán trên cả mảng; dùng Numba/Cython/C++.",
+    "explanationEn": "Path-dependent logic (state at t depends on decisions at t−1) does not map neatly to whole-array operations; use Numba/Cython/C++.",
+    "optionExplanations": [
+      "Sai: `np.diff(np.log(p), axis=0)` là đủ.",
+      "Đúng: mỗi bước phụ thuộc trạng thái của bước trước — path-dependent.",
+      "Sai: broadcasting với `keepdims` làm được.",
+      "Sai: `np.maximum.accumulate` vector hoá được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `np.diff(np.log(p), axis=0)` is enough.",
+      "Correct: each step depends on the previous state — path-dependent.",
+      "Wrong: broadcasting with `keepdims` does it.",
+      "Wrong: `np.maximum.accumulate` vectorizes it."
+    ]
+  }
+]

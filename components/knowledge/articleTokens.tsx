@@ -130,6 +130,15 @@ export const ACCENT: Record<Accent, AccentTokens> = {
     head: "bg-indigo-50 text-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-100",
     frame: "border-indigo-200 dark:border-indigo-900/70",
     divider: "from-indigo-400/70 via-indigo-200 dark:from-indigo-500/70 dark:via-indigo-900",
+  },  teal: {
+    badge: "bg-teal-600 text-white",
+    bar: "bg-teal-500",
+    rule: "border-teal-200 dark:border-teal-900/70",
+    h3: "text-teal-700 dark:text-teal-300",
+    marker: "marker:text-teal-500 dark:marker:text-teal-400",
+    head: "bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-100",
+    frame: "border-teal-200 dark:border-teal-900/70",
+    divider: "from-teal-400/70 via-teal-200 dark:from-teal-500/70 dark:via-teal-900",
   },
 };
 

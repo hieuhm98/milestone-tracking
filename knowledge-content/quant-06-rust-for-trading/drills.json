@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI kiểu KHÔNG thể move sang một thread khác (không phải `Send`).",
+      "promptEn": "Pick TWO types that can NOT be moved to another thread (they are not `Send`).",
+      "options": [
+        "`Rc<Quote>`",
+        "`Arc<Mutex<Vec<i64>>>`",
+        "`Vec<i64>`",
+        "`Rc<RefCell<Vec<i64>>>`",
+        "`String`"
+      ],
+      "optionsEn": [
+        "`Rc<Quote>`",
+        "`Arc<Mutex<Vec<i64>>>`",
+        "`Vec<i64>`",
+        "`Rc<RefCell<Vec<i64>>>`",
+        "`String`"
+      ],
+      "answers": [0, 3],
+      "explanation": "`Rc` dùng refcount không atomic nên không bao giờ là `Send`, dù bên trong chứa gì. `Arc<Mutex<..>>` là phiên bản an toàn cho thread; `Vec` và `String` sở hữu dữ liệu của chúng nên move sang thread khác được.",
+      "explanationEn": "`Rc` uses a non-atomic refcount, so it is never `Send`, whatever it holds. `Arc<Mutex<..>>` is the thread-safe version; `Vec` and `String` own their data and can move to another thread."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI công việc hợp với async tokio.",
+      "promptEn": "Pick TWO jobs that suit async tokio.",
+      "options": [
+        "Vòng lặp tick-to-trade của một strategy HFT colocated",
+        "Giữ 40 kết nối WebSocket tới sàn, mỗi kết nối có heartbeat",
+        "Mô phỏng Monte Carlo 10 triệu đường giá trên CPU",
+        "Một consumer busy-spin trên ring buffer SPSC",
+        "Ghi fill vào Postgres bằng một client database async"
+      ],
+      "optionsEn": [
+        "The tick-to-trade loop of a colocated HFT strategy",
+        "Holding 40 exchange WebSocket connections, each with a heartbeat",
+        "A CPU-bound Monte Carlo of 10 million price paths",
+        "A consumer busy-spinning on an SPSC ring buffer",
+        "Writing fills to Postgres with an async database client"
+      ],
+      "answers": [1, 4],
+      "explanation": "Async toả sáng với công việc nặng I/O, nhiều kết nối chờ dữ liệu. Hot path HFT và consumer busy-spin cần thread riêng được ghim; việc nặng CPU sẽ chặn worker của runtime.",
+      "explanationEn": "Async shines for I/O-bound work with many connections waiting on data. The HFT hot path and a busy-spinning consumer need dedicated pinned threads; CPU-heavy work would block the runtime's workers."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Toán tử nào (một ký tự) trả sớm `Err` ra khỏi hàm, nếu không thì lấy giá trị trong `Ok`?",
+      "promptEn": "Which one-character operator returns an `Err` early from the function, and otherwise unwraps the `Ok` value?",
+      "answer": "?",
+      "answerEn": "?",
+      "accept": ["?", "`?`", "question mark", "dấu hỏi", "dấu chấm hỏi", "toán tử ?", "the ? operator"],
+      "explanation": "`?`. Nó thay cho việc lan truyền exception, nhưng mọi chỗ lỗi có thể thoát khỏi hàm đều hiện ra trong mã nguồn.",
+      "explanationEn": "`?`. It replaces exception propagation, but every place an error can leave the function is visible in the source."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong Rust, `let b = a;` với `a` là `String` sẽ copy chuỗi giống như phép gán trong C++.",
+      "promptEn": "In Rust, `let b = a;` where `a` is a `String` copies the string, just like assignment in C++.",
+      "answer": false,
+      "explanation": "Sai. Rust mặc định là move: quyền sở hữu chuyển sang `b` và `a` không dùng được nữa. Muốn copy phải gọi `.clone()` tường minh.",
+      "explanationEn": "False. Rust moves by default: ownership passes to `b` and `a` can no longer be used. A copy needs an explicit `.clone()`."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khối `unsafe` tắt borrow checker cho toàn bộ code bên trong nó.",
+      "promptEn": "An `unsafe` block turns off the borrow checker for all the code inside it.",
+      "answer": false,
+      "explanation": "Sai. Borrow checker vẫn chạy; `unsafe` chỉ mở thêm vài quyền như dereference con trỏ thô hay gọi hàm C. Bạn chịu trách nhiệm giữ các bất biến mà compiler không kiểm được.",
+      "explanationEn": "False. The borrow checker still runs; `unsafe` only unlocks a few extra powers such as dereferencing raw pointers or calling C. You become responsible for invariants the compiler cannot check."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Newtype `struct Qty(i64);` có cùng kích thước với một `i64`.",
+      "promptEn": "The newtype `struct Qty(i64);` has the same size as an `i64`.",
+      "answer": true,
+      "explanation": "Đúng. Struct một trường không thêm gì vào biểu diễn; nó chỉ là một kiểu khác với compiler. An toàn kiểu với chi phí bằng 0.",
+      "explanationEn": "True. A one-field struct adds nothing to the representation; it is just a different type to the compiler. Type safety at zero cost."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền kiểu reference đúng.",
+      "promptEn": "Fill in the right reference types.",
+      "text": "Mượn chỉ đọc, có thể có nhiều cái cùng lúc, viết là [[1]]; mượn đọc-ghi độc quyền viết là [[2]].",
+      "textEn": "A read-only borrow, of which many may exist at once, is written [[1]]; an exclusive read-write borrow is written [[2]].",
+      "options": ["`&mut T`", "`Box<T>`", "`&T`", "`Rc<T>`", "`*const T`"],
+      "optionsEn": ["`&mut T`", "`Box<T>`", "`&T`", "`Rc<T>`", "`*const T`"],
+      "answers": [2, 0],
+      "explanation": "Nhiều `&T` hoặc một `&mut T`, không bao giờ cả hai. `Box` và `Rc` là con trỏ sở hữu, còn `*const T` là con trỏ thô chỉ dùng được trong `unsafe`.",
+      "explanationEn": "Many `&T` or one `&mut T`, never both. `Box` and `Rc` are owning pointers, and `*const T` is a raw pointer usable only in `unsafe`."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền hành vi khi tràn số nguyên với cấu hình mặc định.",
+      "promptEn": "Fill in what integer overflow does with the default settings.",
+      "text": "Ở bản release, phép cộng `i64` bị tràn sẽ [[1]]; ở bản debug, nó [[2]].",
+      "textEn": "In a release build an overflowing `i64` addition [[1]]; in a debug build it [[2]].",
+      "options": ["dừng ở `i64::MAX`", "panic", "tự chuyển sang `i128`", "quay vòng (wrap)"],
+      "optionsEn": ["saturates at `i64::MAX`", "panics", "is promoted to `i128`", "wraps around"],
+      "answers": [3, 1],
+      "explanation": "Mặc định: kiểm tra và panic ở debug, quay vòng ở release. Dừng ở giới hạn chỉ xảy ra khi bạn gọi `saturating_add`; Rust không bao giờ tự đổi kiểu số.",
+      "explanationEn": "By default: checked with a panic in debug, wrapping in release. Saturation only happens if you call `saturating_add`; Rust never promotes integer types by itself."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm Rust với thứ tương đương gần nhất trong C++.",
+      "promptEn": "Match each Rust concept with its closest C++ equivalent.",
+      "pairs": [
+        { "left": "`Arc<T>`", "leftEn": "`Arc<T>`", "right": "`std::shared_ptr` (refcount atomic)", "rightEn": "`std::shared_ptr` (atomic refcount)" },
+        { "left": "`Box<T>`", "leftEn": "`Box<T>`", "right": "`std::unique_ptr`", "rightEn": "`std::unique_ptr`" },
+        { "left": "Generic `fn f<S: Strategy>`", "leftEn": "Generic `fn f<S: Strategy>`", "right": "Template, dispatch tĩnh", "rightEn": "Template, static dispatch" },
+        { "left": "`dyn Strategy`", "leftEn": "`dyn Strategy`", "right": "Hàm ảo qua vtable", "rightEn": "Virtual functions through a vtable" }
+      ],
+      "explanation": "Rust giữ nguyên các ý tưởng của C++ hiện đại: một chủ (`Box`), sở hữu chung đếm atomic (`Arc`), dispatch tĩnh bằng generic và động bằng trait object.",
+      "explanationEn": "Rust keeps modern C++'s ideas: a single owner (`Box`), shared ownership with an atomic count (`Arc`), static dispatch with generics and dynamic dispatch with trait objects."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự những gì vòng reconnect trong bài làm khi sàn đóng stream.",
+      "promptEn": "Put in order what the topic's reconnect loop does when the exchange closes the stream.",
+      "items": [
+        { "text": "`reader.next_message()` trả về `None`", "textEn": "`reader.next_message()` returns `None`" },
+        { "text": "Vòng lặp bên trong `break`", "textEn": "The inner loop breaks" },
+        { "text": "Ngủ theo backoff hiện tại rồi nhân đôi nó (tối đa 30 s)", "textEn": "Sleep for the current backoff, then double it (capped at 30 s)" },
+        { "text": "Gọi `connect(url)` lần nữa", "textEn": "Call `connect(url)` again" },
+        { "text": "Kết nối thành công: đặt lại backoff 100 ms và tạo heartbeat mới", "textEn": "On success: reset the backoff to 100 ms and create a new heartbeat" }
+      ],
+      "explanation": "Stream kết thúc làm vòng trong dừng, vòng ngoài chờ theo exponential backoff rồi kết nối lại; backoff chỉ được đặt lại sau khi kết nối thành công.",
+      "explanationEn": "The stream ending stops the inner loop; the outer loop waits with exponential backoff and reconnects; the backoff is reset only after a successful connect."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một ghi chú thiết kế cho gateway viết bằng Rust. Chọn HAI câu sai.",
+      "promptEn": "A design note for a Rust gateway. Pick the TWO statements that are wrong.",
+      "context": "Gateway crypto, 6 sàn, một lõi strategy:",
+      "contextEn": "Crypto gateway, 6 exchanges, one strategy core:",
+      "statements": [
+        "Sự kiện lệnh là một enum; handler liệt kê tường minh mọi biến thể, không có nhánh `_`.",
+        "Order book được chia sẻ giữa thread feed và thread strategy bằng `Rc<RefCell<Book>>`.",
+        "Giá và khối lượng là newtype bọc `i64`.",
+        "Dùng `.unwrap()` khi parse JSON của sàn là ổn, vì panic trong Rust an toàn và process khởi động lại ngay.",
+        "Kết nối mạng chạy trên tokio; lõi strategy là một thread được ghim, đọc từ ring buffer."
+      ],
+      "statementsEn": [
+        "Order events are an enum; handlers list every variant explicitly, with no `_` arm.",
+        "The order book is shared between the feed thread and the strategy thread with `Rc<RefCell<Book>>`.",
+        "Prices and quantities are newtypes over `i64`.",
+        "Using `.unwrap()` when parsing exchange JSON is fine, since Rust panics are safe and the process restarts instantly.",
+        "Network connections run on tokio; the strategy core is a pinned thread reading a ring buffer."
+      ],
+      "answers": [1, 3],
+      "explanation": "`Rc<RefCell<..>>` không `Send`/`Sync` nên không biên dịch được khi chia sẻ giữa thread — hãy dùng channel hoặc `Arc<Mutex<..>>`. Và một JSON lạ từ sàn không phải bug mà là dữ liệu bình thường phải xử lý bằng `Result`; panic trong gateway là một sự cố mất kết nối và mất trạng thái thật sự.",
+      "explanationEn": "`Rc<RefCell<..>>` is neither `Send` nor `Sync`, so sharing it across threads does not compile — use a channel or `Arc<Mutex<..>>`. And odd JSON from an exchange is not a bug but normal input to handle with `Result`; a panic in the gateway is a real outage with lost connections and state."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Các nhận xét review trên một pull request Rust cho hot path. Chọn MỘT nhận xét sai.",
+      "promptEn": "Review comments on a Rust pull request for the hot path. Pick the ONE wrong comment.",
+      "statements": [
+        "`levels.iter().map(|l| l.px * l.qty).sum()` cấp phát một `Vec` tạm, nên hãy viết lại bằng vòng `for`.",
+        "`Vec::with_capacity(4096)` lúc khởi động giúp tránh cấp phát lại về sau.",
+        "Khối `unsafe` có comment `SAFETY` giải thích vì sao `idx < len`.",
+        "Notional dùng `checked_mul` để bắt được tràn số cả ở bản release."
+      ],
+      "statementsEn": [
+        "`levels.iter().map(|l| l.px * l.qty).sum()` allocates a temporary `Vec`, so rewrite it as a `for` loop.",
+        "`Vec::with_capacity(4096)` at start-up avoids reallocations later.",
+        "The `unsafe` block has a `SAFETY` comment explaining why `idx < len`.",
+        "The notional uses `checked_mul` so overflow is caught in release builds too."
+      ],
+      "answers": [0],
+      "explanation": "Chuỗi iterator là lazy và không cấp phát gì; ở bản release nó biên dịch thành đúng một vòng lặp, nhanh như `for` viết tay. Ba nhận xét còn lại đều là thực hành tốt.",
+      "explanationEn": "Iterator chains are lazy and allocate nothing; in a release build they compile to a single loop, as fast as a hand-written `for`. The other three comments are good practice."
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI chuỗi thường (xấp xỉ) dừng.",
+      "promptEn": "Pick TWO series that are typically (approximately) stationary.",
+      "options": [
+        "Mức giá BTC theo ngày",
+        "Log return theo ngày của SPY",
+        "Đường PnL cộng dồn của một chiến lược",
+        "Sai phân bậc một của một random walk",
+        "Một random walk có drift"
+      ],
+      "optionsEn": [
+        "The daily BTC price level",
+        "SPY's daily log returns",
+        "A strategy's cumulative PnL curve",
+        "The first difference of a random walk",
+        "A random walk with drift"
+      ],
+      "answers": [1, 3],
+      "explanation": "Sai phân của random walk là white noise, và log return chính là sai phân của log giá. Mức giá, PnL cộng dồn và random walk có drift đều là tổng dồn của các cú sốc, nên không dừng.",
+      "explanationEn": "The difference of a random walk is white noise, and log returns are the difference of log prices. Price levels, cumulative PnL and a drifting random walk are all running sums of shocks, so they are not stationary."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI thực hành giúp feature rolling không bị look-ahead.",
+      "promptEn": "Pick TWO practices that keep rolling features free of look-ahead.",
+      "options": [
+        "Chỉ dùng cửa sổ trailing (t và quá khứ)",
+        "Dịch tín hiệu một bar trước khi nhân với lợi suất",
+        "Dùng `rolling(20, center=True)` cho đường mượt hơn",
+        "Ước lượng profile mùa vụ trên toàn bộ dữ liệu, kể cả giai đoạn test",
+        "Điền lợi suất `NaN` đầu tiên bằng giá trị của ngày cuối cùng"
+      ],
+      "optionsEn": [
+        "Use trailing windows only (t and the past)",
+        "Shift the signal one bar before multiplying by returns",
+        "Use `rolling(20, center=True)` for a smoother line",
+        "Estimate the seasonal profile on all data, test period included",
+        "Fill the first `NaN` return with the last day's value"
+      ],
+      "answers": [0, 1],
+      "explanation": "Cửa sổ trailing và dịch tín hiệu bảo đảm mỗi quyết định chỉ dùng dữ liệu có trước nó. Cửa sổ căn giữa, profile ước lượng cả trên giai đoạn test, và lấy giá trị ngày cuối để điền đầu chuỗi đều kéo thông tin tương lai vào quá khứ.",
+      "explanationEn": "Trailing windows and a shifted signal guarantee each decision uses only earlier data. A centered window, a profile fitted on the test period, and back-filling from the last day all pull future information into the past."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Kiểm định nào có giả thuyết không là “chuỗi dừng”, thường dùng cùng ADF để kiểm tra chéo? (viết tắt)",
+      "promptEn": "Which test has the null hypothesis “the series is stationary” and is often paired with ADF as a cross-check? (acronym)",
+      "answer": "KPSS",
+      "answerEn": "KPSS",
+      "accept": [
+        "KPSS",
+        "kpss",
+        "KPSS test",
+        "Kwiatkowski-Phillips-Schmidt-Shin"
+      ],
+      "explanation": "KPSS (Kwiatkowski–Phillips–Schmidt–Shin). ADF có null là unit root, KPSS có null là dừng; khi cả hai đồng thuận, kết luận đáng tin hơn nhiều.",
+      "explanationEn": "KPSS (Kwiatkowski–Phillips–Schmidt–Shin). ADF's null is a unit root, KPSS's null is stationarity; when the two agree, the conclusion is far more trustworthy."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Với random walk, phương sai của `P_t − P_0` tăng tuyến tính theo `t`.",
+      "promptEn": "For a random walk, the variance of `P_t − P_0` grows linearly with `t`.",
+      "answer": true,
+      "explanation": "Đúng. `P_t − P_0` là tổng của t cú sốc độc lập, mỗi cú phương sai σ², nên phương sai là `t·σ²` và độ lệch chuẩn là `σ·sqrt(t)`.",
+      "explanationEn": "True. `P_t − P_0` is the sum of t independent shocks, each with variance σ², so the variance is `t·σ²` and the standard deviation `σ·sqrt(t)`."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu ADF không bác bỏ ở mức 5%, ta đã chứng minh được chuỗi có unit root.",
+      "promptEn": "If ADF fails to reject at the 5% level, we have shown that the series has a unit root.",
+      "answer": false,
+      "explanation": "Sai. ADF chỉ có thể bác bỏ unit root. Không bác bỏ thường chỉ nghĩa là thiếu dữ liệu: với φ = 0.95 và 100 quan sát, ADF chỉ bác bỏ khoảng 15% số lần.",
+      "explanationEn": "False. ADF can only reject a unit root. Failing to reject often just means too little data: with φ = 0.95 and 100 observations, ADF rejected only about 15% of the time."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Hai simple return +20% rồi −20% đưa vốn của bạn về đúng chỗ ban đầu.",
+      "promptEn": "A simple return of +20% followed by −20% leaves your capital exactly where it started.",
+      "answer": false,
+      "explanation": "Sai. `1.2 × 0.8 = 0.96`, tức lỗ 4%. Log return cho thấy ngay: `ln(1.2) + ln(0.8) = ln(0.96) ≈ −0.041`.",
+      "explanationEn": "False. `1.2 × 0.8 = 0.96`, a 4% loss. Log returns show it directly: `ln(1.2) + ln(0.8) = ln(0.96) ≈ −0.041`."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền mẫu hình nhận dạng của quá trình AR(p).",
+      "promptEn": "Fill in the signature pattern of an AR(p) process.",
+      "text": "Với AR(p), ACF [[1]], còn PACF [[2]] sau lag p.",
+      "textEn": "For an AR(p) process, the ACF [[1]], while the PACF [[2]] after lag p.",
+      "options": [
+        "tăng dần",
+        "tắt hẳn",
+        "giảm dần",
+        "bằng 1"
+      ],
+      "optionsEn": [
+        "grows steadily",
+        "cuts off",
+        "decays gradually",
+        "equals 1"
+      ],
+      "answers": [2, 1],
+      "explanation": "AR(1) với φ = 0.6 cho ACF 0.62, 0.37, 0.22, 0.13 (giảm dần) và PACF 0.62 rồi gần 0. MA(q) thì ngược lại.",
+      "explanationEn": "AR(1) with φ = 0.6 gave an ACF of 0.62, 0.37, 0.22, 0.13 (decaying) and a PACF of 0.62 then near zero. MA(q) is the reverse."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Một chuỗi white noise có 900 quan sát. Điền dải 95% và số cột vượt dải kỳ vọng do may rủi.",
+      "promptEn": "A white-noise series has 900 observations. Fill in the 95% band and the expected number of bars outside it by chance.",
+      "text": "Dải 95% là ±[[1]]; trên 40 lag, kỳ vọng khoảng [[2]] cột vượt dải chỉ do may rủi.",
+      "textEn": "The 95% band is ±[[1]]; across 40 lags, expect about [[2]] bars outside it purely by chance.",
+      "options": [
+        "0.033",
+        "2",
+        "0.065",
+        "10",
+        "0.13"
+      ],
+      "optionsEn": [
+        "0.033",
+        "2",
+        "0.065",
+        "10",
+        "0.13"
+      ],
+      "answers": [2, 1],
+      "explanation": "`1.96 / sqrt(900) = 1.96 / 30 ≈ 0.065`. Mỗi lag có khoảng 5% khả năng vượt dải do may rủi, nên với 40 lag kỳ vọng `40 × 0.05 = 2` cột.",
+      "explanationEn": "`1.96 / sqrt(900) = 1.96 / 30 ≈ 0.065`. Each lag has about a 5% chance of poking out by luck, so with 40 lags expect `40 × 0.05 = 2` bars."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi kiểm định/công cụ với giả thuyết không hoặc ý nghĩa của nó.",
+      "promptEn": "Match each test or tool to its null hypothesis or meaning.",
+      "pairs": [
+        {
+          "left": "ADF",
+          "leftEn": "ADF",
+          "right": "Null: chuỗi có unit root",
+          "rightEn": "Null: the series has a unit root"
+        },
+        {
+          "left": "KPSS",
+          "leftEn": "KPSS",
+          "right": "Null: chuỗi dừng",
+          "rightEn": "Null: the series is stationary"
+        },
+        {
+          "left": "Ljung–Box",
+          "leftEn": "Ljung–Box",
+          "right": "Null: không có tự tương quan tới lag m",
+          "rightEn": "Null: no autocorrelation up to lag m"
+        },
+        {
+          "left": "PACF",
+          "leftEn": "PACF",
+          "right": "Tương quan với lag k sau khi loại các lag ở giữa",
+          "rightEn": "Correlation with lag k after removing the lags in between"
+        }
+      ],
+      "explanation": "Nhớ chiều của null là điều quan trọng nhất: p nhỏ ở ADF là bằng chứng dừng, p nhỏ ở KPSS là bằng chứng không dừng, p nhỏ ở Ljung–Box là bằng chứng có tự tương quan.",
+      "explanationEn": "The direction of the null is what matters most: a small ADF p is evidence of stationarity, a small KPSS p is evidence against it, and a small Ljung–Box p is evidence of autocorrelation."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước biến một chuỗi giá thô thành feature an toàn cho mô hình.",
+      "promptEn": "Put in order the steps that turn a raw price series into a model-safe feature.",
+      "items": [
+        {
+          "text": "Lấy log của giá",
+          "textEn": "Take the log of prices"
+        },
+        {
+          "text": "Lấy sai phân bậc một để có log return",
+          "textEn": "Take the first difference to get log returns"
+        },
+        {
+          "text": "Chạy ADF và KPSS trên chuỗi đã biến đổi",
+          "textEn": "Run ADF and KPSS on the transformed series"
+        },
+        {
+          "text": "Xem ACF của chuỗi và của bình phương nó",
+          "textEn": "Inspect the ACF of the series and of its squares"
+        },
+        {
+          "text": "Tính feature rolling trailing và dịch một bar",
+          "textEn": "Compute trailing rolling features and shift them one bar"
+        }
+      ],
+      "explanation": "Biến đổi trước (log, sai phân), kiểm định sau khi đã biến đổi, xem cấu trúc tự tương quan, rồi mới dựng feature — luôn với cửa sổ trailing và dịch một bar.",
+      "explanationEn": "Transform first (log, difference), test the transformed series, look at its autocorrelation structure, and only then build features — always with trailing windows and a one-bar shift."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một researcher gửi memo về tín hiệu pairs ETH/BTC. Chọn HAI câu sai.",
+      "promptEn": "A researcher sends a memo about an ETH/BTC pairs signal. Pick the TWO statements that are wrong.",
+      "context": "Memo nghiên cứu, dữ liệu ngày 2 năm:",
+      "contextEn": "Research memo, 2 years of daily data:",
+      "statements": [
+        "Hồi quy giá ETH theo giá BTC cho R² 0.9, nên quan hệ giữa hai mức giá chắc chắn ổn định.",
+        "Tương quan của lợi suất ngày ETH và BTC là 0.8, ước lượng trên log return.",
+        "ADF trên spread cho p = 0.40, chứng tỏ spread là random walk.",
+        "Mọi thống kê rolling đều dùng cửa sổ trailing và tín hiệu được dịch một bar.",
+        "Bước tiếp theo là kiểm định cointegration Engle–Granger trên hai log giá."
+      ],
+      "statementsEn": [
+        "Regressing ETH's price on BTC's gives R² 0.9, so the link between the two levels is surely stable.",
+        "The correlation of ETH and BTC daily returns is 0.8, estimated on log returns.",
+        "ADF on the spread gives p = 0.40, which proves the spread is a random walk.",
+        "Every rolling statistic uses a trailing window and the signal is shifted one bar.",
+        "The next step is an Engle–Granger cointegration test on the two log prices."
+      ],
+      "answers": [0, 2],
+      "explanation": "R² cao giữa hai mức giá có xu hướng có thể là hồi quy giả — trong mô phỏng, 90.6% cặp random walk độc lập cho slope “có ý nghĩa”. Và ADF không bác bỏ không chứng minh unit root; nó chỉ là thiếu bằng chứng.",
+      "explanationEn": "A high R² between two trending levels can be spurious — in the simulation 90.6% of independent random-walk pairs gave a “significant” slope. And ADF failing to reject does not prove a unit root; it is only a lack of evidence."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một code review cho module feature chuỗi thời gian. Chọn MỘT nhận xét sai.",
+      "promptEn": "A code review of a time-series feature module. Pick the ONE comment that is wrong.",
+      "context": "Các nhận xét review:",
+      "contextEn": "Review comments:",
+      "statements": [
+        "Lợi suất đầu tiên là `NaN`; hãy `dropna()` thay vì `fillna(0)`, vì 0 là bịa ra một ngày đi ngang.",
+        "`ewm(span=20, adjust=False)` dùng `α = 2/21`, cập nhật O(1) mỗi tick nên hợp với streaming.",
+        "Hãy lấy sai phân log return thêm một lần nữa cho chắc chắn dừng; làm vậy không có hại gì.",
+        "Profile volatility trong ngày phải ước lượng chỉ từ các ngày trước ngày đang tính."
+      ],
+      "statementsEn": [
+        "The first return is `NaN`; use `dropna()` rather than `fillna(0)`, since 0 invents a flat day.",
+        "`ewm(span=20, adjust=False)` uses `α = 2/21` and updates in O(1) per tick, which suits streaming.",
+        "Difference the log returns once more to be sure they are stationary; it does no harm.",
+        "The intraday volatility profile must be estimated only from days before the one being scored."
+      ],
+      "answers": [2],
+      "explanation": "Sai phân một chuỗi vốn đã dừng là sai phân thừa: nó tạo ra tự tương quan lag 1 xấp xỉ −0.5 và nhân đôi phương sai — một mẫu hình giả mà mô hình có thể học nhầm.",
+      "explanationEn": "Differencing an already stationary series is over-differencing: it creates a lag-1 autocorrelation near −0.5 and doubles the variance — a fake pattern a model may learn."
+    }
+  ]
+}

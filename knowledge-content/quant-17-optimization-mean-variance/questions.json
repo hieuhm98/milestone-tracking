@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Mandate của một danh mục: long-only, đầu tư hết vốn, không vị thế nào quá 40%, và cực tiểu phương sai. Thành phần nào là ràng buộc đẳng thức?",
+    "questionEn": "A portfolio mandate says: long-only, fully invested, no position above 40%, and minimise variance. Which part is an equality constraint?",
+    "options": [
+      "`w_i ≥ 0` cho mọi tài sản",
+      "`sum(w) = 1`",
+      "`w_i ≤ 0.4` cho mọi tài sản",
+      "Cực tiểu `wᵀΣw`"
+    ],
+    "optionsEn": [
+      "`w_i ≥ 0` for every asset",
+      "`sum(w) = 1`",
+      "`w_i ≤ 0.4` for every asset",
+      "Minimise `wᵀΣw`"
+    ],
+    "answer": 1,
+    "explanation": "“Đầu tư hết vốn” nghĩa là tổng tỷ trọng phải đúng bằng 1 — một đẳng thức. Long-only và trần 40% là bất đẳng thức (thường khai báo dưới dạng bounds), còn cực tiểu phương sai là hàm mục tiêu.",
+    "explanationEn": "“Fully invested” means the weights must add up to exactly 1 — an equality. Long-only and the 40% cap are inequalities (usually passed as bounds), and minimising variance is the objective.",
+    "optionExplanations": [
+      "Sai: đây là bất đẳng thức (không bán khống), thường viết thành bound dưới bằng 0.",
+      "Đúng: tổng tỷ trọng phải bằng đúng 1.",
+      "Sai: đây là bất đẳng thức (trần tỷ trọng), thường viết thành bound trên.",
+      "Sai: đây là hàm mục tiêu, không phải ràng buộc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this is an inequality (no shorting), usually a lower bound of 0.",
+      "Correct: the weights must sum to exactly 1.",
+      "Wrong: this is an inequality (a weight cap), usually an upper bound.",
+      "Wrong: this is the objective, not a constraint."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao bài toán cực tiểu `wᵀΣw` với `sum(w) = 1` và `w ≥ 0` được solver giải rất đáng tin (khi Σ là PSD)?",
+    "questionEn": "Why do solvers handle minimising `wᵀΣw` subject to `sum(w) = 1` and `w ≥ 0` so reliably (when Σ is PSD)?",
+    "options": [
+      "Vì bài toán có lời giải đóng, solver chỉ việc tra công thức",
+      "Vì solver thử hết mọi tổ hợp tỷ trọng có thể có",
+      "Vì gradient của hàm mục tiêu bằng 0 ở mọi điểm khả thi",
+      "Vì đây là bài toán lồi, nên cực tiểu cục bộ cũng là toàn cục"
+    ],
+    "optionsEn": [
+      "Because it has a closed form that the solver simply looks up",
+      "Because the solver tries every possible combination of weights",
+      "Because the objective's gradient is zero at every feasible point",
+      "Because it is convex, so any local minimum is also the global one"
+    ],
+    "answer": 3,
+    "explanation": "Hàm bậc hai với Σ PSD là hàm lồi, và các ràng buộc tuyến tính tạo tập khả thi lồi. Với bài toán lồi, thung lũng solver tìm thấy chính là thung lũng duy nhất.",
+    "explanationEn": "A quadratic with a PSD Σ is convex, and linear constraints give a convex feasible set. In a convex problem the valley the solver finds is the only valley.",
+    "optionExplanations": [
+      "Sai: khi có `w ≥ 0` thì không còn lời giải đóng; solver phải lặp số.",
+      "Sai: tỷ trọng là biến liên tục, không thể thử hết mọi tổ hợp.",
+      "Sai: gradient chỉ bằng 0 (hoặc cân bằng với ràng buộc) tại điểm tối ưu.",
+      "Đúng: tính lồi đảm bảo không có cực tiểu cục bộ “bẫy” solver."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: once `w ≥ 0` is added there is no closed form; the solver iterates numerically.",
+      "Wrong: weights are continuous, so every combination cannot be tried.",
+      "Wrong: the gradient vanishes (or balances the constraints) only at the optimum.",
+      "Correct: convexity guarantees there is no local minimum to trap the solver."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Chạy gradient descent trên `f(w) = (w − 5)²` từ `w = 1` với learning rate `0.25`. Sau đúng một bước, `w` bằng bao nhiêu?",
+    "questionEn": "Run gradient descent on `f(w) = (w − 5)²` from `w = 1` with learning rate `0.25`. What is `w` after exactly one step?",
+    "options": [
+      "`w = −1`",
+      "`w = 2`",
+      "`w = 3`",
+      "`w = 5`"
+    ],
+    "optionsEn": [
+      "`w = −1`",
+      "`w = 2`",
+      "`w = 3`",
+      "`w = 5`"
+    ],
+    "answer": 2,
+    "explanation": "Gradient là `2(w − 5) = 2(1 − 5) = −8`. Bước mới: `w = 1 − 0.25 × (−8) = 3`. Khoảng cách tới cực tiểu giảm từ 4 xuống 2, đúng một nửa như ví dụ trong bài.",
+    "explanationEn": "The gradient is `2(w − 5) = 2(1 − 5) = −8`. The update is `w = 1 − 0.25 × (−8) = 3`. The distance to the minimum drops from 4 to 2, halving as in the article's example.",
+    "optionExplanations": [
+      "Sai: đây là kết quả khi đi cùng chiều gradient (lên dốc) thay vì ngược chiều.",
+      "Sai: kết quả này dùng gradient `−4`, tức quên nhân 2 khi đạo hàm.",
+      "Đúng: `1 − 0.25 × (−8) = 3`.",
+      "Sai: với learning rate 0.25 một bước chỉ đi được nửa quãng đường; muốn tới thẳng 5 cần learning rate 0.5."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a step along the gradient (uphill) instead of against it.",
+      "Wrong: this uses a gradient of `−4`, forgetting the factor 2 from the derivative.",
+      "Correct: `1 − 0.25 × (−8) = 3`.",
+      "Wrong: with learning rate 0.25 one step covers half the distance; reaching 5 in one step needs 0.5."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Danh mục 50/50 gồm hai tài sản đều có volatility 20% và tương quan bằng 0. Volatility danh mục là bao nhiêu?",
+    "questionEn": "A 50/50 portfolio holds two assets, each with 20% volatility and zero correlation. What is the portfolio volatility?",
+    "options": [
+      "Khoảng 14.1%",
+      "Đúng 20%",
+      "Đúng 10%",
+      "Khoảng 28.3%"
+    ],
+    "optionsEn": [
+      "About 14.1%",
+      "Exactly 20%",
+      "Exactly 10%",
+      "About 28.3%"
+    ],
+    "answer": 0,
+    "explanation": "Phương sai = `0.25 × 0.04 + 0.25 × 0.04 + 0 = 0.02`, nên vol = `sqrt(0.02) ≈ 14.14%`. Với N tài sản độc lập cùng vol, vol giảm theo `1/sqrt(N)`, không theo `1/N`.",
+    "explanationEn": "Variance = `0.25 × 0.04 + 0.25 × 0.04 + 0 = 0.02`, so vol = `sqrt(0.02) ≈ 14.14%`. With N independent equal-vol assets, vol falls as `1/sqrt(N)`, not `1/N`.",
+    "optionExplanations": [
+      "Đúng: `sqrt(0.02) ≈ 0.1414`.",
+      "Sai: 20% là kết quả khi tương quan bằng 1, không có đa dạng hoá.",
+      "Sai: 10% là chia vol cho N thay vì cho `sqrt(N)`.",
+      "Sai: 28.3% là cộng phương sai mà quên nhân tỷ trọng bình phương."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `sqrt(0.02) ≈ 0.1414`.",
+      "Wrong: 20% is the answer for correlation 1, with no diversification.",
+      "Wrong: 10% divides vol by N instead of `sqrt(N)`.",
+      "Wrong: 28.3% adds the variances but forgets to square the weights."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Tài sản 1 có vol 30%, tài sản 2 có vol 10%, tương quan 0. Dùng `w1 = (σ2² − σ12)/(σ1² + σ2² − 2σ12)`, tỷ trọng minimum-variance của tài sản 1 là?",
+    "questionEn": "Asset 1 has 30% vol, asset 2 has 10% vol, zero correlation. Using `w1 = (σ2² − σ12)/(σ1² + σ2² − 2σ12)`, what is asset 1's minimum-variance weight?",
+    "options": [
+      "25%",
+      "75%",
+      "90%",
+      "10%"
+    ],
+    "optionsEn": [
+      "25%",
+      "75%",
+      "90%",
+      "10%"
+    ],
+    "answer": 3,
+    "explanation": "`w1 = 0.01 / (0.09 + 0.01) = 0.10`. Khi không tương quan, tỷ trọng tỷ lệ với `1/σ²`: `1/0.09 : 1/0.01 = 1 : 9`.",
+    "explanationEn": "`w1 = 0.01 / (0.09 + 0.01) = 0.10`. With zero correlation the weights are proportional to `1/σ²`: `1/0.09 : 1/0.01 = 1 : 9`.",
+    "optionExplanations": [
+      "Sai: 25% là tỷ trọng inverse-volatility (`1/σ`), không phải inverse-variance.",
+      "Sai: con số này đảo ngược inverse vol, dồn tỷ trọng vào tài sản rủi ro hơn.",
+      "Sai: 90% là tỷ trọng của tài sản 2, bị đảo chỗ.",
+      "Đúng: `0.01 / 0.10 = 0.10`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 25% is the inverse-volatility (`1/σ`) weight, not inverse-variance.",
+      "Wrong: this inverts inverse vol and puts the weight on the riskier asset.",
+      "Wrong: 90% is asset 2's weight — the two are swapped.",
+      "Correct: `0.01 / 0.10 = 0.10`."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Trong ví dụ của bài, danh mục minimum-variance (10.5% A vol 20%, 89.5% B vol 10%, ρ = 0.3) có vol 9.79%, thấp hơn B đứng riêng. Giải thích nào đúng?",
+    "questionEn": "In the article's example, the minimum-variance mix (10.5% A at 20% vol, 89.5% B at 10% vol, ρ = 0.3) has 9.79% vol, below B alone. Which explanation is right?",
+    "options": [
+      "Lợi suất kỳ vọng cao hơn của A bù lại phần rủi ro của nó",
+      "Đây là sai số làm tròn; vol thật phải ít nhất bằng 10%",
+      "Vì ρ < 1, một chút A đa dạng hoá B nhiều hơn rủi ro nó mang vào",
+      "Vì ρ dương, A và B luôn bù trừ nhau ở mọi mức tỷ trọng"
+    ],
+    "optionsEn": [
+      "A's higher expected return offsets the extra risk it brings",
+      "It is a rounding artefact; the true vol must be at least 10%",
+      "Since ρ < 1, a little A diversifies B more than it adds risk",
+      "Since ρ is positive, A and B offset each other at every weight"
+    ],
+    "answer": 2,
+    "explanation": "Volatility không phụ thuộc lợi suất kỳ vọng. Vì tương quan dưới 1, thêm một lượng nhỏ A ban đầu làm phương sai giảm; chỉ khi thêm nhiều thì rủi ro riêng của A mới chiếm ưu thế.",
+    "explanationEn": "Volatility does not depend on expected returns. Because correlation is below 1, a small amount of A first lowers the variance; only larger amounts let A's own risk dominate.",
+    "optionExplanations": [
+      "Sai: lợi suất kỳ vọng không xuất hiện trong công thức phương sai.",
+      "Sai: 9.79% là kết quả chính xác, kiểm chứng được bằng tay và bằng NumPy.",
+      "Đúng: đó là hiệu ứng đa dạng hoá khi tương quan dưới 1.",
+      "Sai: với 100% A vol là 20%; tương quan dương không bù trừ ở mọi mức tỷ trọng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: expected returns do not appear in the variance formula.",
+      "Wrong: 9.79% is exact and checks out by hand and in NumPy.",
+      "Correct: that is diversification at work when correlation is below 1.",
+      "Wrong: at 100% A the vol is 20%; a positive correlation does not offset at every weight."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Một frontier (cho phép bán khống) in ra: mục tiêu 4% → vol 11.6%; 5% → 8.75%; 6% → 8.79%; 7% → 11.7%. Danh mục nào chắc chắn không hiệu quả?",
+    "questionEn": "A frontier run (shorting allowed) prints: target 4% → 11.6% vol; 5% → 8.75%; 6% → 8.79%; 7% → 11.7%. Which portfolio is clearly inefficient?",
+    "options": [
+      "Danh mục mục tiêu 5%",
+      "Danh mục mục tiêu 4%",
+      "Danh mục mục tiêu 7%",
+      "Danh mục mục tiêu 6%"
+    ],
+    "optionsEn": [
+      "The 5% target portfolio",
+      "The 4% target portfolio",
+      "The 7% target portfolio",
+      "The 6% target portfolio"
+    ],
+    "answer": 1,
+    "explanation": "Danh mục 4% có vol 11.6%, trong khi danh mục 6% vol chỉ 8.79% mà lợi suất cao hơn. Nó nằm ở nửa dưới của đường cong, bên dưới điểm minimum-variance.",
+    "explanationEn": "The 4% portfolio has 11.6% vol while the 6% portfolio has only 8.79% vol and a higher return. It sits on the lower half of the curve, below the minimum-variance point.",
+    "optionExplanations": [
+      "Sai: 5% nằm gần điểm minimum-variance; không danh mục nào trong bảng vừa ít rủi ro hơn vừa lợi suất cao hơn nó.",
+      "Đúng: danh mục 6% có rủi ro thấp hơn và lợi suất cao hơn.",
+      "Sai: 7% có vol cao hơn nhưng không danh mục nào trong bảng cho cùng lợi suất với ít rủi ro hơn.",
+      "Sai: 6% nằm trên nửa trên của frontier, tức là hiệu quả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 5% is close to the minimum-variance point; nothing in the table beats it on both return and risk.",
+      "Correct: the 6% portfolio has lower risk and a higher return.",
+      "Wrong: 7% has higher vol, but nothing in the table offers that return with less risk.",
+      "Wrong: 6% lies on the upper half of the frontier, so it is efficient."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Team chỉ có ma trận covariance đáng tin, không tin bất kỳ dự báo lợi suất nào. Danh mục nào tính được mà không cần `μ`?",
+    "questionEn": "A team trusts only its covariance matrix and none of its return forecasts. Which portfolio can it compute without `μ`?",
+    "options": [
+      "Danh mục tangency (max-Sharpe)",
+      "Một điểm trên frontier với lợi suất mục tiêu 7%",
+      "Danh mục tối đa `wᵀμ − λ·wᵀΣw`",
+      "Danh mục global minimum-variance"
+    ],
+    "optionsEn": [
+      "The tangency (max-Sharpe) portfolio",
+      "A frontier point with a 7% target return",
+      "The portfolio maximising `wᵀμ − λ·wᵀΣw`",
+      "The global minimum-variance portfolio"
+    ],
+    "answer": 3,
+    "explanation": "`w_mv = Σ⁻¹1 / (1ᵀΣ⁻¹1)` chỉ dùng Σ. Ba lựa chọn còn lại đều chứa `μ` trong hàm mục tiêu hoặc ràng buộc.",
+    "explanationEn": "`w_mv = Σ⁻¹1 / (1ᵀΣ⁻¹1)` uses Σ only. The other three all have `μ` in the objective or in a constraint.",
+    "optionExplanations": [
+      "Sai: tangency tỷ lệ với `Σ⁻¹(μ − r_f)`, cần `μ`.",
+      "Sai: ràng buộc `wᵀμ = 0.07` cần `μ`.",
+      "Sai: hàm mục tiêu chứa `wᵀμ`.",
+      "Đúng: GMV chỉ cần ma trận covariance."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: tangency is proportional to `Σ⁻¹(μ − r_f)`, which needs `μ`.",
+      "Wrong: the constraint `wᵀμ = 0.07` needs `μ`.",
+      "Wrong: the objective contains `wᵀμ`.",
+      "Correct: GMV needs only the covariance matrix."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Hai tài sản không tương quan, `Σ = [[0.04, 0], [0, 0.01]]`, lợi suất vượt trội `μ − r_f = (0.04, 0.01)`. Tỷ trọng tangency (tổng bằng 1) là?",
+    "questionEn": "Two uncorrelated assets, `Σ = [[0.04, 0], [0, 0.01]]`, excess returns `μ − r_f = (0.04, 0.01)`. What are the tangency weights (summing to 1)?",
+    "options": [
+      "`(0.8, 0.2)`",
+      "`(0.2, 0.8)`",
+      "`(0.5, 0.5)`",
+      "`(1/3, 2/3)`"
+    ],
+    "optionsEn": [
+      "`(0.8, 0.2)`",
+      "`(0.2, 0.8)`",
+      "`(0.5, 0.5)`",
+      "`(1/3, 2/3)`"
+    ],
+    "answer": 2,
+    "explanation": "`Σ⁻¹(μ − r_f) = (0.04/0.04, 0.01/0.01) = (1, 1)`, chuẩn hoá thành `(0.5, 0.5)`. Hai tài sản có cùng Sharpe 0.2 và không tương quan, nên đóng góp ngang nhau.",
+    "explanationEn": "`Σ⁻¹(μ − r_f) = (0.04/0.04, 0.01/0.01) = (1, 1)`, normalised to `(0.5, 0.5)`. Both assets have the same Sharpe of 0.2 and are uncorrelated, so they get equal weight.",
+    "optionExplanations": [
+      "Sai: đây là tỷ trọng theo lợi suất vượt trội, bỏ qua rủi ro.",
+      "Sai: đây là tỷ trọng inverse-variance (min-variance), bỏ qua lợi suất.",
+      "Đúng: `(1, 1)` chuẩn hoá thành `(0.5, 0.5)`.",
+      "Sai: đây là tỷ trọng inverse-volatility, không phải tangency."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: these weights follow excess returns alone and ignore risk.",
+      "Wrong: these are the inverse-variance (min-variance) weights, which ignore returns.",
+      "Correct: `(1, 1)` normalises to `(0.5, 0.5)`.",
+      "Wrong: these are inverse-volatility weights, not the tangency portfolio."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Bạn muốn ép `w[0] ≤ 0.3` trong `scipy.optimize.minimize` (SLSQP) bằng một ràng buộc dạng dict. Khai báo nào đúng?",
+    "questionEn": "You want to enforce `w[0] ≤ 0.3` in `scipy.optimize.minimize` (SLSQP) with a dict constraint. Which declaration is correct?",
+    "options": [
+      "`{\"type\": \"ineq\", \"fun\": lambda w: w[0] - 0.3}`",
+      "`{\"type\": \"ineq\", \"fun\": lambda w: 0.3 - w[0]}`",
+      "`{\"type\": \"eq\", \"fun\": lambda w: 0.3 - w[0]}`",
+      "`{\"type\": \"eq\", \"fun\": lambda w: w[0] <= 0.3}`"
+    ],
+    "optionsEn": [
+      "`{\"type\": \"ineq\", \"fun\": lambda w: w[0] - 0.3}`",
+      "`{\"type\": \"ineq\", \"fun\": lambda w: 0.3 - w[0]}`",
+      "`{\"type\": \"eq\", \"fun\": lambda w: 0.3 - w[0]}`",
+      "`{\"type\": \"eq\", \"fun\": lambda w: w[0] <= 0.3}`"
+    ],
+    "answer": 1,
+    "explanation": "Với SLSQP, `ineq` nghĩa là `fun(w) ≥ 0`. `0.3 − w[0] ≥ 0` tương đương `w[0] ≤ 0.3`. Một bound `(None, 0.3)` cho biến đó cũng làm được việc này.",
+    "explanationEn": "In SLSQP, `ineq` means `fun(w) ≥ 0`. `0.3 − w[0] ≥ 0` is the same as `w[0] ≤ 0.3`. A bound of `(None, 0.3)` on that variable would also work.",
+    "optionExplanations": [
+      "Sai: điều này ép `w[0] ≥ 0.3`, ngược với yêu cầu.",
+      "Đúng: `ineq` yêu cầu `0.3 − w[0] ≥ 0`.",
+      "Sai: `eq` ép `w[0]` bằng đúng 0.3.",
+      "Sai: hàm ràng buộc phải trả về số; một giá trị boolean với `eq` không diễn đạt được bất đẳng thức."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this enforces `w[0] ≥ 0.3`, the opposite of what you want.",
+      "Correct: `ineq` requires `0.3 − w[0] ≥ 0`.",
+      "Wrong: `eq` pins `w[0]` to exactly 0.3.",
+      "Wrong: a constraint function must return a number; a boolean with `eq` cannot express an inequality."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`scipy.optimize.minimize` chỉ biết cực tiểu. Để tìm danh mục max-Sharpe, bạn truyền vào hàm nào?",
+    "questionEn": "`scipy.optimize.minimize` only minimises. To find the max-Sharpe portfolio, which function do you pass?",
+    "options": [
+      "Âm của Sharpe ratio, `-(wᵀμ − r_f) / sqrt(wᵀΣw)`",
+      "Nghịch đảo phương sai danh mục, `1 / (wᵀΣw)`",
+      "Sharpe ratio, và đặt thêm `method=\"max\"`",
+      "Lợi suất vượt trội `wᵀμ − r_f` không chia cho vol"
+    ],
+    "optionsEn": [
+      "The negative Sharpe ratio, `-(wᵀμ − r_f) / sqrt(wᵀΣw)`",
+      "The inverse portfolio variance, `1 / (wᵀΣw)`",
+      "The Sharpe ratio itself, plus `method=\"max\"`",
+      "The excess return `wᵀμ − r_f` without dividing by vol"
+    ],
+    "answer": 0,
+    "explanation": "Cực đại `f` tương đương cực tiểu `−f`. Đây đúng là hàm `neg_sharpe` trong bài; khi in kết quả nhớ đổi dấu `-res.fun`.",
+    "explanationEn": "Maximising `f` is the same as minimising `−f`. That is exactly the article's `neg_sharpe`; remember to flip the sign back with `-res.fun` when reporting.",
+    "optionExplanations": [
+      "Đúng: cực tiểu âm Sharpe là cực đại Sharpe.",
+      "Sai: cực tiểu hàm này sẽ tìm danh mục rủi ro cao nhất, và nó không chứa lợi suất.",
+      "Sai: `minimize` không có `method=\"max\"`; nó sẽ báo lỗi phương pháp không hợp lệ.",
+      "Sai: cực tiểu lợi suất vượt trội cho danh mục tệ nhất, và không có thành phần rủi ro."
+    ],
+    "optionExplanationsEn": [
+      "Correct: minimising negative Sharpe maximises Sharpe.",
+      "Wrong: minimising this finds the riskiest portfolio, and it ignores returns.",
+      "Wrong: `minimize` has no `method=\"max\"`; it rejects it as an unknown method.",
+      "Wrong: minimising excess return finds the worst portfolio and has no risk term."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Job rebalance hằng tuần gọi solver và nhận `res.success == False`, nhưng `res.x` vẫn có số. Hệ thống production nên làm gì?",
+    "questionEn": "The weekly rebalance job calls the solver and gets `res.success == False`, yet `res.x` still holds numbers. What should a production system do?",
+    "options": [
+      "Dùng `res.x` vì solver đã trả về một mảng tỷ trọng",
+      "Chuẩn hoá `res.x` cho tổng bằng 1 rồi gửi lệnh",
+      "Chạy lại với điểm bắt đầu ngẫu nhiên tới khi thành công rồi gửi lệnh ngay",
+      "Báo lỗi rõ ràng, giữ tỷ trọng tốt gần nhất và cảnh báo người phụ trách"
+    ],
+    "optionsEn": [
+      "Use `res.x`, since the solver returned an array of weights",
+      "Rescale `res.x` so it sums to 1, then send the orders",
+      "Rerun from random starts until it succeeds, then trade immediately",
+      "Fail loudly, keep the last good weights and alert a human"
+    ],
+    "answer": 3,
+    "explanation": "Solve thất bại vẫn trả về điểm cuối cùng nó dừng, điểm này có thể vi phạm ràng buộc. Hệ thống an toàn coi đây là sự cố: không giao dịch theo nó, giữ trạng thái tốt gần nhất, và để con người xem xét.",
+    "explanationEn": "A failed solve still returns wherever it stopped, which may violate constraints. A safe system treats this as an incident: do not trade on it, keep the last good state, and let a human look.",
+    "optionExplanations": [
+      "Sai: `res.x` của lần solve thất bại có thể vi phạm ràng buộc hoặc vô nghĩa.",
+      "Sai: chuẩn hoá chỉ che giấu vấn đề; các ràng buộc khác vẫn có thể bị vi phạm.",
+      "Sai: thử ngẫu nhiên tới khi “được” rồi giao dịch ngay bỏ qua câu hỏi vì sao đầu vào hỏng.",
+      "Đúng: fail loudly, fallback an toàn và có người kiểm tra."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the `res.x` of a failed solve may break constraints or be meaningless.",
+      "Wrong: rescaling hides the problem; other constraints may still be violated.",
+      "Wrong: retrying until it “works” and trading at once skips asking why the inputs broke.",
+      "Correct: fail loudly, fall back safely and get a human to check."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Một chiến lược có volatility năm 25%. Bạn có 4 năm dữ liệu lợi suất ngày. Sai số chuẩn xấp xỉ của lợi suất trung bình năm là bao nhiêu?",
+    "questionEn": "A strategy has 25% annual volatility. You have 4 years of daily returns. Roughly what is the standard error of its annual mean return?",
+    "options": [
+      "Khoảng 6.25%",
+      "Khoảng 0.8%",
+      "Khoảng 12.5%",
+      "Khoảng 25%"
+    ],
+    "optionsEn": [
+      "About 6.25%",
+      "About 0.8%",
+      "About 12.5%",
+      "About 25%"
+    ],
+    "answer": 2,
+    "explanation": "`SE ≈ vol năm / sqrt(số năm) = 25% / sqrt(4) = 12.5%`. Có 1008 quan sát ngày không giúp gì: độ chính xác của trung bình phụ thuộc vào độ dài thời gian.",
+    "explanationEn": "`SE ≈ annual vol / sqrt(years) = 25% / sqrt(4) = 12.5%`. Having 1008 daily points does not help: the precision of the mean depends on the time span.",
+    "optionExplanations": [
+      "Sai: 6.25% là chia cho số năm (4) thay vì căn bậc hai của nó.",
+      "Sai: 0.8% là chia cho `sqrt(1008)` mà quên rằng vol phải đổi sang đơn vị ngày trước.",
+      "Đúng: `25% / 2 = 12.5%`.",
+      "Sai: 25% là sai số của một năm dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 6.25% divides by the number of years (4) instead of its square root.",
+      "Wrong: 0.8% divides annual vol by `sqrt(1008)`, forgetting it must be converted to daily vol first.",
+      "Correct: `25% / 2 = 12.5%`.",
+      "Wrong: 25% is the error with one year of data."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trong mô phỏng 1000 lần, tỷ trọng EQ của tangency dao động từ −265% đến +232%, còn của min-variance chỉ 29% đến 38%. Nguyên nhân chính là gì?",
+    "questionEn": "In a 1000-trial simulation, the tangency EQ weight ranges from −265% to +232% while the min-variance weight stays within 29% to 38%. What is the main cause?",
+    "options": [
+      "Min-variance dùng solver chính xác hơn tangency",
+      "Covariance được ước lượng chính xác hơn trung bình nhiều",
+      "Tangency luôn chứa bug chuẩn hoá trong NumPy",
+      "Lợi suất thật thay đổi giữa các lần thử mô phỏng"
+    ],
+    "optionsEn": [
+      "Min-variance uses a more precise solver than tangency",
+      "Covariances are estimated far more precisely than means",
+      "Tangency always hits a NumPy normalisation bug",
+      "The true returns change between simulation trials"
+    ],
+    "answer": 1,
+    "explanation": "Cả hai dùng cùng dữ liệu và cùng `np.linalg.solve`. Khác biệt là tangency phụ thuộc `μ` ước lượng, mà với một năm dữ liệu sai số chuẩn của nó cỡ 16% — lớn hơn chính giá trị thật.",
+    "explanationEn": "Both use the same data and the same `np.linalg.solve`. The difference is that tangency depends on the estimated `μ`, whose standard error with one year of data is about 16% — bigger than the true value itself.",
+    "optionExplanations": [
+      "Sai: cả hai dùng cùng lời giải dạng đóng với `np.linalg.solve`.",
+      "Đúng: trung bình nhiễu, và tangency khuếch đại nhiễu đó.",
+      "Sai: không có bug; việc đảo dấu khi tổng âm là hệ quả của đầu vào nhiễu.",
+      "Sai: tham số thật cố định trong mọi lần thử; chỉ mẫu ngẫu nhiên thay đổi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both use the same closed form with `np.linalg.solve`.",
+      "Correct: means are noisy and tangency amplifies that noise.",
+      "Wrong: there is no bug; the sign flip when the sum is negative is a consequence of noisy inputs.",
+      "Wrong: the true parameters are fixed in every trial; only the random sample changes."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Shrink covariance mẫu về target đường chéo `F = diag(S)` với `δ = 0.5`. Trong `S`, `S_11 = 0.04` và `S_12 = 0.006`. Giá trị mới là?",
+    "questionEn": "You shrink a sample covariance toward the diagonal target `F = diag(S)` with `δ = 0.5`. In `S`, `S_11 = 0.04` and `S_12 = 0.006`. What are the new values?",
+    "options": [
+      "`S_11 = 0.02`, `S_12 = 0.003`",
+      "`S_11 = 0.04`, `S_12 = 0.006`",
+      "`S_11 = 0.02`, `S_12 = 0.006`",
+      "`S_11 = 0.04`, `S_12 = 0.003`"
+    ],
+    "optionsEn": [
+      "`S_11 = 0.02`, `S_12 = 0.003`",
+      "`S_11 = 0.04`, `S_12 = 0.006`",
+      "`S_11 = 0.02`, `S_12 = 0.006`",
+      "`S_11 = 0.04`, `S_12 = 0.003`"
+    ],
+    "answer": 3,
+    "explanation": "Trên đường chéo, F và S bằng nhau nên `0.5 × 0.04 + 0.5 × 0.04 = 0.04`. Ngoài đường chéo F bằng 0 nên `0.5 × 0 + 0.5 × 0.006 = 0.003`. Target này giữ phương sai và kéo tương quan về 0.",
+    "explanationEn": "On the diagonal F equals S, so `0.5 × 0.04 + 0.5 × 0.04 = 0.04`. Off the diagonal F is 0, so `0.5 × 0 + 0.5 × 0.006 = 0.003`. This target keeps variances and pulls correlations toward zero.",
+    "optionExplanations": [
+      "Sai: đây là nhân cả ma trận với 0.5, như thể target là ma trận 0.",
+      "Sai: với `δ = 0.5` phần ngoài đường chéo phải thay đổi.",
+      "Sai: kết quả này đảo vai trò — phương sai bị co, hiệp phương sai giữ nguyên.",
+      "Đúng: phương sai giữ nguyên, hiệp phương sai giảm một nửa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this halves the whole matrix, as if the target were all zeros.",
+      "Wrong: with `δ = 0.5` the off-diagonal entries must change.",
+      "Wrong: this swaps the roles — variances shrink and covariances stay.",
+      "Correct: variances are kept, covariances are halved."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một researcher muốn chạy min-variance trên 50 cổ phiếu chỉ với 30 quan sát ngày, dùng thẳng `np.cov`. Điều gì xảy ra?",
+    "questionEn": "A researcher wants to run min-variance on 50 stocks using only 30 daily observations and the raw `np.cov`. What happens?",
+    "options": [
+      "Ma trận suy biến (rank ≤ 29), nên phải dùng shrinkage",
+      "Kết quả hơi nhiễu nhưng vẫn đáng tin nếu thêm long-only",
+      "Covariance khả nghịch nhưng mọi tỷ trọng sẽ bằng nhau",
+      "Không sao, vì `np.cov` tự điều chỉnh khi thiếu quan sát"
+    ],
+    "optionsEn": [
+      "The matrix is singular (rank ≤ 29), so shrinkage is required",
+      "Slightly noisy but trustworthy once long-only is added",
+      "The covariance is invertible but all weights come out equal",
+      "No problem, `np.cov` corrects itself when observations are few"
+    ],
+    "answer": 0,
+    "explanation": "Covariance mẫu từ 30 quan sát có rank tối đa 29, nhỏ hơn 50, nên không nghịch đảo được và `solve` lỗi hoặc trả về rác. Shrinkage về một target có rank đầy đủ làm ma trận khả nghịch và ổn định.",
+    "explanationEn": "A sample covariance from 30 observations has rank at most 29, below 50, so it cannot be inverted and `solve` fails or returns garbage. Shrinking toward a full-rank target makes it invertible and stable.",
+    "optionExplanations": [
+      "Đúng: n_obs < n_assets làm covariance mẫu suy biến.",
+      "Sai: vấn đề không phải nhiễu nhẹ mà là ma trận suy biến.",
+      "Sai: ma trận không khả nghịch, và cũng không có lý do để tỷ trọng bằng nhau.",
+      "Sai: `np.cov` không tự sửa gì; nó chỉ tính covariance mẫu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: n_obs < n_assets makes the sample covariance singular.",
+      "Wrong: the issue is not mild noise but a singular matrix.",
+      "Wrong: the matrix is not invertible, and there is no reason for equal weights.",
+      "Wrong: `np.cov` corrects nothing; it just computes the sample covariance."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Hai sleeve: trend-following vol 30%, carry vol 10%. Danh mục risk parity hai tài sản (đóng góp rủi ro bằng nhau) có tỷ trọng là?",
+    "questionEn": "Two sleeves: trend-following at 30% vol, carry at 10% vol. What weights give a two-asset risk-parity portfolio (equal risk contributions)?",
+    "options": [
+      "50% trend, 50% carry",
+      "10% trend, 90% carry",
+      "25% trend, 75% carry",
+      "75% trend, 25% carry"
+    ],
+    "optionsEn": [
+      "50% trend, 50% carry",
+      "10% trend, 90% carry",
+      "25% trend, 75% carry",
+      "75% trend, 25% carry"
+    ],
+    "answer": 2,
+    "explanation": "Với hai tài sản, risk parity chính là inverse vol bất kể tương quan: `1/0.3 : 1/0.1 = 3.33 : 10`, tức 25% : 75%. Kiểm tra: `0.25 × 30% = 0.75 × 10% = 7.5%`.",
+    "explanationEn": "With two assets, risk parity is exactly inverse vol whatever the correlation: `1/0.3 : 1/0.1 = 3.33 : 10`, i.e. 25% : 75%. Check: `0.25 × 30% = 0.75 × 10% = 7.5%`.",
+    "optionExplanations": [
+      "Sai: equal weight cân bằng vốn, khi đó trend đóng góp phần lớn rủi ro.",
+      "Sai: 10/90 là inverse variance (`1/σ²`), quá ít trend.",
+      "Đúng: `w_i ∝ 1/σ_i` cho 25% và 75%.",
+      "Sai: tỷ trọng này đảo ngược, dồn vốn vào tài sản rủi ro hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: equal weight balances capital, so trend would supply most of the risk.",
+      "Wrong: 10/90 is inverse variance (`1/σ²`), too little trend.",
+      "Correct: `w_i ∝ 1/σ_i` gives 25% and 75%.",
+      "Wrong: these weights are inverted and load up the riskier asset."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Danh mục 50/50, hai tài sản không tương quan có phương sai 0.09 và 0.01. Tài sản thứ nhất chiếm bao nhiêu phần phương sai danh mục?",
+    "questionEn": "A 50/50 portfolio of two uncorrelated assets with variances 0.09 and 0.01. What share of portfolio variance comes from the first asset?",
+    "options": [
+      "90%",
+      "50%",
+      "75%",
+      "60%"
+    ],
+    "optionsEn": [
+      "90%",
+      "50%",
+      "75%",
+      "60%"
+    ],
+    "answer": 0,
+    "explanation": "`Σw = (0.045, 0.005)`, `RC = (0.5 × 0.045, 0.5 × 0.005) = (0.0225, 0.0025)`, tổng 0.025. Tỷ phần tài sản 1 = `0.0225 / 0.025 = 90%`. Một nửa vốn, chín phần mười rủi ro.",
+    "explanationEn": "`Σw = (0.045, 0.005)`, `RC = (0.5 × 0.045, 0.5 × 0.005) = (0.0225, 0.0025)`, total 0.025. Asset 1's share = `0.0225 / 0.025 = 90%`. Half the capital, nine tenths of the risk.",
+    "optionExplanations": [
+      "Đúng: `0.0225 / 0.025 = 0.90`.",
+      "Sai: 50% là tỷ phần vốn, không phải tỷ phần rủi ro.",
+      "Sai: 75% là tỷ lệ volatility `0.3 / (0.3 + 0.1)`, không phải đóng góp phương sai.",
+      "Sai: con số này không khớp với phép tính `w_i · (Σw)_i` nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `0.0225 / 0.025 = 0.90`.",
+      "Wrong: 50% is the capital share, not the risk share.",
+      "Wrong: 75% is the volatility ratio `0.3 / (0.3 + 0.1)`, not the variance contribution.",
+      "Wrong: this does not match any `w_i · (Σw)_i` calculation."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Optimiser cực đại `wᵀμ − λ·wᵀΣw`. Một bản deploy lỡ truyền `μ` theo năm nhưng `Σ` theo ngày. Kết quả bị ảnh hưởng thế nào?",
+    "questionEn": "An optimiser maximises `wᵀμ − λ·wᵀΣw`. A deploy accidentally passes an annual `μ` with a daily `Σ`. How is the result affected?",
+    "options": [
+      "Không ảnh hưởng, vì đổi thang đo Σ không làm đổi tỷ trọng tối ưu",
+      "Thành phần rủi ro nhỏ đi cỡ 252 lần, danh mục hung hăng hơn nhiều",
+      "Thành phần rủi ro lớn lên 252 lần, danh mục gần như toàn tiền mặt",
+      "Solver từ chối chạy vì phát hiện đơn vị không khớp"
+    ],
+    "optionsEn": [
+      "No effect, since rescaling Σ never changes the optimal weights",
+      "The risk term shrinks about 252 times; the portfolio gets far more aggressive",
+      "The risk term grows 252 times; the portfolio ends up almost all cash",
+      "The solver refuses to run because it detects mismatched units"
+    ],
+    "answer": 1,
+    "explanation": "Σ theo ngày nhỏ hơn Σ theo năm khoảng 252 lần, nên phạt rủi ro yếu đi tương ứng và optimiser chấp nhận vị thế lớn hơn nhiều. Riêng Sharpe ratio không phụ thuộc thang đo, nên tangency thuần sẽ không lộ bug này — càng phải kiểm tra đơn vị bằng test.",
+    "explanationEn": "A daily Σ is about 252 times smaller than an annual one, so the risk penalty weakens accordingly and the optimiser accepts far larger positions. The pure Sharpe ratio is scale-free, so a plain tangency would hide this bug — all the more reason to test units.",
+    "optionExplanations": [
+      "Sai: điều này chỉ đúng với Sharpe ratio thuần, không đúng khi μ và Σ được cộng trừ trực tiếp.",
+      "Đúng: phạt rủi ro yếu đi ~252 lần nên tỷ trọng phình to.",
+      "Sai: Σ theo ngày nhỏ hơn, không lớn hơn, so với Σ theo năm.",
+      "Sai: solver chỉ thấy các con số; nó không biết đơn vị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that holds for a pure Sharpe ratio, not when μ and Σ are added directly.",
+      "Correct: the risk penalty weakens ~252× so the weights balloon.",
+      "Wrong: a daily Σ is smaller, not larger, than an annual one.",
+      "Wrong: the solver sees only numbers; it knows nothing about units."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "PM phàn nàn optimiser đổi tỷ trọng mạnh mỗi tuần, tốn phí giao dịch dù thị trường gần như đứng yên. Thay đổi nào nhắm đúng vấn đề nhất?",
+    "questionEn": "The PM complains the optimiser churns weights every week, costing fees even when markets barely move. Which change targets the problem most directly?",
+    "options": [
+      "Thêm phạt turnover `κ · sum(|w − w_prev|)` hoặc trần turnover",
+      "Bỏ ràng buộc long-only để solver có nhiều tự do hơn",
+      "Rebalance mỗi ngày để mỗi lần thay đổi nhỏ hơn",
+      "Thay ước lượng covariance bằng 20 ngày gần nhất cho nhạy hơn"
+    ],
+    "optionsEn": [
+      "Add a turnover penalty `κ · sum(|w − w_prev|)` or a turnover cap",
+      "Drop the long-only constraint so the solver has more freedom",
+      "Rebalance daily so that each change is smaller",
+      "Estimate covariance from the last 20 days to make it more responsive"
+    ],
+    "answer": 0,
+    "explanation": "Phạt turnover khiến optimiser chỉ giao dịch khi lợi ích vượt chi phí, nên bỏ qua những thay đổi đến từ nhiễu. Ba lựa chọn còn lại đều làm tỷ trọng nhảy nhiều hơn.",
+    "explanationEn": "A turnover penalty makes the optimiser trade only when the gain beats the cost, so it ignores changes driven by noise. The other three all make weights jump more.",
+    "optionExplanations": [
+      "Đúng: phạt hoặc giới hạn turnover nhắm thẳng vào việc đổi tỷ trọng.",
+      "Sai: bỏ long-only cho phép các vị thế long/short cực đoan hơn, càng nhảy nhiều.",
+      "Sai: rebalance thường hơn với cùng đầu vào nhiễu chỉ làm tổng turnover tăng.",
+      "Sai: cửa sổ 20 ngày nhiễu hơn, khiến tỷ trọng biến động mạnh hơn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a turnover penalty or cap targets weight changes directly.",
+      "Wrong: dropping long-only allows more extreme long/short weights that churn even more.",
+      "Wrong: rebalancing more often on the same noisy inputs only raises total turnover.",
+      "Wrong: a 20-day window is noisier and makes weights swing harder."
+    ]
+  }
+]

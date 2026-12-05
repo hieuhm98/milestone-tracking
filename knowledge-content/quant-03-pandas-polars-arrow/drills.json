@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cách ghép quote vào trade an toàn (không look-ahead) khi tạo feature.",
+      "promptEn": "Pick TWO safe ways (no look-ahead) to attach quotes to trades when building features.",
+      "options": [
+        "`pd.merge_asof(..., direction=\"backward\", by=\"symbol\")`",
+        "`pd.merge_asof(..., direction=\"nearest\")`",
+        "`trades.join_asof(quotes, strategy=\"backward\", by=\"symbol\", tolerance=\"2s\")`",
+        "`pd.merge_asof(..., direction=\"forward\", by=\"symbol\")`",
+        "Join theo timestamp gần nhất tính bằng giá trị tuyệt đối"
+      ],
+      "optionsEn": [
+        "`pd.merge_asof(..., direction=\"backward\", by=\"symbol\")`",
+        "`pd.merge_asof(..., direction=\"nearest\")`",
+        "`trades.join_asof(quotes, strategy=\"backward\", by=\"symbol\", tolerance=\"2s\")`",
+        "`pd.merge_asof(..., direction=\"forward\", by=\"symbol\")`",
+        "A join on the closest timestamp by absolute difference"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chỉ backward dùng quote tại hoặc trước giao dịch. Nearest, forward hay 'gần nhất tuyệt đối' đều có thể gắn quote tương lai.",
+      "explanationEn": "Only backward uses quotes at or before the trade. Nearest, forward or 'closest by absolute difference' can all attach a future quote.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn BA thay đổi dtype an toàn cho một DataFrame tick.",
+      "promptEn": "Pick THREE dtype changes that are safe for a tick DataFrame.",
+      "options": [
+        "`symbol` (4 giá trị) → `category`",
+        "`side` \"buy\"/\"sell\" → `int8` ±1",
+        "`size` float64 → float32",
+        "`price` float64 → float32",
+        "`ts` datetime64 → chuỗi ISO"
+      ],
+      "optionsEn": [
+        "`symbol` (4 values) → `category`",
+        "`side` \"buy\"/\"sell\" → `int8` ±1",
+        "`size` float64 → float32",
+        "`price` float64 → float32",
+        "`ts` datetime64 → ISO strings"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Category, int8 và float32 cho khối lượng đều an toàn. float32 làm mất hàng cent của giá BTC; timestamp dạng chuỗi vừa to vừa chậm.",
+      "explanationEn": "Category, int8 and float32 sizes are all safe. float32 loses BTC price cents; string timestamps are both bigger and slower.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Phương thức nào của Polars chia dòng vào các cửa sổ thời gian theo từng nhóm (ví dụ nến 1 phút cho từng mã)?",
+      "promptEn": "Which Polars method buckets rows into time windows per group (e.g. 1-minute bars per symbol)?",
+      "answer": "group_by_dynamic",
+      "answerEn": "group_by_dynamic",
+      "accept": [
+        "group_by_dynamic",
+        ".group_by_dynamic",
+        "group_by_dynamic()",
+        "df.group_by_dynamic"
+      ],
+      "explanation": "`group_by_dynamic(\"ts\", every=\"1m\", group_by=\"symbol\")`; cột thời gian phải được sắp xếp.",
+      "explanationEn": "`group_by_dynamic(\"ts\", every=\"1m\", group_by=\"symbol\")`; the time column must be sorted.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Với tần suất trong ngày như 1 phút, pandas mặc định gắn nhãn nến theo thời điểm bắt đầu của nến.",
+      "promptEn": "For intraday frequencies such as 1 minute, pandas labels each bar by its start time by default.",
+      "answer": true,
+      "explanation": "Đúng. Nến 09:00 bao 09:00:00 ≤ t < 09:01:00. Nguồn nào gắn nhãn theo thời điểm kết thúc thì phải dịch trước khi ghép, kẻo look-ahead một nến.",
+      "explanationEn": "True. The 09:00 bar covers 09:00:00 ≤ t < 09:01:00. A source that labels by the end must be shifted before joining, or you get a one-bar look-ahead.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Parquet lưu dữ liệu từng dòng một giống CSV, chỉ khác là có nén.",
+      "promptEn": "Parquet stores data row by row like CSV, only compressed.",
+      "answer": false,
+      "explanation": "Sai. Parquet là định dạng cột: trong mỗi row group, từng cột được lưu riêng, mã hoá và nén, kèm thống kê min/max để bỏ qua dữ liệu.",
+      "explanationEn": "False. Parquet is columnar: within each row group every column is stored separately, encoded and compressed, with min/max statistics for skipping.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Trên dữ liệu tick không đều, mỗi cửa sổ `rolling(\"60s\")` có thể chứa số dòng khác nhau.",
+      "promptEn": "On irregular tick data, each `rolling(\"60s\")` window can contain a different number of rows.",
+      "answer": true,
+      "explanation": "Đúng. Cửa sổ theo thời gian cố định độ dài thời gian, không cố định số dòng — lúc sôi động có hàng nghìn tick, lúc trầm lắng chỉ vài tick.",
+      "explanationEn": "True. A time window fixes the duration, not the row count — thousands of ticks in a busy minute, a handful in a quiet one.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào phần nói về tối ưu của Polars lazy.",
+      "promptEn": "Fill in the part about Polars lazy optimisation.",
+      "text": "Polars lazy chỉ đọc các cột cần nhờ [[1]] và lọc dòng ngay khi đọc nhờ [[2]].",
+      "textEn": "Polars lazy reads only the needed columns thanks to [[1]] and filters rows while reading thanks to [[2]].",
+      "options": [
+        "zero-copy",
+        "predicate pushdown",
+        "broadcasting",
+        "projection pushdown",
+        "copy-on-write"
+      ],
+      "optionsEn": [
+        "zero-copy",
+        "predicate pushdown",
+        "broadcasting",
+        "projection pushdown",
+        "copy-on-write"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Projection = chọn cột; predicate = lọc dòng. Plan trong bài đọc 2 trên 5 cột và đẩy `symbol == \"BTC-USDT\"` xuống bước quét.",
+      "explanationEn": "Projection = choosing columns; predicate = filtering rows. The plan in the article read 2 of 5 columns and pushed `symbol == \"BTC-USDT\"` into the scan.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào phần nói về Arrow và Parquet.",
+      "promptEn": "Fill in the part about Arrow and Parquet.",
+      "text": "Arrow là định dạng cột [[1]]; Parquet là định dạng cột [[2]]; chia sẻ buffer Arrow bằng con trỏ gọi là [[3]].",
+      "textEn": "Arrow is the [[1]] columnar format; Parquet is the [[2]] columnar format; sharing Arrow buffers by pointer is called [[3]].",
+      "options": [
+        "dạng dòng",
+        "trên đĩa",
+        "zero-copy",
+        "trong bộ nhớ",
+        "copy-on-write"
+      ],
+      "optionsEn": [
+        "row-oriented",
+        "on-disk",
+        "zero-copy",
+        "in-memory",
+        "copy-on-write"
+      ],
+      "answers": [
+        3,
+        1,
+        2
+      ],
+      "explanation": "Arrow quy định bố cục trong RAM để các thư viện dùng chung; Parquet là file nén có row group và thống kê.",
+      "explanationEn": "Arrow defines the in-RAM layout libraries share; Parquet is the compressed file with row groups and statistics.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi công cụ với việc nó làm.",
+      "promptEn": "Match each tool to what it does.",
+      "pairs": [
+        {
+          "left": "`resample(\"1min\")`",
+          "leftEn": "`resample(\"1min\")`",
+          "right": "Gom tick thành nến theo phút",
+          "rightEn": "Turns ticks into minute bars"
+        },
+        {
+          "left": "`merge_asof`",
+          "leftEn": "`merge_asof`",
+          "right": "Lấy quote cuối cùng tại hoặc trước mỗi trade",
+          "rightEn": "Takes the last quote at or before each trade"
+        },
+        {
+          "left": "dtype `category`",
+          "leftEn": "`category` dtype",
+          "right": "Lưu chuỗi lặp lại thành mã số nhỏ",
+          "rightEn": "Stores repeated strings as small codes"
+        },
+        {
+          "left": "Partition kiểu Hive",
+          "leftEn": "Hive partitioning",
+          "right": "Bỏ qua cả thư mục mà bộ lọc loại trừ",
+          "rightEn": "Skips whole folders a filter excludes"
+        }
+      ],
+      "explanation": "Bốn công cụ cho bốn bước: tạo nến, ghép dữ liệu, tiết kiệm bộ nhớ, đọc ít dữ liệu hơn.",
+      "explanationEn": "Four tools for four steps: building bars, aligning data, saving memory, reading less data.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước chuẩn bị file CSV tick thô cho nghiên cứu theo thứ tự hợp lý.",
+      "promptEn": "Put the steps for preparing a raw tick CSV for research in a sensible order.",
+      "items": [
+        {
+          "text": "Parse timestamp thành UTC có múi giờ",
+          "textEn": "Parse timestamps as tz-aware UTC"
+        },
+        {
+          "text": "Chọn dtype gọn (category, int8)",
+          "textEn": "Choose compact dtypes (category, int8)"
+        },
+        {
+          "text": "Sắp xếp theo thời gian",
+          "textEn": "Sort by time"
+        },
+        {
+          "text": "As-of join quote vào trade theo từng mã",
+          "textEn": "As-of join quotes onto trades per symbol"
+        },
+        {
+          "text": "Ghi Parquet partition theo ngày",
+          "textEn": "Write Parquet partitioned by date"
+        }
+      ],
+      "explanation": "Thời gian đúng trước, rồi giảm bộ nhớ, rồi sắp xếp (as-of join đòi hỏi dữ liệu đã sắp), rồi ghép, cuối cùng lưu dạng cột để lần sau đọc nhanh.",
+      "explanationEn": "Correct time first, then shrink memory, then sort (as-of joins need sorted data), then align, and finally store columnar for fast reads next time.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú pipeline dữ liệu của một researcher. Chọn HAI câu sai.",
+      "promptEn": "A researcher's data pipeline notes. Pick the TWO wrong statements.",
+      "context": "Pipeline `btc_ticks_v2`:",
+      "contextEn": "Pipeline `btc_ticks_v2`:",
+      "statements": [
+        "Timestamp được đổi sang UTC ngay khi nạp.",
+        "Quote được ghép vào trade bằng `merge_asof(direction=\"nearest\")` để trade nào cũng có quote.",
+        "Nến 1 phút rỗng bị bỏ đi cho chuỗi gọn hơn.",
+        "Lợi nhuận tính bằng `groupby(\"symbol\")[\"price\"].pct_change()`.",
+        "Dữ liệu lưu dạng Parquet partition theo ngày."
+      ],
+      "statementsEn": [
+        "Timestamps are converted to UTC at ingestion.",
+        "Quotes are attached to trades with `merge_asof(direction=\"nearest\")` so every trade gets a quote.",
+        "Empty 1-minute bars are dropped to keep the series compact.",
+        "Returns use `groupby(\"symbol\")[\"price\"].pct_change()`.",
+        "Data is stored as Parquet partitioned by date."
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "`nearest` có thể chọn quote xuất hiện sau giao dịch — look-ahead; phải dùng backward. Bỏ nến rỗng làm đổi nghĩa của 'N nến gần nhất'; hãy forward-fill close với volume 0.",
+      "explanationEn": "`nearest` can pick a quote published after the trade — look-ahead; use backward. Dropping empty bars changes what 'the last N bars' means; forward-fill the close with zero volume.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một memo thiết kế kho dữ liệu tick. Chọn MỘT câu sai.",
+      "promptEn": "A tick-store design memo. Pick the ONE wrong statement.",
+      "statements": [
+        "Giá giữ ở float64; khối lượng có thể là float32.",
+        "DuckDB truy vấn Parquet trực tiếp, không cần nạp vào pandas.",
+        "Đổi một cột Arrow có null sang NumPy luôn là zero-copy.",
+        "File nhắm khoảng 100 MB để tránh chi phí của hàng nghìn file nhỏ.",
+        "File được sắp theo `ts` để thống kê min/max loại bớt row group."
+      ],
+      "statementsEn": [
+        "Prices stay float64; sizes may be float32.",
+        "DuckDB queries Parquet directly without loading it into pandas.",
+        "Converting a nullable Arrow column to NumPy is always zero-copy.",
+        "Files target about 100 MB to avoid the overhead of thousands of tiny files.",
+        "Files are sorted by `ts` so min/max statistics prune row groups."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "NumPy không có khái niệm null, nên phải ghi NaN vào một bản sao — không thể zero-copy. Chỉ cột số không có null mới chia sẻ buffer được.",
+      "explanationEn": "NumPy has no notion of null, so NaNs must be written into a copy — it cannot be zero-copy. Only numeric columns without nulls can share the buffer.",
+      "id": "d12"
+    }
+  ]
+}

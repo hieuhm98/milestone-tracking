@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI điều làm Sharpe báo cáo cao hơn thực tế.",
+      "promptEn": "Pick TWO things that make a reported Sharpe higher than it really is.",
+      "options": [
+        "Giá bị làm mượt (giá cũ) tạo autocorrelation dương",
+        "Dùng N = 365 cho return ngày của crypto",
+        "Tính trên return trước phí và chi phí giao dịch",
+        "Trừ lãi suất phi rủi ro khỏi return",
+        "Dùng mẫu mười năm thay vì một năm"
+      ],
+      "optionsEn": [
+        "Smoothed (stale) prices that create positive autocorrelation",
+        "Using N = 365 for daily crypto returns",
+        "Computing on returns before fees and trading costs",
+        "Subtracting the risk-free rate from returns",
+        "Using a ten-year sample instead of one year"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Return bị làm mượt thu nhỏ độ lệch chuẩn, còn bỏ phí làm trung bình to ra. N = 365 là đúng cho crypto, trừ r_f làm Sharpe thấp đi, và mẫu dài chỉ giảm nhiễu.",
+      "explanationEn": "Smoothed returns shrink the std and skipping fees inflates the mean. N = 365 is correct for crypto, subtracting r_f lowers Sharpe, and a longer sample only reduces noise."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI chỉ số chỉ phản ánh phần đi xuống (lỗ hoặc sụt giảm).",
+      "promptEn": "Pick TWO measures that only reflect the downside (losses or declines).",
+      "options": [
+        "Downside deviation",
+        "Độ lệch chuẩn của return",
+        "Max drawdown",
+        "CAGR",
+        "Hit rate"
+      ],
+      "optionsEn": [
+        "Downside deviation",
+        "Standard deviation of returns",
+        "Max drawdown",
+        "CAGR",
+        "Hit rate"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Downside deviation chỉ đếm return dưới ngưỡng; max drawdown đo cú sụt lớn nhất từ đỉnh. Độ lệch chuẩn tính cả chiều lên, CAGR là tăng trưởng, hit rate đếm lệnh thắng.",
+      "explanationEn": "Downside deviation counts only returns below the target; max drawdown measures the largest fall from a peak. Std counts upside too, CAGR is growth, and hit rate counts winners."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Tỉ số nào lấy CAGR chia cho trị tuyệt đối của max drawdown?",
+      "promptEn": "Which ratio divides CAGR by the absolute max drawdown?",
+      "answer": "Calmar",
+      "answerEn": "Calmar",
+      "accept": [
+        "Calmar",
+        "calmar",
+        "Calmar ratio",
+        "calmar ratio"
+      ],
+      "explanation": "Calmar ratio — định nghĩa gốc dùng cửa sổ 36 tháng, nhiều công cụ tính trên toàn bộ giai đoạn, nên hãy ghi rõ cửa sổ.",
+      "explanationEn": "The Calmar ratio — the original definition uses a 36-month window, many tools use the whole period, so state the window."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Sharpe tính từ return tháng được annualise bằng cách nhân với sqrt(12).",
+      "promptEn": "A Sharpe computed from monthly returns is annualised by multiplying by sqrt(12).",
+      "answer": true,
+      "explanation": "Đúng. N = 12 kỳ mỗi năm; trung bình tăng theo N, độ lệch chuẩn theo sqrt(N), nên Sharpe tăng theo sqrt(12).",
+      "explanationEn": "True. N = 12 periods per year; the mean scales with N and the std with sqrt(N), so Sharpe scales with sqrt(12)."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Đổi từ giá vốn bình quân sang FIFO làm thay đổi tổng PnL của cùng một chuỗi lệnh.",
+      "promptEn": "Switching from average cost to FIFO changes the total PnL of the same set of trades.",
+      "answer": false,
+      "explanation": "Sai. Chỉ cách chia giữa đã chốt và chưa chốt thay đổi; tổng PnL (đã mark-to-market) giữ nguyên.",
+      "explanationEn": "False. Only the split between realised and unrealised changes; total marked-to-market PnL stays the same."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Chiến lược có hit rate dưới 50% thì không thể có lãi.",
+      "promptEn": "A strategy with a hit rate below 50% cannot be profitable.",
+      "answer": false,
+      "explanation": "Sai. Nếu lãi trung bình đủ lớn so với lỗ trung bình (với hit rate 35% cần payoff ratio trên khoảng 1.86), chiến lược vẫn lãi — điển hình là trend-following.",
+      "explanationEn": "False. If the average win is large enough relative to the average loss (above about 1.86 for a 35% hit rate), it is profitable — typical of trend-following."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Annualise return ngày của một chiến lược cổ phiếu.",
+      "promptEn": "Annualise the daily returns of an equity strategy.",
+      "text": "Volatility năm ≈ std ngày × [[1]], còn trung bình năm ≈ trung bình ngày × [[2]].",
+      "textEn": "Annual volatility ≈ daily std × [[1]], while the annual mean ≈ daily mean × [[2]].",
+      "options": [
+        "sqrt(365)",
+        "252",
+        "12",
+        "sqrt(252)",
+        "365"
+      ],
+      "optionsEn": [
+        "sqrt(365)",
+        "252",
+        "12",
+        "sqrt(252)",
+        "365"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Cổ phiếu có khoảng 252 ngày giao dịch. Trung bình nhân với N, độ lệch chuẩn với sqrt(N); 365 dành cho crypto.",
+      "explanationEn": "Equities have about 252 trading days. The mean scales with N, the std with sqrt(N); 365 is for crypto."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào cách tính drawdown trong pandas.",
+      "promptEn": "Complete the drawdown calculation in pandas.",
+      "text": "`peak = equity.[[1]]()` rồi `dd = equity / peak - 1`; max drawdown là `dd.[[2]]()`.",
+      "textEn": "`peak = equity.[[1]]()` then `dd = equity / peak - 1`; the max drawdown is `dd.[[2]]()`.",
+      "options": [
+        "cumsum",
+        "min",
+        "cummax",
+        "max",
+        "cumprod"
+      ],
+      "optionsEn": [
+        "cumsum",
+        "min",
+        "cummax",
+        "max",
+        "cumprod"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`cummax()` cho đỉnh chạy; drawdown là số âm nên giá trị tệ nhất là `min()`, không phải `max()`.",
+      "explanationEn": "`cummax()` gives the running peak; drawdowns are negative, so the worst one is `min()`, not `max()`."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi chỉ số với câu hỏi mà nó trả lời.",
+      "promptEn": "Match each metric with the question it answers.",
+      "pairs": [
+        {
+          "left": "Sharpe ratio",
+          "leftEn": "Sharpe ratio",
+          "right": "Lãi bao nhiêu trên mỗi đơn vị biến động tổng?",
+          "rightEn": "How much return per unit of total volatility?"
+        },
+        {
+          "left": "Sortino ratio",
+          "leftEn": "Sortino ratio",
+          "right": "Lãi bao nhiêu trên mỗi đơn vị biến động chiều xuống?",
+          "rightEn": "How much return per unit of downside volatility?"
+        },
+        {
+          "left": "Calmar ratio",
+          "leftEn": "Calmar ratio",
+          "right": "Tăng trưởng hằng năm so với cú sụt tệ nhất?",
+          "rightEn": "Yearly growth compared with the worst fall?"
+        },
+        {
+          "left": "Profit factor",
+          "leftEn": "Profit factor",
+          "right": "Tổng lãi gấp bao nhiêu lần tổng lỗ?",
+          "rightEn": "How many times gross wins cover gross losses?"
+        }
+      ],
+      "explanation": "Mỗi chỉ số nhìn một khía cạnh; báo cáo tốt đặt chúng cạnh nhau cùng skew và ngày tệ nhất.",
+      "explanationEn": "Each metric looks at one aspect; a good report puts them side by side with skew and the worst day."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Sắp xếp pipeline từ dữ liệu thô tới báo cáo hiệu suất.",
+      "promptEn": "Order the pipeline from raw data to a performance report.",
+      "items": [
+        {
+          "text": "Thu thập các lần khớp kèm phí",
+          "textEn": "Collect fills with their fees"
+        },
+        {
+          "text": "Tính vị thế và PnL đã mark-to-market mỗi ngày",
+          "textEn": "Compute positions and marked-to-market PnL each day"
+        },
+        {
+          "text": "Đổi PnL thành return trên vốn",
+          "textEn": "Convert PnL into returns on capital"
+        },
+        {
+          "text": "Tính Sharpe, drawdown và các chỉ số với N đúng",
+          "textEn": "Compute Sharpe, drawdown and the rest with the right N"
+        },
+        {
+          "text": "Báo cáo kèm quy ước, skew và khoảng tin cậy",
+          "textEn": "Report them with conventions, skew and confidence intervals"
+        }
+      ],
+      "explanation": "Mỗi bước dùng kết quả của bước trước: không có PnL đã mark thì không có return, không có return thì không có chỉ số.",
+      "explanationEn": "Each step uses the previous one's output: no marked PnL means no returns, and no returns means no metrics."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đọc báo cáo backtest của một chiến lược crypto. Chọn HAI câu sai.",
+      "promptEn": "Read this backtest report for a crypto strategy. Pick the TWO statements that are wrong.",
+      "context": "Chiến lược BTC, return ngày, 2 năm dữ liệu:",
+      "contextEn": "BTC strategy, daily returns, 2 years of data:",
+      "statements": [
+        "Sharpe được annualise bằng sqrt(252) để so được với các chiến lược cổ phiếu.",
+        "Return đã trừ phí taker và funding.",
+        "Max drawdown −18%, thời gian chìm dài nhất 74 ngày.",
+        "Sharpe 2.1 trên hai năm nên khoảng tin cậy rất hẹp, gần như chắc chắn trên 1.8.",
+        "Báo cáo kèm skew và ngày tệ nhất."
+      ],
+      "statementsEn": [
+        "Sharpe is annualised with sqrt(252) so it can be compared with equity strategies.",
+        "Returns are net of taker fees and funding.",
+        "Max drawdown −18%, longest time under water 74 days.",
+        "A Sharpe of 2.1 over two years means a very narrow confidence interval, almost certainly above 1.8.",
+        "The report includes skew and the worst day."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Crypto giao dịch 365 ngày nên phải dùng sqrt(365); so với cổ phiếu thì hai bên đều phải dùng N của thị trường mình. Và với hai năm dữ liệu, sai số chuẩn của Sharpe khoảng 0.7 — khoảng tin cậy 95% rộng cỡ ±1.4, không hề hẹp.",
+      "explanationEn": "Crypto trades 365 days, so it needs sqrt(365); a fair comparison uses each market's own N. And with two years of data the Sharpe's standard error is about 0.7, a 95% interval of roughly ±1.4, not narrow at all."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một reviewer để lại nhận xét về hàm `perf_metrics`. Chọn MỘT nhận xét sai.",
+      "promptEn": "A reviewer left comments on a `perf_metrics` function. Pick the ONE comment that is wrong.",
+      "statements": [
+        "Tham số `periods` không nên có giá trị mặc định, để người gọi buộc phải chọn 252 hay 365.",
+        "Downside deviation nên chia cho tổng số quan sát, không chỉ số ngày lỗ.",
+        "Nên tính CAGR bằng trung bình return ngày nhân 252, vì như vậy chính xác hơn.",
+        "Hit rate ở đây tính theo ngày; docstring nên ghi rõ không phải theo lệnh."
+      ],
+      "statementsEn": [
+        "`periods` should have no default, so callers must choose 252 or 365.",
+        "The downside deviation should divide by all observations, not only losing days.",
+        "CAGR should be the mean daily return times 252, since that is more accurate.",
+        "Hit rate here is per day; the docstring should say it is not per trade."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Trung bình ngày × 252 là trung bình cộng annualise, không phải CAGR. Volatility drag khiến tăng trưởng kép thấp hơn (12.6% so với 1.2% ở vol 3% trong bài). CAGR phải tính từ equity đầu và cuối.",
+      "explanationEn": "Mean daily return × 252 is the annualised arithmetic mean, not CAGR. Volatility drag makes compound growth lower (12.6% vs 1.2% at 3% vol in the article). CAGR must come from start and end equity."
+    }
+  ]
+}

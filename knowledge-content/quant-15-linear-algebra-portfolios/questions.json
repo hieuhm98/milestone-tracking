@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "`R` có shape `(250, 5)` (ngày × tài sản) và `w` có shape `(5,)`. `R @ w` có shape gì?",
+    "questionEn": "`R` has shape `(250, 5)` (days × assets) and `w` has shape `(5,)`. What is the shape of `R @ w`?",
+    "options": [
+      "`(5,)`",
+      "`(250, 5)`",
+      "`(5, 250)`",
+      "`(250,)`"
+    ],
+    "optionsEn": [
+      "`(5,)`",
+      "`(250, 5)`",
+      "`(5, 250)`",
+      "`(250,)`"
+    ],
+    "answer": 3,
+    "explanation": "`(T, N) @ (N,) -> (T,)`: một tích vô hướng cho mỗi hàng, tức một lợi suất danh mục mỗi ngày.",
+    "explanationEn": "`(T, N) @ (N,) -> (T,)`: one dot product per row, i.e. one portfolio return per day.",
+    "optionExplanations": [
+      "Sai: `(5,)` là shape của `w`, hoặc của `w @ Σ`.",
+      "Sai: đó là shape của `R * w` (nhân từng phần tử với broadcasting).",
+      "Sai: đó là shape của `R.T`.",
+      "Đúng: 250 lợi suất danh mục, mỗi ngày một giá trị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `(5,)` is the shape of `w`, or of `w @ Σ`.",
+      "Wrong: that is the shape of `R * w` (element-wise with broadcasting).",
+      "Wrong: that is the shape of `R.T`.",
+      "Correct: 250 portfolio returns, one per day."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Book long/short có tỉ trọng `[1.0, -0.5, 0.5]`, lợi suất hôm nay `[1%, 2%, -2%]`. Lợi suất danh mục là bao nhiêu?",
+    "questionEn": "A long/short book has weights `[1.0, -0.5, 0.5]` and today's returns are `[1%, 2%, -2%]`. What is the portfolio return?",
+    "options": [
+      "+1%",
+      "-1%",
+      "+3%",
+      "-3%"
+    ],
+    "optionsEn": [
+      "+1%",
+      "-1%",
+      "+3%",
+      "-3%"
+    ],
+    "answer": 1,
+    "explanation": "`1.0 × 1% + (-0.5) × 2% + 0.5 × (-2%) = 1% - 1% - 1% = -1%`. Vị thế short lỗ khi giá tăng.",
+    "explanationEn": "`1.0 × 1% + (-0.5) × 2% + 0.5 × (-2%) = 1% - 1% - 1% = -1%`. The short loses when its price rises.",
+    "optionExplanations": [
+      "Sai: +1% là quên dấu âm của tỉ trọng short.",
+      "Đúng: `1 - 1 - 1 = -1%`.",
+      "Sai: +3% cộng trị tuyệt đối các số hạng.",
+      "Sai: -3% là trừ cả ba số hạng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: +1% forgets the minus sign on the short weight.",
+      "Correct: `1 - 1 - 1 = -1%`.",
+      "Wrong: +3% adds the absolute values of the terms.",
+      "Wrong: -3% subtracts all three terms."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Book trị giá $2M, tỉ trọng `[0.5, 0.5]`, lợi suất hôm nay `[1%, -3%]`. PnL hôm nay bằng tiền là bao nhiêu?",
+    "questionEn": "A $2M book has weights `[0.5, 0.5]` and today's returns are `[1%, -3%]`. What is today's PnL in dollars?",
+    "options": [
+      "-$20,000",
+      "-$0.01",
+      "-$40,000",
+      "+$20,000"
+    ],
+    "optionsEn": [
+      "-$20,000",
+      "-$0.01",
+      "-$40,000",
+      "+$20,000"
+    ],
+    "answer": 0,
+    "explanation": "Lợi suất danh mục `= 0.5 × 1% + 0.5 × (-3%) = -1%`, nhân vốn $2M được `-$20,000`. Tỉ trọng cho lợi suất; muốn ra tiền phải nhân quy mô book.",
+    "explanationEn": "Portfolio return `= 0.5 × 1% + 0.5 × (-3%) = -1%`; times $2M capital gives `-$20,000`. Weights give a return; to get dollars multiply by the book size.",
+    "optionExplanations": [
+      "Đúng: `-1% × $2M = -$20,000`.",
+      "Sai: -0.01 là lợi suất, chưa đổi ra tiền.",
+      "Sai: -$40k là quên nhân tỉ trọng 0.5.",
+      "Sai: dấu ngược; danh mục lỗ hôm nay."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `-1% × $2M = -$20,000`.",
+      "Wrong: -0.01 is the return, not yet converted to dollars.",
+      "Wrong: -$40k forgets the 0.5 weights.",
+      "Wrong: the sign is flipped; the portfolio lost money today."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Hai tài sản có vol năm 25% và 10%, tương quan -0.4. Phần tử ngoài đường chéo của ma trận hiệp phương sai năm là gì?",
+    "questionEn": "Two assets have annual vols of 25% and 10% and correlation -0.4. What is the off-diagonal entry of the annual covariance matrix?",
+    "options": [
+      "-0.4",
+      "-0.04",
+      "-0.01",
+      "0.025"
+    ],
+    "optionsEn": [
+      "-0.4",
+      "-0.04",
+      "-0.01",
+      "0.025"
+    ],
+    "answer": 2,
+    "explanation": "`Σ12 = ρ × σ1 × σ2 = -0.4 × 0.25 × 0.10 = -0.01`.",
+    "explanationEn": "`Σ12 = ρ × σ1 × σ2 = -0.4 × 0.25 × 0.10 = -0.01`.",
+    "optionExplanations": [
+      "Sai: -0.4 là tương quan, chưa nhân hai vol.",
+      "Sai: -0.04 là nhân sai một bậc thập phân.",
+      "Đúng: `-0.4 × 0.025 = -0.01`.",
+      "Sai: 0.025 là `σ1 × σ2`, quên nhân tương quan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: -0.4 is the correlation, not yet multiplied by the vols.",
+      "Wrong: -0.04 is off by a factor of ten.",
+      "Correct: `-0.4 × 0.025 = -0.01`.",
+      "Wrong: 0.025 is `σ1 × σ2`, forgetting the correlation."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`R` có shape `(500, 8)` (500 ngày, 8 tài sản). `np.cov(R)` trả về ma trận shape gì?",
+    "questionEn": "`R` has shape `(500, 8)` (500 days, 8 assets). What shape does `np.cov(R)` return?",
+    "options": [
+      "`(500, 500)`",
+      "`(8, 8)`",
+      "`(8, 500)`",
+      "`(500, 8)`"
+    ],
+    "optionsEn": [
+      "`(500, 500)`",
+      "`(8, 8)`",
+      "`(8, 500)`",
+      "`(500, 8)`"
+    ],
+    "answer": 0,
+    "explanation": "`np.cov` mặc định coi mỗi hàng là một biến (`rowvar=True`), nên nó tính hiệp phương sai giữa 500 ngày. Cần `rowvar=False` để có ma trận 8×8.",
+    "explanationEn": "`np.cov` treats each row as a variable by default (`rowvar=True`), so it computes covariances between the 500 days. You need `rowvar=False` for the 8×8 matrix.",
+    "optionExplanations": [
+      "Đúng: 500 \"biến\" là các ngày — một bug kinh điển.",
+      "Sai: đó là kết quả khi truyền `rowvar=False`.",
+      "Sai: ma trận hiệp phương sai luôn vuông.",
+      "Sai: ma trận hiệp phương sai luôn vuông."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the 500 \"variables\" are the days — a classic bug.",
+      "Wrong: that is what you get with `rowvar=False`.",
+      "Wrong: a covariance matrix is always square.",
+      "Wrong: a covariance matrix is always square."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Trong ma trận hiệp phương sai *theo ngày*, phần tử đường chéo của một tài sản là `0.0001`. Volatility năm (252 ngày) xấp xỉ bao nhiêu?",
+    "questionEn": "In a *daily* covariance matrix, one asset's diagonal entry is `0.0001`. Roughly what is its annual volatility (252 days)?",
+    "options": [
+      "25.2%",
+      "1%",
+      "2.52%",
+      "15.9%"
+    ],
+    "optionsEn": [
+      "25.2%",
+      "1%",
+      "2.52%",
+      "15.9%"
+    ],
+    "answer": 3,
+    "explanation": "Vol ngày `= sqrt(0.0001) = 1%`. Phương sai năm `= 0.0001 × 252 = 0.0252`, vol năm `= sqrt(0.0252) = 15.9%`, tức `1% × sqrt(252)`.",
+    "explanationEn": "Daily vol `= sqrt(0.0001) = 1%`. Annual variance `= 0.0001 × 252 = 0.0252`, annual vol `= sqrt(0.0252) = 15.9%`, i.e. `1% × sqrt(252)`.",
+    "optionExplanations": [
+      "Sai: 25.2% là nhân vol với 252 thay vì sqrt(252).",
+      "Sai: 1% là vol theo ngày.",
+      "Sai: 2.52% là phương sai năm viết như phần trăm, không phải vol.",
+      "Đúng: `1% × sqrt(252) ≈ 15.9%`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 25.2% multiplies the vol by 252 instead of sqrt(252).",
+      "Wrong: 1% is the daily vol.",
+      "Wrong: 2.52% is the annual variance written as a percentage, not the vol.",
+      "Correct: `1% × sqrt(252) ≈ 15.9%`."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Hai tài sản đều có vol 20%, tương quan 0, tỉ trọng 50/50. Vol danh mục là bao nhiêu?",
+    "questionEn": "Two assets both have 20% vol and zero correlation, with 50/50 weights. What is the portfolio vol?",
+    "options": [
+      "20.0%",
+      "10.0%",
+      "14.1%",
+      "0.0%"
+    ],
+    "optionsEn": [
+      "20.0%",
+      "10.0%",
+      "14.1%",
+      "0.0%"
+    ],
+    "answer": 2,
+    "explanation": "`wᵀΣw = 0.25 × 0.04 + 0.25 × 0.04 = 0.02`, vol `= sqrt(0.02) = 14.1%`, tức `20% / sqrt(2)`.",
+    "explanationEn": "`wᵀΣw = 0.25 × 0.04 + 0.25 × 0.04 = 0.02`, vol `= sqrt(0.02) = 14.1%`, i.e. `20% / sqrt(2)`.",
+    "optionExplanations": [
+      "Sai: 20% chỉ đúng khi tương quan bằng 1.",
+      "Sai: 10% là cộng vol có trọng số rồi chia đôi lần nữa.",
+      "Đúng: `sqrt(0.02) ≈ 14.1%`.",
+      "Sai: 0% cần tương quan -1."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 20% only holds when the correlation is 1.",
+      "Wrong: 10% halves the weighted vol a second time.",
+      "Correct: `sqrt(0.02) ≈ 14.1%`.",
+      "Wrong: 0% would need a correlation of -1."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`Σ = [[0.04, 0], [0, 0.01]]`, `w = [0.5, 0.5]`. Tài sản thứ nhất đóng góp bao nhiêu phần trăm phương sai danh mục?",
+    "questionEn": "`Σ = [[0.04, 0], [0, 0.01]]`, `w = [0.5, 0.5]`. What share of the portfolio variance comes from the first asset?",
+    "options": [
+      "50%",
+      "80%",
+      "67%",
+      "100%"
+    ],
+    "optionsEn": [
+      "50%",
+      "80%",
+      "67%",
+      "100%"
+    ],
+    "answer": 1,
+    "explanation": "`Σw = [0.02, 0.005]`; đóng góp `w_i (Σw)_i = [0.01, 0.0025]`, tổng 0.0125. Tỉ lệ tài sản 1 `= 0.01 / 0.0125 = 80%`. Cùng vốn, nhưng tài sản vol 20% gánh phần lớn rủi ro.",
+    "explanationEn": "`Σw = [0.02, 0.005]`; contributions `w_i (Σw)_i = [0.01, 0.0025]`, total 0.0125. Asset 1's share `= 0.01 / 0.0125 = 80%`. Same capital, but the 20%-vol asset carries most of the risk.",
+    "optionExplanations": [
+      "Sai: 50% là tỉ lệ vốn, không phải tỉ lệ rủi ro.",
+      "Đúng: `0.01 / 0.0125 = 80%`.",
+      "Sai: 67% là tỉ lệ theo vol `0.2 / (0.2 + 0.1)`, không phải phương sai.",
+      "Sai: tài sản thứ hai vẫn đóng góp một phần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 50% is the capital share, not the risk share.",
+      "Correct: `0.01 / 0.0125 = 80%`.",
+      "Wrong: 67% is the vol share `0.2 / (0.2 + 0.1)`, not the variance share.",
+      "Wrong: the second asset still contributes some risk."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Danh mục 60/40 của hai tài sản vol 20% và 10% có vol 14.42%, thấp hơn trung bình có trọng số 16%. Vì sao?",
+    "questionEn": "A 60/40 portfolio of assets with 20% and 10% vol has 14.42% vol, below the 16% weighted average. Why?",
+    "options": [
+      "Vì bỏ qua lãi gộp khi tính vol của danh mục",
+      "Tương quan dưới 1 nên biến động triệt tiêu một phần",
+      "Vì phương sai cộng thẳng, còn vol thì không",
+      "Vì tài sản vol thấp luôn kéo vol danh mục xuống 10%"
+    ],
+    "optionsEn": [
+      "Because compounding is ignored in the portfolio vol",
+      "Correlation below 1 lets moves partly cancel out",
+      "Because variances always add, while vols never do",
+      "Low-vol assets always pull portfolio vol down to 10%"
+    ],
+    "answer": 1,
+    "explanation": "Với tương quan 0.5, số hạng hiệp phương sai `2·w1·w2·σ12 = 0.0048` nhỏ hơn mức nó sẽ có khi tương quan bằng 1 (0.0096). Khoảng chênh đó là đa dạng hoá.",
+    "explanationEn": "With correlation 0.5, the covariance term `2·w1·w2·σ12 = 0.0048` is smaller than it would be at correlation 1 (0.0096). That gap is diversification.",
+    "optionExplanations": [
+      "Sai: lãi gộp không liên quan đến công thức `wᵀΣw`.",
+      "Đúng: đây là lợi ích đa dạng hoá.",
+      "Sai: phương sai chỉ cộng thẳng khi hiệp phương sai bằng 0.",
+      "Sai: vol danh mục phụ thuộc tỉ trọng và tương quan, không có mức sàn như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: compounding plays no role in the `wᵀΣw` formula.",
+      "Correct: that is the diversification benefit.",
+      "Wrong: variances only add directly when the covariance is zero.",
+      "Wrong: portfolio vol depends on weights and correlation; there is no such floor."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Bộ tối ưu cần giải `Σ x = 1` với `Σ` cỡ 500×500. Dòng nào là cách được khuyến nghị?",
+    "questionEn": "An optimiser must solve `Σ x = 1` for a 500×500 `Σ`. Which line is the recommended way?",
+    "options": [
+      "`x = np.linalg.inv(S) @ ones`",
+      "`x = ones @ np.linalg.inv(S)`",
+      "`x = S @ ones / np.linalg.det(S)`",
+      "`x = np.linalg.solve(S, ones)`"
+    ],
+    "optionsEn": [
+      "`x = np.linalg.inv(S) @ ones`",
+      "`x = ones @ np.linalg.inv(S)`",
+      "`x = S @ ones / np.linalg.det(S)`",
+      "`x = np.linalg.solve(S, ones)`"
+    ],
+    "answer": 3,
+    "explanation": "`solve` phân rã ma trận một lần và giải trực tiếp: nhanh hơn và chính xác hơn khi `Σ` có điều kiện kém. Nghịch đảo tường minh tốn thêm công và khuếch đại sai số làm tròn.",
+    "explanationEn": "`solve` factorises the matrix once and solves directly: faster and more accurate when `Σ` is badly conditioned. An explicit inverse does extra work and amplifies rounding error.",
+    "optionExplanations": [
+      "Sai: đúng về toán nhưng chậm hơn và kém ổn định số hơn.",
+      "Sai: cũng là nghịch đảo tường minh (và chỉ đúng vì Σ đối xứng).",
+      "Sai: đó là nhân với Σ, không phải giải hệ.",
+      "Đúng: cách chuẩn để giải hệ tuyến tính."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: mathematically right but slower and less numerically stable.",
+      "Wrong: also an explicit inverse (and only right because Σ is symmetric).",
+      "Wrong: that multiplies by Σ; it does not solve the system.",
+      "Correct: the standard way to solve a linear system."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Ma trận exposure để hedge là `A = [[1.0, 2.0], [0.5, 1.0]]` (hàng = yếu tố, cột = công cụ). Vấn đề là gì?",
+    "questionEn": "The hedge exposure matrix is `A = [[1.0, 2.0], [0.5, 1.0]]` (rows = factors, columns = instruments). What is the problem?",
+    "options": [
+      "`det(A) = 0`: công cụ 2 bằng hai lần công cụ 1",
+      "`A` không đối xứng nên không thể dùng `solve`",
+      "`A` có phần tử lớn hơn 1 nên exposure bị tính sai",
+      "Hai yếu tố có tương quan âm nên không hedge được"
+    ],
+    "optionsEn": [
+      "`det(A) = 0`: instrument 2 is just twice instrument 1",
+      "`A` is not symmetric, so `solve` cannot be used on it",
+      "`A` has entries above 1, so the exposures are wrong",
+      "The two factors are negatively correlated, so no hedge exists"
+    ],
+    "answer": 0,
+    "explanation": "`det = 1.0 × 1.0 - 2.0 × 0.5 = 0`. Cột thứ hai bằng hai lần cột thứ nhất: hai công cụ có cùng tỉ lệ exposure, nên không thể điều chỉnh hai yếu tố độc lập với nhau. `solve` sẽ báo `LinAlgError: Singular matrix`.",
+    "explanationEn": "`det = 1.0 × 1.0 - 2.0 × 0.5 = 0`. The second column is twice the first: both instruments have the same exposure mix, so you cannot move the two factors independently. `solve` raises `LinAlgError: Singular matrix`.",
+    "optionExplanations": [
+      "Đúng: ma trận suy biến, không có nghiệm duy nhất.",
+      "Sai: `solve` không đòi ma trận đối xứng.",
+      "Sai: exposure trên mỗi $1 lớn hơn 1 là hoàn toàn bình thường.",
+      "Sai: ma trận này không chứa thông tin tương quan nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the matrix is singular, so there is no unique solution.",
+      "Wrong: `solve` does not require a symmetric matrix.",
+      "Wrong: exposures above 1 per $1 are perfectly normal.",
+      "Wrong: this matrix contains no correlation information."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một ma trận tương quan ráp từ nhiều nguồn có trị riêng nhỏ nhất là `-0.3`. Điều này nghĩa là gì?",
+    "questionEn": "A correlation matrix assembled from several sources has a smallest eigenvalue of `-0.3`. What does that mean?",
+    "options": [
+      "Hai tài sản có tương quan âm, hoàn toàn bình thường",
+      "Ma trận vẫn hợp lệ nhưng cần chuẩn hoá lại đường chéo",
+      "Có danh mục \"phương sai âm\": ma trận không hợp lệ",
+      "Ma trận có quá nhiều tài sản so với số ngày dữ liệu"
+    ],
+    "optionsEn": [
+      "Two assets are negatively correlated, which is normal",
+      "It is still valid but its diagonal must be rescaled",
+      "Some portfolio has \"negative variance\": it is invalid",
+      "The matrix has too many assets for the days of data"
+    ],
+    "answer": 2,
+    "explanation": "Ma trận hiệp phương sai/tương quan hợp lệ phải PSD: mọi trị riêng ≥ 0. Danh mục theo vector riêng ứng với -0.3 có `wᵀCw = -0.3`, điều không thể; bộ tối ưu sẽ khai thác lỗi này.",
+    "explanationEn": "A valid covariance/correlation matrix must be PSD: every eigenvalue ≥ 0. The portfolio along the -0.3 eigenvector has `wᵀCw = -0.3`, which is impossible, and an optimiser will exploit it.",
+    "optionExplanations": [
+      "Sai: tương quan âm từng cặp không tạo ra trị riêng âm.",
+      "Sai: chuẩn hoá đường chéo không sửa được trị riêng âm.",
+      "Đúng: ma trận không PSD.",
+      "Sai: thiếu dữ liệu cho trị riêng bằng 0, không phải âm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: negative pairwise correlations do not create negative eigenvalues.",
+      "Wrong: rescaling the diagonal does not fix a negative eigenvalue.",
+      "Correct: the matrix is not PSD.",
+      "Wrong: too little data gives zero eigenvalues, not negative ones."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Trị riêng của `[[3, 1], [1, 3]]` là gì?",
+    "questionEn": "What are the eigenvalues of `[[3, 1], [1, 3]]`?",
+    "options": [
+      "3 và 1",
+      "3 và 3",
+      "6 và 0",
+      "4 và 2"
+    ],
+    "optionsEn": [
+      "3 and 1",
+      "3 and 3",
+      "6 and 0",
+      "4 and 2"
+    ],
+    "answer": 3,
+    "explanation": "`v = [1, 1]` cho `[4, 4] = 4v`; `v = [1, -1]` cho `[2, -2] = 2v`. Kiểm tra: tổng `4 + 2 = 6` bằng vết `3 + 3`.",
+    "explanationEn": "`v = [1, 1]` gives `[4, 4] = 4v`; `v = [1, -1]` gives `[2, -2] = 2v`. Check: the sum `4 + 2 = 6` equals the trace `3 + 3`.",
+    "optionExplanations": [
+      "Sai: đó chỉ là các phần tử của ma trận.",
+      "Sai: đó là đường chéo, chỉ đúng khi ngoài đường chéo bằng 0.",
+      "Sai: tổng đúng là 6 nhưng tích phải bằng det = 8.",
+      "Đúng: `3 ± 1`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: those are just entries of the matrix.",
+      "Wrong: that is the diagonal, only right if the off-diagonal were 0.",
+      "Wrong: the sum 6 is right, but the product must equal det = 8.",
+      "Correct: `3 ± 1`."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "PCA trên ma trận *tương quan* của 5 tài sản cho trị riêng lớn nhất là 3.5. PC1 giải thích bao nhiêu phần trăm phương sai?",
+    "questionEn": "PCA on the *correlation* matrix of 5 assets gives a largest eigenvalue of 3.5. What share of variance does PC1 explain?",
+    "options": [
+      "70%",
+      "35%",
+      "3.5%",
+      "50%"
+    ],
+    "optionsEn": [
+      "70%",
+      "35%",
+      "3.5%",
+      "50%"
+    ],
+    "answer": 0,
+    "explanation": "Tổng trị riêng bằng vết; ma trận tương quan 5×5 có đường chéo toàn 1 nên vết = 5. `3.5 / 5 = 70%`.",
+    "explanationEn": "The eigenvalues sum to the trace; a 5×5 correlation matrix has ones on the diagonal, so the trace is 5. `3.5 / 5 = 70%`.",
+    "optionExplanations": [
+      "Đúng: `3.5 / 5`.",
+      "Sai: 35% là chia cho 10.",
+      "Sai: trị riêng không phải phần trăm.",
+      "Sai: không có lý do gì để là một nửa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `3.5 / 5`.",
+      "Wrong: 35% divides by 10.",
+      "Wrong: an eigenvalue is not a percentage.",
+      "Wrong: there is no reason for it to be one half."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "PCA trên 300 cổ phiếu: PC1 giải thích 40% phương sai và mọi loading đều cùng dấu. Cách đọc hợp lý nhất là gì?",
+    "questionEn": "PCA on 300 stocks: PC1 explains 40% of variance and all its loadings share the same sign. What is the most sensible reading?",
+    "options": [
+      "PC1 là danh mục long/short trung tính thị trường",
+      "PC1 gần như là yếu tố thị trường chung",
+      "40% số cổ phiếu chịu ảnh hưởng của PC1",
+      "Dữ liệu có lỗi vì loading phải đổi dấu"
+    ],
+    "optionsEn": [
+      "PC1 is a market-neutral long/short portfolio",
+      "PC1 is essentially the common market factor",
+      "40% of the stocks are affected by PC1",
+      "The data has an error, since loadings must change sign"
+    ],
+    "answer": 1,
+    "explanation": "Một hướng mà mọi cổ phiếu cùng đi lên hoặc đi xuống và giải thích phần lớn phương sai chính là yếu tố thị trường. Các PC sau thường có loading trái dấu (ngành, phong cách).",
+    "explanationEn": "A direction in which all stocks move up or down together, explaining the largest share of variance, is the market factor. Later PCs usually have mixed-sign loadings (sectors, styles).",
+    "optionExplanations": [
+      "Sai: loading cùng dấu nghĩa là toàn long (hoặc toàn short), không trung tính.",
+      "Đúng: yếu tố thị trường.",
+      "Sai: 40% là tỉ lệ phương sai, không phải tỉ lệ cổ phiếu.",
+      "Sai: không có quy tắc nào bắt loading phải đổi dấu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: same-sign loadings mean all long (or all short), not neutral.",
+      "Correct: the market factor.",
+      "Wrong: 40% is a share of variance, not a share of stocks.",
+      "Wrong: there is no rule that loadings must change sign."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Dashboard rủi ro cho thấy loading PC1 của mọi cổ phiếu lật từ dương sang âm giữa hai lần chạy, dù dữ liệu gần như không đổi. Nguyên nhân là gì?",
+    "questionEn": "A risk dashboard shows every stock's PC1 loading flip from positive to negative between two runs, though the data barely changed. What is the cause?",
+    "options": [
+      "Thị trường vừa đổi regime giữa hai lần chạy",
+      "`eigh` có bug trong phiên bản NumPy đang được dùng",
+      "Dấu vector riêng tuỳ ý; phải cố định quy ước",
+      "Ma trận hiệp phương sai đã mất tính PSD"
+    ],
+    "optionsEn": [
+      "The market switched regimes between the two runs",
+      "`eigh` has a bug in the current NumPy version",
+      "Eigenvector signs are arbitrary; fix a sign convention",
+      "The covariance matrix has lost positive semi-definiteness"
+    ],
+    "answer": 2,
+    "explanation": "`v` và `-v` là cùng một vector riêng. Thư viện có thể trả về dấu bất kỳ, nên code phải chuẩn hoá, ví dụ làm loading đầu tiên (hoặc tổng loading) luôn dương.",
+    "explanationEn": "`v` and `-v` are the same eigenvector. The library may return either sign, so code must normalise it, e.g. make the first loading (or the sum of loadings) positive.",
+    "optionExplanations": [
+      "Sai: dữ liệu gần như không đổi thì regime không đổi.",
+      "Sai: đây là hành vi đúng về toán, không phải bug.",
+      "Đúng: cố định quy ước dấu.",
+      "Sai: mất PSD gây trị riêng âm, không gây lật dấu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: with nearly unchanged data, no regime changed.",
+      "Wrong: this is mathematically correct behaviour, not a bug.",
+      "Correct: fix a sign convention.",
+      "Wrong: losing PSD causes negative eigenvalues, not sign flips."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Service rủi ro ghi log `cond(Σ) = 3e9` và tỉ trọng tối ưu nhảy loạn mỗi ngày. Nguyên nhân khả dĩ nhất là gì?",
+    "questionEn": "The risk service logs `cond(Σ) = 3e9` and optimal weights jump around daily. What is the most likely cause?",
+    "options": [
+      "Dữ liệu được lưu bằng float64 thay vì float32",
+      "Danh mục có quá ít tài sản nên khó tối ưu ổn định",
+      "Có công cụ gần trùng lặp (hai ETF cùng chỉ số)",
+      "Tương quan giữa các tài sản đều quá thấp"
+    ],
+    "optionsEn": [
+      "The data is stored as float64 instead of float32",
+      "The portfolio holds too few assets to optimise",
+      "Near-duplicates, e.g. two ETFs on the same index",
+      "The correlations between the assets are all too low"
+    ],
+    "answer": 2,
+    "explanation": "Số điều kiện rất lớn nghĩa là trị riêng nhỏ nhất gần 0: có một tổ hợp tài sản gần như không biến động, điển hình là hai công cụ gần giống hệt nhau. Nghịch đảo khuếch đại nhiễu theo hướng đó.",
+    "explanationEn": "A huge condition number means the smallest eigenvalue is near 0: some combination of assets barely moves, typically two near-identical instruments. Inversion amplifies noise along that direction.",
+    "optionExplanations": [
+      "Sai: float64 chính xác hơn float32; đổi sang float32 còn tệ hơn.",
+      "Sai: ít tài sản thường làm Σ ổn định hơn.",
+      "Đúng: cặp gần trùng lặp làm Σ gần suy biến.",
+      "Sai: tương quan thấp làm số điều kiện nhỏ, gần lý tưởng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: float64 is more precise than float32; switching would be worse.",
+      "Wrong: fewer assets usually make Σ better conditioned.",
+      "Correct: a near-duplicate pair makes Σ nearly singular.",
+      "Wrong: low correlations give a small, near-ideal condition number."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vì sao không nghịch đảo được ma trận hiệp phương sai mẫu của 500 cổ phiếu ước lượng từ 250 ngày?",
+    "questionEn": "Why can you not invert the sample covariance matrix of 500 stocks estimated from 250 days?",
+    "options": [
+      "Hạng của nó tối đa là 249, nên nó suy biến",
+      "Ma trận 500×500 quá lớn đối với NumPy",
+      "Lợi suất cổ phiếu có đuôi dày nên Σ bị lệch",
+      "250 ngày chưa đủ một năm giao dịch đầy đủ"
+    ],
+    "optionsEn": [
+      "Its rank is at most 249, so it is singular",
+      "A 500×500 matrix is too large for NumPy",
+      "Stock returns have fat tails, so Σ is biased",
+      "250 days is not quite a full trading year"
+    ],
+    "answer": 0,
+    "explanation": "Sau khi trừ trung bình, 250 hàng dữ liệu chỉ sinh ra tối đa 249 hướng độc lập. Với 500 tài sản, ít nhất 251 trị riêng bằng 0. Cần shrinkage hoặc mô hình yếu tố.",
+    "explanationEn": "After de-meaning, 250 rows of data span at most 249 independent directions. With 500 assets, at least 251 eigenvalues are zero. Use shrinkage or a factor model.",
+    "optionExplanations": [
+      "Đúng: T < N làm Σ mẫu suy biến.",
+      "Sai: NumPy xử lý ma trận 500×500 trong tích tắc.",
+      "Sai: đuôi dày gây nhiễu, không gây suy biến.",
+      "Sai: vấn đề là T < N, không phải độ dài theo lịch."
+    ],
+    "optionExplanationsEn": [
+      "Correct: T < N makes the sample Σ singular.",
+      "Wrong: NumPy handles a 500×500 matrix in a blink.",
+      "Wrong: fat tails add noise but do not cause singularity.",
+      "Wrong: the issue is T < N, not the calendar length."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Code tính PCA bằng `np.linalg.eig(Sigma)` đôi khi trả về `1.2+1e-17j` và thứ tự trị riêng lộn xộn. Cách sửa đúng là gì?",
+    "questionEn": "PCA code using `np.linalg.eig(Sigma)` sometimes returns `1.2+1e-17j` and eigenvalues in a jumbled order. What is the right fix?",
+    "options": [
+      "Lấy `np.abs()` của mọi trị riêng trả về",
+      "Chuyển Σ sang float32 để bỏ phần ảo",
+      "Tăng số ngày dữ liệu cho đến khi hết phần ảo",
+      "Dùng `np.linalg.eigh` cho ma trận đối xứng"
+    ],
+    "optionsEn": [
+      "Take `np.abs()` of every returned eigenvalue",
+      "Cast Σ to float32 to drop the imaginary part",
+      "Add more days of data until the imaginary part goes",
+      "Use `np.linalg.eigh` for symmetric matrices"
+    ],
+    "answer": 3,
+    "explanation": "`eigh` khai thác tính đối xứng: trả về trị riêng thực, vector riêng trực giao, sắp tăng dần, và nhanh hơn.",
+    "explanationEn": "`eigh` exploits symmetry: it returns real eigenvalues, orthogonal eigenvectors, sorted ascending, and runs faster.",
+    "optionExplanations": [
+      "Sai: `abs` che giấu dấu của trị riêng âm (nếu có).",
+      "Sai: giảm độ chính xác không bỏ được phần ảo.",
+      "Sai: phần ảo đến từ làm tròn trong thuật toán tổng quát, không phải từ thiếu dữ liệu.",
+      "Đúng: dùng hàm dành cho ma trận đối xứng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `abs` would hide the sign of any negative eigenvalue.",
+      "Wrong: lowering precision does not remove the imaginary part.",
+      "Wrong: the imaginary part comes from rounding in the general algorithm, not from too little data.",
+      "Correct: use the routine built for symmetric matrices."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "5 tài sản có cùng tương quan từng cặp ρ. ρ nhỏ nhất là bao nhiêu để ma trận tương quan còn hợp lệ?",
+    "questionEn": "5 assets share the same pairwise correlation ρ. What is the lowest ρ for which the correlation matrix is still valid?",
+    "options": [
+      "-1.00",
+      "-0.25",
+      "-0.50",
+      "0.00"
+    ],
+    "optionsEn": [
+      "-1.00",
+      "-0.25",
+      "-0.50",
+      "0.00"
+    ],
+    "answer": 1,
+    "explanation": "Trị riêng nhỏ nhất là `1 + (N - 1)ρ` (danh mục tỉ trọng bằng nhau). PSD đòi `1 + 4ρ >= 0`, nên `ρ >= -1/4 = -0.25`.",
+    "explanationEn": "The smallest eigenvalue is `1 + (N - 1)ρ` (the equal-weight portfolio). PSD requires `1 + 4ρ >= 0`, so `ρ >= -1/4 = -0.25`.",
+    "optionExplanations": [
+      "Sai: -1 chỉ khả thi với 2 tài sản.",
+      "Đúng: `-1/(N - 1) = -1/4`.",
+      "Sai: -0.5 là giới hạn cho 3 tài sản.",
+      "Sai: tương quan đều âm vẫn có thể hợp lệ đến -0.25."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: -1 is only possible with 2 assets.",
+      "Correct: `-1/(N - 1) = -1/4`.",
+      "Wrong: -0.5 is the limit for 3 assets.",
+      "Wrong: equal negative correlations can be valid down to -0.25."
+    ]
+  }
+]

@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Equity $500k. Vị thế: long $400k cổ phiếu A, short $300k cổ phiếu B, long $100k cổ phiếu C. Đòn bẩy gộp và ròng là bao nhiêu?",
+    "questionEn": "Equity $500k. Positions: long $400k of stock A, short $300k of stock B, long $100k of stock C. What are gross and net leverage?",
+    "options": [
+      "Gộp 0.4×, ròng 1.6×",
+      "Gộp 1.6×, ròng 0.4×",
+      "Gộp 1.6×, ròng 1.6×",
+      "Gộp 0.8×, ròng 0.2×"
+    ],
+    "optionsEn": [
+      "Gross 0.4×, net 1.6×",
+      "Gross 1.6×, net 0.4×",
+      "Gross 1.6×, net 1.6×",
+      "Gross 0.8×, net 0.2×"
+    ],
+    "answer": 1,
+    "explanation": "Gross = 400 + 300 + 100 = $800k → 1.6×. Net = 400 − 300 + 100 = $200k → 0.4×.",
+    "explanationEn": "Gross = 400 + 300 + 100 = $800k → 1.6×. Net = 400 − 300 + 100 = $200k → 0.4×.",
+    "optionExplanations": [
+      "Sai: hai con số bị đảo chỗ.",
+      "Đúng: tổng trị tuyệt đối 800k, tổng có dấu 200k, chia cho 500k.",
+      "Sai: net phải trừ vị thế short.",
+      "Sai: đây là đô la tính theo $M, chưa chia cho equity."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the two numbers are swapped.",
+      "Correct: 800k absolute and 200k signed, divided by 500k.",
+      "Wrong: net must subtract the short.",
+      "Wrong: those are dollars in $M, not divided by equity."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Một trader gõ nhầm giá limit mua 1,050 thay vì 105.0. Kiểm tra trước giao dịch nào chặn được lệnh này trực tiếp nhất?",
+    "questionEn": "A trader types a buy limit at 1,050 instead of 105.0. Which pre-trade check most directly stops this order?",
+    "options": [
+      "Giới hạn đòn bẩy gộp của toàn bộ sổ lệnh",
+      "Giới hạn lỗ tối đa trong một ngày",
+      "VaR 99% được tính lại vào cuối ngày",
+      "Price collar quanh giá thị trường"
+    ],
+    "optionsEn": [
+      "The gross leverage limit of the whole book",
+      "The maximum daily loss limit",
+      "The 99% VaR recomputed at end of day",
+      "A price collar around the market"
+    ],
+    "answer": 3,
+    "explanation": "Price collar so giá lệnh với giá thị trường và từ chối lệnh lệch xa. Các giới hạn khác hoặc không xét giá lệnh, hoặc chỉ phản ứng sau khi đã mất tiền.",
+    "explanationEn": "A price collar compares the order price with the market and rejects orders far away. The other limits either ignore the order price or react only after money is lost.",
+    "optionExplanations": [
+      "Sai: lệnh nhỏ có thể không làm đòn bẩy vượt ngưỡng.",
+      "Sai: nó chỉ kích hoạt sau khi đã lỗ.",
+      "Sai: VaR cuối ngày không chặn từng lệnh.",
+      "Đúng: giá gấp mười lần mid bị từ chối ngay."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a small order may not breach leverage at all.",
+      "Wrong: it only fires after the loss has happened.",
+      "Wrong: an end-of-day VaR does not block individual orders.",
+      "Correct: a price ten times the mid is rejected at once."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Báo cáo ghi \"VaR 99% 1 ngày = $2M\". Câu nào diễn giải đúng?",
+    "questionEn": "A report says \"1-day 99% VaR = $2M\". Which reading is correct?",
+    "options": [
+      "Khoảng 1 ngày trong 100 lỗ vượt $2M",
+      "Không bao giờ lỗ quá $2M trong một ngày",
+      "Lỗ trung bình của 1% ngày xấu nhất là $2M",
+      "Có 99% khả năng lãi ít nhất $2M mỗi ngày"
+    ],
+    "optionsEn": [
+      "On about 1 day in 100, the loss can exceed $2M",
+      "The daily loss will never exceed $2M",
+      "The average loss on the worst 1% of days is $2M",
+      "There is a 99% chance of making at least $2M a day"
+    ],
+    "answer": 0,
+    "explanation": "VaR là ngưỡng: theo mô hình, khoảng 1% số ngày lỗ vượt nó, và VaR không nói vượt bao nhiêu.",
+    "explanationEn": "VaR is a threshold: in the model about 1% of days lose more, and VaR says nothing about how much more.",
+    "optionExplanations": [
+      "Đúng: đó chính là định nghĩa.",
+      "Sai: VaR không phải mức lỗ tối đa.",
+      "Sai: đó là Expected Shortfall.",
+      "Sai: VaR nói về lỗ, không phải lãi."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the definition.",
+      "Wrong: VaR is not a maximum loss.",
+      "Wrong: that is Expected Shortfall.",
+      "Wrong: VaR is about losses, not gains."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Vị thế không đổi, nhưng VaR lịch sử (cửa sổ 1,000 ngày) hôm nay giảm mạnh so với hôm qua. Nguyên nhân khả dĩ nhất?",
+    "questionEn": "Positions are unchanged, yet today's historical VaR (1,000-day window) dropped sharply from yesterday. Most likely cause?",
+    "options": [
+      "Sàn vừa giảm phí taker cho tài khoản này",
+      "Lãi suất phi rủi ro vừa được điều chỉnh lại",
+      "Một ngày lỗ rất nặng vừa bị loại khỏi dữ liệu",
+      "Ma trận tương quan vừa được ước lượng lại"
+    ],
+    "optionsEn": [
+      "The exchange just cut this account's taker fees",
+      "The risk-free rate was just adjusted again",
+      "A very heavy loss day just aged out of the data",
+      "The correlation matrix was just re-estimated"
+    ],
+    "answer": 2,
+    "explanation": "Phân vị 99% của 1,000 ngày chỉ dựa trên khoảng 10 ngày tệ nhất; mất đi một ngày trong số đó là VaR nhảy.",
+    "explanationEn": "The 99% quantile of 1,000 days rests on about 10 worst days; losing one of them makes VaR jump.",
+    "optionExplanations": [
+      "Sai: phí không phải đầu vào của VaR lịch sử.",
+      "Sai: VaR một ngày gần như không phụ thuộc lãi suất phi rủi ro.",
+      "Đúng: đuôi mỏng nên rất nhạy với cửa sổ.",
+      "Sai: VaR lịch sử không dùng ma trận tương quan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fees are not an input to historical VaR.",
+      "Wrong: 1-day VaR hardly depends on the risk-free rate.",
+      "Correct: the tail is thin, so it is very sensitive to the window.",
+      "Wrong: historical VaR does not use a correlation matrix."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Return có đuôi dày (giống Student-t). So với VaR lịch sử, VaR tham số giả định phân phối chuẩn ở mức 99% thường thế nào?",
+    "questionEn": "Returns are fat-tailed (Student-t-like). Compared with historical VaR, how does a normal-based parametric VaR usually look at 99%?",
+    "options": [
+      "Cao hơn, vì phân phối chuẩn có đuôi dày hơn",
+      "Thấp hơn, vì đuôi phân phối chuẩn quá mỏng",
+      "Bằng nhau, vì hai bên có cùng độ lệch chuẩn",
+      "Không so được, vì hai bên khác đơn vị đo"
+    ],
+    "optionsEn": [
+      "Higher, because the normal has fatter tails",
+      "Lower, because the normal's tails are too thin",
+      "Equal, because both have the same std",
+      "Not comparable, because the units differ"
+    ],
+    "answer": 1,
+    "explanation": "Cùng độ lệch chuẩn nhưng phân phối đuôi dày có nhiều ngày cực đoan hơn, nên phân vị 99% thật xa hơn. Trong bài: $272k tham số so với $341k lịch sử.",
+    "explanationEn": "With the same std, a fat-tailed distribution has more extreme days, so its true 99% quantile is further out. In the article: $272k parametric vs $341k historical.",
+    "optionExplanations": [
+      "Sai: phân phối chuẩn có đuôi mỏng hơn.",
+      "Đúng: VaR chuẩn đánh giá thấp đuôi.",
+      "Sai: cùng std không có nghĩa cùng phân vị ở đuôi.",
+      "Sai: cả hai đều tính bằng đô."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the normal has thinner tails.",
+      "Correct: a normal VaR understates the tail.",
+      "Wrong: the same std does not mean the same tail quantile.",
+      "Wrong: both are in dollars."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vị thế $2M, volatility ngày 1.5%. VaR 99% 1 ngày theo phương pháp tham số là bao nhiêu?",
+    "questionEn": "A $2M position with 1.5% daily volatility. What is the 1-day 99% parametric VaR?",
+    "options": [
+      "$49,350",
+      "$30,000",
+      "$698,000",
+      "$69,780"
+    ],
+    "optionsEn": [
+      "$49,350",
+      "$30,000",
+      "$698,000",
+      "$69,780"
+    ],
+    "answer": 3,
+    "explanation": "σ = 0.015 × 2,000,000 = $30,000; VaR 99% = 2.326 × 30,000 ≈ $69,780.",
+    "explanationEn": "σ = 0.015 × 2,000,000 = $30,000; 99% VaR = 2.326 × 30,000 ≈ $69,780.",
+    "optionExplanations": [
+      "Sai: dùng z = 1.645 của mức 95%.",
+      "Sai: đây là một độ lệch chuẩn, chưa nhân z.",
+      "Sai: nhầm đơn vị phần trăm (dùng 15%).",
+      "Đúng: 2.326σ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: uses the 95% z of 1.645.",
+      "Wrong: that is one std, without the z.",
+      "Wrong: a percentage slip (15% instead of 1.5%).",
+      "Correct: 2.326σ."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "$1M ở tài sản A và $1M ở tài sản B, cả hai có vol ngày 2%, tương quan 0. VaR 95% tham số của danh mục là bao nhiêu?",
+    "questionEn": "$1M in asset A and $1M in asset B, both with 2% daily vol, correlation 0. What is the portfolio's 95% parametric VaR?",
+    "options": [
+      "≈ $46,500",
+      "≈ $65,800",
+      "≈ $32,900",
+      "$0"
+    ],
+    "optionsEn": [
+      "≈ $46,500",
+      "≈ $65,800",
+      "≈ $32,900",
+      "$0"
+    ],
+    "answer": 0,
+    "explanation": "σ_p = sqrt(20,000² + 20,000²) ≈ $28,284; × 1.645 ≈ $46,527. Đa dạng hoá giảm VaR so với tổng $65,800.",
+    "explanationEn": "σ_p = sqrt(20,000² + 20,000²) ≈ $28,284; × 1.645 ≈ $46,527. Diversification cuts it below the $65,800 sum.",
+    "optionExplanations": [
+      "Đúng: sqrt(2) × 20,000 × 1.645.",
+      "Sai: đây là tổng hai VaR, tức tương quan bằng 1.",
+      "Sai: đây là VaR của chỉ một vị thế.",
+      "Sai: VaR bằng 0 chỉ khi tương quan −1."
+    ],
+    "optionExplanationsEn": [
+      "Correct: sqrt(2) × 20,000 × 1.645.",
+      "Wrong: that is the sum of both VaRs, i.e. correlation 1.",
+      "Wrong: that is the VaR of one position alone.",
+      "Wrong: VaR is zero only with correlation −1."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Trong VaR Monte Carlo của bài, vì sao chia cả hai tài sản cho CÙNG một hệ số ngẫu nhiên `w` thay vì mỗi tài sản một hệ số riêng?",
+    "questionEn": "In the article's Monte Carlo VaR, why divide both assets by the SAME random scale `w` instead of one scale each?",
+    "options": [
+      "Để code chạy nhanh hơn vì cần ít số ngẫu nhiên hơn",
+      "Để độ lệch chuẩn của mỗi tài sản bằng đúng 1",
+      "Để cả hai sập đồng thời như ngoài đời",
+      "Để kết quả trùng khớp với VaR tham số ở trên"
+    ],
+    "optionsEn": [
+      "To make the code faster by drawing fewer random numbers",
+      "To make the std of each asset exactly 1",
+      "So they crash together, as in real markets",
+      "So the result matches the parametric VaR above"
+    ],
+    "answer": 2,
+    "explanation": "Hệ số chung tạo đuôi dày đồng thời (student-t nhiều chiều): khi `w` nhỏ, cả hai cùng biến động mạnh, gần với cách tài sản cùng sập ngoài đời.",
+    "explanationEn": "A common scale creates joint fat tails (a multivariate t): when `w` is small, both move hard together, closer to how assets crash together in reality.",
+    "optionExplanations": [
+      "Sai: tốc độ không phải lý do; số ngẫu nhiên tiết kiệm được không đáng kể.",
+      "Sai: việc chuẩn hoá phương sai là nhờ hệ số sqrt(2/4), không phải nhờ dùng chung `w`.",
+      "Đúng: tạo phụ thuộc ở đuôi.",
+      "Sai: mục đích là khác đi so với VaR tham số, và nó cho VaR cao hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: speed is not the reason; the saving is negligible.",
+      "Wrong: the variance is fixed by the sqrt(2/4) factor, not by sharing `w`.",
+      "Correct: it creates tail dependence.",
+      "Wrong: the point is to differ from parametric VaR, and it gives a higher VaR."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong 500 ngày, năm ngày lỗ nặng nhất là $90k, $80k, $70k, $65k, $60k. Theo quy ước \"VaR 99% = lỗ tệ thứ năm, ES = trung bình năm ngày tệ nhất\", ES 99% là bao nhiêu?",
+    "questionEn": "Over 500 days, the five worst losses are $90k, $80k, $70k, $65k, $60k. Using \"99% VaR = fifth-worst loss, ES = average of the five worst\", what is the 99% ES?",
+    "options": [
+      "$60k",
+      "$73k",
+      "$90k",
+      "$70k"
+    ],
+    "optionsEn": [
+      "$60k",
+      "$73k",
+      "$90k",
+      "$70k"
+    ],
+    "answer": 1,
+    "explanation": "1% của 500 ngày là 5 ngày. ES = (90 + 80 + 70 + 65 + 60) / 5 = $73k; VaR là $60k.",
+    "explanationEn": "1% of 500 days is 5 days. ES = (90 + 80 + 70 + 65 + 60) / 5 = $73k; VaR is $60k.",
+    "optionExplanations": [
+      "Sai: đó là VaR theo quy ước này.",
+      "Đúng: trung bình năm ngày tệ nhất.",
+      "Sai: đó là ngày tệ nhất, không phải trung bình.",
+      "Sai: đó là trung vị của năm ngày, không phải trung bình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the VaR under this convention.",
+      "Correct: the average of the five worst.",
+      "Wrong: that is the single worst day, not the average.",
+      "Wrong: that is the median of the five, not the mean."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Câu nào giải thích đúng vì sao Expected Shortfall được ưa hơn VaR?",
+    "questionEn": "Which statement correctly explains why Expected Shortfall is preferred to VaR?",
+    "options": [
+      "ES luôn cho con số nhỏ hơn VaR nên ít tốn vốn hơn",
+      "ES không cần dữ liệu lịch sử để tính",
+      "ES chỉ dùng được cho danh mục có phân phối chuẩn",
+      "ES nhìn vào trong đuôi và có tính dưới cộng"
+    ],
+    "optionsEn": [
+      "ES always gives a smaller number than VaR, so it needs less capital",
+      "ES needs no historical data to compute",
+      "ES only works for portfolios with normal returns",
+      "ES looks inside the tail and is subadditive"
+    ],
+    "answer": 3,
+    "explanation": "ES lấy trung bình phần lỗ vượt VaR và không bao giờ phạt đa dạng hoá; VaR bỏ qua độ sâu của đuôi và có thể không dưới cộng.",
+    "explanationEn": "ES averages the losses beyond VaR and never penalises diversification; VaR ignores the depth of the tail and can fail subadditivity.",
+    "optionExplanations": [
+      "Sai: ở cùng độ tin cậy, ES luôn ≥ VaR.",
+      "Sai: ES tính bằng các phương pháp giống VaR, kể cả lịch sử.",
+      "Sai: ES dùng được với mọi phân phối.",
+      "Đúng: hai lý do chính."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: at the same confidence, ES is always ≥ VaR.",
+      "Wrong: ES uses the same methods as VaR, historical included.",
+      "Wrong: ES works with any distribution.",
+      "Correct: these are the two main reasons."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Bốn tài sản chia đều, mỗi cái vol 2%. Nếu tương quan từng cặp tăng từ 0 lên 1 (vol giữ nguyên), vol danh mục thay đổi thế nào?",
+    "questionEn": "Four equally weighted assets, each with 2% vol. If pairwise correlation rises from 0 to 1 (vol unchanged), how does portfolio vol change?",
+    "options": [
+      "Từ 1% lên 2%, tức gấp đôi",
+      "Không đổi, vì vol từng tài sản không đổi",
+      "Từ 2% lên 8%",
+      "Từ 0.5% lên 2%"
+    ],
+    "optionsEn": [
+      "From 1% to 2%, i.e. it doubles",
+      "Unchanged, since each asset's vol is unchanged",
+      "From 2% to 8%",
+      "From 0.5% to 2%"
+    ],
+    "answer": 0,
+    "explanation": "σ × sqrt(ρ + (1 − ρ)/n): với ρ = 0 là 2% × sqrt(1/4) = 1%; với ρ = 1 là 2%. Đa dạng hoá biến mất.",
+    "explanationEn": "σ × sqrt(ρ + (1 − ρ)/n): at ρ = 0 it is 2% × sqrt(1/4) = 1%; at ρ = 1 it is 2%. Diversification vanishes.",
+    "optionExplanations": [
+      "Đúng: 1% → 2%.",
+      "Sai: tương quan quyết định đa dạng hoá được bao nhiêu.",
+      "Sai: vol danh mục chia đều không vượt vol từng tài sản.",
+      "Sai: 0.5% là chia cho n thay vì sqrt(n)."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 1% → 2%.",
+      "Wrong: correlation decides how much diversification you get.",
+      "Wrong: an equal-weight portfolio cannot exceed each asset's vol.",
+      "Wrong: 0.5% divides by n instead of sqrt(n)."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Equity $50k, rủi ro 2% mỗi lệnh, giá vào $20, stop $18. Theo fixed fractional, mua bao nhiêu cổ phiếu?",
+    "questionEn": "Equity $50k, risk 2% per trade, entry $20, stop $18. With fixed fractional sizing, how many shares?",
+    "options": [
+      "2,500",
+      "50",
+      "500",
+      "1,000"
+    ],
+    "optionsEn": [
+      "2,500",
+      "50",
+      "500",
+      "1,000"
+    ],
+    "answer": 2,
+    "explanation": "Ngân sách rủi ro = 50,000 × 0.02 = $1,000; rủi ro mỗi cổ phiếu = $2; 1,000 / 2 = 500 cổ phiếu.",
+    "explanationEn": "Risk budget = 50,000 × 0.02 = $1,000; risk per share = $2; 1,000 / 2 = 500 shares.",
+    "optionExplanations": [
+      "Sai: đây là toàn bộ equity chia giá vào, bỏ qua stop.",
+      "Sai: chia rủi ro cho giá vào thay vì khoảng cách tới stop.",
+      "Đúng: 1,000 / 2.",
+      "Sai: dùng rủi ro 4% thay vì 2%."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is all equity divided by price, ignoring the stop.",
+      "Wrong: divides the risk by the entry price instead of the stop distance.",
+      "Correct: 1,000 / 2.",
+      "Wrong: uses 4% risk instead of 2%."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Mục tiêu volatility 15%/năm; volatility ước lượng (đến hôm qua) của tài sản là 60%/năm. Trọng số volatility targeting là bao nhiêu?",
+    "questionEn": "Target vol is 15% a year; the asset's estimated vol (up to yesterday) is 60% a year. What is the vol-targeting weight?",
+    "options": [
+      "4.0",
+      "0.25",
+      "0.45",
+      "0.15"
+    ],
+    "optionsEn": [
+      "4.0",
+      "0.25",
+      "0.45",
+      "0.15"
+    ],
+    "answer": 1,
+    "explanation": "weight = target / estimated = 0.15 / 0.60 = 0.25.",
+    "explanationEn": "weight = target / estimated = 0.15 / 0.60 = 0.25.",
+    "optionExplanations": [
+      "Sai: chia ngược.",
+      "Đúng: 15 / 60.",
+      "Sai: đây là hiệu 60% − 15%.",
+      "Sai: đây chỉ là mục tiêu, chưa chia cho vol ước lượng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: divides the wrong way round.",
+      "Correct: 15 / 60.",
+      "Wrong: that is 60% − 15%.",
+      "Wrong: that is just the target, not divided by the estimate."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Một ván cược thắng với xác suất 50% và trả 2 đồng cho mỗi đồng cược (thua thì mất 1). Tỉ lệ Kelly là bao nhiêu?",
+    "questionEn": "A bet wins with probability 50% and pays 2 per 1 risked (a loss costs the 1). What is the Kelly fraction?",
+    "options": [
+      "0",
+      "0.50",
+      "0.75",
+      "0.25"
+    ],
+    "optionsEn": [
+      "0",
+      "0.50",
+      "0.75",
+      "0.25"
+    ],
+    "answer": 3,
+    "explanation": "f* = p − q / b = 0.5 − 0.5 / 2 = 0.25.",
+    "explanationEn": "f* = p − q / b = 0.5 − 0.5 / 2 = 0.25.",
+    "optionExplanations": [
+      "Sai: 50% thắng vẫn có lợi thế khi tỉ lệ ăn là 2:1.",
+      "Sai: đây chỉ là p, quên trừ q/b.",
+      "Sai: cộng q/b thay vì trừ.",
+      "Đúng: 0.5 − 0.25."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 50% wins still has an edge at 2:1 odds.",
+      "Wrong: that is just p, without subtracting q/b.",
+      "Wrong: adds q/b instead of subtracting it.",
+      "Correct: 0.5 − 0.25."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Điều gì xảy ra với tăng trưởng dài hạn khi bạn cược khoảng gấp đôi tỉ lệ Kelly?",
+    "questionEn": "What happens to long-run growth when you bet about twice the Kelly fraction?",
+    "options": [
+      "Nó giảm về quanh 0, thậm chí âm",
+      "Nó gấp đôi tăng trưởng ở mức Kelly",
+      "Nó bằng đúng tăng trưởng ở mức Kelly",
+      "Nó tăng thêm khoảng 25%"
+    ],
+    "optionsEn": [
+      "It falls to around zero, or below",
+      "It doubles the growth seen at Kelly",
+      "It equals the growth at Kelly exactly",
+      "It rises by roughly a quarter"
+    ],
+    "answer": 0,
+    "explanation": "Đường tăng trưởng g(f) đạt đỉnh ở f* và về 0 quanh 2f*. Trong bài, f = 0.40 (gấp đôi 0.20) cho tăng trưởng −0.0024 mỗi ván.",
+    "explanationEn": "The growth curve g(f) peaks at f* and is back near zero around 2f*. In the article, f = 0.40 (twice 0.20) gives −0.0024 per bet.",
+    "optionExplanations": [
+      "Đúng: cược quá tay phá huỷ tăng trưởng.",
+      "Sai: tăng trưởng không tăng tuyến tính theo kích thước cược.",
+      "Sai: chỉ đúng ở f*, đỉnh của đường cong.",
+      "Sai: vượt qua f* thì tăng trưởng giảm, không tăng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: over-betting destroys growth.",
+      "Wrong: growth does not scale linearly with bet size.",
+      "Wrong: that only holds at f*, the top of the curve.",
+      "Wrong: past f*, growth falls rather than rises."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Trên các lệnh không có lợi thế (return không xu hướng), thêm stop-loss −5% tác động thế nào, trước chi phí?",
+    "questionEn": "On trades with no edge (driftless returns), what does adding a −5% stop-loss do, before costs?",
+    "options": [
+      "Làm return kỳ vọng tăng lên rõ rệt",
+      "Bảo đảm không lệnh nào lỗ quá 5%",
+      "Giữ trung bình, cắt bớt đuôi lỗ",
+      "Làm độ lệch chuẩn của kết quả tăng lên"
+    ],
+    "optionsEn": [
+      "Clearly raises the expected return",
+      "Guarantees no trade loses over 5%",
+      "Keeps the mean, trims the loss tail",
+      "Increases the std of the outcomes"
+    ],
+    "answer": 2,
+    "explanation": "Mô phỏng trong bài: trung bình vẫn quanh 0, lệnh tệ nhất ở mức 1% cải thiện từ −20% lên −11.5%, std giảm; gap vẫn có thể gây lỗ vượt xa −5%.",
+    "explanationEn": "In the article's simulation the mean stays near 0, the 1% worst trade improves from −20% to −11.5% and the std falls; gaps can still cause losses far beyond −5%.",
+    "optionExplanations": [
+      "Sai: stop không tạo ra lợi thế.",
+      "Sai: giá có thể gap xuyên qua mức stop.",
+      "Đúng: định hình lại phân phối, không đổi kỳ vọng.",
+      "Sai: std giảm, vì đuôi bị cắt bớt."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a stop creates no edge.",
+      "Wrong: prices can gap through the stop.",
+      "Correct: it reshapes the distribution, not the expectation.",
+      "Wrong: the std falls because the tail is trimmed."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Đoạn code `var_99 = np.quantile(pnl, 0.99)` trả về một số dương trông hợp lý. Nó thực sự đo cái gì?",
+    "questionEn": "The code `var_99 = np.quantile(pnl, 0.99)` returns a plausible positive number. What does it really measure?",
+    "options": [
+      "Lỗ trung bình của 1% ngày xấu nhất",
+      "Mức lãi mà chỉ 1% số ngày tốt hơn",
+      "VaR 99% đúng, chỉ cần đổi dấu",
+      "VaR 1% của danh mục"
+    ],
+    "optionsEn": [
+      "The average loss on the worst 1% of days",
+      "The gain that only 1% of days beat",
+      "The correct 99% VaR, just with a flipped sign",
+      "The portfolio's 1% VaR"
+    ],
+    "answer": 1,
+    "explanation": "Phân vị 0.99 của PnL nằm ở đuôi lãi. VaR đúng là `-np.quantile(pnl, 0.01)`; trên dữ liệu của bài, $306,959 (lỗi) so với $341,193 (đúng).",
+    "explanationEn": "The 0.99 quantile of PnL sits in the gains tail. The correct VaR is `-np.quantile(pnl, 0.01)`; on the article's data $306,959 (buggy) vs $341,193 (correct).",
+    "optionExplanations": [
+      "Sai: đó là Expected Shortfall, tính trên đuôi lỗ.",
+      "Đúng: đó là phân vị 99% của lãi.",
+      "Sai: đổi dấu không đưa đuôi lãi sang đuôi lỗ.",
+      "Sai: không có khái niệm \"VaR 1%\" nào được tính ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is Expected Shortfall, on the loss tail.",
+      "Correct: it is the 99th percentile of gains.",
+      "Wrong: flipping the sign does not move the gains tail to the loss tail.",
+      "Wrong: no \"1% VaR\" concept is being computed here."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một chiến lược có lợi nhuận vượt trội 10%/năm và volatility 20%/năm. Đòn bẩy half-Kelly là bao nhiêu?",
+    "questionEn": "A strategy has 10% annual excess return and 20% annual volatility. What is the half-Kelly leverage?",
+    "options": [
+      "2.5×",
+      "0.5×",
+      "0.25×",
+      "1.25×"
+    ],
+    "optionsEn": [
+      "2.5×",
+      "0.5×",
+      "0.25×",
+      "1.25×"
+    ],
+    "answer": 3,
+    "explanation": "f* = μ / σ² = 0.10 / 0.04 = 2.5; half-Kelly = 1.25×.",
+    "explanationEn": "f* = μ / σ² = 0.10 / 0.04 = 2.5; half-Kelly = 1.25×.",
+    "optionExplanations": [
+      "Sai: đây là full Kelly.",
+      "Sai: đây là μ / σ, không phải μ / σ².",
+      "Sai: đây là một nửa của μ / σ.",
+      "Đúng: một nửa của 2.5."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is full Kelly.",
+      "Wrong: that is μ / σ, not μ / σ².",
+      "Wrong: that is half of μ / σ.",
+      "Correct: half of 2.5."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Điểm khác biệt chính giữa stress test và VaR là gì?",
+    "questionEn": "What is the main difference between a stress test and VaR?",
+    "options": [
+      "Stress test là kịch bản, không có xác suất",
+      "Stress test luôn cho con số nhỏ hơn VaR",
+      "Stress test chỉ áp dụng được cho cổ phiếu",
+      "Stress test cần giả định phân phối chuẩn"
+    ],
+    "optionsEn": [
+      "A stress test is a scenario with no probability",
+      "A stress test always gives a smaller number than VaR",
+      "A stress test only works for equities",
+      "A stress test needs a normal distribution"
+    ],
+    "answer": 0,
+    "explanation": "Stress test hỏi \"nếu điều này xảy ra thì sao?\" để biết có sống sót không; VaR là một phân vị thống kê từ mô hình hay lịch sử.",
+    "explanationEn": "A stress test asks \"what if this happens?\" to check survival; VaR is a statistical quantile from a model or history.",
+    "optionExplanations": [
+      "Đúng: kịch bản, không có xác suất.",
+      "Sai: kịch bản cực đoan thường cho lỗ lớn hơn VaR.",
+      "Sai: stress test áp dụng cho mọi loại tài sản, kể cả crypto.",
+      "Sai: nó không giả định phân phối nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a scenario, no probability.",
+      "Wrong: extreme scenarios usually lose more than VaR.",
+      "Wrong: stress tests apply to every asset class, crypto included.",
+      "Wrong: it assumes no distribution at all."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Một vị thế bằng 40% khối lượng giao dịch trung bình ngày (ADV). VaR 1 ngày của nó có vấn đề gì?",
+    "questionEn": "A position equals 40% of average daily volume (ADV). What is wrong with its 1-day VaR?",
+    "options": [
+      "Không vấn đề gì, VaR đã bao gồm mọi rủi ro",
+      "VaR bị quá cao vì dùng độ tin cậy 99%",
+      "Nó bỏ qua rủi ro thanh khoản khi thoát lệnh",
+      "Không thể tính VaR cho một vị thế lớn như vậy"
+    ],
+    "optionsEn": [
+      "Nothing, VaR already covers every kind of risk",
+      "VaR is too high because it uses 99% confidence",
+      "It ignores the liquidity risk of exiting",
+      "VaR cannot be computed for such a large position"
+    ],
+    "answer": 2,
+    "explanation": "VaR giả định có thể thoát ở giá hôm nay trong một khoảng thời gian. Với 40% ADV, việc thoát kéo dài nhiều ngày và tự đẩy giá đi ngược bạn.",
+    "explanationEn": "VaR assumes you can exit at today's prices within the horizon. At 40% of ADV, exiting takes several days and pushes the price against you.",
+    "optionExplanations": [
+      "Sai: VaR chuẩn không tính rủi ro thanh khoản.",
+      "Sai: vấn đề không nằm ở độ tin cậy.",
+      "Đúng: rủi ro thanh khoản bị bỏ qua.",
+      "Sai: tính được, chỉ là con số gây hiểu lầm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: standard VaR ignores liquidity risk.",
+      "Wrong: the confidence level is not the issue.",
+      "Correct: liquidity risk is left out.",
+      "Wrong: it can be computed; the number is just misleading."
+    ]
+  }
+]

@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI vòng lặp mà compiler KHÔNG vector hoá được nếu không viết lại.",
+      "promptEn": "Pick TWO loops the compiler can NOT vectorise without a rewrite.",
+      "options": [
+        "`out[i] = 0.5 * (bid[i] + ask[i]);`",
+        "`cum[i] = cum[i - 1] + pnl[i];`",
+        "`qty[i] = std::min(qty[i], limit);`",
+        "`if (px[i] < stop) return i;`",
+        "`notional += px[i] * qty[i];` với `int64`"
+      ],
+      "optionsEn": [
+        "`out[i] = 0.5 * (bid[i] + ask[i]);`",
+        "`cum[i] = cum[i - 1] + pnl[i];`",
+        "`qty[i] = std::min(qty[i], limit);`",
+        "`if (px[i] < stop) return i;`",
+        "`notional += px[i] * qty[i];` on `int64`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "PnL luỹ kế là phụ thuộc giữa các vòng (cần `cum[i - 1]`), còn `return` sớm làm số lần lặp không biết trước. Tính mid, `std::min` và tích lũy số nguyên đều vector hoá được.",
+      "explanationEn": "Cumulative PnL is a loop-carried dependency (it needs `cum[i - 1]`), and the early `return` makes the trip count unknown. The mid computation, `std::min` and the integer accumulation all vectorise.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Tổng `double` của bạn chạy chậm vì chuỗi cộng tuần tự. Chọn HAI cách tăng tốc mà không bật cờ cho cả file.",
+      "promptEn": "Your `double` sum is slow because of a serial addition chain. Pick TWO ways to speed it up without a whole-file flag.",
+      "options": [
+        "Thêm `__restrict` vào con trỏ đầu vào",
+        "Dùng bốn biến tích luỹ độc lập",
+        "Đổi vòng lặp `for` thành `while`",
+        "Viết hàm bằng intrinsics với nhiều vector tích luỹ",
+        "Đánh dấu hàm là `inline`"
+      ],
+      "optionsEn": [
+        "Add `__restrict` to the input pointer",
+        "Use four independent accumulators",
+        "Turn the `for` loop into a `while` loop",
+        "Write the function with intrinsics and several vector accumulators",
+        "Mark the function `inline`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Vấn đề là thứ tự cộng, không phải aliasing hay cú pháp vòng lặp. Nhiều biến tích luỹ (0,31 ns trong bài) hoặc SIMD viết tay đều tự chọn thứ tự mới một cách tường minh.",
+      "explanationEn": "The problem is the addition order, not aliasing or loop syntax. Several accumulators (0.31 ns in the topic) or hand-written SIMD both choose a new order explicitly.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Lệnh nào tính `a * b + c` trong một bước với chỉ một lần làm tròn? (viết tắt 3 chữ)",
+      "promptEn": "Which instruction computes `a * b + c` in one step with a single rounding? (3-letter abbreviation)",
+      "answer": "FMA",
+      "answerEn": "FMA",
+      "accept": [
+        "FMA",
+        "fma",
+        "fused multiply-add",
+        "Fused Multiply-Add",
+        "fused multiply add"
+      ],
+      "explanation": "FMA (fused multiply-add). Tích vô hướng, đa thức và công thức định giá dùng nó nhiều; nó cũng là một lý do kết quả có thể khác ở bit cuối giữa các máy.",
+      "explanationEn": "FMA (fused multiply-add). Dot products, polynomials and pricing formulas use it heavily; it is also one reason results can differ in the last bit between machines.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một thanh ghi NEON 128-bit chứa 2 giá trị `double` hoặc 4 giá trị `float`.",
+      "promptEn": "A 128-bit NEON register holds 2 `double` values or 4 `float` values.",
+      "answer": true,
+      "explanation": "Đúng. Số lane = 128 bit / kích thước phần tử: 128/64 = 2, 128/32 = 4.",
+      "explanationEn": "True. Lanes = 128 bits / element size: 128/64 = 2, 128/32 = 4.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Nếu clang báo một vòng lặp là \"vectorized\" thì vòng lặp đó chắc chắn nhanh hơn bản vô hướng.",
+      "promptEn": "If clang reports a loop as \"vectorized\", it is guaranteed to be faster than the scalar version.",
+      "answer": false,
+      "explanation": "Sai. Trong bài, tổng `double` được báo là vectorized nhưng các phép cộng vẫn tuần tự và chạy 1,22 ns mỗi phần tử. Hãy đo, và đọc assembly khi cần.",
+      "explanationEn": "False. In the topic the `double` sum was reported as vectorized, yet the additions stayed serial and ran at 1.22 ns per element. Measure, and read the assembly when needed.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một `if` đơn giản bên trong vòng lặp, như chặn khối lượng ở một giới hạn, vẫn có thể được vector hoá.",
+      "promptEn": "A simple `if` inside a loop, such as capping a quantity at a limit, can still be vectorised.",
+      "answer": true,
+      "explanation": "Đúng. Compiler biến nó thành so sánh → mask → select trên mọi lane; `cap_qty` trong bài được vector hoá với width 2.",
+      "explanationEn": "True. The compiler turns it into compare → mask → select across all lanes; `cap_qty` in the topic was vectorised with width 2.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào ghi chú về aliasing.",
+      "promptEn": "Complete the note on aliasing.",
+      "text": "`__restrict` hứa rằng các con trỏ không [[1]] nhau. Khi thiếu nó, clang có thể thêm một phép kiểm tra lúc [[2]] và giữ hai phiên bản của vòng lặp.",
+      "textEn": "`__restrict` promises that the pointers don't [[1]]. Without it, clang may add a check at [[2]] time and keep two versions of the loop.",
+      "options": [
+        "chạy",
+        "thẳng hàng",
+        "chồng lên",
+        "biên dịch",
+        "đọc"
+      ],
+      "optionsEn": [
+        "run",
+        "align",
+        "overlap",
+        "compile",
+        "read"
+      ],
+      "answers": [
+        2,
+        0
+      ],
+      "explanation": "Không aliasing = không chồng nhau. Loop versioning kiểm tra lúc chạy, vì lúc biên dịch compiler không biết địa chỉ thật.",
+      "explanationEn": "No aliasing = no overlap. Loop versioning checks at run time, because at compile time the compiler doesn't know the real addresses.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào cấu trúc của một vòng lặp SIMD viết tay.",
+      "promptEn": "Complete the structure of a hand-written SIMD loop.",
+      "text": "Một vòng lặp [[1]] trên các vector đầy, một bước gộp các [[2]] ở cuối, và một phần [[3]] vô hướng cho các phần tử còn dư.",
+      "textEn": "A [[1]] loop over full vectors, a reduction of the [[2]] at the end, and a scalar [[3]] for the leftover elements.",
+      "options": [
+        "lane",
+        "đuôi",
+        "chính",
+        "cache line",
+        "thread"
+      ],
+      "optionsEn": [
+        "lanes",
+        "tail",
+        "main",
+        "cache lines",
+        "threads"
+      ],
+      "answers": [
+        2,
+        0,
+        1
+      ],
+      "explanation": "Vòng lặp chính, gộp lane, phần đuôi. Ví dụ 1003 phần tử trên NEON: 125 vòng × 8, rồi 3 phần tử ở đuôi.",
+      "explanationEn": "Main loop, lane reduction, tail. For 1003 elements on NEON: 125 iterations × 8, then 3 elements in the tail.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi tập lệnh với số lane `double` của nó.",
+      "promptEn": "Match each instruction set with its number of `double` lanes.",
+      "pairs": [
+        {
+          "left": "SSE2",
+          "leftEn": "SSE2",
+          "right": "2 lane (128-bit, x86)",
+          "rightEn": "2 lanes (128-bit, x86)"
+        },
+        {
+          "left": "AVX2",
+          "leftEn": "AVX2",
+          "right": "4 lane",
+          "rightEn": "4 lanes"
+        },
+        {
+          "left": "AVX-512",
+          "leftEn": "AVX-512",
+          "right": "8 lane",
+          "rightEn": "8 lanes"
+        },
+        {
+          "left": "NEON",
+          "leftEn": "NEON",
+          "right": "2 lane (128-bit, ARM)",
+          "rightEn": "2 lanes (128-bit, ARM)"
+        }
+      ],
+      "explanation": "128-bit cho 2 double, 256-bit cho 4, 512-bit cho 8. SSE2 và NEON cùng rộng nhưng thuộc hai kiến trúc khác nhau.",
+      "explanationEn": "128 bits give 2 doubles, 256 give 4, 512 give 8. SSE2 and NEON are the same width but different architectures.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các cách tính mid cho 1 triệu quote từ nhanh nhất tới chậm nhất, theo số đo trong bài.",
+      "promptEn": "Order the ways of computing mids for 1M quotes from fastest to slowest, by the topic's measurements.",
+      "items": [
+        {
+          "text": "Vòng lặp C++ gộp trên SoA (~0,16 ns/quote)",
+          "textEn": "Fused C++ loop over SoA (~0.16 ns/quote)"
+        },
+        {
+          "text": "Vòng lặp C++ trên AoS (~0,52 ns/quote)",
+          "textEn": "C++ loop over AoS (~0.52 ns/quote)"
+        },
+        {
+          "text": "NumPy `(bid + ask) * 0.5` (~0,55 ns/quote)",
+          "textEn": "NumPy `(bid + ask) * 0.5` (~0.55 ns/quote)"
+        },
+        {
+          "text": "List comprehension Python thuần (~72 ns/quote)",
+          "textEn": "Pure Python list comprehension (~72 ns/quote)"
+        }
+      ],
+      "explanation": "SoA gộp nhanh nhất; AoS mất lợi thế nạp liền mạch; NumPy trả giá cho mảng tạm và hai lượt qua bộ nhớ; Python thuần chậm hơn hai bậc độ lớn.",
+      "explanationEn": "Fused SoA is fastest; AoS loses contiguous loads; NumPy pays for a temporary and two memory passes; pure Python is two orders of magnitude slower.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú review code cho một kernel tính rủi ro. Chọn HAI câu sai.",
+      "promptEn": "Code-review notes for a risk kernel. Pick the TWO wrong statements.",
+      "context": "Kernel tính delta cho 50.000 vị thế, chạy trên dàn server x86 trộn nhiều thế hệ:",
+      "contextEn": "Kernel computing delta for 50,000 positions, running on a mixed-generation x86 fleet:",
+      "statements": [
+        "Dữ liệu vị thế được chuyển sang các mảng SoA trước khi tính.",
+        "Build với `-march=native` trên máy CI là an toàn, vì mọi CPU x86 đều chạy được cùng một tập lệnh.",
+        "Đã kiểm tra remark `-Rpass=loop-vectorize` cho vòng lặp nóng.",
+        "Bật `-ffast-math` cho cả service là vô hại, vì nó chỉ làm phép tính nhanh hơn.",
+        "Tổng delta được so với bản tham chiếu bằng một dung sai, không so bằng nhau tuyệt đối."
+      ],
+      "statementsEn": [
+        "Position data is converted to SoA arrays before computing.",
+        "Building with `-march=native` on the CI machine is safe, because every x86 CPU runs the same instruction set.",
+        "The `-Rpass=loop-vectorize` remarks were checked for the hot loop.",
+        "Turning on `-ffast-math` for the whole service is harmless, since it only makes maths faster.",
+        "The total delta is compared with the reference using a tolerance, not exact equality."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`-march=native` dùng mọi lệnh của máy CI (có thể là AVX-512), nên máy cũ hơn sẽ sập với `SIGILL` — hãy chọn mức nền như `x86-64-v3`. Và `-ffast-math` còn giả định không có NaN/Inf, có thể xoá kiểm tra `isnan` trên cả service.",
+      "explanationEn": "`-march=native` uses every instruction of the CI machine (possibly AVX-512), so older hosts crash with `SIGILL` — pick a baseline such as `x86-64-v3`. And `-ffast-math` also assumes no NaN/Inf, which can delete `isnan` checks across the service.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một đồng nghiệp tóm tắt các benchmark của bài. Chọn MỘT câu sai.",
+      "promptEn": "A colleague summarises the topic's benchmarks. Pick the ONE wrong statement.",
+      "statements": [
+        "Tổng `int64` chạy khoảng 0,12 ns mỗi phần tử nhờ SIMD.",
+        "Bản 4 biến tích luỹ nhanh lên vì compiler biến nó thành lệnh NEON.",
+        "Với `-ffast-math`, tổng `double` xuống khoảng 0,15 ns mỗi phần tử.",
+        "Nhánh AVX2 và NEON cho cùng tổng 101425,75 trên 1003 giá."
+      ],
+      "statementsEn": [
+        "The `int64` sum ran at about 0.12 ns per element thanks to SIMD.",
+        "The 4-accumulator version got faster because the compiler turned it into NEON instructions.",
+        "With `-ffast-math` the `double` sum dropped to about 0.15 ns per element.",
+        "The AVX2 and NEON paths gave the same sum, 101425.75, over 1003 prices."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Bản 4 biến tích luỹ không phải SIMD: assembly cho thấy bốn chuỗi `fadd` vô hướng. Nó nhanh nhờ song song ở mức lệnh — bốn chuỗi độc lập chồng lên nhau trong pipeline.",
+      "explanationEn": "The 4-accumulator version isn't SIMD: the assembly shows four scalar `fadd` chains. It is faster thanks to instruction-level parallelism — four independent chains overlapping in the pipeline.",
+      "id": "d12"
+    }
+  ]
+}

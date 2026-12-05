@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI lý do khiến gửi lệnh tới sàn thường dùng TCP chứ không dùng UDP.",
+      "promptEn": "Pick TWO reasons order entry to an exchange usually runs over TCP rather than UDP.",
+      "options": [
+        "Lệnh không được mất hay lặp, và TCP tự gửi lại dữ liệu mất",
+        "Cuộc hội thoại là một-một, có phiên đăng nhập rõ ràng",
+        "TCP không có head-of-line blocking",
+        "TCP cho phép một gói tới nhiều sàn cùng lúc",
+        "TCP luôn có latency thấp hơn UDP"
+      ],
+      "optionsEn": [
+        "Orders must not be lost or duplicated, and TCP retransmits lost data",
+        "The conversation is one-to-one, with a clear logged-in session",
+        "TCP has no head-of-line blocking",
+        "TCP lets one packet reach several exchanges at once",
+        "TCP always has lower latency than UDP"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Gửi lệnh cần giao nhận tin cậy trong một phiên một-một. TCP CÓ head-of-line blocking, không làm được một-tới-nhiều, và không nhanh hơn UDP.",
+      "explanationEn": "Order entry needs reliable delivery in a one-to-one session. TCP DOES have head-of-line blocking, cannot do one-to-many, and is not faster than UDP.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cái giá thật sự của kernel bypass.",
+      "promptEn": "Pick TWO real costs of kernel bypass.",
+      "options": [
+        "Phải dành riêng core quay 100% để thăm dò NIC",
+        "Lưu lượng không còn đi qua sequence number của sàn",
+        "`tcpdump` thường không thấy lưu lượng đã bypass nếu không có công cụ thêm",
+        "Bắt buộc phải chuyển toàn bộ hệ thống sang UDP",
+        "Không thể dùng trong data centre colo"
+      ],
+      "optionsEn": [
+        "Dedicated cores spinning at 100% to poll the NIC",
+        "Traffic no longer carries the exchange's sequence numbers",
+        "`tcpdump` usually cannot see bypassed traffic without extra tooling",
+        "The whole system must move to UDP",
+        "It cannot be used inside a colo data centre"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Bypass đổi CPU và khả năng quan sát lấy latency. Nội dung message giữ nguyên, TCP vẫn dùng được (OpenOnload có stack TCP), và colo chính là nơi nó được dùng nhiều nhất.",
+      "explanationEn": "Bypass trades CPU and observability for latency. Message content is unchanged, TCP still works (OpenOnload has a TCP stack), and colo is exactly where it is used most.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Số hiệu RFC (năm 1984) mô tả thuật toán Nagle là gì?",
+      "promptEn": "What is the number of the 1984 RFC that describes Nagle's algorithm?",
+      "answer": "896",
+      "answerEn": "896",
+      "accept": [
+        "896",
+        "RFC 896",
+        "rfc896",
+        "RFC896"
+      ],
+      "explanation": "RFC 896, \"Congestion Control in IP/TCP Internetworks\" của John Nagle. Nó sinh ra cho các gói telnet tí hon; trong trading, ta tắt nó bằng `TCP_NODELAY`.",
+      "explanationEn": "RFC 896, John Nagle's \"Congestion Control in IP/TCP Internetworks\". It was made for tiny telnet packets; in trading you turn it off with `TCP_NODELAY`.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`io_uring` là một dạng kernel bypass: dữ liệu mạng đi thẳng từ NIC vào process mà không qua network stack của kernel.",
+      "promptEn": "`io_uring` is a form of kernel bypass: network data goes straight from the NIC to the process without the kernel network stack.",
+      "answer": false,
+      "explanation": "Sai. `io_uring` giảm syscall bằng hai vòng chia sẻ, nhưng network stack của kernel vẫn xử lý gói. Bypass thật là OpenOnload, ef_vi, DPDK hay FPGA.",
+      "explanationEn": "False. `io_uring` cuts syscalls with two shared rings, but the kernel network stack still processes the packets. Real bypass is OpenOnload, ef_vi, DPDK or FPGA.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Ánh sáng đi qua cáp quang chậm hơn sóng vi ba trong không khí, nên một tuyến vi ba có thể thắng tuyến cáp quang dù dài bằng nhau.",
+      "promptEn": "Light in fibre travels slower than microwaves in air, so a microwave route can beat a fibre route of the same length.",
+      "answer": true,
+      "explanation": "Đúng. Khoảng 4,9 µs/km trong cáp quang so với khoảng 3,3 µs/km trong không khí; tuyến vi ba lại thường thẳng hơn tuyến cáp.",
+      "explanationEn": "True. About 4.9 µs/km in fibre versus about 3.3 µs/km in air, and microwave routes are usually straighter than fibre routes too.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Muốn đo latency trung thực, chỉ cần báo cáo trung bình của thật nhiều mẫu.",
+      "promptEn": "To report latency honestly, the mean of a very large number of samples is enough.",
+      "answer": false,
+      "explanation": "Sai. Trung bình che giấu phần tail. Hãy báo cáo p50, p99, p99.9 và max, đo vòng mở để tránh coordinated omission.",
+      "explanationEn": "False. The mean hides the tail. Report p50, p99, p99.9 and max, measured open-loop to avoid coordinated omission.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào cơ chế gây trễ trong mẫu write-write-read.",
+      "promptEn": "Fill in the mechanism behind the write-write-read stall.",
+      "text": "Bên gửi bị [[1]] giữ lại lần ghi nhỏ thứ hai, bên nhận thì dùng [[2]] để hoãn ACK; cách sửa là bật [[3]].",
+      "textEn": "On the sender, [[1]] holds back the second small write; on the receiver, [[2]] postpones the ACK; the fix is to set [[3]].",
+      "options": [
+        "`SO_RCVBUF`",
+        "delayed ACK",
+        "IGMP",
+        "thuật toán Nagle",
+        "`TCP_NODELAY`"
+      ],
+      "optionsEn": [
+        "`SO_RCVBUF`",
+        "delayed ACK",
+        "IGMP",
+        "Nagle's algorithm",
+        "`TCP_NODELAY`"
+      ],
+      "answers": [
+        3,
+        1,
+        4
+      ],
+      "explanation": "Nagle chờ ACK của dữ liệu trước; delayed ACK chờ có câu trả lời để gửi kèm. Hai bên chờ nhau cho tới khi timer delayed ACK hết hạn.",
+      "explanationEn": "Nagle waits for the earlier data's ACK; delayed ACK waits for a reply to piggy-back on. Each waits for the other until the delayed-ACK timer fires.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền cách xử lý từng trường hợp sequence number.",
+      "promptEn": "Fill in how to handle each sequence-number case.",
+      "text": "Nếu `seq < expected` thì [[1]]; nếu `seq > expected` thì đó là [[2]]; nếu thiếu trên cả đường A và B thì phải [[3]].",
+      "textEn": "If `seq < expected`, [[1]]; if `seq > expected`, it is [[2]]; if it is missing on both lines A and B, you must [[3]].",
+      "options": [
+        "khởi động lại process",
+        "một gap",
+        "bỏ vì là bản lặp",
+        "khôi phục từ retransmit hoặc snapshot",
+        "một heartbeat"
+      ],
+      "optionsEn": [
+        "restart the process",
+        "a gap",
+        "drop it as a duplicate",
+        "recover via retransmit or snapshot",
+        "a heartbeat"
+      ],
+      "answers": [
+        2,
+        1,
+        3
+      ],
+      "explanation": "Bản lặp (thường là bản sao từ đường kia) thì bỏ; gap thì phân xử với đường kia trước; mất cả hai thì khôi phục và đánh dấu sổ lệnh stale.",
+      "explanationEn": "Duplicates (usually the other line's copy) are dropped; a gap is first arbitrated against the other line; lost on both means recover and mark the book stale.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi công nghệ với mô tả đúng.",
+      "promptEn": "Match each technology to its description.",
+      "pairs": [
+        {
+          "left": "OpenOnload",
+          "leftEn": "OpenOnload",
+          "right": "Stack user space chạy ứng dụng socket không cần sửa",
+          "rightEn": "User-space stack that runs unmodified socket apps"
+        },
+        {
+          "left": "DPDK",
+          "leftEn": "DPDK",
+          "right": "Driver poll-mode giành NIC khỏi kernel, bỏ socket",
+          "rightEn": "Poll-mode drivers own the NIC; no sockets"
+        },
+        {
+          "left": "`io_uring`",
+          "leftEn": "`io_uring`",
+          "right": "Hai vòng chia sẻ với kernel để gom I/O",
+          "rightEn": "Two rings shared with the kernel to batch I/O"
+        },
+        {
+          "left": "`sendfile()`",
+          "leftEn": "`sendfile()`",
+          "right": "Chuyển file sang socket ngay trong kernel",
+          "rightEn": "Moves a file to a socket inside the kernel"
+        }
+      ],
+      "explanation": "Hai cái đầu là bypass; hai cái sau vẫn dùng kernel nhưng giảm syscall hoặc việc chép.",
+      "explanationEn": "The first two are bypass; the last two still use the kernel but cut syscalls or copies.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự đường đi của một gói market data trên Linux thông thường.",
+      "promptEn": "Put the path of a market data packet on a normal Linux host in order.",
+      "items": [
+        {
+          "text": "NIC nhận gói và ghi vào bộ nhớ bằng DMA",
+          "textEn": "The NIC receives the packet and DMA-writes it into memory"
+        },
+        {
+          "text": "Interrupt và softirq chạy các tầng IP/UDP",
+          "textEn": "An interrupt and softirq run the IP/UDP layers"
+        },
+        {
+          "text": "Dữ liệu được đặt vào buffer của socket",
+          "textEn": "The payload is placed in the socket buffer"
+        },
+        {
+          "text": "Bộ lập lịch đánh thức thread đang chờ",
+          "textEn": "The scheduler wakes the waiting thread"
+        },
+        {
+          "text": "`recv()` chép byte sang buffer của ứng dụng",
+          "textEn": "`recv()` copies the bytes into the application buffer"
+        }
+      ],
+      "explanation": "Mỗi bước tốn một chút, và bước đánh thức cùng bước chép là nơi kernel bypass tiết kiệm nhiều nhất.",
+      "explanationEn": "Each step costs a little; the wake-up and the copy are where kernel bypass saves the most.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một kỹ sư viết runbook cho feed handler. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote a runbook for the feed handler. Pick the TWO statements that are wrong.",
+      "context": "Runbook: feed handler futures trong colo",
+      "contextEn": "Runbook: futures feed handler in colo",
+      "statements": [
+        "Feed được nhận trên cả đường A và B; bản đến trước được dùng, bản sau bị bỏ.",
+        "Nếu thiếu một sequence trên cả hai đường, cứ tiếp tục giao dịch vì một message không đáng kể.",
+        "Socket gửi lệnh bật `TCP_NODELAY` và mỗi lệnh được gửi bằng một lần `send()`.",
+        "Latency được đo bằng giờ gửi do sàn ghi trừ đi giờ `std::chrono` của chúng ta, vì hai đồng hồ luôn khớp.",
+        "Server được đồng bộ bằng PTP với hardware timestamping."
+      ],
+      "statementsEn": [
+        "The feed is received on both lines A and B; the first copy is used and the later one dropped.",
+        "If a sequence is missing on both lines, keep trading, since one message does not matter.",
+        "The order socket sets `TCP_NODELAY` and each order goes out in one `send()`.",
+        "Latency is measured as the exchange's send time minus our `std::chrono` time, since the two clocks always match.",
+        "Servers are synchronised with PTP using hardware timestamping."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Gap trên cả hai đường làm sổ lệnh không xác định: phải đánh dấu stale và khôi phục. Và giờ sàn so với giờ của mình là hai đồng hồ khác nhau, chỉ tốt bằng mức đồng bộ — hãy dùng timestamp cùng một đồng hồ.",
+      "explanationEn": "A gap on both lines makes the book unknown: mark it stale and recover. And exchange time versus our time is two different clocks, only as good as their sync — use same-clock timestamps.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Đọc ghi chú thiết kế bộ thu dữ liệu crypto. Chọn MỘT câu sai.",
+      "promptEn": "Read the design note for a crypto data collector. Pick the ONE statement that is wrong.",
+      "context": "Bộ thu 40 luồng WebSocket từ các sàn crypto, ghi Parquet lên S3.",
+      "contextEn": "Collector for 40 WebSocket streams from crypto exchanges, writing Parquet to S3.",
+      "statements": [
+        "Chạy bằng asyncio: một event loop giữ cả 40 kết nối.",
+        "Đặt collector trong cùng AWS region với endpoint của các sàn chính.",
+        "Dùng DPDK để giảm latency, vì jitter của internet chỉ cỡ vài micro-giây.",
+        "Mỗi luồng kiểm tra sequence/update ID để phát hiện gap và đồng bộ lại từ snapshot."
+      ],
+      "statementsEn": [
+        "It runs on asyncio: one event loop holds all 40 connections.",
+        "The collector runs in the same AWS region as the main exchanges' endpoints.",
+        "Use DPDK to cut latency, since internet jitter is only a few microseconds.",
+        "Each stream checks sequence/update IDs to detect gaps and resync from a snapshot."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Jitter của internet tính bằng mili-giây, lấn át vài micro-giây mà bypass tiết kiệm được; với bộ thu dữ liệu, độ tin cậy quan trọng hơn. DPDK ở đây chỉ thêm phức tạp.",
+      "explanationEn": "Internet jitter is measured in milliseconds, swamping the microseconds bypass saves; for a collector, reliability matters more. DPDK here only adds complexity.",
+      "id": "d12"
+    }
+  ]
+}

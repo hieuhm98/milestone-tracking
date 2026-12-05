@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thứ bộ gán nhãn triple barrier phải xuất ra để các bước sau (uniqueness, purged CV, huấn luyện) dùng được.",
+      "promptEn": "Pick TWO things the triple-barrier labeller must output for later steps (uniqueness, purged CV, training).",
+      "options": [
+        "Độ biến động tương lai sau t1",
+        "Thời điểm kết thúc t1 của mỗi nhãn",
+        "Số fold CV tối ưu",
+        "Nhãn −1 / 0 / +1",
+        "Sharpe ratio của toàn chiến lược"
+      ],
+      "optionsEn": [
+        "The volatility after t1",
+        "Each label's end time t1",
+        "The optimal number of CV folds",
+        "The label −1 / 0 / +1",
+        "The whole strategy's Sharpe ratio"
+      ],
+      "answers": [1, 3],
+      "explanation": "Nhãn là mục tiêu huấn luyện; t1 xác định cửa sổ [t0, t1] dùng cho concurrency, uniqueness và purging. Độ biến động sau t1 là thông tin tương lai, còn số fold và Sharpe không do bộ gán nhãn quyết định.",
+      "explanationEn": "The label is the training target; t1 defines the [t0, t1] window used for concurrency, uniqueness and purging. Volatility after t1 is future information, and fold counts and Sharpe are not the labeller's job."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA thực hành giúp giảm rò rỉ hoặc overfitting trong financial ML.",
+      "promptEn": "Pick THREE practices that reduce leakage or overfitting in financial ML.",
+      "options": [
+        "Purging và embargo ở mọi ranh giới train/test",
+        "K-fold xáo trộn ngẫu nhiên trên nhãn 20 bar",
+        "Ghi log mọi lần thử để tính deflated Sharpe ratio",
+        "Chọn biến thể tốt nhất trong 500 biến thể trên toàn bộ dữ liệu",
+        "Trọng số mẫu theo uniqueness trung bình"
+      ],
+      "optionsEn": [
+        "Purging and embargo at every train/test boundary",
+        "Randomly shuffled k-fold on 20-bar labels",
+        "Logging every trial to compute the deflated Sharpe ratio",
+        "Picking the best of 500 variants on the full dataset",
+        "Weighting samples by their average uniqueness"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Purging/embargo chặn rò rỉ nhãn, log lần thử cho phép hiệu chỉnh chọn lựa, trọng số uniqueness giảm đếm thừa. K-fold xáo trộn trên nhãn chồng lấn và chọn cái tốt nhất trong 500 chính là hai cách tự lừa mình.",
+      "explanationEn": "Purging/embargo stop label leakage, trial logs allow selection correction, and uniqueness weights stop over-counting. Shuffled k-fold on overlapping labels and picking the best of 500 are exactly how you fool yourself."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Việc loại thêm vài mẫu train nằm NGAY SAU khối test (ngoài purging) được López de Prado gọi là gì?",
+      "promptEn": "What does López de Prado call dropping a few training samples right AFTER the test block (on top of purging)?",
+      "answer": "embargo",
+      "answerEn": "embargo",
+      "accept": ["embargo", "Embargo", "embargoing", "an embargo", "cấm vận"],
+      "explanation": "Embargo — vì các feature như trung bình trượt mang thông tin của giai đoạn test sang vài bar sau đó, nên các mẫu ngay sau khối test cũng bị loại khỏi tập train.",
+      "explanationEn": "An embargo — features such as moving averages carry test-period information into the next few bars, so samples right after the test block are also kept out of training."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Dollar bar đóng sau khi có một số lượng giao dịch cố định.",
+      "promptEn": "A dollar bar closes after a fixed number of trades.",
+      "answer": false,
+      "explanation": "Sai. Đó là tick bar. Dollar bar đóng sau một lượng giá trị giao dịch cố định (giá × khối lượng), nên bền với thay đổi giá và chia nhỏ lệnh.",
+      "explanationEn": "False. That is a tick bar. A dollar bar closes after a fixed traded value (price × quantity), which makes it robust to price changes and order splitting."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong meta-labelling, mô hình phụ không bao giờ quyết định chiều long hay short của lệnh.",
+      "promptEn": "In meta-labelling, the secondary model never decides whether a bet is long or short.",
+      "answer": true,
+      "explanation": "Đúng. Chiều đến từ mô hình chính; mô hình phụ chỉ dự đoán lệnh đó có thắng không, để lọc hoặc định cỡ.",
+      "explanationEn": "True. The side comes from the primary model; the secondary model only predicts whether that bet pays off, to filter or size it."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "MDI được tính ngoài mẫu nên miễn nhiễm với overfitting.",
+      "promptEn": "MDI is computed out of sample, so it is immune to overfitting.",
+      "answer": false,
+      "explanation": "Sai. MDI đo mức giảm impurity trên dữ liệu huấn luyện — trong mẫu — nên có thể ghi công cho các lần chia theo nhiễu. MDA và SFI mới đo ngoài mẫu.",
+      "explanationEn": "False. MDI measures impurity reduction on the training data — in sample — so it can credit splits on noise. MDA and SFI are the out-of-sample measures."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thuật ngữ đúng.",
+      "promptEn": "Fill in the right terms.",
+      "text": "Bar đóng sau một lượng giá trị giao dịch cố định là [[1]] bar; nhãn theo rào chạm trước đến từ phương pháp [[2]]; loại các mẫu train có nhãn chồng lên tập test gọi là [[3]].",
+      "textEn": "Bars that close after a fixed traded value are [[1]] bars; labels set by the first barrier touched come from the [[2]] method; dropping training samples whose labels overlap the test set is called [[3]].",
+      "options": ["purging", "dollar", "time", "triple-barrier", "embargo", "fixed-horizon"],
+      "optionsEn": ["purging", "dollar", "time", "triple-barrier", "embargo", "fixed-horizon"],
+      "answers": [1, 3, 0],
+      "explanation": "Dollar bar lấy mẫu theo giá trị giao dịch; triple barrier gán nhãn theo rào chạm trước; purging loại mẫu chồng lấn, còn embargo loại mẫu ngay sau khối test.",
+      "explanationEn": "Dollar bars sample by traded value; the triple barrier labels by the first barrier touched; purging removes overlapping samples, while an embargo removes those right after the test block."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào phần về deflated Sharpe ratio.",
+      "promptEn": "Fill in the deflated Sharpe ratio facts.",
+      "text": "PSR thông thường kiểm tra Sharpe của bạn so với [[1]]; deflated Sharpe ratio kiểm tra nó so với [[2]], mức Sharpe tốt nhất kỳ vọng từ N lần thử không có kỹ năng.",
+      "textEn": "The naive PSR tests your Sharpe against [[1]]; the deflated Sharpe ratio tests it against [[2]], the best Sharpe expected from N skill-less trials.",
+      "options": ["1.0", "SR_0", "Sharpe trung vị", "0", "Sharpe của thị trường"],
+      "optionsEn": ["1.0", "SR_0", "median Sharpe", "0", "market Sharpe"],
+      "answers": [3, 1],
+      "explanation": "Trong demo, PSR so với 0 là 0.999 nhưng DSR so với SR_0 chỉ 0.68 — khác biệt chính là cái giá của việc thử 100 biến thể.",
+      "explanationEn": "In the demo, PSR against 0 was 0.999 but DSR against SR_0 was only 0.68 — the difference is the price of trying 100 variants."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm với mô tả của nó.",
+      "promptEn": "Match each concept to its description.",
+      "pairs": [
+        {
+          "left": "MDI",
+          "leftEn": "MDI",
+          "right": "Mức giảm impurity trong mẫu của mô hình cây",
+          "rightEn": "In-sample impurity reduction in tree models"
+        },
+        {
+          "left": "MDA",
+          "leftEn": "MDA",
+          "right": "Mức giảm điểm ngoài mẫu khi hoán vị một feature",
+          "rightEn": "Out-of-sample score drop after permuting a feature"
+        },
+        {
+          "left": "SFI",
+          "leftEn": "SFI",
+          "right": "Điểm của mô hình chỉ dùng một feature",
+          "rightEn": "Score of a model using one feature alone"
+        },
+        {
+          "left": "Uniqueness",
+          "leftEn": "Uniqueness",
+          "right": "Phần cửa sổ nhãn không dùng chung với nhãn khác",
+          "rightEn": "Share of a label's window not shared with others"
+        }
+      ],
+      "explanation": "Ba phương pháp đo độ quan trọng khác nhau ở chỗ đo trong hay ngoài mẫu và có bị hiệu ứng thay thế không; uniqueness đo mức chồng lấn của nhãn.",
+      "explanationEn": "The three importance methods differ in in- vs out-of-sample measurement and exposure to substitution effects; uniqueness measures label overlap."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một pipeline research theo tinh thần López de Prado.",
+      "promptEn": "Put a López de Prado–style research pipeline in order.",
+      "items": [
+        {
+          "text": "Dựng dollar bar từ dữ liệu giao dịch",
+          "textEn": "Build dollar bars from trade data"
+        },
+        {
+          "text": "Lọc sự kiện và gán nhãn bằng triple barrier",
+          "textEn": "Filter events and label them with the triple barrier"
+        },
+        {
+          "text": "Tính uniqueness để làm trọng số mẫu",
+          "textEn": "Compute uniqueness to use as sample weights"
+        },
+        {
+          "text": "Huấn luyện và đánh giá bằng CV có purging và embargo",
+          "textEn": "Train and evaluate with purged, embargoed CV"
+        },
+        {
+          "text": "Tính deflated Sharpe ratio dựa trên mọi lần thử đã ghi log",
+          "textEn": "Compute the deflated Sharpe ratio from every logged trial"
+        }
+      ],
+      "explanation": "Dữ liệu → nhãn → trọng số → đánh giá không rò rỉ → hiệu chỉnh cho số lần thử. Mỗi bước dùng đầu ra của bước trước (ví dụ purging cần t1 từ bộ gán nhãn).",
+      "explanationEn": "Data → labels → weights → leak-free evaluation → correction for the number of trials. Each step uses the previous one's output (purging, for example, needs t1 from the labeller)."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một memo research có HAI câu sai. Chọn chúng.",
+      "promptEn": "A research memo contains TWO wrong statements. Pick them.",
+      "context": "Memo: mô hình dự báo hướng 20 bar cho hợp đồng ES",
+      "contextEn": "Memo: 20-bar direction model for the ES contract",
+      "statements": [
+        "Nhãn dùng triple barrier với σ là EWM std của lợi suất quá khứ.",
+        "Chúng tôi dùng 10-fold CV xáo trộn; độ chính xác 71% chứng minh feature có tác dụng.",
+        "Trọng số huấn luyện là uniqueness trung bình của từng mẫu.",
+        "Chúng tôi thử 400 bộ feature; Sharpe tốt nhất 1.9 không cần hiệu chỉnh vì đã đo ngoài mẫu trên các fold CV.",
+        "Giá được vi phân phân số với d nhỏ nhất vượt qua ADF."
+      ],
+      "statementsEn": [
+        "Labels use the triple barrier with σ from an EWM std of past returns.",
+        "We used shuffled 10-fold CV; 71% accuracy proves the features work.",
+        "Training weights are each sample's average uniqueness.",
+        "We tried 400 feature sets; the best Sharpe of 1.9 needs no adjustment because it was measured out of sample on the CV folds.",
+        "Prices were fractionally differentiated with the smallest d that passed ADF."
+      ],
+      "answers": [1, 3],
+      "explanation": "K-fold xáo trộn trên nhãn 20 bar chồng lấn bị rò rỉ — trong demo nó báo 68.5% trên dữ liệu thuần nhiễu; cần purging và embargo. Và chọn cái tốt nhất trong 400 lần thử vẫn là chọn lựa dù mỗi lần đo ngoài mẫu — phải deflate Sharpe theo N = 400.",
+      "explanationEn": "Shuffled k-fold on overlapping 20-bar labels leaks — in the demo it showed 68.5% on pure noise; purge and embargo instead. And picking the best of 400 trials is still selection even if each was measured out of sample — deflate the Sharpe for N = 400."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Ghi chú code review cho bộ chia CV có MỘT câu sai. Chọn nó.",
+      "promptEn": "A code-review note for the CV splitter has ONE wrong statement. Pick it.",
+      "context": "Review: `PurgedKFold` trong thư viện research nội bộ",
+      "contextEn": "Review: `PurgedKFold` in the internal research library",
+      "statements": [
+        "Purge loại mọi mẫu train có cửa sổ [t0, t1] chồng lên cửa sổ nhãn test.",
+        "Embargo loại thêm một số mẫu ngay sau khối test.",
+        "Vì đã có embargo, không cần purge các mẫu nằm trước khối test.",
+        "Ranh giới các fold liền khối theo thời gian, không xáo trộn."
+      ],
+      "statementsEn": [
+        "Purging removes every training sample whose [t0, t1] window overlaps the test labels' window.",
+        "The embargo also removes some samples right after the test block.",
+        "Because there is an embargo, samples before the test block need no purging.",
+        "Fold boundaries are contiguous in time, not shuffled."
+      ],
+      "answers": [2],
+      "explanation": "Embargo chỉ xử lý phía sau khối test. Các mẫu train ngay trước khối test có nhãn nhìn vào giai đoạn test, nên vẫn phải purge — bài tập 3 loại 380–399 chính vì vậy.",
+      "explanationEn": "The embargo only covers the side after the test block. Training samples right before it have labels that look into the test period, so they must still be purged — exercise 3 drops 380–399 for exactly this reason."
+    }
+  ]
+}

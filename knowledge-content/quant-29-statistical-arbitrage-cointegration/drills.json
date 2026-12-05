@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI đại lượng phải được ước lượng chỉ từ dữ liệu quá khứ (cửa sổ hình thành) trước khi tính z-score để giao dịch.",
+      "promptEn": "Pick TWO quantities that must be estimated from past data only (the formation window) before computing a z-score to trade on.",
+      "options": [
+        "Giá đóng cửa hôm nay của Y và X",
+        "Hedge ratio β",
+        "PnL của cửa sổ giao dịch",
+        "Trung bình và độ lệch chuẩn của spread",
+        "Số vòng giao dịch trong cửa sổ giao dịch"
+      ],
+      "optionsEn": [
+        "Today's closing prices of Y and X",
+        "The hedge ratio β",
+        "The trading-window PnL",
+        "The spread's mean and standard deviation",
+        "The number of round trips in the trading window"
+      ],
+      "answers": [1, 3],
+      "explanation": "β, mean và std định nghĩa z-score; nếu ước lượng chúng trên cả dữ liệu đang giao dịch là look-ahead. Giá hôm nay là đầu vào hợp lệ, còn PnL và số vòng giao dịch là kết quả, không phải tham số.",
+      "explanationEn": "β, the mean and the std define the z-score; estimating them on the data you trade is look-ahead. Today's prices are a legitimate input, while PnL and round-trip counts are outcomes, not parameters."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA biện pháp bảo vệ hợp lý khi một cặp có thể đã gãy quan hệ.",
+      "promptEn": "Pick THREE sensible guard rails for a pair whose relationship may have broken.",
+      "options": [
+        "Kiểm định lại theo lịch và tạm dừng cặp không còn đạt",
+        "Nhân đôi vị thế khi z-score giãn rộng hơn",
+        "Stop-loss theo z-score kèm lockout không vào lại ngay",
+        "Hạ ngưỡng vào lệnh để bắt được nhiều cơ hội hơn",
+        "Time stop khoảng 2–3 lần half-life"
+      ],
+      "optionsEn": [
+        "Re-test on a schedule and suspend pairs that no longer pass",
+        "Double the position when the z-score widens further",
+        "A z-score stop-loss with a lockout on immediate re-entry",
+        "Lower the entry threshold to catch more opportunities",
+        "A time stop at about 2–3 half-lives"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Kiểm định lại, stop kèm lockout và time stop đều giới hạn thiệt hại khi spread thành random walk. Nhân đôi vị thế chính là cách câu chuyện ở mục 1 thua lỗ; hạ ngưỡng chỉ khiến vào lệnh nhiều hơn trên một quan hệ đã hỏng.",
+      "explanationEn": "Re-testing, a stop with a lockout and a time stop all cap the damage when the spread turns into a random walk. Doubling up is exactly how the story in section 1 loses money; a lower threshold only trades more on a broken relationship."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Kiểm định nào xử lý ba chuỗi giá trở lên cùng lúc và cho biết số vector đồng liên kết (cointegration rank)?",
+      "promptEn": "Which test handles three or more price series at once and tells you the number of cointegrating vectors (the cointegration rank)?",
+      "answer": "Johansen",
+      "answerEn": "Johansen",
+      "accept": [
+        "Johansen",
+        "johansen",
+        "Johansen test",
+        "kiểm định Johansen",
+        "coint_johansen"
+      ],
+      "explanation": "Kiểm định Johansen chạy chuỗi giả thuyết rank ≤ 0, ≤ 1, … và dừng ở giả thuyết đầu tiên không bác bỏ được. Nó đối xứng, không phụ thuộc chuỗi nào đặt bên trái như Engle–Granger.",
+      "explanationEn": "The Johansen test runs the sequence rank ≤ 0, ≤ 1, … and stops at the first hypothesis it cannot reject. It is symmetric, unlike Engle–Granger, which depends on which series is on the left."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Phần dư từ hồi quy log Y theo log X có thể được kiểm định bằng giá trị tới hạn ADF thông thường mà không có vấn đề gì.",
+      "promptEn": "The residual from regressing log Y on log X can be tested against plain ADF critical values with no problem.",
+      "answer": false,
+      "explanation": "Sai. β được fit để phần dư trông dừng nhất, nên giá trị tới hạn ADF thường quá dễ dãi; phải dùng giá trị tới hạn Engle–Granger (MacKinnon), ví dụ −3.34 thay vì khoảng −2.86 ở mức 5%.",
+      "explanationEn": "False. β is fitted to make the residual look as stationary as possible, so plain ADF values are too lenient; use the Engle–Granger (MacKinnon) critical values, e.g. −3.34 instead of about −2.86 at 5%."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu half-life của spread là 10 ngày, sau 20 ngày kỳ vọng còn khoảng một phần tư khoảng cách ban đầu.",
+      "promptEn": "If a spread's half-life is 10 days, about a quarter of the initial gap is still expected after 20 days.",
+      "answer": true,
+      "explanation": "Đúng. 20 ngày là hai half-life: 0.5 × 0.5 = 0.25. Hồi quy về trung bình diễn ra theo cấp số nhân, không tuyến tính.",
+      "explanationEn": "True. 20 days is two half-lives: 0.5 × 0.5 = 0.25. Mean reversion is geometric, not linear."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Lợi suất ngày của hai cổ phiếu tương quan 0.95 bảo đảm rằng spread giá của chúng sẽ hồi quy về trung bình.",
+      "promptEn": "A 0.95 correlation between two stocks' daily returns guarantees that their price spread mean-reverts.",
+      "answer": false,
+      "explanation": "Sai. Mục 3 dựng một chuỗi Z có tương quan lợi suất 0.93 với X nhưng p Engle–Granger 0.33 — khoảng cách trôi mãi. Tương quan là ngắn hạn; cointegration là về mức giá dài hạn.",
+      "explanationEn": "False. Section 3 builds a series Z with 0.93 return correlation to X but an Engle–Granger p of 0.33 — the gap drifts forever. Correlation is short-run; cointegration is about long-run price levels."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào công thức spread và luật vào lệnh.",
+      "promptEn": "Fill in the spread formula and the entry rule.",
+      "text": "spread = log Y − [[1]] − β·log X; z = (spread − mean) / [[2]]; khi đang flat và z lớn hơn [[3]] thì short spread.",
+      "textEn": "spread = log Y − [[1]] − β·log X; z = (spread − mean) / [[2]]; when flat and z is above [[3]], short the spread.",
+      "options": ["half-life", "`+2`", "α", "std", "`−2`", "θ"],
+      "optionsEn": ["half-life", "`+2`", "α", "std", "`−2`", "θ"],
+      "answers": [2, 3, 1],
+      "explanation": "α là hệ số chặn của hồi quy, std là độ lệch chuẩn của spread (từ dữ liệu quá khứ), và z > +2 nghĩa là Y đắt so với X nên bán Y, mua β·X.",
+      "explanationEn": "α is the regression intercept, std is the spread's standard deviation (from past data), and z > +2 means Y is rich relative to X, so sell Y and buy β·X."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào phần về half-life.",
+      "promptEn": "Fill in the half-life facts.",
+      "text": "Với quá trình OU, half-life bằng [[1]] chia cho θ. Trong hồi quy ΔS = a + b·S_{t−1}, có hồi quy về trung bình khi b [[2]] 0.",
+      "textEn": "For an OU process, the half-life equals [[1]] divided by θ. In the regression ΔS = a + b·S_{t−1}, there is mean reversion when b is [[2]] 0.",
+      "options": ["lớn hơn", "ln 2", "1", "nhỏ hơn", "e"],
+      "optionsEn": ["greater than", "ln 2", "1", "less than", "e"],
+      "answers": [1, 3],
+      "explanation": "Khoảng cách kỳ vọng giảm như e^(−θt), nên giảm một nửa sau ln 2 / θ. b âm nghĩa là spread cao hôm qua kéo theo spread giảm hôm nay.",
+      "explanationEn": "The expected gap decays like e^(−θt), so it halves after ln 2 / θ. A negative b means a high spread yesterday pulls today's change down."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm với mô tả của nó.",
+      "promptEn": "Match each concept to its description.",
+      "pairs": [
+        {
+          "left": "Kiểm định Engle–Granger",
+          "leftEn": "Engle–Granger test",
+          "right": "Hồi quy rồi kiểm định nghiệm đơn vị trên phần dư",
+          "rightEn": "Regression, then a unit-root test on the residual"
+        },
+        {
+          "left": "Kiểm định Johansen",
+          "leftEn": "Johansen test",
+          "right": "Đếm số tổ hợp dừng giữa nhiều chuỗi",
+          "rightEn": "Counts stationary combinations among several series"
+        },
+        {
+          "left": "Half-life",
+          "leftEn": "Half-life",
+          "right": "Thời gian để khoảng cách kỳ vọng còn một nửa",
+          "rightEn": "Time for the expected gap to halve"
+        },
+        {
+          "left": "Lockout",
+          "leftEn": "Lockout",
+          "right": "Giữ flat sau khi stop tới khi spread quay về",
+          "rightEn": "Stay flat after a stop until the spread comes back"
+        }
+      ],
+      "explanation": "Engle–Granger kiểm tra một cặp qua phần dư; Johansen xử lý nhiều chuỗi; half-life đo tốc độ hồi quy; lockout ngăn chiến lược vào lại ngay sau khi cắt lỗ.",
+      "explanationEn": "Engle–Granger checks one pair through its residual; Johansen handles several series; half-life measures reversion speed; a lockout stops the strategy re-entering right after a stop."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp các bước của một quy trình pairs trading theo đúng thứ tự.",
+      "promptEn": "Put the steps of a pairs-trading process in order.",
+      "items": [
+        {
+          "text": "Lọc vũ trụ theo thanh khoản, khả năng vay và ngành",
+          "textEn": "Filter the universe by liquidity, borrow availability and sector"
+        },
+        {
+          "text": "Kiểm định cointegration cho các cặp trên cửa sổ hình thành",
+          "textEn": "Test candidate pairs for cointegration on the formation window"
+        },
+        {
+          "text": "Ước lượng β, trung bình và độ lệch chuẩn của spread",
+          "textEn": "Estimate β and the spread's mean and standard deviation"
+        },
+        {
+          "text": "Tính z-score trên cửa sổ giao dịch và vào/ra theo ngưỡng",
+          "textEn": "Compute z-scores on the trading window and enter/exit at thresholds"
+        },
+        {
+          "text": "Kiểm định lại định kỳ và tạm dừng cặp không còn đạt",
+          "textEn": "Re-test periodically and suspend pairs that no longer pass"
+        }
+      ],
+      "explanation": "Chọn ứng viên, kiểm định, ước lượng tham số trên dữ liệu quá khứ, giao dịch trên dữ liệu mới, rồi giám sát vì quan hệ có thể gãy.",
+      "explanationEn": "Pick candidates, test them, estimate parameters on past data, trade on new data, then keep monitoring because relationships break."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một báo cáo backtest pairs trading có HAI câu sai. Chọn chúng.",
+      "promptEn": "A pairs-trading backtest report contains TWO wrong statements. Pick them.",
+      "context": "Báo cáo backtest — chiến lược pairs cổ phiếu Mỹ, dữ liệu ngày:",
+      "contextEn": "Backtest report — US equity pairs, daily data:",
+      "statements": [
+        "β, trung bình và std được ước lượng trên 2019–2021 rồi áp dụng nguyên vẹn cho 2022–2023.",
+        "Vị thế đổi lúc đóng cửa và hưởng biến động spread của ngày hôm sau.",
+        "Phí chỉ tính cho chân Y, vì chân X chỉ là phần hedge.",
+        "Chúng tôi kiểm định 124,750 cặp và giữ 6,000 cặp có p < 0.05 — một kết quả rất mạnh.",
+        "Mỗi cặp có time stop ở mức ba lần half-life."
+      ],
+      "statementsEn": [
+        "β, the mean and the std were estimated on 2019–2021 and applied unchanged to 2022–2023.",
+        "Positions change at the close and earn the next day's spread change.",
+        "Costs are charged on the Y leg only, since the X leg is just the hedge.",
+        "We tested 124,750 pairs and kept the 6,000 with p < 0.05 — a very strong result.",
+        "Each pair has a time stop at three half-lives."
+      ],
+      "answers": [2, 3],
+      "explanation": "Chân hedge cũng được giao dịch thật, nên phí phải tính trên cả hai chân (1 + |β|). Và 5% của 124,750 là khoảng 6,200 — 6,000 cặp 'có ý nghĩa' đúng bằng mức may mắn tạo ra, không phải kết quả mạnh.",
+      "explanationEn": "The hedge leg is a real trade too, so costs apply to both legs (1 + |β|). And 5% of 124,750 is about 6,200 — 6,000 'significant' pairs is exactly what luck produces, not a strong result."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Ghi chú thiết kế cho cặp BTC spot / BTC perpetual có MỘT câu sai. Chọn nó.",
+      "promptEn": "A design note for a BTC spot / BTC perpetual pair has ONE wrong statement. Pick it.",
+      "context": "Thiết kế chiến lược spread BTC spot – perp:",
+      "contextEn": "Design of the BTC spot – perp spread strategy:",
+      "statements": [
+        "Chân perp nhận hoặc trả funding, và khoản này được tính vào PnL.",
+        "Kiểm định Engle–Granger được chạy lại hằng tuần; cặp có p-value vượt ngưỡng bị tạm dừng.",
+        "Sau khi stop ở |z| > 4, chiến lược được phép vào lại ngay nếu |z| > 2 để bắt nhịp hồi lớn hơn.",
+        "Lệnh của hai chân được gửi cùng nhau; phần chưa được hedge bị giới hạn.",
+        "Hedge ratio được ước lượng lại trên cửa sổ trượt và mọi thay đổi được ghi log."
+      ],
+      "statementsEn": [
+        "The perp leg receives or pays funding, and that is included in PnL.",
+        "The Engle–Granger test is re-run weekly; pairs whose p-value crosses the threshold are suspended.",
+        "After a stop at |z| > 4, the strategy may re-enter at once if |z| > 2, to catch the bigger reversion.",
+        "Orders for both legs are sent together; any unhedged remainder is capped.",
+        "The hedge ratio is re-estimated on a rolling window and every change is logged."
+      ],
+      "answers": [2],
+      "explanation": "Vào lại ngay sau stop tạo vòng lặp stop – vào lại – stop trên một cặp đã gãy; trong mô phỏng nó làm lỗ tăng từ −0.79 lên −1.21. Cần lockout tới khi |z| về gần 0.",
+      "explanationEn": "Re-entering right after a stop creates a stop – re-enter – stop loop on a broken pair; in the simulation it grew the loss from −0.79 to −1.21. Use a lockout until |z| comes back near 0."
+    }
+  ]
+}

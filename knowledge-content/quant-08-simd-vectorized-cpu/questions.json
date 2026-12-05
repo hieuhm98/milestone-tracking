@@ -1,0 +1,674 @@
+[
+  {
+    "id": "q1",
+    "question": "SIMD là viết tắt của gì, và nó làm gì?",
+    "questionEn": "What does SIMD stand for, and what does it do?",
+    "options": [
+      "Nhiều thread chạy cùng một hàm trên các core khác nhau",
+      "Một chuẩn nén dữ liệu tick theo cột trên đĩa",
+      "Một lệnh, nhiều dữ liệu: một lệnh xử lý nhiều giá trị",
+      "Kỹ thuật đoán trước nhánh nào của lệnh `if` sẽ chạy"
+    ],
+    "optionsEn": [
+      "Several threads running one function on different cores",
+      "A standard for compressing tick data by column on disk",
+      "Single Instruction, Multiple Data: one op, many values",
+      "A technique for guessing which side of an `if` will run"
+    ],
+    "answer": 2,
+    "explanation": "SIMD = Single Instruction, Multiple Data. Một lệnh cộng 2, 4, 8 hoặc 16 số cùng lúc trên một core.",
+    "explanationEn": "SIMD = Single Instruction, Multiple Data. One instruction adds 2, 4, 8 or 16 numbers at once on a single core.",
+    "optionExplanations": [
+      "Sai: đó là đa luồng; SIMD chạy trong một core, không thêm thread.",
+      "Sai: đó là việc của định dạng như Parquet, không phải lệnh CPU.",
+      "Đúng: một lệnh tác động lên mọi lane của thanh ghi rộng.",
+      "Sai: đó là branch prediction (bài 07)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is multithreading; SIMD runs inside one core with no extra threads.",
+      "Wrong: that is what formats like Parquet do, not a CPU instruction.",
+      "Correct: one instruction acts on every lane of a wide register.",
+      "Wrong: that is branch prediction (topic 07)."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Một thanh ghi AVX2 rộng 256 bit. Nó chứa bao nhiêu lane `double` (8 byte)?",
+    "questionEn": "An AVX2 register is 256 bits wide. How many `double` (8-byte) lanes does it hold?",
+    "options": [
+      "2",
+      "4",
+      "8",
+      "32"
+    ],
+    "optionsEn": [
+      "2",
+      "4",
+      "8",
+      "32"
+    ],
+    "answer": 1,
+    "explanation": "Số lane = độ rộng thanh ghi / kích thước phần tử = 256 bit / 64 bit = 4.",
+    "explanationEn": "Lanes = register width / element size = 256 bits / 64 bits = 4.",
+    "optionExplanations": [
+      "Sai: đó là thanh ghi 128-bit như SSE hoặc NEON.",
+      "Đúng: 256 / 64 = 4.",
+      "Sai: 8 double cần thanh ghi 512-bit (AVX-512), hoặc là số lane `float` của AVX2.",
+      "Sai: 32 là số lane `int8`, không phải `double`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a 128-bit register such as SSE or NEON.",
+      "Correct: 256 / 64 = 4.",
+      "Wrong: 8 doubles need a 512-bit register (AVX-512); 8 is AVX2's `float` lane count.",
+      "Wrong: 32 is the `int8` lane count, not `double`."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bạn triển khai một backtest lên AWS Graviton. Tập lệnh SIMD nào chắc chắn có trên máy đó?",
+    "questionEn": "You deploy a backtest to AWS Graviton. Which SIMD instruction set is guaranteed to be there?",
+    "options": [
+      "AVX2, vì mọi server cloud đều dùng x86",
+      "AVX-512, vì đó là server",
+      "SVE với độ rộng 512-bit cố định",
+      "NEON (ASIMD), 128-bit"
+    ],
+    "optionsEn": [
+      "AVX2, since every cloud server is x86",
+      "AVX-512, because it is a server",
+      "SVE with a fixed 512-bit width",
+      "NEON (ASIMD), 128-bit"
+    ],
+    "answer": 3,
+    "explanation": "Graviton là ARM 64-bit, nên NEON luôn có. SVE chỉ có ở một số thế hệ; các lệnh AVX là của x86.",
+    "explanationEn": "Graviton is 64-bit ARM, so NEON is always present. SVE exists only on some generations; AVX instructions are x86.",
+    "optionExplanations": [
+      "Sai: Graviton là ARM; AVX2 là lệnh x86 và không chạy ở đây.",
+      "Sai: AVX-512 là của x86, và ngay cả trên x86 cũng không phải server nào cũng có.",
+      "Sai: SVE chỉ có trên một số thế hệ, và độ rộng của nó do phần cứng chọn chứ không cố định.",
+      "Đúng: mọi chip ARM 64-bit đều có NEON."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Graviton is ARM; AVX2 is an x86 instruction set and cannot run there.",
+      "Wrong: AVX-512 is x86-only, and not every x86 server has it either.",
+      "Wrong: only some generations have SVE, and its width is chosen by the hardware, not fixed.",
+      "Correct: every 64-bit ARM chip has NEON."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Cách nào cho bạn biết clang có vector hoá một vòng lặp hay không?",
+    "questionEn": "How can you find out whether clang vectorised a loop?",
+    "options": [
+      "Biên dịch với `-Rpass=loop-vectorize` và đọc remark",
+      "Chạy chương trình hai lần và xem lần nào nhanh hơn",
+      "Thêm `#include <immintrin.h>` vào đầu file nguồn",
+      "Biên dịch với `-O0` để compiler giữ nguyên vòng lặp"
+    ],
+    "optionsEn": [
+      "Compile with `-Rpass=loop-vectorize` and read the remarks",
+      "Run the program twice and see which run is faster",
+      "Add `#include <immintrin.h>` to the top of the file",
+      "Compile at `-O0` so the compiler keeps the loop as written"
+    ],
+    "answer": 0,
+    "explanation": "Optimisation remark (`-Rpass` / `-Rpass-missed`) hoặc đọc assembly (Compiler Explorer) là hai cách kiểm tra đáng tin cậy.",
+    "explanationEn": "Optimisation remarks (`-Rpass` / `-Rpass-missed`) or reading the assembly (Compiler Explorer) are the two reliable checks.",
+    "optionExplanations": [
+      "Đúng: clang in remark cho từng vòng lặp, kèm width và interleave.",
+      "Sai: nhiễu thời gian không cho biết code được sinh ra thế nào.",
+      "Sai: header intrinsics không tự vector hoá hay báo cáo gì.",
+      "Sai: ở `-O0` không có vector hoá nào cả."
+    ],
+    "optionExplanationsEn": [
+      "Correct: clang prints a remark per loop, with width and interleave count.",
+      "Wrong: timing noise tells you nothing about the generated code.",
+      "Wrong: the intrinsics header neither vectorises nor reports anything.",
+      "Wrong: at `-O0` there is no vectorisation at all."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Trong benchmark của bài, tổng `int64` chạy 0,12 ns mỗi phần tử còn tổng `double` cùng dạng chạy 1,22 ns. Vì sao?",
+    "questionEn": "In the topic's benchmark, the `int64` sum ran at 0.12 ns per element but the same `double` sum ran at 1.22 ns. Why?",
+    "options": [
+      "Mảng `double` không nằm vừa trong cache còn mảng `int64` thì có",
+      "Phép cộng `double` trên CPU này cần gọi một thư viện phần mềm",
+      "Phải giữ thứ tự cộng số thực: một chuỗi tuần tự",
+      "NEON không có lệnh nào làm việc với số thực `double`"
+    ],
+    "optionsEn": [
+      "The `double` array does not fit in cache but the `int64` one does",
+      "`double` addition on this CPU needs a software library call",
+      "FP addition order must be kept: one serial chain",
+      "NEON has no instructions that work on `double` values"
+    ],
+    "answer": 2,
+    "explanation": "Cộng số nguyên có tính kết hợp nên compiler được tự do chia ra các lane. Với số thực, mặc định nó phải giữ thứ tự bạn viết, nên tổng thành một chuỗi phụ thuộc.",
+    "explanationEn": "Integer addition is associative, so the compiler may split it across lanes. With floating point it must keep the order you wrote by default, so the sum becomes one dependency chain.",
+    "optionExplanations": [
+      "Sai: cả hai đều 8 byte mỗi phần tử và 64K phần tử, cùng kích thước.",
+      "Sai: phép cộng số thực là lệnh phần cứng.",
+      "Đúng: mỗi `fadd` phải chờ phép trước, vì đổi thứ tự sẽ đổi kết quả.",
+      "Sai: NEON có `vaddq_f64` cho 2 double; chương trình intrinsics trong bài dùng nó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both are 8 bytes per element and 64K elements, the same size.",
+      "Wrong: floating-point addition is a hardware instruction.",
+      "Correct: each `fadd` waits for the previous one, because reordering would change the result.",
+      "Wrong: NEON has `vaddq_f64` for 2 doubles; the topic's intrinsics program uses it."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Theo thứ tự, `[1e16, 1.0, -1e16, 1.0]` cộng ra 1.0. Ghép theo hai lane, `(x0+x2)+(x1+x3)`, thì ra bao nhiêu?",
+    "questionEn": "In order, `[1e16, 1.0, -1e16, 1.0]` sums to 1.0. Paired in two lanes, `(x0+x2)+(x1+x3)`, what is the result?",
+    "options": [
+      "1.0",
+      "2.0",
+      "0.0",
+      "Báo lỗi tràn số"
+    ],
+    "optionsEn": [
+      "1.0",
+      "2.0",
+      "0.0",
+      "An overflow error"
+    ],
+    "answer": 1,
+    "explanation": "(1e16 + -1e16) + (1 + 1) = 0 + 2 = 2.0, ở đây là đáp án chính xác. Cùng dữ liệu, thứ tự khác, kết quả khác: đó là lý do compiler không tự đổi thứ tự phép cộng số thực.",
+    "explanationEn": "(1e16 + -1e16) + (1 + 1) = 0 + 2 = 2.0, the exact answer here. Same data, different order, different result: that's why the compiler won't reorder FP additions on its own.",
+    "optionExplanations": [
+      "Sai: đó là kết quả theo thứ tự, nơi số 1 đầu tiên bị mất khi làm tròn.",
+      "Đúng: 1e16 + -1e16 = 0, và 1 + 1 = 2.",
+      "Sai: hai số 1 được cộng với nhau trước, nên không bị mất.",
+      "Sai: 1e16 còn rất xa giới hạn của `double` (~1.8e308)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the in-order result, where the first 1 is lost to rounding.",
+      "Correct: 1e16 + -1e16 = 0, and 1 + 1 = 2.",
+      "Wrong: the two 1s are added to each other first, so neither is lost.",
+      "Wrong: 1e16 is far below the `double` limit (~1.8e308)."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao nên thận trọng khi bật `-ffast-math` cho cả một service trading?",
+    "questionEn": "Why be careful about turning on `-ffast-math` for a whole trading service?",
+    "options": [
+      "Nó tắt mọi tối ưu khác ngoài vector hoá",
+      "Nó chỉ có tác dụng với số nguyên",
+      "Nó bắt buộc chương trình phải chạy trên CPU có AVX-512",
+      "Giả định không có NaN, có thể xoá kiểm tra `isnan`"
+    ],
+    "optionsEn": [
+      "It switches off every optimisation except vectorisation",
+      "It only has an effect on integer code",
+      "It requires a CPU that supports AVX-512",
+      "It assumes no NaNs, so `isnan` checks can vanish"
+    ],
+    "answer": 3,
+    "explanation": "`-ffast-math` cho phép đổi thứ tự (nên tổng nhanh lên, 0,154 ns trong bài) nhưng cũng giả định không có NaN/Inf trên cả file. Ưu tiên sửa cục bộ như nhiều biến tích luỹ.",
+    "explanationEn": "`-ffast-math` allows reordering (so the sum sped up to 0.154 ns in the topic) but also assumes no NaN/Inf for the whole file. Prefer local fixes such as multiple accumulators.",
+    "optionExplanations": [
+      "Sai: nó thêm giả định cho số thực, không tắt tối ưu nào.",
+      "Sai: nó chỉ liên quan tới số thực; số nguyên vốn đã được đổi thứ tự tự do.",
+      "Sai: nó không đòi hỏi tập lệnh nào; đó là việc của `-march`.",
+      "Đúng: một bước chặn giá trị hỏng từ feed có thể biến mất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it adds FP assumptions; it doesn't disable optimisations.",
+      "Wrong: it only concerns floating point; integers can already be reordered freely.",
+      "Wrong: it requires no instruction set; that's what `-march` controls.",
+      "Correct: a guard against bad feed values may silently vanish."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Từ khoá `__restrict` trên một con trỏ hứa với compiler điều gì?",
+    "questionEn": "What does `__restrict` on a pointer promise the compiler?",
+    "options": [
+      "Không con trỏ nào khác chồng lên vùng nhớ đó",
+      "Con trỏ luôn thẳng hàng 32 byte",
+      "Con trỏ không bao giờ là `nullptr`",
+      "Dữ liệu chỉ được đọc qua nó, không bao giờ được ghi"
+    ],
+    "optionsEn": [
+      "No other pointer overlaps its memory",
+      "The pointer is always 32-byte aligned",
+      "The pointer is never `nullptr`",
+      "The data is only read through it, never written"
+    ],
+    "answer": 0,
+    "explanation": "`__restrict` là lời hứa không aliasing. Nếu bạn hứa sai (con trỏ thật sự chồng nhau), hành vi là không xác định.",
+    "explanationEn": "`__restrict` is a no-aliasing promise. If you break it (the pointers really do overlap), behaviour is undefined.",
+    "optionExplanations": [
+      "Đúng: không aliasing, nên ghi qua con trỏ này không đổi dữ liệu của con trỏ kia.",
+      "Sai: alignment là `alignas` hoặc `assume_aligned`, không phải `__restrict`.",
+      "Sai: `__restrict` không nói gì về null.",
+      "Sai: đó là `const`; `mid` trong bài vừa `__restrict` vừa được ghi."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no aliasing, so writes through it can't change the other pointers' data.",
+      "Wrong: alignment is `alignas` or `assume_aligned`, not `__restrict`.",
+      "Wrong: `__restrict` says nothing about null.",
+      "Wrong: that's `const`; `mid` in the topic is `__restrict` and written to."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Bản `mids_alias` không có `__restrict` chạy nhanh y như bản có. Clang đã làm gì?",
+    "questionEn": "The `mids_alias` version without `__restrict` ran as fast as the one with it. What did clang do?",
+    "options": [
+      "Bỏ qua aliasing vì C++ không cho phép con trỏ chồng nhau",
+      "Không vector hoá, nhưng vòng lặp vô hướng đủ nhanh",
+      "Thêm kiểm tra chồng lấn lúc chạy và giữ hai bản vòng lặp",
+      "Sao chép đầu vào sang một mảng tạm trước"
+    ],
+    "optionsEn": [
+      "Ignored aliasing since C++ forbids overlapping pointers",
+      "Didn't vectorise it, but the scalar loop was fast enough",
+      "Added a runtime overlap check and kept two loop versions",
+      "Copied the inputs into a temporary array first"
+    ],
+    "answer": 2,
+    "explanation": "Loop versioning: compiler kiểm tra lúc chạy xem các vùng nhớ có chồng nhau không và chọn bản vector hoặc bản vô hướng. `__restrict` vẫn có ích khi kiểm tra như vậy không khả thi.",
+    "explanationEn": "Loop versioning: the compiler checks at runtime whether the ranges overlap and picks the vector or scalar version. `__restrict` still helps when such a check isn't practical.",
+    "optionExplanations": [
+      "Sai: C++ cho phép con trỏ `double*` chồng nhau; đó chính là vấn đề.",
+      "Sai: remark cho thấy vòng lặp được vector hoá.",
+      "Đúng: nếu không chồng nhau, nó chạy bản vector.",
+      "Sai: compiler không chèn bản sao mảng như thế."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: C++ allows overlapping `double*` pointers; that's the whole problem.",
+      "Wrong: the remark shows the loop was vectorised.",
+      "Correct: when there is no overlap it runs the vector version.",
+      "Wrong: the compiler doesn't insert array copies like that."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Tính giá mid cho 4096 quote: SoA mất 0,163 ns/quote, AoS mất 0,519 ns/quote, dù cả hai đều được vector hoá. Nguyên nhân chính?",
+    "questionEn": "Computing mids for 4096 quotes: SoA took 0.163 ns/quote and AoS 0.519 ns/quote, though both were vectorised. Main reason?",
+    "options": [
+      "AoS tốn nhiều cấp phát heap hơn trong vòng lặp",
+      "Bid cách nhau 32 byte nên không nạp chung được",
+      "Struct `Quote` không thể nằm trong cache L1",
+      "Bản AoS dùng phép chia thay vì nhân 0,5"
+    ],
+    "optionsEn": [
+      "AoS does more heap allocations inside the loop",
+      "Bids sit 32 bytes apart and can't share a load",
+      "The `Quote` struct cannot sit in the L1 cache",
+      "The AoS version divides instead of multiplying by 0.5"
+    ],
+    "answer": 1,
+    "explanation": "SIMD cần cùng một trường của các bản ghi liên tiếp nằm cạnh nhau. Với AoS, CPU phải nạp cả bản ghi rồi nhặt trường ra.",
+    "explanationEn": "SIMD wants the same field of consecutive records side by side. With AoS the CPU has to load whole records and pick fields out.",
+    "optionExplanations": [
+      "Sai: không vòng lặp nào cấp phát.",
+      "Đúng: SoA cho hai bid liên tiếp trong một lần nạp 128-bit.",
+      "Sai: 4096 × 32 byte = 128 KB, dữ liệu vẫn trong cache; vấn đề là cách nạp.",
+      "Sai: cả hai dùng cùng công thức `0.5 * (bid + ask)`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: neither loop allocates.",
+      "Correct: SoA gives two consecutive bids in one 128-bit load.",
+      "Wrong: 4096 × 32 bytes = 128 KB, still cached; the issue is how loads are done.",
+      "Wrong: both use the same `0.5 * (bid + ask)` formula."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Đổi giá từ `int64` (tick) sang `int32` (tick) có tác dụng gì với SIMD, nếu giá vẫn vừa `int32`?",
+    "questionEn": "What does switching prices from `int64` ticks to `int32` ticks do for SIMD, if prices still fit in `int32`?",
+    "options": [
+      "Không gì cả, vì số lane chỉ phụ thuộc vào CPU",
+      "Làm giá mất độ chính xác như khi dùng `float`",
+      "Buộc phải viết lại bằng intrinsics",
+      "Gấp đôi số lane mỗi thanh ghi"
+    ],
+    "optionsEn": [
+      "Nothing, because lane count depends only on the CPU",
+      "Loses price precision the way `float` does",
+      "Forces you to rewrite the loop in intrinsics",
+      "Twice the lanes per register"
+    ],
+    "answer": 3,
+    "explanation": "Kiểu hẹp nhất mà vẫn chính xác cho nhiều lane hơn và ít byte phải kéo qua bộ nhớ hơn.",
+    "explanationEn": "The narrowest exact type gives more lanes and fewer bytes to pull through memory.",
+    "optionExplanations": [
+      "Sai: số lane = độ rộng thanh ghi chia kích thước phần tử.",
+      "Sai: số nguyên vẫn chính xác tuyệt đối khi giá trị vừa kiểu.",
+      "Sai: compiler tự vector hoá `int32` như `int64`.",
+      "Đúng: phần tử 4 byte thay vì 8, nên gấp đôi số lane."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: lanes = register width divided by element size.",
+      "Wrong: integers stay exact as long as the values fit.",
+      "Wrong: the compiler auto-vectorises `int32` just like `int64`.",
+      "Correct: 4-byte elements instead of 8, so twice the lanes."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn cập nhật fair value cho 5.000 mã mỗi tick. Bố cục nào thân thiện với SIMD nhất?",
+    "questionEn": "You update fair values for 5,000 instruments every tick. Which layout is most SIMD-friendly?",
+    "options": [
+      "Mỗi đại lượng là một mảng theo các mã",
+      "`std::map<std::string, Instrument>` theo mã chứng khoán",
+      "Một `std::vector<Instrument>` với mọi trường trong struct",
+      "Một `std::list` các con trỏ tới `Instrument`"
+    ],
+    "optionsEn": [
+      "One array per quantity, across instruments",
+      "`std::map<std::string, Instrument>` keyed by symbol",
+      "A `std::vector<Instrument>` with every field in the struct",
+      "A `std::list` of pointers to `Instrument`"
+    ],
+    "answer": 0,
+    "explanation": "SoA theo các mã: `fair[]`, `bid[]`, `ask[]`… mỗi cái một mảng. Vòng lặp theo mã là liền mạch và độc lập, nên vector hoá tốt.",
+    "explanationEn": "SoA across instruments: `fair[]`, `bid[]`, `ask[]`… one array each. The loop over instruments is contiguous and independent, so it vectorises well.",
+    "optionExplanations": [
+      "Đúng: vòng lặp theo các mã đọc dữ liệu liền mạch, cùng kiểu.",
+      "Sai: node rải rác trên heap, không có gì để nạp liền mạch.",
+      "Sai: đó là AoS; cùng trường của các mã cách nhau cả một struct.",
+      "Sai: pointer chasing, tệ nhất cho cả cache lẫn SIMD."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the loop over instruments reads contiguous, same-typed data.",
+      "Wrong: scattered heap nodes, nothing to load contiguously.",
+      "Wrong: that's AoS; the same field of two instruments is a whole struct apart.",
+      "Wrong: pointer chasing, the worst case for both cache and SIMD."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Hàm NEON trong bài xử lý 8 double mỗi vòng. Với 1003 phần tử, có bao nhiêu phần tử rơi vào phần đuôi vô hướng?",
+    "questionEn": "The topic's NEON function handles 8 doubles per iteration. With 1003 elements, how many go to the scalar tail?",
+    "options": [
+      "0, vì vòng lặp chính xử lý hết",
+      "3",
+      "11",
+      "1"
+    ],
+    "optionsEn": [
+      "0, the main loop handles them all",
+      "3",
+      "11",
+      "1"
+    ],
+    "answer": 1,
+    "explanation": "1003 = 125 × 8 + 3. Mọi vòng lặp SIMD cần vòng lặp chính, bước gộp lane và phần đuôi vô hướng.",
+    "explanationEn": "1003 = 125 × 8 + 3. Every SIMD loop needs a main loop, a lane reduction and a scalar tail.",
+    "optionExplanations": [
+      "Sai: 1003 không chia hết cho 8.",
+      "Đúng: 125 × 8 = 1000, còn 3.",
+      "Sai: 11 là phần dư của nhánh AVX2 (16 mỗi vòng).",
+      "Sai: 1003 mod 8 = 3, không phải 1."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 1003 is not divisible by 8.",
+      "Correct: 125 × 8 = 1000, leaving 3.",
+      "Wrong: 11 is the AVX2 path's leftover (16 per iteration).",
+      "Wrong: 1003 mod 8 = 3, not 1."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trong `_mm256_add_pd`, phần `pd` nghĩa là gì?",
+    "questionEn": "In `_mm256_add_pd`, what does the `pd` part mean?",
+    "options": [
+      "Pointer dereference: đọc từ một con trỏ",
+      "Parallel dispatch: chạy trên nhiều core",
+      "Packed double: phép cộng trên mọi lane `double`",
+      "Precision double: làm tròn kép để chính xác hơn"
+    ],
+    "optionsEn": [
+      "Pointer dereference: read from a pointer",
+      "Parallel dispatch: run on several cores",
+      "Packed double: the add works on every `double` lane",
+      "Precision double: double rounding for more accuracy"
+    ],
+    "answer": 2,
+    "explanation": "Hậu tố của intrinsic x86: `ps` = packed single (float), `pd` = packed double, `epi64` = số nguyên 64-bit. NEON dùng `f64` và `q` cho 128-bit.",
+    "explanationEn": "x86 intrinsic suffixes: `ps` = packed single (float), `pd` = packed double, `epi64` = 64-bit integers. NEON uses `f64`, and `q` for 128-bit.",
+    "optionExplanations": [
+      "Sai: nạp từ bộ nhớ là `_mm256_loadu_pd`.",
+      "Sai: intrinsic chạy trên một core.",
+      "Đúng: mọi lane đều là double và được cộng song song.",
+      "Sai: không có làm tròn kép nào ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: loading from memory is `_mm256_loadu_pd`.",
+      "Wrong: an intrinsic runs on one core.",
+      "Correct: every lane is a double and they are added in parallel.",
+      "Wrong: there is no double rounding involved."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vòng lặp nào sau đây clang đã vector hoá trong bài?",
+    "questionEn": "Which of these loops did clang vectorise in the topic?",
+    "options": [
+      "`if (px[i] < stop) return i;`",
+      "`pos[instr[i]] += qty[i];`",
+      "`s = a * x[i] + (1 - a) * s; out[i] = s;`",
+      "`if (qty[i] > limit) qty[i] = limit;`"
+    ],
+    "optionsEn": [
+      "`if (px[i] < stop) return i;`",
+      "`pos[instr[i]] += qty[i];`",
+      "`s = a * x[i] + (1 - a) * s; out[i] = s;`",
+      "`if (qty[i] > limit) qty[i] = limit;`"
+    ],
+    "answer": 3,
+    "explanation": "Chỉ `cap_qty` được vector hoá (width 2, interleave 4). Ba vòng còn lại bị chặn bởi thoát sớm, scatter và phụ thuộc giữa các vòng.",
+    "explanationEn": "Only `cap_qty` was vectorised (width 2, interleave 4). The other three were blocked by an early exit, a scatter and a loop-carried dependency.",
+    "optionExplanations": [
+      "Sai: thoát sớm nên số lần lặp không biết trước.",
+      "Sai: scatter qua chỉ số; hai lane có thể ghi cùng một mã.",
+      "Sai: EWMA cần `s` của vòng trước.",
+      "Đúng: `if` đơn giản trở thành so sánh, mask và select."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an early exit means the trip count isn't known.",
+      "Wrong: a scatter through an index; two lanes may hit the same instrument.",
+      "Wrong: the EWMA needs the previous iteration's `s`.",
+      "Correct: a simple `if` becomes compare, mask and select."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Vì sao `pos[instr[i]] += qty[i]` khó vector hoá?",
+    "questionEn": "Why is `pos[instr[i]] += qty[i]` hard to vectorise?",
+    "options": [
+      "Hai lane có thể ghi cùng một ô `pos`",
+      "Vì `int64_t` không có lệnh cộng SIMD",
+      "Vì vòng lặp có lệnh `return` sớm",
+      "Vì mảng `instr` là `int32` còn `pos` là `int64`"
+    ],
+    "optionsEn": [
+      "Two lanes may write the same `pos` slot",
+      "Because `int64_t` has no SIMD add instruction",
+      "Because the loop has an early `return`",
+      "Because `instr` is `int32` while `pos` is `int64`"
+    ],
+    "answer": 0,
+    "explanation": "Đó là một scatter: địa chỉ ghi phụ thuộc dữ liệu. Clang báo \"unsafe dependent memory operations\". Gom fill theo mã trước, hoặc dùng mảng đặc.",
+    "explanationEn": "It's a scatter: the write address depends on the data. Clang reports \"unsafe dependent memory operations\". Group fills by instrument first, or use a dense array.",
+    "optionExplanations": [
+      "Đúng: cập nhật cùng ô `pos` trong hai lane sẽ mất một phép cộng.",
+      "Sai: tổng `int64` trong bài chạy 0,12 ns nhờ SIMD.",
+      "Sai: vòng lặp này không có `return`.",
+      "Sai: trộn kiểu không phải vấn đề chính; truy cập gián tiếp mới là vấn đề."
+    ],
+    "optionExplanationsEn": [
+      "Correct: two lanes updating one `pos` slot would lose an addition.",
+      "Wrong: the topic's `int64` sum ran at 0.12 ns thanks to SIMD.",
+      "Wrong: this loop has no `return`.",
+      "Wrong: mixed types aren't the main issue; the indirect access is."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Một vòng lặp đọc 4 GB dữ liệu từ RAM và cộng chúng. Bạn viết lại bằng AVX-512. Điều gì có khả năng xảy ra nhất?",
+    "questionEn": "A loop reads 4 GB from RAM and sums it. You rewrite it with AVX-512. What is most likely to happen?",
+    "options": [
+      "Nhanh hơn đúng 8 lần so với bản vô hướng",
+      "Nhanh hơn chút ít: vòng lặp chờ bộ nhớ",
+      "Chậm hơn, vì AVX-512 không đọc được RAM",
+      "Nhanh hơn 16 lần, vì 512 / 32 = 16"
+    ],
+    "optionsEn": [
+      "Exactly 8 times faster than the scalar version",
+      "A little faster at most: it waits on RAM",
+      "Slower, because AVX-512 can't read from RAM",
+      "16 times faster, because 512 / 32 = 16"
+    ],
+    "answer": 1,
+    "explanation": "Vòng lặp bị giới hạn bởi bộ nhớ (bài 07) không nhanh hơn nhiều khi phần tính toán nhanh hơn. Hãy đo trước khi viết lại.",
+    "explanationEn": "A memory-bound loop (topic 07) doesn't get much faster when the arithmetic does. Measure before rewriting.",
+    "optionExplanations": [
+      "Sai: 8 lane không có nghĩa là nhanh hơn 8 lần khi bộ nhớ là nút cổ chai.",
+      "Đúng: SIMD tăng tốc tính toán, không tăng băng thông RAM.",
+      "Sai: lệnh vector đọc bộ nhớ bình thường.",
+      "Sai: dữ liệu là đếm theo `double`, và bộ nhớ vẫn là giới hạn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 8 lanes don't mean 8× when memory is the bottleneck.",
+      "Correct: SIMD speeds up arithmetic, not RAM bandwidth.",
+      "Wrong: vector instructions read memory normally.",
+      "Wrong: the lane count is wrong for doubles, and memory is still the limit."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Biểu thức NumPy `(bid + ask) * 0.5` chậm hơn ~3 lần so với vòng lặp C++ gộp. Vì sao?",
+    "questionEn": "The NumPy expression `(bid + ask) * 0.5` was ~3× slower than the fused C++ loop. Why?",
+    "options": [
+      "NumPy không dùng SIMD trên ARM",
+      "NumPy chạy từng phần tử bằng trình thông dịch Python",
+      "Nó tạo mảng tạm và đi qua bộ nhớ hai lần",
+      "Mảng NumPy luôn lưu theo kiểu AoS"
+    ],
+    "optionsEn": [
+      "NumPy doesn't use SIMD on ARM",
+      "NumPy runs each element through the Python interpreter",
+      "It makes a temporary and passes over memory twice",
+      "NumPy arrays are always stored as AoS"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi phép toán NumPy là một vòng lặp SIMD riêng ghi ra mảng mới. Dùng `out=`, Numba hoặc Polars để gộp các bước.",
+    "explanationEn": "Each NumPy operation is a separate SIMD loop writing a new array. Use `out=`, Numba or Polars to fuse the steps.",
+    "optionExplanations": [
+      "Sai: baseline của NumPy trên máy này là NEON/ASIMD.",
+      "Sai: đó là 72 ns của Python thuần; NumPy chỉ 0,55 ns.",
+      "Đúng: một lượt cho phép cộng, một lượt cho phép nhân.",
+      "Sai: `bid` và `ask` là hai mảng riêng, tức SoA."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: NumPy's baseline on this machine is NEON/ASIMD.",
+      "Wrong: that's the 72 ns pure Python; NumPy took 0.55 ns.",
+      "Correct: one pass for the add, another for the multiply.",
+      "Wrong: `bid` and `ask` are two separate arrays, i.e. SoA."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Service build với `-march=native` trên build server mới sập với `SIGILL` trên vài máy production. Cách sửa tốt nhất?",
+    "questionEn": "A service built with `-march=native` on a new build server crashes with `SIGILL` on some production hosts. Best fix?",
+    "options": [
+      "Thêm `-ffast-math` để compiler bỏ các lệnh lạ đi",
+      "Bắt tín hiệu `SIGILL` rồi chạy tiếp",
+      "Biên dịch ở `-O0` để tắt mọi vector hoá",
+      "Build cho mức nền, ví dụ `-march=x86-64-v3`"
+    ],
+    "optionsEn": [
+      "Add `-ffast-math` so the compiler drops unusual instructions",
+      "Catch the `SIGILL` signal and carry on",
+      "Compile at `-O0` to switch off all vectorisation",
+      "Target a baseline like `-march=x86-64-v3`"
+    ],
+    "answer": 3,
+    "explanation": "`-march=native` dùng mọi lệnh của máy build (có lẽ AVX-512). Chọn mức nền khớp dàn máy, hoặc dùng runtime dispatch như `target_clones`.",
+    "explanationEn": "`-march=native` uses every instruction of the build machine (probably AVX-512). Pick a baseline that matches the fleet, or use runtime dispatch such as `target_clones`.",
+    "optionExplanations": [
+      "Sai: `-ffast-math` không liên quan tới tập lệnh đích.",
+      "Sai: lệnh không tồn tại trên CPU đó; không có gì để chạy tiếp.",
+      "Sai: chạy được nhưng vứt bỏ toàn bộ hiệu năng.",
+      "Đúng: mọi máy trong dàn đều hỗ trợ mức đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `-ffast-math` has nothing to do with the target instruction set.",
+      "Wrong: the instruction doesn't exist on that CPU; there is nothing to resume.",
+      "Wrong: it would run but throw away all performance.",
+      "Correct: every host in the fleet supports that level."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Backtest cho PnL khác nhau ở chữ số thập phân cuối trên hai máy, cùng code và dữ liệu. Giải thích hợp lý nhất?",
+    "questionEn": "A backtest gives PnL differing in the last decimal on two machines, same code and data. Most plausible explanation?",
+    "options": [
+      "Hai nhánh SIMD cộng theo thứ tự khác nhau",
+      "Một máy có RAM bị lỗi phần cứng",
+      "Dữ liệu được đọc theo múi giờ khác nhau",
+      "Một máy dùng `float` còn máy kia dùng `double`"
+    ],
+    "optionsEn": [
+      "Two SIMD paths sum in a different order",
+      "One machine has faulty RAM",
+      "The data was read in different time zones",
+      "One machine used `float` and the other `double`"
+    ],
+    "answer": 0,
+    "explanation": "Phép cộng số thực không có tính kết hợp. Cố định thứ tự ở chỗ cần tái lập từng bit, hoặc so sánh với dung sai.",
+    "explanationEn": "Floating-point addition isn't associative. Fix the order where bit-exact reproducibility matters, or compare with a tolerance.",
+    "optionExplanations": [
+      "Đúng: độ rộng khác, FMA hoặc dispatch khác đều đổi thứ tự làm tròn.",
+      "Sai: có thể xảy ra nhưng hiếm; khác biệt bit cuối là dấu hiệu của thứ tự cộng.",
+      "Sai: múi giờ sẽ đổi kết quả nhiều, không chỉ bit cuối.",
+      "Sai: cùng code thì cùng kiểu dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: different widths, FMA or dispatch all change the rounding order.",
+      "Wrong: possible but rare; last-bit differences point to summation order.",
+      "Wrong: a time-zone bug would change results a lot, not just the last bits.",
+      "Wrong: the same code means the same data types."
+    ]
+  },
+  {
+    "id": "q21",
+    "question": "Bạn cần EWMA giá mid cho 5.000 mã mỗi tick. Cách vector hoá đúng là gì?",
+    "questionEn": "You need an EWMA of mid price for 5,000 instruments every tick. What is the right way to vectorise it?",
+    "options": [
+      "Lặp theo các mã: mỗi lane là một mã khác nhau",
+      "Lặp theo thời gian và bật `-ffast-math`",
+      "Lưu mỗi mã thành một struct trong `std::vector`",
+      "Không thể vector hoá EWMA trong mọi trường hợp"
+    ],
+    "optionsEn": [
+      "Loop over instruments: each lane is a different one",
+      "Loop over time and turn on `-ffast-math`",
+      "Store each instrument as a struct in a `std::vector`",
+      "An EWMA can't be vectorised in any case"
+    ],
+    "answer": 0,
+    "explanation": "Phép đệ quy đi theo thời gian, nhưng 5.000 mã thì độc lập. Lưu `s[]`, `mid[]` theo SoA và vector hoá theo lát cắt ngang.",
+    "explanationEn": "The recurrence runs along time, but the 5,000 instruments are independent. Keep `s[]`, `mid[]` as SoA and vectorise across the cross-section.",
+    "optionExplanations": [
+      "Đúng: các mã độc lập nên không có phụ thuộc giữa các vòng.",
+      "Sai: `-ffast-math` không phá được phụ thuộc vào đầu ra trước.",
+      "Sai: AoS làm các `s` cách xa nhau; SoA tốt hơn.",
+      "Sai: nó không vector hoá được theo thời gian, nhưng được theo các mã."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the instruments are independent, so there is no loop-carried dependency.",
+      "Wrong: `-ffast-math` can't break the dependency on the previous output.",
+      "Wrong: AoS spreads the `s` values apart; SoA is better.",
+      "Wrong: it can't be vectorised along time, but it can across instruments."
+    ]
+  }
+]

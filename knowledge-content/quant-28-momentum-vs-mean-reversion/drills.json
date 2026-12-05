@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI kết quả gợi ý một chuỗi giá MEAN REVERTING.",
+      "promptEn": "Pick TWO results that suggest a MEAN-REVERTING price series.",
+      "options": [
+        "VR(20) = 0.63",
+        "VR(20) = 1.94",
+        "Số mũ Hurst = 0.24",
+        "Số mũ Hurst = 0.74",
+        "Autocorrelation bậc 1 của return = +0.06"
+      ],
+      "optionsEn": [
+        "VR(20) = 0.63",
+        "VR(20) = 1.94",
+        "Hurst exponent = 0.24",
+        "Hurst exponent = 0.74",
+        "Lag-1 return autocorrelation = +0.06"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "VR < 1 và H < 0.5 cùng nói rằng biến động tăng chậm hơn random walk. VR > 1, H > 0.5 và autocorrelation dương nghiêng về xu hướng.",
+      "explanationEn": "VR < 1 and H < 0.5 both say moves grow more slowly than a random walk. VR > 1, H > 0.5 and positive autocorrelation lean towards trending."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI dòng code đóng vai trò chốt chặn look-ahead trong backtest của bài.",
+      "promptEn": "Pick TWO lines that act as look-ahead guards in the article's backtests.",
+      "options": [
+        "`held = pos.shift(1).fillna(0.0)`",
+        "`p.rolling(fast).mean()`",
+        "`hi = logp.rolling(n).max().shift(1)`",
+        "`sig.ffill().fillna(0.0)`",
+        "`np.sign(...)`"
+      ],
+      "optionsEn": [
+        "`held = pos.shift(1).fillna(0.0)`",
+        "`p.rolling(fast).mean()`",
+        "`hi = logp.rolling(n).max().shift(1)`",
+        "`sig.ffill().fillna(0.0)`",
+        "`np.sign(...)`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Vị thế dịch một ngày để tín hiệu hôm nay chỉ ăn return ngày mai, và kênh breakout chỉ dựng từ các ngày trước. Các dòng khác tính tín hiệu hoặc điền giá trị.",
+      "explanationEn": "The position is shifted so today's signal only earns tomorrow's return, and the breakout channel is built from previous days only. The other lines compute or fill the signal."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Tỉ số Var(return q ngày) / (q × Var(return 1 ngày)), bằng 1 với random walk, tên là gì?",
+      "promptEn": "What is the ratio Var(q-day return) / (q × Var(1-day return)), equal to 1 for a random walk, called?",
+      "answer": "variance ratio",
+      "answerEn": "variance ratio",
+      "accept": [
+        "variance ratio",
+        "Variance ratio",
+        "VR",
+        "variance ratio test",
+        "variance-ratio",
+        "tỉ số phương sai"
+      ],
+      "explanation": "Variance ratio (Lo & MacKinlay, 1988): > 1 gợi ý xu hướng, < 1 gợi ý hồi quy.",
+      "explanationEn": "The variance ratio (Lo & MacKinlay, 1988): above 1 suggests trending, below 1 mean reversion."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Chiến lược trend following thường có PnL skew dương: lỗ nhỏ nhiều lần, thắng lớn thỉnh thoảng.",
+      "promptEn": "Trend-following strategies usually have positively skewed PnL: many small losses, occasional big wins.",
+      "answer": true,
+      "explanation": "Đúng. Chúng bị giật ngược nhiều lần với khoản lỗ nhỏ và kiếm phần lớn lợi nhuận từ vài xu hướng lớn.",
+      "explanationEn": "True. They get whipsawed often for small losses and make most of their profit from a few big trends."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Số mũ Hurst H = 0.5 cho thấy chuỗi giá mean reverting.",
+      "promptEn": "A Hurst exponent of H = 0.5 indicates a mean-reverting price series.",
+      "answer": false,
+      "explanation": "Sai. H = 0.5 là random walk; mean reverting là H < 0.5, có xu hướng là H > 0.5.",
+      "explanationEn": "False. H = 0.5 is a random walk; mean reverting is H < 0.5, trending is H > 0.5."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Một sổ momentum cắt ngang long-short vẫn có thể có lãi trong tháng mà mọi tài sản đều giảm.",
+      "promptEn": "A long-short cross-sectional momentum book can still make money in a month when every asset falls.",
+      "answer": true,
+      "explanation": "Đúng. Nó kiếm tiền từ khác biệt: nếu nhóm long giảm ít hơn nhóm short, sổ vẫn có lãi; tương quan với thị trường trong mô phỏng là −0.01.",
+      "explanationEn": "True. It earns from differences: if the long leg falls less than the short leg, the book profits; its correlation with the market in the simulation was −0.01."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Diễn giải variance ratio.",
+      "promptEn": "Interpret the variance ratio.",
+      "text": "VR = 1 nghĩa là [[1]], VR > 1 nghĩa là [[2]], còn VR < 1 nghĩa là [[3]].",
+      "textEn": "VR = 1 means [[1]], VR > 1 means [[2]], and VR < 1 means [[3]].",
+      "options": [
+        "mean reverting",
+        "white noise giá",
+        "random walk",
+        "cointegrated",
+        "có xu hướng"
+      ],
+      "optionsEn": [
+        "mean reverting",
+        "price white noise",
+        "random walk",
+        "cointegrated",
+        "trending"
+      ],
+      "answers": [
+        2,
+        4,
+        0
+      ],
+      "explanation": "Với random walk phương sai tăng đúng theo thời gian (VR = 1); các bước cộng dồn làm VR > 1, các bước triệt tiêu làm VR < 1.",
+      "explanationEn": "For a random walk variance grows exactly with time (VR = 1); steps that add up give VR > 1, steps that cancel give VR < 1."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Hoàn thành công thức RSI.",
+      "promptEn": "Complete the RSI formula.",
+      "text": "RSI = 100 − 100 / (1 + [[1]]), với RS = mức [[2]] trung bình chia cho mức giảm trung bình.",
+      "textEn": "RSI = 100 − 100 / (1 + [[1]]), where RS = the average [[2]] divided by the average loss.",
+      "options": [
+        "VR",
+        "z",
+        "RS",
+        "khối lượng",
+        "tăng"
+      ],
+      "optionsEn": [
+        "VR",
+        "z",
+        "RS",
+        "volume",
+        "gain"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "RS là tỉ số giữa mức tăng trung bình và mức giảm trung bình; RSI đưa nó về thang 0–100.",
+      "explanationEn": "RS is the ratio of average gain to average loss; RSI maps it onto a 0–100 scale."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi quy tắc với cách nó tạo tín hiệu.",
+      "promptEn": "Match each rule with how it builds its signal.",
+      "pairs": [
+        {
+          "left": "Giao cắt MA 20/100",
+          "leftEn": "MA crossover 20/100",
+          "right": "Trung bình nhanh nằm trên hay dưới trung bình chậm",
+          "rightEn": "Fast average above or below the slow average"
+        },
+        {
+          "left": "Breakout Donchian",
+          "leftEn": "Donchian breakout",
+          "right": "Đỉnh hoặc đáy mới của n ngày trước",
+          "rightEn": "A new high or low versus the previous n days"
+        },
+        {
+          "left": "Z-score",
+          "leftEn": "Z-score",
+          "right": "Khoảng cách tới trung bình tính bằng độ lệch chuẩn",
+          "rightEn": "Distance from the mean in standard deviations"
+        },
+        {
+          "left": "Momentum 12-1",
+          "leftEn": "12-1 momentum",
+          "right": "Xếp hạng theo return năm qua, bỏ tháng cuối",
+          "rightEn": "Rank by past-year return, skipping the last month"
+        }
+      ],
+      "explanation": "Hai quy tắc đầu là momentum chuỗi thời gian, z-score là mean reversion, còn 12-1 là momentum cắt ngang.",
+      "explanationEn": "The first two are time-series momentum, the z-score is mean reversion, and 12-1 is cross-sectional momentum."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Sắp xếp các bước của một backtest dạng vector hoá đúng cách.",
+      "promptEn": "Order the steps of a correct vectorized backtest.",
+      "items": [
+        {
+          "text": "Tính tín hiệu chỉ từ giá tới hôm nay",
+          "textEn": "Compute the signal from prices up to today only"
+        },
+        {
+          "text": "Đổi tín hiệu thành vị thế mục tiêu",
+          "textEn": "Turn the signal into a target position"
+        },
+        {
+          "text": "Dịch vị thế một ngày",
+          "textEn": "Shift the position by one day"
+        },
+        {
+          "text": "Nhân vị thế đã dịch với return và trừ chi phí trên turnover",
+          "textEn": "Multiply the shifted position by returns and subtract costs on turnover"
+        },
+        {
+          "text": "Tính Sharpe, drawdown và thời gian trong thị trường",
+          "textEn": "Compute Sharpe, drawdown and time in market"
+        }
+      ],
+      "explanation": "Tín hiệu → vị thế → dịch → PnL ròng → chỉ số. Đổi chỗ bước dịch là đưa look-ahead vào.",
+      "explanationEn": "Signal → position → shift → net PnL → metrics. Moving the shift step lets look-ahead in."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đọc ghi chú research sau. Chọn HAI câu sai.",
+      "promptEn": "Read this research note. Pick the TWO statements that are wrong.",
+      "context": "Đề xuất chạy trend following trên BTC:",
+      "contextEn": "Proposal to run trend following on BTC:",
+      "statements": [
+        "H = 0.55 trên ba năm dữ liệu chứng minh BTC có xu hướng.",
+        "Ta đã kiểm tra VR(20) kèm sai số chuẩn và ở các giai đoạn con.",
+        "Giao cắt MA được thử với 10/50, 20/100 và 50/200; kết quả khá ổn định.",
+        "Backtest dùng vị thế cùng ngày với tín hiệu để phản ứng nhanh hơn.",
+        "Chiến lược sẽ được chạy cùng một sổ mean reversion để giảm phụ thuộc vào chế độ."
+      ],
+      "statementsEn": [
+        "H = 0.55 on three years of data proves that BTC trends.",
+        "We checked VR(20) with its standard error and across sub-periods.",
+        "The MA crossover was tested at 10/50, 20/100 and 50/200; results are fairly stable.",
+        "The backtest uses the same-day position as the signal so it reacts faster.",
+        "The strategy will run alongside a mean-reversion book to reduce regime dependence."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "H = 0.55 nằm trong vùng nhiễu của ước lượng Hurst (random walk 1,260 ngày cho khoảng 0.38–0.56). Và dùng vị thế cùng ngày với tín hiệu là look-ahead: tín hiệu ở giá đóng cửa chỉ ăn được return ngày mai.",
+      "explanationEn": "H = 0.55 is within the Hurst estimator's noise (1,260-day random walks give about 0.38–0.56). And using the same-day position is look-ahead: a signal at the close can only earn tomorrow's return."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một reviewer nhận xét code momentum cắt ngang. Chọn MỘT nhận xét sai.",
+      "promptEn": "A reviewer comments on the cross-sectional momentum code. Pick the ONE comment that is wrong.",
+      "statements": [
+        "Tập tài sản phải theo thành phần tại từng thời điểm để tránh survivorship bias.",
+        "Nên thêm chi phí giao dịch và phí vay cho phần short.",
+        "Có thể bỏ `weights.shift(1)` vì trọng số chỉ đổi mỗi 21 ngày, nên không thể có look-ahead.",
+        "Nên kiểm tra kết quả với các khoảng nhìn lại khác ngoài 12-1."
+      ],
+      "statementsEn": [
+        "The universe must use point-in-time membership to avoid survivorship bias.",
+        "Trading costs and borrow fees on the short leg should be added.",
+        "`weights.shift(1)` can be dropped because weights change only every 21 days, so look-ahead is impossible.",
+        "Results should be checked with lookbacks other than 12-1."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Vào ngày tái cân bằng, trọng số mới được tính từ giá đóng cửa hôm đó; không có `shift(1)` chúng sẽ ăn luôn return của chính ngày đó. Look-ahead xảy ra ở đúng những ngày trọng số thay đổi.",
+      "explanationEn": "On a rebalance day the new weights come from that day's close; without `shift(1)` they would also earn that same day's return. Look-ahead happens exactly on the days the weights change."
+    }
+  ]
+}

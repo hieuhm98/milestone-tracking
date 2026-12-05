@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Notebook giả định mọi lệnh khớp ở giá mid; khi chạy thật, mỗi giao dịch trả nửa spread cộng phí taker. Đây là loại khe hở nào giữa nghiên cứu và thực tế?",
+    "questionEn": "The notebook assumed every order filled at the mid price; live, each trade paid half the spread plus a taker fee. What kind of gap between research and reality is this?",
+    "options": [
+      "Khe hở thống kê: tín hiệu vốn không có khả năng dự đoán",
+      "Khe hở mô hình chi phí: khớp ở mid bỏ qua spread và phí",
+      "Khe hở độ trễ: lệnh đến sàn quá chậm",
+      "Khe hở dữ liệu: dữ liệu nến giờ bị thiếu vài ngày"
+    ],
+    "optionsEn": [
+      "A statistical gap: the signal never had predictive power",
+      "A cost gap: mid-price fills ignore spread and fees",
+      "A latency gap: the orders reached the exchange too slowly",
+      "A data gap: several days of hourly bars were missing"
+    ],
+    "answer": 1,
+    "explanation": "Khớp ở mid là giả định lạc quan: lệnh market mua ở giá ask, bán ở giá bid và còn trả phí taker. Mô hình chi phí trong backtester là việc của quant developer.",
+    "explanationEn": "Mid-price fills are optimistic: a market order buys at the ask, sells at the bid and pays a taker fee. The backtester's cost model is the quant developer's job.",
+    "optionExplanations": [
+      "Sai: tín hiệu có thể vẫn tốt; vấn đề là giả định về giá khớp.",
+      "Đúng: backtest thiếu chi phí giao dịch thật.",
+      "Sai: độ trễ là một khe hở khác (quyết định đến muộn); ở đây là chi phí mỗi lệnh.",
+      "Sai: dữ liệu thiếu không giải thích việc trả spread và phí."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the signal may still be fine; the problem is the fill-price assumption.",
+      "Correct: the backtest left out real trading costs.",
+      "Wrong: latency is a different gap (late decisions); this one is the cost per trade.",
+      "Wrong: missing data does not explain paying spread and fees."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Việc 'viết lại fill model của backtester để tính phí maker/taker riêng cho từng sàn' thường thuộc về vai trò nào?",
+    "questionEn": "Who usually owns 'rewrite the backtester's fill model to charge maker/taker fees per venue'?",
+    "options": [
+      "Quant researcher, vì họ là người dùng backtest",
+      "Trader, vì phí ảnh hưởng trực tiếp tới PnL",
+      "Bộ phận risk/operations, vì họ đối soát phí",
+      "Quant developer"
+    ],
+    "optionsEn": [
+      "The quant researcher, because they use the backtests",
+      "The trader, because fees hit PnL directly",
+      "Risk/operations, because they reconcile the fees",
+      "The quant developer"
+    ],
+    "answer": 3,
+    "explanation": "Quant developer sở hữu các hệ thống giữa nghiên cứu và production, trong đó có backtester và mô hình chi phí của nó.",
+    "explanationEn": "The quant developer owns the systems between research and production, including the backtester and its cost model.",
+    "optionExplanations": [
+      "Sai: researcher dùng kết quả, nhưng làm mô phỏng sát thực tế là việc kỹ thuật.",
+      "Sai: trader quyết định rủi ro, không viết backtester.",
+      "Sai: họ đối soát sau giao dịch, không xây mô phỏng.",
+      "Đúng: backtester và fill model là sản phẩm điển hình của quant developer."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: researchers consume the results, but making the simulation realistic is engineering.",
+      "Wrong: the trader decides risk, not the backtester code.",
+      "Wrong: they reconcile after trading; they do not build the simulator.",
+      "Correct: the backtester and its fill model are classic quant-developer work."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Sau một tháng drawdown, trader muốn giảm một nửa giới hạn vị thế của chiến lược. Phân vai hợp lý là gì?",
+    "questionEn": "After a month of drawdown, the trader wants to halve the strategy's position limit. What is the sensible split of roles?",
+    "options": [
+      "Trader quyết định; quant developer cưỡng chế nó trong risk check",
+      "Quant developer quyết định, vì họ hiểu code giới hạn",
+      "Researcher quyết định bằng cách chạy lại backtest với giới hạn mới",
+      "Platform engineer đổi giới hạn trong file cấu hình của cluster"
+    ],
+    "optionsEn": [
+      "The trader decides; the quant developer enforces it in risk checks",
+      "The quant developer decides, because they understand the limit code",
+      "The researcher decides by re-running the backtest with the new limit",
+      "The platform engineer changes it in the cluster's config files"
+    ],
+    "answer": 0,
+    "explanation": "Trader/PM chịu trách nhiệm PnL và rủi ro nên ra quyết định; quant developer biến quyết định đó thành kiểm tra pre-trade không thể vượt qua.",
+    "explanationEn": "The trader/PM owns PnL and risk, so they decide; the quant developer turns the decision into a pre-trade check that cannot be bypassed.",
+    "optionExplanations": [
+      "Đúng: quyết định rủi ro thuộc trader/PM, còn cưỡng chế bằng code thuộc quant developer.",
+      "Sai: hiểu code không có nghĩa là sở hữu quyết định về vốn và rủi ro.",
+      "Sai: backtest là đầu vào, nhưng quyết định vốn thuộc trader/PM.",
+      "Sai: giới hạn rủi ro không phải cấu hình hạ tầng chung."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the risk decision is the trader/PM's, enforcing it in code is the quant developer's.",
+      "Wrong: understanding the code does not mean owning capital and risk decisions.",
+      "Wrong: a backtest is an input, but capital decisions belong to the trader/PM.",
+      "Wrong: a risk limit is not general infrastructure configuration."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Sau khi crash và khởi động lại, tiến trình giao dịch tin rằng mình đang flat, nhưng sàn cho thấy vị thế long 2 BTC. Thành phần nào lẽ ra phải phát hiện điều này trước khi giao dịch lại?",
+    "questionEn": "After a crash and restart, the trading process believes it is flat, but the exchange shows a 2 BTC long. Which component should have caught this before trading resumed?",
+    "options": [
+      "Market data ingestion, vì nó đọc dữ liệu từ sàn",
+      "Backtester, vì nó mô phỏng vị thế",
+      "Reconciliation: so vị thế và lệnh mở với sàn",
+      "Research tooling, vì nó lưu lịch sử giao dịch"
+    ],
+    "optionsEn": [
+      "Market data ingestion, since it reads data from the exchange",
+      "The backtester, since it simulates positions",
+      "Reconciliation of positions and orders with the exchange",
+      "Research tooling, since it stores trade history"
+    ],
+    "answer": 2,
+    "explanation": "Sau mỗi lần khởi động lại, hệ thống phải lấy vị thế và lệnh mở từ sàn làm nguồn sự thật trước khi đặt lệnh mới (bài 37).",
+    "explanationEn": "After any restart, the system must take positions and open orders from the exchange as the source of truth before sending new orders (topic 37).",
+    "optionExplanations": [
+      "Sai: market data là giá của thị trường, không phải vị thế của bạn.",
+      "Sai: backtester chạy trên dữ liệu lịch sử, không thấy tài khoản thật.",
+      "Đúng: đối soát khi khởi động là đúng việc này.",
+      "Sai: công cụ nghiên cứu không nằm trên đường giao dịch live."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: market data is market prices, not your own positions.",
+      "Wrong: the backtester runs on history and never sees the real account.",
+      "Correct: startup reconciliation exists for exactly this.",
+      "Wrong: research tools are not on the live trading path."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một công ty báo giá cả hai chiều mua/bán trên 200 hợp đồng futures, kiếm tiền từ spread, quản lý tồn kho và cần độ trễ micro giây. Đây là loại công ty nào?",
+    "questionEn": "A firm quotes both bid and ask on 200 futures contracts, earns the spread, manages inventory and needs microsecond latency. What type of firm is it?",
+    "options": [
+      "Systematic hedge fund quản lý vốn bên ngoài",
+      "Market maker",
+      "Multi-manager platform với nhiều pod",
+      "Bàn định giá phái sinh của ngân hàng"
+    ],
+    "optionsEn": [
+      "A systematic hedge fund managing outside capital",
+      "A market maker",
+      "A multi-manager platform with many pods",
+      "A bank's derivatives pricing desk"
+    ],
+    "answer": 1,
+    "explanation": "Market maker kiếm spread nhưng gánh rủi ro tồn kho và adverse selection, nên tốc độ là sống còn (bài 30).",
+    "explanationEn": "A market maker earns the spread but carries inventory risk and adverse selection, so speed is vital (topic 30).",
+    "optionExplanations": [
+      "Sai: quỹ systematic thường giữ vị thế từ phút tới tháng, không sống bằng spread.",
+      "Đúng: báo giá hai chiều, ăn spread, quản lý inventory, cạnh tranh bằng tốc độ.",
+      "Sai: đó là mô hình tổ chức, không mô tả việc báo giá hai chiều.",
+      "Sai: bàn định giá lo định giá và rủi ro, không cạnh tranh ở micro giây trên futures."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: systematic funds usually hold for minutes to months and do not live off the spread.",
+      "Correct: two-sided quotes, spread capture, inventory management, speed competition.",
+      "Wrong: that is an organisational model, not two-sided quoting.",
+      "Wrong: a pricing desk values and risks products; it does not race at microseconds on futures."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Thế mạnh của bạn là nền tảng dữ liệu trên AWS, Athena/Glue và hệ thống phân tán; C++ còn yếu. Mục tiêu đầu tiên nào phù hợp nhất?",
+    "questionEn": "Your strengths are AWS data platforms, Athena/Glue and distributed systems; your C++ is weak. Which first target fits best?",
+    "options": [
+      "Nền tảng dữ liệu nghiên cứu ở quỹ crypto",
+      "Đội FPGA của một market maker tần suất cao",
+      "Thư viện định giá phái sinh exotic bằng C++ ở ngân hàng",
+      "Đội feed handler đặt colocation của một prop firm HFT"
+    ],
+    "optionsEn": [
+      "Research data platform at a crypto fund",
+      "The FPGA team at a high-frequency market maker",
+      "An exotic-derivatives C++ pricing library at a bank",
+      "The colocated feed-handler team at an HFT prop firm"
+    ],
+    "answer": 0,
+    "explanation": "Hãy khớp thế mạnh với loại công ty: dữ liệu và cloud hợp với quỹ systematic và công ty crypto; hiệu năng tầng thấp hợp với HFT.",
+    "explanationEn": "Match strengths to firm type: data and cloud suit systematic funds and crypto firms; low-level performance suits HFT.",
+    "optionExplanations": [
+      "Đúng: công việc gần với data engineering hiện đại trên AWS.",
+      "Sai: cần thiết kế phần cứng và độ trễ cực thấp, xa thế mạnh hiện tại.",
+      "Sai: đòi hỏi C++ mạnh và toán định giá sâu.",
+      "Sai: đây là C++ low-latency và mạng tầng thấp."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the work is close to modern data engineering on AWS.",
+      "Wrong: it needs hardware design and ultra-low latency, far from your strengths.",
+      "Wrong: it demands strong C++ and deep pricing maths.",
+      "Wrong: that is low-latency C++ and low-level networking."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Một chiến lược giữ vị thế 2–10 ngày trên 50 ETF. Ngân sách độ trễ hợp lý là bao nhiêu?",
+    "questionEn": "A strategy holds positions for 2–10 days across 50 ETFs. What is a reasonable latency budget?",
+    "options": [
+      "Vài micro giây, bắt buộc đặt colocation",
+      "Dưới một micro giây, cần FPGA",
+      "Vài mili giây, phải chạy trong data centre của sàn",
+      "Vài giây trở lên; cloud bình thường là ổn"
+    ],
+    "optionsEn": [
+      "A few microseconds, colocation required",
+      "Under a microsecond, needs an FPGA",
+      "A few milliseconds, must run in the exchange data centre",
+      "Seconds or more; a normal cloud deployment is fine"
+    ],
+    "answer": 3,
+    "explanation": "Khung thời gian càng dài, độ trễ càng ít quan trọng; công sức nên dồn vào dữ liệu, chi phí và chất lượng khớp lệnh.",
+    "explanationEn": "The longer the horizon, the less latency matters; effort should go to data, costs and execution quality.",
+    "optionExplanations": [
+      "Sai: đó là ngân sách của HFT.",
+      "Sai: quá mức cần thiết cho khung vài ngày.",
+      "Sai: vẫn quá khắt khe cho chiến lược giữ nhiều ngày.",
+      "Đúng: edge của low-frequency nằm ở nghiên cứu, không ở tốc độ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is an HFT budget.",
+      "Wrong: far beyond what a multi-day horizon needs.",
+      "Wrong: still far too strict for a multi-day strategy.",
+      "Correct: a low-frequency edge comes from research, not speed."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao một market maker chậm hơn đối thủ 50 micro giây lại mất tiền?",
+    "questionEn": "Why does a market maker that is 50 microseconds slower than its rivals lose money?",
+    "options": [
+      "Nó phải trả phí sàn cao hơn cho mỗi giao dịch",
+      "Lệnh của nó bị sàn từ chối vì vượt rate limit",
+      "Báo giá cũ của nó bị khớp đúng lúc giá đã chạy",
+      "PnL của nó được mark-to-market thưa hơn so với đối thủ"
+    ],
+    "optionsEn": [
+      "It pays higher exchange fees on each trade",
+      "Its orders are rejected for exceeding rate limits",
+      "Its stale quotes get hit just after the price has moved",
+      "Its PnL is marked to market less often than its rivals' PnL"
+    ],
+    "answer": 2,
+    "explanation": "Khi giá thay đổi, ai huỷ hoặc sửa báo giá chậm nhất sẽ bị đối thủ nhanh hơn khớp vào giá cũ — đó là adverse selection do độ trễ.",
+    "explanationEn": "When the price moves, whoever cancels or updates quotes last gets filled at the old price by faster traders — adverse selection caused by latency.",
+    "optionExplanations": [
+      "Sai: phí phụ thuộc bậc phí, không phụ thuộc tốc độ.",
+      "Sai: rate limit tính theo số lệnh, không theo độ trễ.",
+      "Đúng: bị 'picked off' — khớp khi báo giá đã lỗi thời.",
+      "Sai: tần suất tính PnL không tạo ra lỗ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fees depend on the fee tier, not on speed.",
+      "Wrong: rate limits count messages, not latency.",
+      "Correct: it gets picked off, filled exactly when its quotes are stale.",
+      "Wrong: how often PnL is computed does not create losses."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Tiến trình live phân tích timestamp theo mili giây, còn bộ nạp dữ liệu lịch sử dùng micro giây. Giai đoạn nào nên bắt được lỗi này đầu tiên?",
+    "questionEn": "The live process parses timestamps as milliseconds while the historical loader used microseconds. Which stage should catch this first?",
+    "options": [
+      "Research, khi kiểm tra độ ổn định của quy luật",
+      "Paper trading, lần đầu đường dữ liệu live chạy",
+      "Live mở rộng, khi khối lượng lớn hơn",
+      "Giai đoạn cho nghỉ hưu, khi xem lại chiến lược"
+    ],
+    "optionsEn": [
+      "Research, when checking the pattern's stability",
+      "Paper trading, the first run of the live path",
+      "Live at scale, when size is larger",
+      "Retirement, when the strategy is reviewed"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi cửa bắt một loại lỗi; khác biệt giữa đường dữ liệu lịch sử và đường live chính là thứ paper trading được thiết kế để lộ ra.",
+    "explanationEn": "Each gate catches a different kind of mistake; differences between the historical and live data paths are exactly what paper trading exists to reveal.",
+    "optionExplanations": [
+      "Sai: research chỉ dùng dữ liệu lịch sử, chưa chạm đường live.",
+      "Đúng: paper trading chạy code live trên dữ liệu live mà chưa tốn tiền.",
+      "Sai: quá muộn và quá đắt để phát hiện bug parse.",
+      "Sai: lúc đó bug đã gây hại từ lâu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: research only uses history and never touches the live path.",
+      "Correct: paper trading runs live code on live data without risking money.",
+      "Wrong: far too late and expensive to find a parsing bug.",
+      "Wrong: by then the bug has done its damage."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Kết quả paper trading khớp hoàn hảo với backtest, nhưng tuần đầu live (khối lượng nhỏ) cho thấy giá khớp kém hơn 4 bp. Lý do khả dĩ nhất?",
+    "questionEn": "Paper-trading results match the backtest perfectly, but the first week of small live trading shows fills 4 bps worse. What is the most likely reason?",
+    "options": [
+      "Khớp trên paper vẫn là mô phỏng, cùng giả định với backtest",
+      "Paper trading chạy một đường code chiến lược khác hẳn với live",
+      "Tài khoản live có bậc phí thấp hơn tài khoản paper",
+      "Sàn thật chỉ khớp ở giá mid trên testnet"
+    ],
+    "optionsEn": [
+      "Paper fills are simulated and share the backtest's assumptions",
+      "Paper trading runs a completely different strategy code path from live",
+      "The live account has a lower fee tier than paper",
+      "Real exchanges fill at the mid price only on testnet"
+    ],
+    "answer": 0,
+    "explanation": "Paper trading kiểm tra đường dữ liệu và logic, nhưng giá khớp vẫn do mô hình quyết định. Giai đoạn live nhỏ tồn tại để đo chi phí thật.",
+    "explanationEn": "Paper trading tests the data path and logic, but fill prices still come from a model. The small-live stage exists to measure real costs.",
+    "optionExplanations": [
+      "Đúng: chỉ lệnh thật mới lộ slippage thật.",
+      "Sai: thiết kế tốt dùng cùng code; và nếu khác thì kết quả đã không khớp.",
+      "Sai: phí thấp hơn sẽ làm kết quả tốt hơn, không tệ đi.",
+      "Sai: testnet không có quy tắc như vậy; câu này vô nghĩa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: only real orders reveal real slippage.",
+      "Wrong: a good design shares code, and if it differed the results would not match.",
+      "Wrong: lower fees would make results better, not worse.",
+      "Wrong: testnets have no such rule; the statement is meaningless."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Trong code backtest của bài, `trades = position.diff().abs().fillna(0)` và chi phí là `0.0010` mỗi lần đổi vị thế. Vị thế đi 0 → 1 rồi giữ 1 ở ngày kế tiếp. `trades` hai ngày đó bằng bao nhiêu, và tổng chi phí?",
+    "questionEn": "In the article's backtest, `trades = position.diff().abs().fillna(0)` and each position change costs `0.0010`. The position goes 0 → 1, then stays 1 the next day. What is `trades` on those two days, and the total cost?",
+    "options": [
+      "1 và 1; tổng chi phí 0.0020",
+      "0 và 1; tổng chi phí 0.0010",
+      "2 và 0; tổng chi phí 0.0020",
+      "1 và 0; tổng chi phí là 0.0010"
+    ],
+    "optionsEn": [
+      "1 and 1; total cost 0.0020",
+      "0 and 1; total cost 0.0010",
+      "2 and 0; total cost 0.0020",
+      "1 and 0; total cost is 0.0010"
+    ],
+    "answer": 3,
+    "explanation": "`diff()` là chênh lệch so với ngày trước: 1 − 0 = 1, rồi 1 − 1 = 0. Chi phí = 1 × 0.0010.",
+    "explanationEn": "`diff()` is the change from the previous day: 1 − 0 = 1, then 1 − 1 = 0. Cost = 1 × 0.0010.",
+    "optionExplanations": [
+      "Sai: ngày giữ nguyên vị thế có diff bằng 0.",
+      "Sai: thứ tự ngược; lệnh xảy ra ở ngày vị thế đổi.",
+      "Sai: |1 − 0| = 1, không phải 2.",
+      "Đúng: chỉ một lần thay đổi vị thế, trả 10 bp một lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a day with an unchanged position has a diff of 0.",
+      "Wrong: reversed; the trade happens on the day the position changes.",
+      "Wrong: |1 − 0| = 1, not 2.",
+      "Correct: one position change, charged 10 bps once."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một chiến lược crypto giao dịch mỗi ngày có Sharpe theo ngày (mean/std của lợi nhuận ngày) là 0.1. Sharpe quy năm xấp xỉ bao nhiêu?",
+    "questionEn": "A crypto strategy that trades every day has a daily Sharpe (mean/std of daily returns) of 0.1. What is its annualised Sharpe, approximately?",
+    "options": [
+      "1.59, nhân với sqrt(252)",
+      "36.5, nhân với 365",
+      "≈ 1.91, nhân với sqrt(365)",
+      "25.2, nhân với 252"
+    ],
+    "optionsEn": [
+      "1.59, multiplying by sqrt(252)",
+      "36.5, multiplying by 365",
+      "≈ 1.91, multiplying by sqrt(365)",
+      "25.2, multiplying by 252"
+    ],
+    "answer": 2,
+    "explanation": "Trung bình tăng theo N, độ lệch chuẩn tăng theo √N, nên Sharpe tăng theo √N. Với crypto, N = 365 ngày.",
+    "explanationEn": "The mean grows with N and the standard deviation with √N, so Sharpe grows with √N. For crypto, N = 365 days.",
+    "optionExplanations": [
+      "Sai: 252 là số ngày giao dịch chứng khoán Mỹ; crypto chạy 365 ngày.",
+      "Sai: Sharpe quy năm theo căn bậc hai của số kỳ, không theo số kỳ.",
+      "Đúng: 0.1 × √365 ≈ 0.1 × 19.1 = 1.91.",
+      "Sai: vừa sai số ngày vừa quên căn bậc hai."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 252 is the US equity trading-day count; crypto trades 365 days.",
+      "Wrong: Sharpe scales with the square root of the number of periods, not the count.",
+      "Correct: 0.1 × √365 ≈ 0.1 × 19.1 = 1.91.",
+      "Wrong: wrong day count and the square root is missing."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Lợi nhuận gộp trung bình mỗi giao dịch là 8 bp; phí + spread + slippage tốn 10 bp mỗi giao dịch; 500 giao dịch mỗi năm trên toàn bộ vốn. Lợi nhuận ròng một năm xấp xỉ?",
+    "questionEn": "The average gross profit per trade is 8 bps; fees + spread + slippage cost 10 bps per trade; 500 trades a year on full capital. Roughly what is the net yearly return?",
+    "options": [
+      "+40%, vì 500 × 8 bp",
+      "−10%, vì 500 × (8 − 10) bp",
+      "+10%, vì chi phí chỉ tính một lần mỗi năm",
+      "−2%, vì mỗi lệnh lỗ 2 bp"
+    ],
+    "optionsEn": [
+      "+40%, since 500 × 8 bps",
+      "−10%, since 500 × (8 − 10) bps",
+      "+10%, since costs are charged once a year",
+      "−2%, since each trade loses 2 bps"
+    ],
+    "answer": 1,
+    "explanation": "Edge ròng mỗi giao dịch = 8 − 10 = −2 bp. Một bp = 0,01%, nên 500 × (−2 bp) = −1000 bp = −10% (bỏ qua lãi kép).",
+    "explanationEn": "Net edge per trade = 8 − 10 = −2 bps. One bp = 0.01%, so 500 × (−2 bps) = −1000 bps = −10% (ignoring compounding).",
+    "optionExplanations": [
+      "Sai: đó là lợi nhuận gộp, chưa trừ chi phí.",
+      "Đúng: −2 bp × 500 = −1000 bp = −10%.",
+      "Sai: chi phí phát sinh ở mỗi giao dịch.",
+      "Sai: 2 bp là của một giao dịch; phải nhân với 500."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the gross figure, before costs.",
+      "Correct: −2 bps × 500 = −1000 bps = −10%.",
+      "Wrong: costs are paid on every trade.",
+      "Wrong: 2 bps is per trade; multiply by 500."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Bỏ `.shift(1)` khỏi backtest khiến gross Sharpe tăng từ −0.79 lên −0.47. Điều đó cho thấy gì?",
+    "questionEn": "Removing `.shift(1)` from the backtest raises the gross Sharpe from −0.79 to −0.47. What does that show?",
+    "options": [
+      "Vị thế đã dùng giá đóng cửa hôm nay: look-ahead bias",
+      "Chiến lược có edge thật nhờ phản ứng nhanh hơn một ngày",
+      "`shift(1)` đã tính chi phí hai lần cho mỗi giao dịch",
+      "`shift(1)` đã gây ra survivorship bias trong dữ liệu"
+    ],
+    "optionsEn": [
+      "The position peeked at today's close: look-ahead bias",
+      "The strategy gained a real edge by reacting a day sooner",
+      "`shift(1)` was charging costs twice for each trade",
+      "`shift(1)` had introduced survivorship bias into the data"
+    ],
+    "answer": 0,
+    "explanation": "Một kết quả 'tốt hơn' sau khi bỏ độ trễ quyết định là dấu hiệu kinh điển của look-ahead bias, không phải cải tiến.",
+    "explanationEn": "A 'better' result after removing the decision delay is a classic sign of look-ahead bias, not an improvement.",
+    "optionExplanations": [
+      "Đúng: cải thiện đến từ việc nhìn trước, không phải từ edge.",
+      "Sai: không thể giao dịch tại giá đóng cửa đã dùng để ra quyết định.",
+      "Sai: shift chỉ dịch thời điểm, không đụng tới chi phí.",
+      "Sai: survivorship bias là chọn mã còn sống sót, không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the improvement comes from peeking, not from an edge.",
+      "Wrong: you cannot trade at the very close you used to decide.",
+      "Wrong: shift only moves timing; it does not touch costs.",
+      "Wrong: survivorship bias is about which symbols survive; unrelated."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Đội cần chạy 20.000 backtest quét tham số qua đêm với chi phí thấp. Công cụ AWS nào ánh xạ trực tiếp nhất?",
+    "questionEn": "The team needs to run 20,000 parameter-sweep backtests overnight at low cost. Which AWS tool maps most directly?",
+    "options": [
+      "API Gateway với Lambda authorizer",
+      "CloudFront với origin S3",
+      "Health check của Route 53",
+      "AWS Batch chạy trên các Spot instance"
+    ],
+    "optionsEn": [
+      "API Gateway with Lambda authorizers",
+      "CloudFront with an S3 origin",
+      "Route 53 health checks",
+      "AWS Batch jobs running on Spot instances"
+    ],
+    "answer": 3,
+    "explanation": "Quét tham số là bài toán song song 'dễ chia' — đúng loại việc AWS Batch và Spot sinh ra để làm.",
+    "explanationEn": "A parameter sweep is embarrassingly parallel — exactly what AWS Batch with Spot is built for.",
+    "optionExplanations": [
+      "Sai: đó là để bảo vệ API, không phải chạy batch.",
+      "Sai: CDN phân phối nội dung, không chạy tính toán.",
+      "Sai: kiểm tra sức khoẻ endpoint, không liên quan.",
+      "Đúng: job queue song song, rẻ nhờ Spot (bài 36)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that protects APIs; it does not run batch jobs.",
+      "Wrong: a CDN distributes content; it does not run compute.",
+      "Wrong: endpoint health checks are unrelated.",
+      "Correct: parallel job queues, cheap thanks to Spot (topic 36)."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Sau một timeout, dịch vụ đặt lệnh retry yêu cầu NewOrder. Làm sao tránh gửi trùng lệnh?",
+    "questionEn": "After a timeout, the order service retries a NewOrder request. How do you avoid sending a duplicate order?",
+    "options": [
+      "Mỗi lần retry dùng một client order ID mới",
+      "Không bao giờ retry; khởi động lại tiến trình",
+      "Giữ nguyên client order ID khi retry",
+      "Chờ tick market data kế tiếp rồi mới retry"
+    ],
+    "optionsEn": [
+      "Use a fresh client order ID on every retry",
+      "Never retry; restart the process instead",
+      "Keep the same client order ID on retries",
+      "Wait for the next market-data tick before retrying"
+    ],
+    "answer": 2,
+    "explanation": "Timeout không có nghĩa là thất bại. Client order ID ổn định cho phép sàn/OMS nhận ra yêu cầu trùng và cho phép bạn hỏi trạng thái lệnh.",
+    "explanationEn": "A timeout does not mean failure. A stable client order ID lets the exchange/OMS detect a duplicate and lets you query the order's status.",
+    "optionExplanations": [
+      "Sai: ID mới khiến sàn coi đó là lệnh mới — đúng cái cần tránh.",
+      "Sai: khởi động lại không cho biết lệnh cũ đã tới sàn hay chưa.",
+      "Đúng: idempotency key quen thuộc, áp vào lệnh giao dịch.",
+      "Sai: chờ thêm không giải quyết chuyện trùng lặp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a new ID makes the exchange treat it as a new order — the thing to avoid.",
+      "Wrong: a restart does not tell you whether the first order arrived.",
+      "Correct: the familiar idempotency key, applied to orders.",
+      "Wrong: waiting longer does not solve duplication."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bạn muốn học purged cross-validation và overfitting trong backtest. Tài liệu nào phù hợp nhất?",
+    "questionEn": "You want to learn purged cross-validation and backtest overfitting. Which resource fits best?",
+    "options": [
+      "Ernest Chan, *Quantitative Trading*",
+      "López de Prado, *Advances in Financial ML*",
+      "Mã nguồn engine LEAN của QuantConnect",
+      "Loạt bài event-driven backtesting của QuantStart"
+    ],
+    "optionsEn": [
+      "Ernest Chan, *Quantitative Trading*",
+      "López de Prado, *Advances in Financial ML*",
+      "The source code of QuantConnect's LEAN engine",
+      "QuantStart's event-driven backtesting series"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi tài liệu có thế mạnh riêng; purged CV và deflated Sharpe là chủ đề đặc trưng của López de Prado (bài 31).",
+    "explanationEn": "Each resource has its own strength; purged CV and the deflated Sharpe ratio are López de Prado's signature topics (topic 31).",
+    "optionExplanations": [
+      "Sai: sách nhập môn thực hành, không đi sâu vào purged CV.",
+      "Đúng: cuốn này trình bày purged/embargoed CV và overfitting backtest.",
+      "Sai: hữu ích cho kiến trúc engine, không dạy phương pháp thống kê này.",
+      "Sai: tập trung vào kiến trúc backtester."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a practical introduction that does not go deep into purged CV.",
+      "Correct: this book covers purged/embargoed CV and backtest overfitting.",
+      "Wrong: useful for engine architecture, not for this statistical method.",
+      "Wrong: it focuses on backtester architecture."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Tung đồng xu cân đối cho tới khi thấy mẫu cho trước. Số lần tung kỳ vọng cho HH và cho HT lần lượt là?",
+    "questionEn": "You flip a fair coin until a given pattern appears. What are the expected numbers of flips for HH and for HT?",
+    "options": [
+      "6 và 4",
+      "4 và 4",
+      "6 và 6",
+      "4 và 6"
+    ],
+    "optionsEn": [
+      "6 and 4",
+      "4 and 4",
+      "6 and 6",
+      "4 and 6"
+    ],
+    "answer": 0,
+    "explanation": "Với HH: E = 1 + 0.5·E_H + 0.5·E và E_H = 1 + 0.5·E, suy ra E = 6. Với HT: chờ H (2 lần) rồi chờ T (2 lần) = 4.",
+    "explanationEn": "For HH: E = 1 + 0.5·E_H + 0.5·E and E_H = 1 + 0.5·E, giving E = 6. For HT: wait for H (2) then T (2) = 4.",
+    "optionExplanations": [
+      "Đúng: chờ HH mà ra T thì mất hết tiến độ; chờ HT thì không.",
+      "Sai: trực giác 'hai mẫu đều có xác suất 1/4' bỏ qua chuyện mất tiến độ.",
+      "Sai: HT chỉ cần 2 + 2 = 4.",
+      "Sai: đảo ngược hai đáp số."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a T while waiting for HH loses all progress; waiting for HT never does.",
+      "Wrong: the '1/4 each' intuition ignores lost progress.",
+      "Wrong: HT needs only 2 + 2 = 4.",
+      "Wrong: the two values are swapped."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Trò tung lại một lần, nhưng xúc xắc chỉ có 4 mặt (1–4), được trả bằng mặt cuối cùng. Trò chơi đáng giá bao nhiêu?",
+    "questionEn": "The one-re-roll game, but the die has only 4 faces (1–4) and pays the final face. What is the game worth?",
+    "options": [
+      "2.5, giá trị của một lần tung",
+      "3.5, trung bình của 3 và 4",
+      "3.0: giữ 3 hoặc 4",
+      "2.75, trung bình của 2.5 và 3.0"
+    ],
+    "optionsEn": [
+      "2.5, the value of a single roll",
+      "3.5, the average of 3 and 4",
+      "3.0: keep 3 or 4",
+      "2.75, the average of 2.5 and 3.0"
+    ],
+    "answer": 2,
+    "explanation": "Lần tung thứ hai đáng 2.5, nên giữ mặt lớn hơn 2.5 (3 hoặc 4). EV = (2/4)·3.5 + (2/4)·2.5 = 3.0.",
+    "explanationEn": "A second roll is worth 2.5, so keep faces above 2.5 (3 or 4). EV = (2/4)·3.5 + (2/4)·2.5 = 3.0.",
+    "optionExplanations": [
+      "Sai: bỏ qua giá trị của quyền tung lại.",
+      "Sai: chỉ đúng khi luôn giữ được 3 hoặc 4.",
+      "Đúng: 0.5 × 3.5 + 0.5 × 2.5 = 3.0.",
+      "Sai: trung bình hai con số không phải là kỳ vọng của trò chơi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it ignores the value of the re-roll option.",
+      "Wrong: only true if you always got to keep 3 or 4.",
+      "Correct: 0.5 × 3.5 + 0.5 × 2.5 = 3.0.",
+      "Wrong: averaging two numbers is not the game's expected value."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Tung một con xúc xắc 6 mặt cân đối cho tới khi ra mặt 6. Số lần tung kỳ vọng là bao nhiêu?",
+    "questionEn": "You roll a fair six-sided die until a 6 appears. What is the expected number of rolls?",
+    "options": [
+      "3.5",
+      "5",
+      "36",
+      "6"
+    ],
+    "optionsEn": [
+      "3.5",
+      "5",
+      "36",
+      "6"
+    ],
+    "answer": 3,
+    "explanation": "Thời gian chờ hình học: E = 1 + (5/6)·E, suy ra E = 6. Đây cũng là công cụ dùng trong câu đố HT.",
+    "explanationEn": "Geometric waiting time: E = 1 + (5/6)·E, so E = 6. The same tool solves the HT puzzle.",
+    "optionExplanations": [
+      "Sai: đó là giá trị trung bình của một mặt, không phải thời gian chờ.",
+      "Sai: có lẽ nghĩ 'năm lần trượt rồi trúng', nhưng đó không phải kỳ vọng.",
+      "Sai: 36 là thời gian chờ cho một cặp cụ thể khi tung hai con.",
+      "Đúng: chờ một sự kiện xác suất p = 1/6 cần trung bình 1/p = 6 lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the average face value, not a waiting time.",
+      "Wrong: perhaps 'five misses then a hit', but that is not the expectation.",
+      "Wrong: 36 is the wait for a specific pair with two dice.",
+      "Correct: waiting for a probability-p = 1/6 event takes 1/p = 6 tries on average."
+    ]
+  }
+]

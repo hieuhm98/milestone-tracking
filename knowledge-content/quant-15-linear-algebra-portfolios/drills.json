@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI tính chất mà mọi ma trận hiệp phương sai hợp lệ đều có.",
+      "promptEn": "Pick TWO properties that every valid covariance matrix has.",
+      "options": [
+        "Đối xứng",
+        "Mọi phần tử đều dương",
+        "Mọi trị riêng ≥ 0",
+        "Luôn nghịch đảo được",
+        "Đường chéo toàn số 1"
+      ],
+      "optionsEn": [
+        "It is symmetric",
+        "Every entry is positive",
+        "Every eigenvalue is ≥ 0",
+        "It is always invertible",
+        "Its diagonal is all ones"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`Cov(i,j) = Cov(j,i)` nên Σ đối xứng, và phương sai danh mục không âm nên Σ là PSD (trị riêng ≥ 0). Hiệp phương sai có thể âm, Σ có thể suy biến (T < N, công cụ trùng lặp), và đường chéo toàn 1 chỉ đúng với ma trận tương quan.",
+      "explanationEn": "`Cov(i,j) = Cov(j,i)` makes Σ symmetric, and portfolio variance is never negative, so Σ is PSD (eigenvalues ≥ 0). Covariances can be negative, Σ can be singular (T < N, duplicate instruments), and a diagonal of ones only holds for a correlation matrix.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cách giảm sự bất ổn của tỉ trọng tối ưu khi `cond(Σ)` rất lớn.",
+      "promptEn": "Pick TWO ways to reduce unstable optimal weights when `cond(Σ)` is huge.",
+      "options": [
+        "Loại bỏ hoặc gộp các công cụ gần trùng lặp",
+        "Dùng `np.linalg.inv` thay cho `solve`",
+        "Shrink Σ về phía một ma trận đường chéo",
+        "Ước lượng Σ trên cửa sổ ngắn hơn",
+        "Đổi dữ liệu sang float32 cho nhanh"
+      ],
+      "optionsEn": [
+        "Remove or merge near-duplicate instruments",
+        "Use `np.linalg.inv` instead of `solve`",
+        "Shrink Σ towards a diagonal matrix",
+        "Estimate Σ on a shorter window",
+        "Cast the data to float32 for speed"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Loại trùng lặp bỏ đi hướng gần như không biến động; shrinkage nâng các trị riêng nhỏ lên. `inv` kém ổn định hơn `solve`, cửa sổ ngắn tăng nhiễu, float32 giảm độ chính xác.",
+      "explanationEn": "Deduplicating removes the direction that barely moves; shrinkage lifts the small eigenvalues. `inv` is less stable than `solve`, a shorter window adds noise, and float32 loses precision.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Tên hàm NumPy (dạng `np.linalg.___`) dành cho phân rã trị riêng của ma trận đối xứng?",
+      "promptEn": "Name the NumPy function (`np.linalg.___`) for the eigen-decomposition of a symmetric matrix.",
+      "answer": "eigh",
+      "answerEn": "eigh",
+      "accept": [
+        "eigh",
+        "np.linalg.eigh",
+        "linalg.eigh",
+        "eigvalsh"
+      ],
+      "explanation": "`np.linalg.eigh` (hoặc `eigvalsh` nếu chỉ cần trị riêng): trả về trị riêng thực, sắp tăng dần, vector riêng trực giao.",
+      "explanationEn": "`np.linalg.eigh` (or `eigvalsh` if you only need eigenvalues): real eigenvalues, sorted ascending, orthogonal eigenvectors.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Với danh mục 60/40, tài sản chiếm 60% vốn luôn đóng góp đúng 60% rủi ro.",
+      "promptEn": "In a 60/40 portfolio, the asset holding 60% of the capital always contributes exactly 60% of the risk.",
+      "answer": false,
+      "explanation": "Sai. Đóng góp rủi ro là `w_i (Σw)_i`, phụ thuộc vol và tương quan. Trong ví dụ của bài, tài sản 60% vốn (vol 20%) gánh 80.8% phương sai.",
+      "explanationEn": "False. A risk contribution is `w_i (Σw)_i`, which depends on vols and correlations. In the article's example the 60%-capital asset (20% vol) carries 80.8% of the variance.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Tổng các trị riêng của ma trận hiệp phương sai bằng tổng phương sai của các tài sản.",
+      "promptEn": "The eigenvalues of a covariance matrix add up to the sum of the assets' variances.",
+      "answer": true,
+      "explanation": "Đúng. Tổng trị riêng bằng vết (tổng đường chéo), chính là tổng các phương sai. PCA chỉ phân bổ lại tổng phương sai giữa các hướng không tương quan.",
+      "explanationEn": "True. The eigenvalues sum to the trace (sum of the diagonal), which is the sum of the variances. PCA only redistributes total variance among uncorrelated directions.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Nếu từng tương quan cặp đều nằm trong [-1, 1] thì ma trận tương quan chắc chắn hợp lệ.",
+      "promptEn": "If every pairwise correlation lies in [-1, 1], the correlation matrix is guaranteed to be valid.",
+      "answer": false,
+      "explanation": "Sai. Các tương quan phải nhất quán với nhau. Ví dụ A–B 0.9, A–C 0.9, B–C -0.5 đều nằm trong [-1, 1] nhưng ma trận có trị riêng -0.547.",
+      "explanationEn": "False. The correlations must also be consistent with each other. A–B 0.9, A–C 0.9, B–C -0.5 are all within [-1, 1], yet the matrix has an eigenvalue of -0.547.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào công thức rủi ro danh mục.",
+      "promptEn": "Complete the portfolio-risk formulas.",
+      "text": "Phương sai danh mục bằng [[1]], còn ma trận hiệp phương sai dựng từ vol và tương quan là [[2]].",
+      "textEn": "Portfolio variance equals [[1]], while the covariance matrix built from vols and correlations is [[2]].",
+      "options": [
+        "`w · r`",
+        "`D C D`",
+        "`wᵀ Σ w`",
+        "`C D C`",
+        "`Σ w`"
+      ],
+      "optionsEn": [
+        "`w · r`",
+        "`D C D`",
+        "`wᵀ Σ w`",
+        "`C D C`",
+        "`Σ w`"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "`wᵀΣw` là dạng toàn phương cho phương sai; `Σ = D C D` với `D = diag(vols)`. `w · r` là lợi suất danh mục, `Σw` là vector rủi ro biên.",
+      "explanationEn": "`wᵀΣw` is the quadratic form for variance; `Σ = D C D` with `D = diag(vols)`. `w · r` is the portfolio return and `Σw` the marginal-risk vector.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào ghi chú về hàm NumPy.",
+      "promptEn": "Complete the note on NumPy functions.",
+      "text": "Với dữ liệu shape `(T, N)`, gọi `np.cov` kèm [[1]]; để giải `A x = b` hãy dùng [[2]] thay vì nghịch đảo tường minh.",
+      "textEn": "For data shaped `(T, N)`, call `np.cov` with [[1]]; to solve `A x = b` use [[2]] instead of an explicit inverse.",
+      "options": [
+        "`ddof=0`",
+        "`np.linalg.solve`",
+        "`np.linalg.det`",
+        "`rowvar=False`",
+        "`np.linalg.eig`"
+      ],
+      "optionsEn": [
+        "`ddof=0`",
+        "`np.linalg.solve`",
+        "`np.linalg.det`",
+        "`rowvar=False`",
+        "`np.linalg.eig`"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "`np.cov` mặc định coi hàng là biến, nên cần `rowvar=False` với bố cục (ngày, tài sản). `solve` nhanh và ổn định hơn `inv(A) @ b`.",
+      "explanationEn": "`np.cov` treats rows as variables by default, so the (days, assets) layout needs `rowvar=False`. `solve` is faster and more stable than `inv(A) @ b`.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi phép toán với câu hỏi về danh mục mà nó trả lời.",
+      "promptEn": "Match each operation to the portfolio question it answers.",
+      "pairs": [
+        {
+          "left": "`R @ w`",
+          "leftEn": "`R @ w`",
+          "right": "Lợi suất danh mục mỗi ngày",
+          "rightEn": "Portfolio return on each day"
+        },
+        {
+          "left": "`sqrt(w @ S @ w)`",
+          "leftEn": "`sqrt(w @ S @ w)`",
+          "right": "Volatility của danh mục",
+          "rightEn": "Portfolio volatility"
+        },
+        {
+          "left": "`np.linalg.solve(A, -b)`",
+          "leftEn": "`np.linalg.solve(A, -b)`",
+          "right": "Khối lượng hedge triệt tiêu exposure",
+          "rightEn": "Hedge sizes that cancel exposures"
+        },
+        {
+          "left": "`np.linalg.eigh(S)`",
+          "leftEn": "`np.linalg.eigh(S)`",
+          "right": "Các hướng rủi ro không tương quan",
+          "rightEn": "Uncorrelated risk directions"
+        }
+      ],
+      "explanation": "Tích ma trận–vector cho lợi suất theo ngày, dạng toàn phương cho rủi ro, giải hệ cho hedge, phân rã trị riêng cho PCA.",
+      "explanationEn": "Matrix–vector product for daily returns, quadratic form for risk, linear solve for hedges, eigen-decomposition for PCA.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước PCA trên dữ liệu lợi suất.",
+      "promptEn": "Put the steps of PCA on return data in order.",
+      "items": [
+        {
+          "text": "Căn chỉnh lợi suất theo một chỉ mục thời gian chung, shape `(T, N)`",
+          "textEn": "Align returns on a common time index, shape `(T, N)`"
+        },
+        {
+          "text": "Tính `Σ = np.cov(R, rowvar=False)`",
+          "textEn": "Compute `Σ = np.cov(R, rowvar=False)`"
+        },
+        {
+          "text": "Chạy `np.linalg.eigh(Σ)` và đảo thứ tự để trị riêng lớn nhất đứng đầu",
+          "textEn": "Run `np.linalg.eigh(Σ)` and reverse so the largest eigenvalue comes first"
+        },
+        {
+          "text": "Cố định quy ước dấu cho từng vector riêng",
+          "textEn": "Fix a sign convention for each eigenvector"
+        },
+        {
+          "text": "Báo cáo tỉ lệ phương sai giải thích `λ_k / sum(λ)` và loading",
+          "textEn": "Report explained variance `λ_k / sum(λ)` and the loadings"
+        }
+      ],
+      "explanation": "Dữ liệu sạch và đúng shape trước, rồi ma trận hiệp phương sai, rồi phân rã trị riêng, chuẩn hoá dấu, cuối cùng mới diễn giải.",
+      "explanationEn": "Clean, correctly shaped data first, then the covariance matrix, then the eigen-decomposition, sign normalisation, and only then interpretation.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú thiết kế cho service rủi ro danh mục. Chọn HAI câu sai.",
+      "promptEn": "A design note for the portfolio risk service. Pick the TWO wrong statements.",
+      "context": "Service tính vol và đóng góp rủi ro cho 800 mã, dùng 1 năm dữ liệu ngày.",
+      "contextEn": "The service computes vol and risk contributions for 800 symbols from 1 year of daily data.",
+      "statements": [
+        "Lợi suất được lưu dạng `(T, N)` và mọi hàm đều assert shape.",
+        "Ta nghịch đảo trực tiếp ma trận hiệp phương sai mẫu 800×800 vì 252 ngày là đủ dữ liệu.",
+        "Tương quan do trader ghi đè sẽ được kiểm tra trị riêng trước khi dùng.",
+        "Vol năm được tính bằng vol ngày nhân 252.",
+        "Log `cond(Σ)` mỗi lần chạy như một chỉ số sức khoẻ."
+      ],
+      "statementsEn": [
+        "Returns are stored as `(T, N)` and every function asserts shapes.",
+        "We invert the 800×800 sample covariance directly, since 252 days is enough data.",
+        "Correlations overridden by traders are eigenvalue-checked before use.",
+        "Annual vol is computed as daily vol times 252.",
+        "`cond(Σ)` is logged on every run as a health metric."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Câu về nghịch đảo: với 800 mã và 252 ngày, Σ mẫu có hạng tối đa 251 nên suy biến; cần shrinkage hoặc mô hình yếu tố. Câu về vol năm: phải nhân với `sqrt(252)`, không phải 252.",
+      "explanationEn": "The inversion statement: with 800 symbols and 252 days the sample Σ has rank at most 251, so it is singular; use shrinkage or a factor model. The annual-vol statement: multiply by `sqrt(252)`, not 252.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một code review cho hàm `portfolio_vol(R, w)`. Chọn MỘT nhận xét sai.",
+      "promptEn": "A code review of `portfolio_vol(R, w)`. Pick the ONE wrong comment.",
+      "statements": [
+        "`np.cov(R)` phải có `rowvar=False` vì R là (ngày, tài sản).",
+        "Thay `w * S * w` bằng `w @ S @ w` để có dạng toàn phương.",
+        "Nên dùng `np.linalg.eig` thay cho `eigh` vì nó tổng quát hơn nên chính xác hơn.",
+        "Nên assert `S.shape == (len(w), len(w))` trước khi tính."
+      ],
+      "statementsEn": [
+        "`np.cov(R)` needs `rowvar=False` because R is (days, assets).",
+        "Replace `w * S * w` with `w @ S @ w` to get the quadratic form.",
+        "Use `np.linalg.eig` instead of `eigh`, since being more general makes it more accurate.",
+        "Assert `S.shape == (len(w), len(w))` before computing."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về `eig` sai: với ma trận đối xứng, `eigh` nhanh hơn, chính xác hơn, bảo đảm trị riêng thực và có sắp xếp; `eig` tổng quát hơn nhưng có thể trả về phần ảo do làm tròn.",
+      "explanationEn": "The `eig` comment is wrong: for symmetric matrices `eigh` is faster, more accurate, guarantees real eigenvalues and sorts them; `eig` is more general but can return imaginary parts from rounding.",
+      "id": "d12"
+    }
+  ]
+}

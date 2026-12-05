@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Một query tính trung bình `price` trên 2 tỷ dòng của bảng 12 cột. Vì sao định dạng cột nhanh hơn định dạng hàng?",
+    "questionEn": "A query averages `price` over 2 billion rows of a 12-column table. Why is a columnar format faster than a row format here?",
+    "options": [
+      "Nó chỉ đọc cột price, và cột đó nén rất tốt",
+      "Nó giữ index trên mọi cột nên tra cứu luôn là O(1)",
+      "Nó lưu dòng theo thứ tự thời gian, điều mà định dạng hàng không làm được",
+      "Nó cache toàn bộ bảng trong RAM sau lần query đầu"
+    ],
+    "optionsEn": [
+      "It reads only one column, which also compresses well",
+      "It keeps an index on every column, so lookups become O(1)",
+      "It stores rows in time order, which row formats cannot do",
+      "It caches the whole table in RAM after the first query"
+    ],
+    "answer": 0,
+    "explanation": "Lưu theo cột cho phép projection pushdown (bỏ qua 11 cột còn lại) và một cột cùng kiểu, giá trị gần nhau nén tốt, nên đọc ít byte hơn nhiều.",
+    "explanationEn": "Columnar storage allows projection pushdown (skip the other 11 columns), and one typed column of similar values compresses well, so far fewer bytes are read.",
+    "optionExplanations": [
+      "Đúng: chỉ đọc một cột và cột đó nén tốt.",
+      "Sai: định dạng cột không đánh index mọi cột; tốc độ đến từ việc đọc ít dữ liệu.",
+      "Sai: định dạng hàng cũng lưu theo thứ tự thời gian được.",
+      "Sai: Parquet không tự cache; lợi ích có ngay từ lần đọc đầu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it reads one column and that column compresses well.",
+      "Wrong: columnar formats do not index every column; the gain comes from reading less data.",
+      "Wrong: row formats can store rows in time order too.",
+      "Wrong: Parquet does no caching; the gain is there on the first read."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Workload nào nên nằm trong row store như Postgres thay vì một kho dạng cột?",
+    "questionEn": "Which workload belongs in a row store such as Postgres rather than in a columnar store?",
+    "options": [
+      "Bar OHLCV theo giờ trên một năm trade BTC",
+      "Cập nhật trạng thái một lệnh khi các fill đổ về",
+      "Spread trung bình theo symbol mỗi ngày trên mọi sàn",
+      "Quét một tháng quote để tìm các lần order book bị crossed"
+    ],
+    "optionsEn": [
+      "Hourly OHLCV bars over a year of BTC trades",
+      "Updating one order's status as its fills arrive",
+      "Mean spread per symbol per day across all venues",
+      "Scanning a month of quotes for crossed books"
+    ],
+    "answer": 1,
+    "explanation": "Đọc ghi từng dòng, update thường xuyên và cần transaction là OLTP — sở trường của row store. Ba lựa chọn còn lại quét ít cột trên rất nhiều dòng (OLAP).",
+    "explanationEn": "Single-row reads and writes, frequent updates and transactions are OLTP — a row store's strength. The other three scan few columns over many rows (OLAP).",
+    "optionExplanations": [
+      "Sai: gom bar quét hàng tỷ dòng trên vài cột, hợp với dạng cột.",
+      "Đúng: update một dòng có transaction là việc của row store.",
+      "Sai: tổng hợp theo ngày trên nhiều dòng là OLAP.",
+      "Sai: quét một tháng quote là phân tích dạng cột điển hình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: building bars scans billions of rows on a few columns, a columnar job.",
+      "Correct: a transactional single-row update is row-store work.",
+      "Wrong: a daily aggregate over many rows is OLAP.",
+      "Wrong: scanning a month of quotes is classic columnar analytics."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "File Parquet có 10 row group. Footer cho thấy `symbol` min..max của mọi row group đều là `BTCUSDT..SOLUSDT`. Query lọc `symbol = 'ETHUSDT'`. Thống kê cho phép bỏ qua bao nhiêu row group?",
+    "questionEn": "A Parquet file has 10 row groups. The footer shows `symbol` min..max of every row group as `BTCUSDT..SOLUSDT`. A query filters `symbol = 'ETHUSDT'`. How many row groups can the statistics skip?",
+    "options": [
+      "Cả mười, vì ETHUSDT đã nằm sẵn trong dictionary",
+      "Năm, vì một nửa row group chứa symbol khác",
+      "Không cái nào, khoảng nào cũng có thể chứa nó",
+      "Chín, vì chỉ một row group chứa ETHUSDT"
+    ],
+    "optionsEn": [
+      "All ten, because ETHUSDT is in the dictionary",
+      "Five, because half the groups hold other symbols",
+      "None, because every range could contain ETHUSDT",
+      "Nine, because only one row group holds ETHUSDT"
+    ],
+    "answer": 2,
+    "explanation": "ETHUSDT nằm giữa BTCUSDT và SOLUSDT theo thứ tự chữ cái, nên khoảng min..max nào cũng có thể chứa nó. Dữ liệu chưa sắp xếp làm predicate pushdown vô dụng — hãy sắp theo `(symbol, ts)` trước khi ghi.",
+    "explanationEn": "ETHUSDT sorts between BTCUSDT and SOLUSDT, so every min..max range might contain it. Unsorted data makes predicate pushdown useless — sort by `(symbol, ts)` before writing.",
+    "optionExplanations": [
+      "Sai: có trong dictionary nghĩa là phải đọc, không phải bỏ qua.",
+      "Sai: thống kê không biết row group nào thật sự chứa symbol nào.",
+      "Đúng: không khoảng nào loại trừ được ETHUSDT.",
+      "Sai: với thống kê này không thể biết ETHUSDT nằm ở đâu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: being in the dictionary means it must be read, not skipped.",
+      "Wrong: the stats cannot tell which groups really hold which symbols.",
+      "Correct: no range can rule ETHUSDT out.",
+      "Wrong: these stats cannot locate ETHUSDT at all."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Trong lần chạy ở bài, CSV nặng 63,3 MB còn Parquet KHÔNG nén chỉ 12,2 MB. Lý do chính là gì?",
+    "questionEn": "In the article's run the CSV was 63.3 MB while UNCOMPRESSED Parquet was 12.2 MB. What is the main reason?",
+    "options": [
+      "Parquet lặng lẽ bỏ các dòng có giá trùng nhau",
+      "Parquet luôn dùng gzip kể cả khi đặt là none",
+      "CSV lưu mỗi con số hai lần, một lần cho mỗi chiều",
+      "Kiểu nhị phân và dictionary thay cho text dài"
+    ],
+    "optionsEn": [
+      "Parquet silently drops rows with duplicate prices",
+      "Parquet always applies gzip even when told none",
+      "CSV stores every number twice, once for each side",
+      "Binary types and dictionary encoding replace long text"
+    ],
+    "answer": 3,
+    "explanation": "Timestamp 8 byte thay vì ~35 ký tự, float 8 byte thay vì chuỗi số, và `symbol`/`side` thành mã dictionary nhỏ. Encoding làm phần lớn việc trước khi codec chạy.",
+    "explanationEn": "An 8-byte timestamp instead of ~35 characters, 8-byte floats instead of digit strings, and `symbol`/`side` as small dictionary codes. Encoding does most of the work before any codec runs.",
+    "optionExplanations": [
+      "Sai: Parquet giữ đủ một triệu dòng.",
+      "Sai: `compression='none'` đúng là không nén.",
+      "Sai: CSV không lưu số hai lần; nó lưu dạng text.",
+      "Đúng: kiểu nhị phân và dictionary làm file nhỏ đi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Parquet keeps all one million rows.",
+      "Wrong: `compression='none'` really means no codec.",
+      "Wrong: CSV does not store numbers twice; it stores text.",
+      "Correct: binary types and dictionaries shrink the file."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Sắp xếp bảng theo `(symbol, ts)` trước khi ghi làm file nhỏ hơn và lọc nhanh hơn. Cặp hiệu ứng nào giải thích điều đó?",
+    "questionEn": "Sorting the table by `(symbol, ts)` before writing made the file smaller and filters faster. Which pair of effects explains it?",
+    "options": [
+      "Delta encoding gặp timestamp tăng đều, và min/max tách được symbol",
+      "Sắp xếp đổi float thành số nguyên, và footer khi đó lưu ít row group hơn",
+      "Sắp xếp xoá các trade trùng lặp, và ZSTD chuyển sang dictionary nhanh hơn",
+      "Sắp xếp đưa footer lên đầu file, và trình đọc bỏ qua bước đọc schema"
+    ],
+    "optionsEn": [
+      "Delta encoding sees smooth timestamps, and row-group min/max split symbols",
+      "Sorting turns floats into integers, and the footer then stores fewer row groups",
+      "Sorting removes duplicate trades, and ZSTD switches to a faster dictionary",
+      "Sorting moves the footer to the front, so readers skip reading the schema"
+    ],
+    "answer": 0,
+    "explanation": "Sau khi sắp xếp, hiệu số giữa các timestamp liền nhau nhỏ nên delta encoding hiệu quả (10,6 → 9,1 MB), và mỗi row group chỉ chứa một hai symbol nên lọc theo symbol bỏ qua được phần lớn file.",
+    "explanationEn": "After sorting, neighbouring timestamp differences are small so delta encoding pays (10.6 → 9.1 MB), and each row group holds one or two symbols so a symbol filter skips most of the file.",
+    "optionExplanations": [
+      "Đúng: cả hai hiệu ứng đều xuất hiện trong lần chạy.",
+      "Sai: kiểu dữ liệu không đổi; số row group do row_group_size quyết định.",
+      "Sai: sắp xếp không xoá dòng nào.",
+      "Sai: footer luôn nằm ở cuối file Parquet."
+    ],
+    "optionExplanationsEn": [
+      "Correct: both effects showed up in the run.",
+      "Wrong: types do not change; row_group_size sets the group count.",
+      "Wrong: sorting removes no rows.",
+      "Wrong: the footer is always at the end of a Parquet file."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bạn lưu 4.000 cổ phiếu, mỗi ngày một thư mục con cho từng mã, mỗi file khoảng 150 KB, và query một tháng rất chậm. Cách sửa tốt nhất?",
+    "questionEn": "You store 4,000 stocks with one sub-folder per ticker per day, each file about 150 KB, and a one-month query is slow. What is the best fix?",
+    "options": [
+      "Thêm tầng phân vùng thứ ba theo giờ để chia nhỏ tải",
+      "Phân vùng chỉ theo date, sắp theo symbol trong file",
+      "Đổi codec từ ZSTD sang gzip để nén mạnh hơn",
+      "Chuyển file sang CSV để S3 Select lọc giúp"
+    ],
+    "optionsEn": [
+      "Add a third partition level by hour to spread the load",
+      "Partition by date only; sort by symbol inside files",
+      "Switch the codec from ZSTD to gzip for a better ratio",
+      "Convert the files to CSV so S3 Select can filter them"
+    ],
+    "answer": 1,
+    "explanation": "Đây là small-file problem: hàng chục nghìn object, mỗi cái tốn một request và một lần đọc footer. Ít file lớn hơn, sắp theo symbol bên trong, vẫn giữ được việc bỏ qua theo symbol nhờ thống kê row group.",
+    "explanationEn": "This is the small-file problem: tens of thousands of objects, each costing a request and a footer read. Fewer, larger files sorted by symbol inside keep symbol skipping through row-group stats.",
+    "optionExplanations": [
+      "Sai: thêm tầng theo giờ làm file còn nhỏ hơn.",
+      "Đúng: ít file lớn hơn, thống kê vẫn lọc được symbol.",
+      "Sai: codec không giải quyết số lượng object.",
+      "Sai: CSV to hơn và mất thống kê cột."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an hour level makes the files even smaller.",
+      "Correct: fewer, bigger files and stats still filter symbols.",
+      "Wrong: a codec does not fix the object count.",
+      "Wrong: CSV is larger and loses column statistics."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Table format như Apache Iceberg thêm được gì so với thư mục Parquet thuần?",
+    "questionEn": "What does a table format such as Apache Iceberg add over plain Parquet folders?",
+    "options": [
+      "Một codec nén nhanh hơn ZSTD cho các cột số thực",
+      "Khoá theo từng dòng để update từng trade tại chỗ",
+      "Commit nguyên tử và snapshot để xem lại quá khứ",
+      "Một query engine thay thế hẳn cả DuckDB lẫn Athena"
+    ],
+    "optionsEn": [
+      "A compression codec faster than ZSTD for numeric columns",
+      "Row-level locks so each trade can be updated in place",
+      "Atomic commits and snapshots of earlier table states",
+      "A query engine that fully replaces DuckDB and Athena"
+    ],
+    "answer": 2,
+    "explanation": "Iceberg là lớp metadata trên Parquet: commit nguyên tử, snapshot (time travel), thay đổi schema, gộp file nhỏ. Dữ liệu vẫn là Parquet, và vẫn cần một engine để query.",
+    "explanationEn": "Iceberg is a metadata layer over Parquet: atomic commits, snapshots (time travel), schema evolution, compaction. The data is still Parquet, and you still need an engine to query it.",
+    "optionExplanations": [
+      "Sai: Iceberg dùng codec của Parquet bên dưới.",
+      "Sai: nó không phải database OLTP có khoá dòng.",
+      "Đúng: transaction và snapshot là lợi ích chính.",
+      "Sai: DuckDB, Athena, Spark đọc bảng Iceberg chứ không bị thay thế."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Iceberg uses Parquet's codecs underneath.",
+      "Wrong: it is not an OLTP database with row locks.",
+      "Correct: transactions and snapshots are the main gain.",
+      "Wrong: DuckDB, Athena and Spark read Iceberg tables; they are not replaced."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Đoạn code sau in ra gì?\n`prices = np.array([1.0, 2.0])\narr = pa.array(prices)\nback = arr.to_numpy(zero_copy_only=True)\nprint(np.shares_memory(prices, back))`",
+    "questionEn": "What does this code print?\n`prices = np.array([1.0, 2.0])\narr = pa.array(prices)\nback = arr.to_numpy(zero_copy_only=True)\nprint(np.shares_memory(prices, back))`",
+    "options": [
+      "False, vì Arrow luôn sao chép vào buffer riêng",
+      "Lỗi, vì float64 không chia sẻ zero-copy được",
+      "False, vì to_numpy luôn cấp phát mảng mới",
+      "True, cả hai cùng trỏ vào một buffer float64"
+    ],
+    "optionsEn": [
+      "False, because Arrow always copies into its own buffer",
+      "An error, because float64 cannot be shared zero-copy",
+      "False, because to_numpy always allocates a new array",
+      "True, both wrap the same float64 buffer"
+    ],
+    "answer": 3,
+    "explanation": "Mảng float64 không null có cùng layout ở NumPy và Arrow, nên pyarrow bọc buffer có sẵn và to_numpy trả lại view trên đúng vùng nhớ đó. Bài chạy in `same memory: True`.",
+    "explanationEn": "A null-free float64 array has the same layout in NumPy and Arrow, so pyarrow wraps the existing buffer and to_numpy returns a view of the same memory. The article's run printed `same memory: True`.",
+    "optionExplanations": [
+      "Sai: với float64 không null, Arrow bọc buffer chứ không sao chép.",
+      "Sai: float64 chính là trường hợp zero-copy dễ nhất.",
+      "Sai: với zero_copy_only=True nó trả về view, không cấp phát.",
+      "Đúng: cùng một vùng nhớ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: for null-free float64, Arrow wraps the buffer rather than copying.",
+      "Wrong: float64 is the easiest zero-copy case.",
+      "Wrong: with zero_copy_only=True it returns a view, no allocation.",
+      "Correct: it is the same memory."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "DuckDB in ra bar lúc `07:00:00+07` thay vì `00:00:00+00` dù cột được ghi theo UTC. Chuyện gì đã xảy ra?",
+    "questionEn": "DuckDB printed a bar at `07:00:00+07` instead of `00:00:00+00` although the column was written in UTC. What happened?",
+    "options": [
+      "Chỉ hiển thị theo múi giờ laptop; thời điểm lưu vẫn đúng",
+      "Parquet lưu timestamp không có múi giờ nên lệch bảy giờ",
+      "time_bucket làm tròn theo nửa đêm giờ địa phương",
+      "hive_partitioning đọc thư mục date theo giờ địa phương"
+    ],
+    "optionsEn": [
+      "Only the display used the laptop's zone; values are fine",
+      "Parquet stored timestamps without a zone, so seven hours shifted",
+      "time_bucket rounds to local midnight instead of UTC midnight",
+      "hive_partitioning read the date folder in local time"
+    ],
+    "answer": 0,
+    "explanation": "`00:00+00` và `07:00+07` là cùng một thời điểm. DuckDB hiển thị TIMESTAMPTZ theo setting TimeZone của session; `SET TimeZone = 'UTC'` làm output khớp với cách bạn lưu.",
+    "explanationEn": "`00:00+00` and `07:00+07` are the same instant. DuckDB displays TIMESTAMPTZ in the session's TimeZone setting; `SET TimeZone = 'UTC'` makes the output match how you store it.",
+    "optionExplanations": [
+      "Đúng: chỉ là cách hiển thị, dữ liệu không sai.",
+      "Sai: cột có `tz=UTC` và giá trị không bị lệch.",
+      "Sai: các bar vẫn bắt đầu ở mốc giờ UTC tròn.",
+      "Sai: cột date trong thư mục không ảnh hưởng cách hiển thị ts."
+    ],
+    "optionExplanationsEn": [
+      "Correct: only the display differs; the data is right.",
+      "Wrong: the column has `tz=UTC` and the values are not shifted.",
+      "Wrong: the bars still start on round UTC hours.",
+      "Wrong: the folder date column does not change how ts is displayed."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Quote có bid 99.98 lúc 10:00:00.000, 99.99 lúc 10:00:00.700 và 100.01 lúc 10:00:01.200. Một trade lúc 10:00:01.000. As-of join hướng backward gán bid nào?",
+    "questionEn": "Quotes have bid 99.98 at 10:00:00.000, 99.99 at 10:00:00.700 and 100.01 at 10:00:01.200. A trade prints at 10:00:01.000. Which bid does a backward as-of join attach?",
+    "options": [
+      "99.98",
+      "99.99",
+      "100.01",
+      "Không có, vì timestamp không trùng"
+    ],
+    "optionsEn": [
+      "99.98",
+      "99.99",
+      "100.01",
+      "None, because no timestamp matches"
+    ],
+    "answer": 1,
+    "explanation": "Backward lấy quote mới nhất tại hoặc trước 01.000, tức quote 00.700 với bid 99.99. Quote 01.200 nằm ở tương lai.",
+    "explanationEn": "Backward takes the latest quote at or before 01.000, which is the 00.700 quote with bid 99.99. The 01.200 quote is in the future.",
+    "optionExplanations": [
+      "Sai: 00.000 cũ hơn, đã bị quote 00.700 thay thế.",
+      "Đúng: quote mới nhất trước trade.",
+      "Sai: đó là quote ở tương lai.",
+      "Sai: as-of join không cần timestamp trùng khớp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 00.000 is older and was superseded at 00.700.",
+      "Correct: the latest quote before the trade.",
+      "Wrong: that quote is in the future.",
+      "Wrong: an as-of join does not need equal timestamps."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Cùng dữ liệu trên, nhưng dùng `merge_asof(..., direction=\"nearest\")`. Trade nhận bid nào?",
+    "questionEn": "Same data, but with `merge_asof(..., direction=\"nearest\")`. Which bid does the trade get?",
+    "options": [
+      "99.99, quote mới nhất trước trade",
+      "99.98, quote đầu tiên của giây đó",
+      "100.01, quote xảy ra sau trade",
+      "Trung bình của hai bid gần nhất"
+    ],
+    "optionsEn": [
+      "99.99, the latest quote before the trade",
+      "99.98, the first quote of that second",
+      "100.01, a quote from after the trade",
+      "The average of the two closest bids"
+    ],
+    "answer": 2,
+    "explanation": "Quote 01.200 cách 200 ms, quote 00.700 cách 300 ms, nên `nearest` chọn quote tương lai — một bug look-ahead trong backtest.",
+    "explanationEn": "The 01.200 quote is 200 ms away and the 00.700 quote 300 ms, so `nearest` picks the future quote — a look-ahead bug in a backtest.",
+    "optionExplanations": [
+      "Sai: đó là kết quả của backward, không phải nearest.",
+      "Sai: quote đó xa nhất trong ba quote.",
+      "Đúng: gần hơn về thời gian nhưng nằm ở tương lai.",
+      "Sai: merge_asof không lấy trung bình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the backward result, not nearest.",
+      "Wrong: that is the farthest of the three quotes.",
+      "Correct: closer in time but in the future.",
+      "Wrong: merge_asof never averages."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao nên cân nhắc `allow_exact_matches=False` khi join trade với quote?",
+    "questionEn": "Why consider `allow_exact_matches=False` when joining trades to quotes?",
+    "options": [
+      "Khớp chính xác khiến merge_asof rơi về vòng lặp chậm",
+      "pandas từ chối timestamp bằng nhau nếu không bật cờ này",
+      "Khoá bằng nhau phá thứ tự sắp xếp mà as-of join cần",
+      "Quote cùng timestamp có thể do chính trade đó gây ra"
+    ],
+    "optionsEn": [
+      "Exact matches make merge_asof fall back to a slow loop",
+      "pandas rejects equal timestamps unless this flag is set",
+      "Equal keys break the sort order that as-of joins require",
+      "A same-timestamp quote may be caused by the trade itself"
+    ],
+    "answer": 3,
+    "explanation": "Một trade ăn hết mức ask thường sinh ra cập nhật quote cùng timestamp của sàn. Dùng quote đó như thể nó có trước trade là nhìn trộm tương lai; hãy quyết định quy tắc dựa trên sequence number.",
+    "explanationEn": "A trade that takes out the ask often produces a quote update with the same exchange timestamp. Treating that quote as known before the trade peeks ahead; decide the rule using sequence numbers.",
+    "optionExplanations": [
+      "Sai: tốc độ không đổi.",
+      "Sai: mặc định pandas cho phép khớp chính xác.",
+      "Sai: timestamp bằng nhau vẫn là thứ tự sắp xếp hợp lệ.",
+      "Đúng: đó là rủi ro look-ahead."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: speed does not change.",
+      "Wrong: pandas allows exact matches by default.",
+      "Wrong: equal timestamps are still a valid sort order.",
+      "Correct: that is the look-ahead risk."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Gần như mọi query trên bảng ClickHouse `quotes` là `WHERE symbol = ? AND ts BETWEEN ? AND ?`. Chọn khoá sắp xếp nào?",
+    "questionEn": "Nearly every query on a ClickHouse `quotes` table is `WHERE symbol = ? AND ts BETWEEN ? AND ?`. Which sorting key do you choose?",
+    "options": [
+      "`ORDER BY (ts, symbol)` để thời gian luôn đứng đầu",
+      "`ORDER BY (symbol, ts)` để symbol nằm liền nhau",
+      "`ORDER BY trade_id` để mỗi dòng có khoá duy nhất",
+      "`ORDER BY (price, ts)` để lọc theo giá nhanh hơn"
+    ],
+    "optionsEn": [
+      "`ORDER BY (ts, symbol)` so time always comes first",
+      "`ORDER BY (symbol, ts)` so each symbol sits together",
+      "`ORDER BY trade_id` so every row has a unique key",
+      "`ORDER BY (price, ts)` so price filters run faster"
+    ],
+    "answer": 1,
+    "explanation": "Sparse index thu hẹp tốt nhất khi cột lọc bằng dấu bằng đứng trước và cột khoảng đứng sau: dữ liệu của một symbol nằm liền và đã sắp theo thời gian, nên chỉ vài granule được đọc.",
+    "explanationEn": "The sparse index narrows best with the equality column first and the range column last: one symbol's data is contiguous and time-sorted, so only a few granules are read.",
+    "optionExplanations": [
+      "Sai: một symbol bị rải khắp mọi granule trong khoảng thời gian.",
+      "Đúng: cột bằng trước, cột khoảng sau.",
+      "Sai: khoá sắp xếp ClickHouse không cần duy nhất, và trade_id không giúp lọc.",
+      "Sai: không query nào lọc theo giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: one symbol is spread over every granule of the window.",
+      "Correct: equality column first, range column last.",
+      "Wrong: ClickHouse sorting keys need not be unique, and trade_id does not help these filters.",
+      "Wrong: no query filters on price."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Bạn dùng `ReplacingMergeTree` để khử trùng trade bị gửi lại sau reconnect. Ngay sau khi insert, `count()` vẫn thấy trùng. Vì sao?",
+    "questionEn": "You use `ReplacingMergeTree` to drop trades replayed after a reconnect. Right after the insert, `count()` still sees duplicates. Why?",
+    "options": [
+      "Việc khử trùng xảy ra khi merge chạy nền, nên chỉ là dần dần",
+      "ReplacingMergeTree chỉ khử trùng giữa các partition khác nhau",
+      "Bản trùng được giữ cho tới khi TTL của bảng hết hạn",
+      "Engine chỉ khử trùng các dòng có cùng partition và cùng giờ"
+    ],
+    "optionsEn": [
+      "Deduplication runs during background merges, so it is eventual",
+      "ReplacingMergeTree only deduplicates across different partitions",
+      "Duplicates are kept until the table's TTL expires",
+      "The engine only deduplicates rows in the same partition and hour"
+    ],
+    "answer": 0,
+    "explanation": "Các bản trùng nằm ở các part khác nhau cho tới khi merge gộp chúng. Query cần chính xác dùng `FINAL` hoặc `GROUP BY` theo khoá.",
+    "explanationEn": "Duplicates sit in different parts until a merge combines them. Queries that must be exact use `FINAL` or a `GROUP BY` on the key.",
+    "optionExplanations": [
+      "Đúng: khử trùng là eventual, khi merge.",
+      "Sai: nó khử trùng trong cùng partition, không phải giữa các partition.",
+      "Sai: TTL là cơ chế xoá dữ liệu cũ, không liên quan.",
+      "Sai: không có quy tắc theo giờ nào như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: deduplication is eventual, at merge time.",
+      "Wrong: it deduplicates within a partition, not across partitions.",
+      "Wrong: TTL removes old data and is unrelated.",
+      "Wrong: there is no such per-hour rule."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Phát biểu nào đúng về hypertable của TimescaleDB?",
+    "questionEn": "Which statement about a TimescaleDB hypertable is true?",
+    "options": [
+      "Nó thay phần lưu trữ của Postgres bằng một server C++ riêng",
+      "Nó cấm join với bảng Postgres thường để giữ tốc độ",
+      "Chia bảng thành chunk theo thời gian và nén chunk cũ",
+      "Nó mặc định lưu mọi chunk thành Parquet trên S3"
+    ],
+    "optionsEn": [
+      "It replaces Postgres storage with a separate C++ server process",
+      "It forbids joins with ordinary Postgres tables for speed",
+      "It splits a table into time chunks and compresses old ones",
+      "It stores every chunk as Parquet on S3 by default"
+    ],
+    "answer": 2,
+    "explanation": "Hypertable vẫn là Postgres: chia theo thời gian thành chunk, chunk mới lưu theo hàng, chunk cũ chuyển sang dạng cột có nén, và join với bảng thường như mọi bảng khác.",
+    "explanationEn": "A hypertable is still Postgres: split by time into chunks, recent chunks row-based, older ones converted to compressed columnar form, and it joins with normal tables like any other table.",
+    "optionExplanations": [
+      "Sai: TimescaleDB là extension chạy trong Postgres.",
+      "Sai: join với bảng tham chiếu là lợi thế chính của nó.",
+      "Đúng: chunk theo thời gian và nén chunk cũ.",
+      "Sai: chunk nằm trong bộ lưu trữ của Postgres."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: TimescaleDB is an extension running inside Postgres.",
+      "Wrong: joining with reference tables is its main advantage.",
+      "Correct: time chunks and compression of old chunks.",
+      "Wrong: chunks live in Postgres storage."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bảng q `trade` có hai dòng AAPL: size 200 giá 50 và size 600 giá 54. `select vwap:size wavg price by sym from trade` trả về bao nhiêu cho AAPL?",
+    "questionEn": "A q table `trade` has two AAPL rows: size 200 at 50 and size 600 at 54. What does `select vwap:size wavg price by sym from trade` return for AAPL?",
+    "options": [
+      "52",
+      "53",
+      "53.5",
+      "54"
+    ],
+    "optionsEn": [
+      "52",
+      "53",
+      "53.5",
+      "54"
+    ],
+    "answer": 1,
+    "explanation": "`wavg` lấy vế trái làm trọng số: (200·50 + 600·54) / (200 + 600) = (10.000 + 32.400) / 800 = 53.",
+    "explanationEn": "`wavg` uses the left argument as weights: (200·50 + 600·54) / (200 + 600) = (10,000 + 32,400) / 800 = 53.",
+    "optionExplanations": [
+      "Sai: 52 là trung bình cộng không trọng số.",
+      "Đúng: VWAP có trọng số theo size.",
+      "Sai: sai số học; tính lại tử số.",
+      "Sai: đó là giá cuối, không phải trung bình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 52 is the unweighted mean.",
+      "Correct: the size-weighted average.",
+      "Wrong: an arithmetic slip; recompute the numerator.",
+      "Wrong: that is the last price, not an average."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Trong kiến trúc tick kinh điển của kdb+, thành phần nào giữ dữ liệu của hôm nay trong bộ nhớ để query?",
+    "questionEn": "In the classic kdb+ tick architecture, which component holds today's data in memory for queries?",
+    "options": [
+      "Tickerplant, nơi ghi log và phát mọi cập nhật",
+      "HDB, nơi lưu các ngày trước trên đĩa theo ngày",
+      "Feed handler, nơi chuyển đổi message của sàn",
+      "RDB, database thời gian thực nhận từ tickerplant"
+    ],
+    "optionsEn": [
+      "The tickerplant, which logs and publishes every update",
+      "The HDB, which keeps past days on disk by date",
+      "The feed handler, which converts exchange messages",
+      "The RDB, a real-time database fed by the tickerplant"
+    ],
+    "answer": 3,
+    "explanation": "Tickerplant ghi log và phát, RDB giữ hôm nay trong bộ nhớ, HDB giữ lịch sử phân vùng theo ngày trên đĩa; cuối ngày RDB ghi xuống HDB.",
+    "explanationEn": "The tickerplant logs and publishes, the RDB holds today in memory, the HDB holds date-partitioned history on disk; at end of day the RDB writes to the HDB.",
+    "optionExplanations": [
+      "Sai: tickerplant chỉ ghi log và chuyển tiếp, không phục vụ query.",
+      "Sai: HDB là dữ liệu lịch sử trên đĩa.",
+      "Sai: feed handler chỉ chuẩn hoá message đầu vào.",
+      "Đúng: RDB giữ dữ liệu trong ngày."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the tickerplant logs and forwards; it does not serve queries.",
+      "Wrong: the HDB is on-disk history.",
+      "Wrong: the feed handler only normalises incoming messages.",
+      "Correct: the RDB holds the intraday data."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một team crypto nhỏ, ba researcher, cần hai năm lịch sử cho backtest và muốn bắt đầu rẻ mà vẫn hợp lý. Chọn gì?",
+    "questionEn": "A small crypto team with three researchers needs two years of history for backtests and wants a cheap but sensible start. What do you pick?",
+    "options": [
+      "Mua giấy phép kdb+ thương mại cho một server riêng",
+      "TimescaleDB trên Amazon RDS, mọi tick trong một bảng",
+      "Parquet lake trên S3, query bằng DuckDB trên EC2",
+      "File CSV trên EBS gắn vào máy của từng researcher"
+    ],
+    "optionsEn": [
+      "A commercial kdb+ licence on a dedicated server",
+      "TimescaleDB on Amazon RDS with every tick in one table",
+      "A Parquet lake on S3, queried with DuckDB on EC2",
+      "CSV files on EBS volumes attached to each researcher"
+    ],
+    "answer": 2,
+    "explanation": "Lake Parquet rẻ, mở và đủ nhanh cho nghiên cứu với DuckDB đặt cùng region. Có thể thêm ClickHouse sau khi cần dashboard dùng chung.",
+    "explanationEn": "A Parquet lake is cheap, open and fast enough for research with DuckDB in the same region. A ClickHouse server can be added later for shared dashboards.",
+    "optionExplanations": [
+      "Sai: giấy phép và kỹ năng q là chi phí lớn cho team nhỏ.",
+      "Sai: RDS for PostgreSQL không cung cấp extension TimescaleDB.",
+      "Đúng: rẻ, mở, đủ nhanh.",
+      "Sai: CSV to, chậm và mỗi người một bản sao."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the licence and q skills are a big cost for a small team.",
+      "Wrong: RDS for PostgreSQL does not offer the TimescaleDB extension.",
+      "Correct: cheap, open, fast enough.",
+      "Wrong: CSV is large, slow, and everyone has their own copy."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Một sàn có 20 triệu trade/ngày, mỗi dòng 32 byte nhị phân. Dung lượng thô một năm (365 ngày) xấp xỉ bao nhiêu?",
+    "questionEn": "A venue prints 20 million trades a day at 32 bytes per row in binary. Roughly how much raw data is that per year (365 days)?",
+    "options": [
+      "Khoảng 23 GB",
+      "Khoảng 640 GB",
+      "Khoảng 2,3 TB",
+      "Khoảng 234 GB"
+    ],
+    "optionsEn": [
+      "About 23 GB",
+      "About 640 GB",
+      "About 2.3 TB",
+      "About 234 GB"
+    ],
+    "answer": 3,
+    "explanation": "32 × 20.000.000 = 640 MB mỗi ngày; × 365 ≈ 233,6 GB mỗi năm, trước khi nén.",
+    "explanationEn": "32 × 20,000,000 = 640 MB a day; × 365 ≈ 233.6 GB a year, before compression.",
+    "optionExplanations": [
+      "Sai: nhỏ hơn mười lần.",
+      "Sai: đó là 640 MB/ngày nhân nhầm thành GB.",
+      "Sai: lớn hơn mười lần.",
+      "Đúng: 0,64 GB × 365 ≈ 234 GB."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ten times too small.",
+      "Wrong: that misreads 640 MB a day as GB.",
+      "Wrong: ten times too large.",
+      "Correct: 0.64 GB × 365 ≈ 234 GB."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Một researcher viết `FROM trades t ASOF JOIN quotes q ON t.symbol = q.symbol AND t.ts <= q.ts`. Lỗi là gì?",
+    "questionEn": "A researcher writes `FROM trades t ASOF JOIN quotes q ON t.symbol = q.symbol AND t.ts <= q.ts`. What is wrong?",
+    "options": [
+      "Nó gán quote đầu tiên tại hoặc SAU trade",
+      "ASOF JOIN của DuckDB không hỗ trợ điều kiện bằng trên symbol",
+      "Nó trả về mọi quote sau trade, nhân số dòng lên nhiều lần",
+      "Không lỗi gì; hướng so sánh không ảnh hưởng kết quả"
+    ],
+    "optionsEn": [
+      "It attaches the first quote at or AFTER the trade",
+      "DuckDB's ASOF JOIN does not allow an equality on symbol",
+      "It returns every later quote, multiplying the row count",
+      "Nothing; the direction of the comparison does not matter"
+    ],
+    "answer": 0,
+    "explanation": "Với `t.ts <= q.ts`, as-of join tìm quote gần nhất ở phía sau trade. Điều kiện đúng là `t.ts >= q.ts` (quote tại hoặc trước trade).",
+    "explanationEn": "With `t.ts <= q.ts`, the as-of join finds the closest quote after the trade. The correct condition is `t.ts >= q.ts` (quote at or before the trade).",
+    "optionExplanations": [
+      "Đúng: đây là join hướng forward, rò rỉ tương lai.",
+      "Sai: điều kiện bằng trên symbol là cách dùng chuẩn.",
+      "Sai: as-of join chỉ trả một quote cho mỗi trade.",
+      "Sai: hướng so sánh quyết định quá khứ hay tương lai."
+    ],
+    "optionExplanationsEn": [
+      "Correct: this is a forward join that leaks the future.",
+      "Wrong: an equality on symbol is the standard usage.",
+      "Wrong: an as-of join returns one quote per trade.",
+      "Wrong: the direction decides past versus future."
+    ]
+  }
+]

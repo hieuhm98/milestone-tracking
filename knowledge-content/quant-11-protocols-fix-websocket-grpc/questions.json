@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Bạn cần market data từng lệnh một (thêm, khớp, huỷ từng lệnh) của toàn bộ cổ phiếu Nasdaq trong colo. Giao thức nào phù hợp?",
+    "questionEn": "You need Nasdaq's order-by-order market data (every add, execute and cancel) for all stocks, in colo. Which protocol fits?",
+    "options": [
+      "FIX qua TCP với broker, mỗi mã một phiên",
+      "REST snapshot của sàn, gọi đều đặn mỗi giây một lần",
+      "ITCH nhị phân qua multicast trong gói MoldUDP64",
+      "gRPC streaming từ một service nội bộ"
+    ],
+    "optionsEn": [
+      "FIX over TCP with a broker, one session per symbol",
+      "The venue's REST snapshot, polled once a second",
+      "Binary ITCH, multicast in MoldUDP64 packets",
+      "gRPC streaming from an internal service"
+    ],
+    "answer": 2,
+    "explanation": "TotalView-ITCH là feed nhị phân từng lệnh một của Nasdaq, phát qua multicast trong gói MoldUDP64 có sequence number.",
+    "explanationEn": "TotalView-ITCH is Nasdaq's binary order-by-order feed, multicast in sequence-numbered MoldUDP64 packets.",
+    "optionExplanations": [
+      "Sai: FIX quá dài dòng cho feed đầy đủ, và không phải cách sàn phát dữ liệu này.",
+      "Sai: snapshot mỗi giây bỏ mất hầu hết sự kiện.",
+      "Đúng: đây là feed L3 gốc của Nasdaq.",
+      "Sai: gRPC là giao thức nội bộ của bạn, không phải nguồn dữ liệu của sàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: FIX is too verbose for a full feed, and not how the venue publishes it.",
+      "Wrong: a once-a-second snapshot misses almost every event.",
+      "Correct: this is Nasdaq's native L3 feed.",
+      "Wrong: gRPC is your internal protocol, not the venue's data source."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trong FIX, BodyLength (tag 9) đếm những byte nào?",
+    "questionEn": "In FIX, which bytes does BodyLength (tag 9) count?",
+    "options": [
+      "Từ sau trường `9=...|` tới hết SOH ngay trước `10=`",
+      "Toàn bộ message, kể cả `8=` và trường `10=`",
+      "Chỉ phần body, không tính các trường header như 35, 49, 56",
+      "Số trường trong message, không phải số byte"
+    ],
+    "optionsEn": [
+      "From after the `9=` field through the SOH before `10=`",
+      "The whole message, including `8=` and the `10=` field",
+      "Only the body, not header fields such as 35, 49, 56",
+      "The number of fields in the message rather than the bytes"
+    ],
+    "answer": 0,
+    "explanation": "BodyLength bắt đầu đếm sau trường 9 (tức từ `35=`) và dừng ở SOH ngay trước `10=`. Trong ví dụ của bài là 131.",
+    "explanationEn": "BodyLength starts counting after field 9 (so from `35=`) and stops at the SOH just before `10=`. In the topic's example it is 131.",
+    "optionExplanations": [
+      "Đúng: đó là định nghĩa.",
+      "Sai: `8=`, `9=` và `10=` không được tính.",
+      "Sai: các trường header sau tag 9 (35, 49, 56, 34, 52) có được tính.",
+      "Sai: đó là số byte, không phải số trường."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the definition.",
+      "Wrong: `8=`, `9=` and `10=` are not counted.",
+      "Wrong: header fields after tag 9 (35, 49, 56, 34, 52) are counted.",
+      "Wrong: it is a byte count, not a field count."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Tổng giá trị các byte đứng trước `10=` của một message FIX là 2.401. Trailer đúng là gì?",
+    "questionEn": "The bytes before `10=` in a FIX message add up to 2,401. What is the correct trailer?",
+    "options": [
+      "`10=241|`",
+      "`10=401|`",
+      "`10=97|`",
+      "`10=097|`"
+    ],
+    "optionsEn": [
+      "`10=241|`",
+      "`10=401|`",
+      "`10=97|`",
+      "`10=097|`"
+    ],
+    "answer": 3,
+    "explanation": "2.401 mod 256 = 97, và CheckSum luôn được viết thành ba chữ số: `10=097`.",
+    "explanationEn": "2,401 mod 256 = 97, and CheckSum is always written as three digits: `10=097`.",
+    "optionExplanations": [
+      "Sai: không phải modulo 256.",
+      "Sai: lấy ba chữ số cuối của tổng là sai.",
+      "Sai: đúng giá trị nhưng thiếu chữ số 0 ở đầu.",
+      "Đúng: 97, đệm thành ba chữ số."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is not modulo 256.",
+      "Wrong: taking the last three digits of the sum is wrong.",
+      "Wrong: right value, but missing the leading zero.",
+      "Correct: 97, padded to three digits."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Mục đích của message TestRequest (`35=1`) trong FIX là gì?",
+    "questionEn": "What is the purpose of the FIX TestRequest message (`35=1`)?",
+    "options": [
+      "Gửi thử một lệnh để xem sàn có khớp được hay không",
+      "Buộc bên kia trả Heartbeat để biết kết nối còn sống",
+      "Yêu cầu bên kia gửi lại các message bị thiếu",
+      "Đặt lại sequence number về 1 khi mở một phiên mới"
+    ],
+    "optionsEn": [
+      "Send a test order to see whether the venue fills it",
+      "Force a Heartbeat in reply, proving the link is alive",
+      "Ask the other side to resend the messages you missed",
+      "Reset the sequence number to 1 for a new session"
+    ],
+    "answer": 1,
+    "explanation": "Khi lâu không nhận được gì, bạn gửi TestRequest có `112` TestReqID; bên kia phải trả Heartbeat chứa cùng id. Không có trả lời thì coi như phiên đã chết.",
+    "explanationEn": "After a silence you send a TestRequest with `112` TestReqID; the other side must reply with a Heartbeat echoing it. No reply means the session is dead.",
+    "optionExplanations": [
+      "Sai: TestRequest là message tầng phiên, không phải lệnh.",
+      "Đúng: đó là cách kiểm tra còn sống.",
+      "Sai: đó là ResendRequest (`35=2`).",
+      "Sai: đó là việc của `141=Y` trên Logon hoặc SequenceReset."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: TestRequest is a session message, not an order.",
+      "Correct: it is a liveness probe.",
+      "Wrong: that is ResendRequest (`35=2`).",
+      "Wrong: that is `141=Y` on Logon or a SequenceReset."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Engine FIX đang chờ `34=200` thì nhận được message `34=203`. Phản ứng đúng là gì?",
+    "questionEn": "A FIX engine expects `34=200` and receives a message with `34=203`. What is the right response?",
+    "options": [
+      "Xử lý 203 như thường rồi đặt số chờ thành 204",
+      "Giữ 203, gửi ResendRequest `7=200` `16=0`",
+      "Gửi Logout ngay lập tức vì số này quá thấp",
+      "Gửi SequenceReset để tự nhảy thẳng tới 203"
+    ],
+    "optionsEn": [
+      "Process 203 and set the expected number to 204",
+      "Hold 203 and send ResendRequest `7=200` `16=0`",
+      "Send Logout at once, since the number is too low",
+      "Send a SequenceReset to jump to 203"
+    ],
+    "answer": 1,
+    "explanation": "Số lớn hơn số chờ là một khoảng trống: 200–202 bị thiếu. Bạn yêu cầu gửi lại; bên kia gửi lại kèm PossDupFlag hoặc dùng GapFill.",
+    "explanationEn": "A number above the expected one is a gap: 200–202 are missing. You request a resend; the other side resends with PossDupFlag or uses a GapFill.",
+    "optionExplanations": [
+      "Sai: bỏ qua khoảng trống có thể làm mất một ExecutionReport.",
+      "Đúng: đây là quy tắc chuẩn khi có gap.",
+      "Sai: 203 không thấp hơn mà cao hơn số chờ.",
+      "Sai: GapFill do bên GỬI dùng cho message của chính nó, không phải bên nhận."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: skipping the gap may lose an ExecutionReport.",
+      "Correct: this is the standard gap rule.",
+      "Wrong: 203 is above the expected number, not below.",
+      "Wrong: a GapFill is sent by the SENDER for its own messages, not the receiver."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Sau khi server được dựng lại, phiên FIX liên tục bị từ chối với lỗi `MsgSeqNum too low`. Nguyên nhân khả dĩ nhất?",
+    "questionEn": "After a server rebuild, the FIX session keeps being rejected with `MsgSeqNum too low`. Most likely cause?",
+    "options": [
+      "Đồng hồ server lệch vài giây so với giờ UTC chuẩn",
+      "HeartBtInt trong message Logon được đặt quá ngắn",
+      "CheckSum bị tính sai trên message Logon",
+      "Kho sequence bị xoá, engine đăng nhập với số 1"
+    ],
+    "optionsEn": [
+      "The server clock is a few seconds off from UTC time",
+      "HeartBtInt was set too short in the Logon",
+      "The CheckSum on the Logon message was computed wrongly",
+      "The sequence store was wiped; it logs on with 34=1"
+    ],
+    "answer": 3,
+    "explanation": "Hai bên lưu sequence number qua các lần kết nối lại. Engine mất kho lưu sẽ gửi số thấp hơn số đối tác đang chờ; phải thống nhất reset (ví dụ `141=Y` nếu được phép).",
+    "explanationEn": "Both sides persist sequence numbers across reconnects. An engine that lost its store sends a number below what the counterparty expects; agree a reset (e.g. `141=Y` if allowed).",
+    "optionExplanations": [
+      "Sai: lệch đồng hồ gây lỗi khác (SendingTime), không phải sequence.",
+      "Sai: HeartBtInt không liên quan tới sequence number.",
+      "Sai: sai CheckSum thì message bị bỏ hoặc reject, không báo số quá thấp.",
+      "Đúng: đây là nguyên nhân kinh điển."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: clock skew causes a different error (SendingTime), not a sequence one.",
+      "Wrong: HeartBtInt has nothing to do with sequence numbers.",
+      "Wrong: a bad CheckSum gets the message dropped or rejected, not 'too low'.",
+      "Correct: this is the classic cause."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Một ExecutionReport của lệnh 100 cổ có `150=F 39=1 32=30 14=70 151=30`. Điều gì vừa xảy ra?",
+    "questionEn": "An ExecutionReport for a 100-share order shows `150=F 39=1 32=30 14=70 151=30`. What just happened?",
+    "options": [
+      "Khớp thêm 30; tổng đã khớp 70, còn mở 30",
+      "Lần này khớp 70 cổ; phần còn mở là 30 cổ",
+      "Lệnh bị huỷ ngay sau khi đã khớp 30 cổ",
+      "Lệnh bị sửa: khối lượng mới của lệnh là 30"
+    ],
+    "optionsEn": [
+      "30 more filled; 70 filled in total, 30 still open",
+      "70 shares filled in this one fill; 30 still open",
+      "The order was canceled after 30 shares had filled",
+      "The order was replaced and its new size is 30"
+    ],
+    "answer": 0,
+    "explanation": "`150=F` là một lần khớp, `32=30` là khối lượng lần này, `14=70` là tổng đã khớp, `151=30` là phần còn mở, `39=1` là khớp một phần.",
+    "explanationEn": "`150=F` is a fill, `32=30` is this fill's size, `14=70` the total so far, `151=30` what remains, and `39=1` means partially filled.",
+    "optionExplanations": [
+      "Đúng: đọc đúng LastQty, CumQty, LeavesQty.",
+      "Sai: 70 là CumQty (tổng), không phải LastQty.",
+      "Sai: huỷ sẽ là `150=4` và `39=4`.",
+      "Sai: sửa lệnh là `150=5`."
+    ],
+    "optionExplanationsEn": [
+      "Correct: LastQty, CumQty and LeavesQty read correctly.",
+      "Wrong: 70 is CumQty (the total), not LastQty.",
+      "Wrong: a cancel would be `150=4` and `39=4`.",
+      "Wrong: a replace is `150=5`."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Sau khi kết nối lại, sàn gửi lại một số ExecutionReport bạn đã xử lý. Dùng trường nào để tránh cộng vị thế hai lần?",
+    "questionEn": "After a reconnect the venue resends some ExecutionReports you already processed. Which field prevents counting a fill twice?",
+    "options": [
+      "`11` ClOrdID",
+      "`37` OrderID",
+      "`17` ExecID",
+      "`34` MsgSeqNum"
+    ],
+    "optionsEn": [
+      "`11` ClOrdID",
+      "`37` OrderID",
+      "`17` ExecID",
+      "`34` MsgSeqNum"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi ExecutionReport có ExecID duy nhất; lưu các ExecID đã xử lý và bỏ qua bản lặp.",
+    "explanationEn": "Every ExecutionReport has a unique ExecID; keep the ones you processed and skip repeats.",
+    "optionExplanations": [
+      "Sai: một lệnh có nhiều lần khớp cùng một ClOrdID.",
+      "Sai: OrderID giống nhau trên mọi report của lệnh.",
+      "Đúng: ExecID định danh từng report.",
+      "Sai: message gửi lại có thể mang số sequence mới (GapFill/PossDup) — không đủ để lọc trùng nghiệp vụ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: one order has many fills with the same ClOrdID.",
+      "Wrong: OrderID is the same on every report for the order.",
+      "Correct: ExecID identifies each report.",
+      "Wrong: resent messages may carry new sequence numbers; not enough to de-duplicate fills."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Bạn gửi lệnh `11=ORD-1`, rồi sửa nó bằng Cancel/Replace `11=ORD-2` `41=ORD-1` (đã được chấp nhận). Giờ muốn huỷ lệnh. Message huỷ `35=F` nên mang gì?",
+    "questionEn": "You sent `11=ORD-1`, then replaced it with `11=ORD-2` `41=ORD-1` (accepted). Now you want to cancel. What should the `35=F` carry?",
+    "options": [
+      "`11=ORD-3` và `41=ORD-2`",
+      "`11=ORD-1` và `41=ORD-1`",
+      "`11=ORD-3` và `41=ORD-1`",
+      "`11=ORD-2` và `41=ORD-2`"
+    ],
+    "optionsEn": [
+      "`11=ORD-3` and `41=ORD-2`",
+      "`11=ORD-1` and `41=ORD-1`",
+      "`11=ORD-3` and `41=ORD-1`",
+      "`11=ORD-2` and `41=ORD-2`"
+    ],
+    "answer": 0,
+    "explanation": "Mỗi yêu cầu cần ClOrdID mới, và `41` trỏ tới ClOrdID mới nhất của lệnh (sau lần sửa là ORD-2).",
+    "explanationEn": "Every request needs a fresh ClOrdID, and `41` points to the order's latest ClOrdID (ORD-2 after the replace).",
+    "optionExplanations": [
+      "Đúng: id mới cho yêu cầu, tham chiếu phiên bản mới nhất.",
+      "Sai: dùng lại ClOrdID cũ bị coi là trùng.",
+      "Sai: ORD-1 đã bị thay thế bởi ORD-2.",
+      "Sai: ClOrdID của yêu cầu huỷ phải là id mới."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a new id for the request, pointing at the latest version.",
+      "Wrong: reusing an old ClOrdID is a duplicate.",
+      "Wrong: ORD-1 was superseded by ORD-2.",
+      "Wrong: the cancel request needs a fresh ClOrdID."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trường giá của một message ITCH chứa bốn byte `00 0f 42 40` (4 chữ số thập phân ngầm định). Giá là bao nhiêu?",
+    "questionEn": "An ITCH price field holds the four bytes `00 0f 42 40` (4 implied decimals). What is the price?",
+    "options": [
+      "1.000.000,00",
+      "10,00",
+      "100,00",
+      "1.000,00"
+    ],
+    "optionsEn": [
+      "1,000,000.00",
+      "10.00",
+      "100.00",
+      "1,000.00"
+    ],
+    "answer": 2,
+    "explanation": "0x000F4240 = 1.000.000; chia 10.000 (bốn chữ số thập phân) được 100,00.",
+    "explanationEn": "0x000F4240 = 1,000,000; dividing by 10,000 (four decimals) gives 100.00.",
+    "optionExplanations": [
+      "Sai: quên chia cho 10.000.",
+      "Sai: chia cho 100.000 là thừa một chữ số.",
+      "Đúng: 1.000.000 / 10.000.",
+      "Sai: chia cho 1.000 là thiếu một chữ số."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: forgets to divide by 10,000.",
+      "Wrong: dividing by 100,000 is one digit too many.",
+      "Correct: 1,000,000 / 10,000.",
+      "Wrong: dividing by 1,000 is one digit short."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Một đồng nghiệp đọc message ITCH bằng cách `memcpy` thẳng vào một struct C++ trên server x86 và nhận được giá vô nghĩa. Lý do chính?",
+    "questionEn": "A colleague decodes ITCH by `memcpy`-ing it straight into a C++ struct on an x86 server and gets nonsense prices. Main reason?",
+    "options": [
+      "ITCH nén dữ liệu nên phải giải nén trước",
+      "ITCH là big-endian, còn x86 là little-endian",
+      "x86 không đọc được dữ liệu không căn lề",
+      "Giá ITCH là chuỗi ASCII, không phải số nguyên"
+    ],
+    "optionsEn": [
+      "ITCH compresses data, so it must be inflated first",
+      "ITCH is big-endian while x86 is little-endian",
+      "x86 cannot read unaligned data",
+      "ITCH prices are ASCII strings, not integers"
+    ],
+    "answer": 1,
+    "explanation": "Thứ tự byte khác nhau làm số nguyên bị đảo byte. Cần chuyển big-endian (ví dụ `be32toh` hoặc code sinh từ spec), cộng với việc kiểm soát padding.",
+    "explanationEn": "Different byte orders reverse the integer's bytes. You must convert from big-endian (e.g. `be32toh` or generated code), and also control padding.",
+    "optionExplanations": [
+      "Sai: ITCH không nén.",
+      "Đúng: lệch endianness là lỗi kinh điển.",
+      "Sai: x86 đọc được dữ liệu không căn lề (chỉ chậm hơn chút).",
+      "Sai: giá ITCH là số nguyên nhị phân."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ITCH is not compressed.",
+      "Correct: an endianness mismatch is the classic bug.",
+      "Wrong: x86 can read unaligned data (just a bit slower).",
+      "Wrong: ITCH prices are binary integers."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao giải mã một message SBE nhanh hơn nhiều so với phân tích message FIX dạng văn bản?",
+    "questionEn": "Why is decoding an SBE message much faster than parsing a text FIX message?",
+    "options": [
+      "SBE luôn được gửi qua UDP thay vì qua TCP",
+      "SBE được nén bằng gzip nên có ít byte hơn",
+      "SBE bỏ qua bước kiểm tra checksum ở mọi trường",
+      "Trường cố định ở offset biết trước, đọc tại chỗ"
+    ],
+    "optionsEn": [
+      "SBE always travels over UDP instead of over TCP",
+      "SBE is gzip-compressed, so it has far fewer bytes",
+      "SBE skips checksum validation on every field",
+      "Fixed fields sit at known offsets, read in place"
+    ],
+    "answer": 3,
+    "explanation": "Decoder SBE không phải quét tìm dấu phân cách hay đổi chữ số thành số; nó đọc thẳng ở offset. Trong lần đo của bài: ~1 ns so với ~370 ns.",
+    "explanationEn": "An SBE decoder never scans for separators or converts digits; it reads at offsets. In the topic's run: ~1 ns versus ~370 ns.",
+    "optionExplanations": [
+      "Sai: SBE chạy trên cả TCP (iLink 3) lẫn UDP.",
+      "Sai: SBE không nén bằng gzip.",
+      "Sai: tốc độ không đến từ việc bỏ kiểm tra.",
+      "Đúng: offset cố định là chìa khoá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: SBE runs over TCP (iLink 3) and UDP alike.",
+      "Wrong: SBE is not gzip-compressed.",
+      "Wrong: the speed does not come from skipping checks.",
+      "Correct: fixed offsets are the key."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Snapshot REST có `lastUpdateId = 500`. Các diff đã đệm: (U=480, u=495), (U=496, u=503), (U=504, u=510). Diff nào là cái ĐẦU TIÊN được áp vào sổ lệnh?",
+    "questionEn": "The REST snapshot has `lastUpdateId = 500`. Buffered diffs: (U=480, u=495), (U=496, u=503), (U=504, u=510). Which diff is the FIRST to apply?",
+    "options": [
+      "(U=480, u=495)",
+      "(U=504, u=510)",
+      "Không cái nào, phải lấy snapshot mới",
+      "(U=496, u=503)"
+    ],
+    "optionsEn": [
+      "(U=480, u=495)",
+      "(U=504, u=510)",
+      "None of them; fetch a new snapshot",
+      "(U=496, u=503)"
+    ],
+    "answer": 3,
+    "explanation": "Bỏ diff có u ≤ 500. Diff đầu tiên còn lại phải chứa id 501 (U ≤ 501 ≤ u): đó là (496, 503).",
+    "explanationEn": "Drop diffs with u ≤ 500. The first remaining one must contain id 501 (U ≤ 501 ≤ u): that is (496, 503).",
+    "optionExplanations": [
+      "Sai: u=495 ≤ 500, đã nằm trong snapshot.",
+      "Sai: bắt đầu từ 504 sẽ bỏ sót 501–503.",
+      "Sai: dãy liên tục, không cần snapshot mới.",
+      "Đúng: nó bắc cầu qua lastUpdateId."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: u=495 ≤ 500, already in the snapshot.",
+      "Wrong: starting at 504 would skip 501–503.",
+      "Wrong: the ids are continuous; no new snapshot needed.",
+      "Correct: it straddles lastUpdateId."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Sổ lệnh cục bộ có `last_id = 1005`, và diff tiếp theo đến với `U = 1008`. Nên làm gì?",
+    "questionEn": "The local book has `last_id = 1005` and the next diff arrives with `U = 1008`. What should you do?",
+    "options": [
+      "Áp diff này vào sổ lệnh vì nó là diff mới hơn",
+      "Bỏ sổ lệnh, đồng bộ lại từ snapshot mới",
+      "Bỏ qua diff này và chờ diff tiếp theo tới",
+      "Đặt `last_id = 1008` rồi tiếp tục"
+    ],
+    "optionsEn": [
+      "Apply it to the book, since it is the newer diff",
+      "Drop the book and resync from a fresh snapshot",
+      "Skip this diff and wait for the next one",
+      "Set `last_id = 1008` and carry on"
+    ],
+    "answer": 1,
+    "explanation": "Thiếu các update 1006–1007 nên sổ lệnh không còn đúng. Cách duy nhất an toàn là lấy snapshot mới và làm lại.",
+    "explanationEn": "Updates 1006–1007 are missing, so the book is no longer correct. The only safe move is a fresh snapshot.",
+    "optionExplanations": [
+      "Sai: áp lên một sổ đã thiếu dữ liệu vẫn cho sổ sai.",
+      "Đúng: gap thì đồng bộ lại.",
+      "Sai: dữ liệu bị thiếu sẽ không tự quay lại.",
+      "Sai: nhảy số chỉ che giấu lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: applying it to a book with missing data still gives a wrong book.",
+      "Correct: a gap means resync.",
+      "Wrong: the missing updates will not come back by themselves.",
+      "Wrong: jumping the counter just hides the error."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Request REST đặt lệnh bị timeout và bạn không biết lệnh đã tới sàn chưa. Cách xử lý đúng là gì?",
+    "questionEn": "A REST order request times out and you do not know whether it reached the exchange. What is the right handling?",
+    "options": [
+      "Gửi lại ngay lập tức với một client order id mới",
+      "Coi như lệnh đã thất bại và cứ tiếp tục giao dịch",
+      "Truy vấn theo client order id, hoặc gửi lại cùng id",
+      "Tăng `recvWindow` lên 60 giây rồi gửi lại lần nữa"
+    ],
+    "optionsEn": [
+      "Resend right away with a brand-new client order id",
+      "Treat the order as failed and just keep trading",
+      "Query by client order id, or resend with the same id",
+      "Raise `recvWindow` to 60 seconds and send it again"
+    ],
+    "answer": 2,
+    "explanation": "Client order id là khoá idempotency: sàn sẽ từ chối bản trùng, và bạn có thể hỏi trạng thái lệnh theo id đó.",
+    "explanationEn": "The client order id is an idempotency key: the venue rejects a duplicate, and you can look the order up by it.",
+    "optionExplanations": [
+      "Sai: id mới tạo ra lệnh thứ hai nếu lệnh đầu đã tới.",
+      "Sai: lệnh có thể đang sống và khớp mà bạn không biết.",
+      "Đúng: kiểm tra trạng thái hoặc thử lại một cách idempotent.",
+      "Sai: recvWindow chỉ nới thời hạn; vẫn có thể nhân đôi lệnh."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a new id creates a second order if the first one landed.",
+      "Wrong: the order may be live and filling without you knowing.",
+      "Correct: check its state or retry idempotently.",
+      "Wrong: recvWindow only loosens the deadline; you can still double up."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Mã hoá varint của protobuf cho số 150 là gì?",
+    "questionEn": "What is the protobuf varint encoding of the number 150?",
+    "options": [
+      "`96 01`",
+      "`01 96`",
+      "`96`",
+      "`81 16`"
+    ],
+    "optionsEn": [
+      "`96 01`",
+      "`01 96`",
+      "`96`",
+      "`81 16`"
+    ],
+    "answer": 0,
+    "explanation": "150 = 0b1_0010110. Byte đầu là 7 bit thấp (0010110 = 0x16) có bật bit \"còn nữa\" → 0x96; byte sau là phần còn lại = 1 → 0x01.",
+    "explanationEn": "150 = 0b1_0010110. The first byte is the low 7 bits (0010110 = 0x16) with the \"more\" bit set → 0x96; then the rest, 1 → 0x01.",
+    "optionExplanations": [
+      "Đúng: 7 bit thấp trước, có bit tiếp nối.",
+      "Sai: varint ghi nhóm 7 bit thấp trước (little-endian theo nhóm).",
+      "Sai: 150 không vừa trong 7 bit nên cần hai byte.",
+      "Sai: không phải cách chia nhóm 7 bit."
+    ],
+    "optionExplanationsEn": [
+      "Correct: low 7 bits first, with the continuation bit.",
+      "Wrong: varints write the low 7-bit group first.",
+      "Wrong: 150 does not fit in 7 bits, so it needs two bytes.",
+      "Wrong: that is not how the 7-bit groups split."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bạn cần bỏ trường `bool is_buy = 5;` khỏi message `OrderIntent` và thêm một enum `side`. Cách nào an toàn cho service cũ lẫn mới?",
+    "questionEn": "You want to drop `bool is_buy = 5;` from `OrderIntent` and add an enum `side`. Which change is safe for old and new services?",
+    "options": [
+      "Đặt `side` vào số 5 thay cho `is_buy`",
+      "Đánh số lại toàn bộ các trường cho gọn gàng",
+      "Thêm `side` với số mới (6), reserve số 5",
+      "Đổi tên file `.proto` để tránh xung đột"
+    ],
+    "optionsEn": [
+      "Put `side` at number 5 in place of `is_buy`",
+      "Renumber all of the fields so they look tidy",
+      "Add `side` as a new number (6) and reserve 5",
+      "Rename the `.proto` file to avoid clashes"
+    ],
+    "answer": 2,
+    "explanation": "Trên dây chỉ có số hiệu trường. Dùng lại số 5 khiến service cũ đọc sai dữ liệu; thêm số mới và reserve số cũ giữ được tương thích.",
+    "explanationEn": "Only field numbers travel on the wire. Reusing 5 makes old services misread data; a new number plus reserving the old one keeps compatibility.",
+    "optionExplanations": [
+      "Sai: service cũ sẽ hiểu giá trị enum như bool.",
+      "Sai: đánh số lại phá vỡ mọi client đang chạy.",
+      "Đúng: số mới, reserve số cũ.",
+      "Sai: tên file không ảnh hưởng tới định dạng trên dây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: old services would read the enum value as the bool.",
+      "Wrong: renumbering breaks every running client.",
+      "Correct: new number, reserve the old one.",
+      "Wrong: the file name does not affect the wire format."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Liên kết nào KHÔNG hợp để dùng gRPC?",
+    "questionEn": "Which link is a poor fit for gRPC?",
+    "options": [
+      "Giữa hai thread trong cùng một process trên hot path",
+      "Giữa strategy và service risk tính hạn mức vị thế",
+      "Giữa dashboard PnL và service quản lý vị thế",
+      "Giữa notebook research và API dữ liệu lịch sử"
+    ],
+    "optionsEn": [
+      "Between two threads of one process on the hot path",
+      "Between the strategy and a risk service computing position limits",
+      "Between a PnL dashboard and the position service",
+      "Between a research notebook and a historical data API"
+    ],
+    "answer": 0,
+    "explanation": "Trong cùng process, mã hoá protobuf và đi qua HTTP/2 là lãng phí; hãy truyền struct qua ring buffer (bài 9). gRPC hợp với các service riêng biệt.",
+    "explanationEn": "Inside one process, protobuf encoding and an HTTP/2 hop are waste; pass structs through a ring buffer (topic 9). gRPC suits separate services.",
+    "optionExplanations": [
+      "Đúng: hot path trong process không cần giao thức.",
+      "Sai: đây là ca dùng điển hình của gRPC.",
+      "Sai: hợp, vì không nhạy micro-giây.",
+      "Sai: hợp, và streaming của gRPC còn có ích."
+    ],
+    "optionExplanationsEn": [
+      "Correct: an in-process hot path needs no protocol.",
+      "Wrong: this is a textbook gRPC use.",
+      "Wrong: a fine fit, not microsecond-sensitive.",
+      "Wrong: a fine fit, and gRPC streaming helps."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Một lệnh mua 500 cổ khớp 200 @ 10,00 rồi 300 @ 10,10. AvgPx (tag 6) trên report cuối là bao nhiêu?",
+    "questionEn": "A 500-share buy fills 200 @ 10.00 then 300 @ 10.10. What is AvgPx (tag 6) on the last report?",
+    "options": [
+      "10,05",
+      "10,10",
+      "10,08",
+      "10,06"
+    ],
+    "optionsEn": [
+      "10.05",
+      "10.10",
+      "10.08",
+      "10.06"
+    ],
+    "answer": 3,
+    "explanation": "(200 × 10,00 + 300 × 10,10) / 500 = (2.000 + 3.030) / 500 = 10,06.",
+    "explanationEn": "(200 × 10.00 + 300 × 10.10) / 500 = (2,000 + 3,030) / 500 = 10.06.",
+    "optionExplanations": [
+      "Sai: đó là trung bình hai giá, không theo khối lượng.",
+      "Sai: đó là giá của lần khớp cuối (LastPx).",
+      "Sai: tính sai trọng số.",
+      "Đúng: trung bình có trọng số theo khối lượng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the plain average of the two prices, not size-weighted.",
+      "Wrong: that is the last fill's price (LastPx).",
+      "Wrong: wrong weights.",
+      "Correct: the size-weighted average."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "BodyLength của message có phần sau tag 9 là `35=0|49=AB|56=CD|34=12|52=20261205-09:00:00|` (rồi tới `10=`) là bao nhiêu?",
+    "questionEn": "What is BodyLength for a message whose part after tag 9 is `35=0|49=AB|56=CD|34=12|52=20261205-09:00:00|` (then `10=`)?",
+    "options": [
+      "39",
+      "44",
+      "43",
+      "49"
+    ],
+    "optionsEn": [
+      "39",
+      "44",
+      "43",
+      "49"
+    ],
+    "answer": 1,
+    "explanation": "5 (`35=0|`) + 6 (`49=AB|`) + 6 (`56=CD|`) + 6 (`34=12|`) + 21 (`52=...00|`) = 44, mỗi SOH tính một byte.",
+    "explanationEn": "5 (`35=0|`) + 6 (`49=AB|`) + 6 (`56=CD|`) + 6 (`34=12|`) + 21 (`52=...00|`) = 44, each SOH counting one byte.",
+    "optionExplanations": [
+      "Sai: quên đếm năm ký tự SOH.",
+      "Đúng: 44 byte.",
+      "Sai: bỏ sót SOH cuối cùng trước `10=`.",
+      "Sai: đã tính thừa cả `9=44|`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: forgets the five SOH characters.",
+      "Correct: 44 bytes.",
+      "Wrong: misses the final SOH before `10=`.",
+      "Wrong: also counts `9=44|`, which is excluded."
+    ]
+  }
+]

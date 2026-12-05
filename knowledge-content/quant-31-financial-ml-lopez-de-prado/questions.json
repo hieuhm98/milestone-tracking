@@ -1,0 +1,674 @@
+[
+  {
+    "id": "q1",
+    "question": "Mỗi bar, bạn gán nhãn bằng dấu của lợi suất 20 bar tới. Giả định nào của ML sách giáo khoa bị phá trực tiếp nhất?",
+    "questionEn": "Every bar, you label with the sign of the next 20-bar return. Which textbook ML assumption is broken most directly?",
+    "options": [
+      "Các mẫu độc lập với nhau",
+      "Các mẫu cùng phân phối",
+      "Tín hiệu mạnh hơn nhiễu",
+      "Các feature có phân phối chuẩn"
+    ],
+    "optionsEn": [
+      "Samples are independent of each other",
+      "Samples are identically distributed",
+      "The signal is stronger than the noise",
+      "Features follow a normal distribution"
+    ],
+    "answer": 0,
+    "explanation": "Nhãn từ các cửa sổ tương lai chồng lấn khiến các mẫu phụ thuộc nhau, làm CV rò rỉ và số mẫu hiệu dụng giảm mạnh.",
+    "explanationEn": "Labels from overlapping future windows make samples dependent, which leaks into CV and shrinks the effective sample size.",
+    "optionExplanations": [
+      "Đúng: nhãn liền kề dùng chung 19 trên 20 lợi suất.",
+      "Sai: chế độ thị trường có thể đổi, nhưng chồng lấn mới là vấn đề trực tiếp ở đây.",
+      "Sai: đó là một vấn đề khác, không do cách gán nhãn gây ra.",
+      "Sai: ML không đòi hỏi feature phân phối chuẩn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: neighbouring labels share 19 of their 20 returns.",
+      "Wrong: regimes may change, but overlap is the direct problem here.",
+      "Wrong: that is a separate issue, not caused by the labelling.",
+      "Wrong: ML does not require normally distributed features."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Một team thử 300 biến thể chiến lược trên cùng 10 năm dữ liệu và chỉ báo cáo biến thể tốt nhất. Đây là vấn đề gì?",
+    "questionEn": "A team tries 300 strategy variants on the same 10 years of data and reports only the best. What problem is this?",
+    "options": [
+      "Rò rỉ do nhãn chồng lấn",
+      "Backtest overfitting do chọn lựa",
+      "Survivorship bias trong vũ trụ mã",
+      "Lợi suất time bar có đuôi dày"
+    ],
+    "optionsEn": [
+      "Leakage from overlapping labels",
+      "Backtest overfitting through selection",
+      "Survivorship bias in the symbol universe",
+      "Fat tails in time-bar returns"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi biến thể là thêm một lần rút từ cùng lịch sử. Báo cáo cái tốt nhất mà không tính N là backtest overfitting — deflated Sharpe ratio sinh ra để hiệu chỉnh điều này.",
+    "explanationEn": "Each variant is another draw from the same history. Reporting the best without accounting for N is backtest overfitting — the deflated Sharpe ratio exists to correct it.",
+    "optionExplanations": [
+      "Sai: rò rỉ nhãn xảy ra trong một lần CV, không do số lần thử.",
+      "Đúng: giá trị lớn nhất của nhiều con số nhiễu bị lệch lên.",
+      "Sai: đó là lỗi về cách chọn mã, không phải số lần thử.",
+      "Sai: đuôi dày không giải thích việc chọn cái tốt nhất trong 300."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: label leakage happens within one CV run, not from the number of trials.",
+      "Correct: the maximum of many noisy numbers is biased upward.",
+      "Wrong: that is about how symbols are chosen, not the number of trials.",
+      "Wrong: fat tails do not explain picking the best of 300."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Giá một cổ phiếu tăng gấp đôi trong năm. Bạn muốn mỗi bar chứa lượng hoạt động kinh tế tương đương bất kể mức giá. Chọn loại bar nào?",
+    "questionEn": "A stock's price doubled over the year. You want each bar to hold comparable economic activity whatever the price. Which bar type?",
+    "options": [
+      "Volume bar",
+      "Tick bar",
+      "Dollar bar",
+      "Time bar"
+    ],
+    "optionsEn": [
+      "Volume bars",
+      "Tick bars",
+      "Dollar bars",
+      "Time bars"
+    ],
+    "answer": 2,
+    "explanation": "Dollar bar đóng sau một lượng giá trị giao dịch cố định, nên bền với thay đổi giá và tách cổ phiếu.",
+    "explanationEn": "Dollar bars close after a fixed traded value, so they are robust to price changes and splits.",
+    "optionExplanations": [
+      "Sai: khi giá gấp đôi, cùng số cổ phiếu có giá trị gấp đôi.",
+      "Sai: số giao dịch phụ thuộc cách chia nhỏ lệnh, không phải giá trị.",
+      "Đúng: ngưỡng theo giá trị giao dịch tự điều chỉnh theo mức giá.",
+      "Sai: time bar bỏ qua mức hoạt động hoàn toàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: when the price doubles, the same share count is worth twice as much.",
+      "Wrong: trade counts depend on order splitting, not on value.",
+      "Correct: a traded-value threshold adjusts automatically to the price level.",
+      "Wrong: time bars ignore activity entirely."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Trong demo, bar 15 phút có excess kurtosis 5.48 còn dollar bar chỉ 0.28. Vì sao?",
+    "questionEn": "In the demo, 15-minute bars show excess kurtosis 5.48 while dollar bars show 0.28. Why?",
+    "options": [
+      "Dollar bar loại bỏ các giao dịch lớn nhất khỏi dữ liệu",
+      "Có nhiều dollar bar hơn nên kurtosis tự giảm",
+      "Giá trong mô phỏng tuân theo phân phối chuẩn",
+      "15 phút bận chứa nhiều giao dịch dịch giá hơn hẳn"
+    ],
+    "optionsEn": [
+      "Dollar bars drop the largest trades from the data",
+      "There are more dollar bars, so kurtosis falls by itself",
+      "Prices in the simulation are normally distributed",
+      "A busy quarter-hour packs far more price-moving trades"
+    ],
+    "answer": 3,
+    "explanation": "Lợi suất time bar là tổng của số bước rất khác nhau giữa giờ bận và giờ vắng — hỗn hợp này tạo đuôi dày. Dollar bar có số giao dịch xấp xỉ đều.",
+    "explanationEn": "A time-bar return sums very different numbers of steps in busy and quiet hours — that mixture creates fat tails. Dollar bars hold roughly equal trading.",
+    "optionExplanations": [
+      "Sai: không có giao dịch nào bị loại; chỉ cách nhóm thay đổi.",
+      "Sai: cả hai đều có 519 bar.",
+      "Sai: mỗi giao dịch có bước chuẩn, nhưng số bước mỗi bar mới là vấn đề.",
+      "Đúng: time bar trộn giai đoạn yên và giai đoạn bận, tạo đuôi dày."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: no trade is dropped; only the grouping changes.",
+      "Wrong: both have 519 bars.",
+      "Wrong: each trade step is normal, but the number of steps per bar is the issue.",
+      "Correct: time bars mix quiet and busy periods, creating fat tails."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vào lệnh ở 200, σ = 1%, `pt = sl = 2`, rào dọc 4 bar. Các giá tiếp theo: 201, 203, 204.5, 198. Nhãn triple-barrier là gì?",
+    "questionEn": "Entry at 200, σ = 1%, `pt = sl = 2`, vertical barrier 4 bars. Next prices: 201, 203, 204.5, 198. What is the triple-barrier label?",
+    "options": [
+      "+1, kết thúc ở bar 3",
+      "−1, kết thúc ở bar 4",
+      "0, kết thúc ở bar 4",
+      "+1, kết thúc ở bar 2"
+    ],
+    "optionsEn": [
+      "+1, ending at bar 3",
+      "−1, ending at bar 4",
+      "0, ending at bar 4",
+      "+1, ending at bar 2"
+    ],
+    "answer": 0,
+    "explanation": "Rào: 200 · 1.02 = 204 và 200 · 0.98 = 196. Bar 3 ở 204.5 ≥ 204 → nhãn +1 với t1 = 3.",
+    "explanationEn": "Barriers: 200 · 1.02 = 204 and 200 · 0.98 = 196. Bar 3 at 204.5 ≥ 204 → label +1 with t1 = 3.",
+    "optionExplanations": [
+      "Đúng: rào trên là 204, bị chạm ở 204.5 tại bar 3.",
+      "Sai: 198 chưa chạm rào dưới 196, và rào trên đã bị chạm trước.",
+      "Sai: rào trên bị chạm trước rào dọc.",
+      "Sai: 203 mới là +1.5%, chưa tới +2%."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the upper barrier is 204, touched at 204.5 on bar 3.",
+      "Wrong: 198 does not reach the lower barrier of 196, and the upper one was hit first.",
+      "Wrong: the upper barrier is touched before the vertical one.",
+      "Wrong: 203 is only +1.5%, short of +2%."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vì sao triple barrier đặt rào theo bội số của độ biến động hiện tại σ thay vì một ngưỡng phần trăm cố định?",
+    "questionEn": "Why does the triple barrier set barriers as multiples of current volatility σ instead of a fixed percentage?",
+    "options": [
+      "Để mọi nhãn đều bằng +1 hoặc −1, không có nhãn 0",
+      "Để một luật dùng được cả lúc yên lẫn lúc dữ dội",
+      "Để tránh phải chọn độ dài rào dọc cho từng sự kiện",
+      "Vì σ được tính từ dữ liệu tương lai nên chính xác hơn"
+    ],
+    "optionsEn": [
+      "So every label is +1 or −1, never 0",
+      "So one rule fits calm and volatile periods alike",
+      "To avoid choosing a vertical-barrier length per event",
+      "Because σ from future data is more accurate"
+    ],
+    "answer": 1,
+    "explanation": "Rào co giãn theo σ khiến định nghĩa 'thắng' và 'thua' nhất quán qua các chế độ biến động, đúng như cách trader đặt stop theo biến động.",
+    "explanationEn": "Barriers that scale with σ keep 'win' and 'loss' consistent across volatility regimes, just as traders size stops to volatility.",
+    "optionExplanations": [
+      "Sai: rào dọc vẫn có thể cho nhãn 0.",
+      "Đúng: 1% là lớn trong ngày yên, nhỏ trong ngày dữ dội.",
+      "Sai: rào dọc vẫn là một tham số riêng.",
+      "Sai: σ bắt buộc chỉ dùng dữ liệu quá khứ, nếu không là look-ahead."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the vertical barrier can still give a 0 label.",
+      "Correct: 1% is big on a quiet day and small on a wild one.",
+      "Wrong: the vertical barrier is still its own parameter.",
+      "Wrong: σ must use past data only, otherwise it is look-ahead."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Bộ gán nhãn ghi `(t0, t1, ret, label)`. Vì sao thời điểm kết thúc `t1` quan trọng ngang với nhãn?",
+    "questionEn": "The labeller writes `(t0, t1, ret, label)`. Why is the end time `t1` as important as the label?",
+    "options": [
+      "Nó cho biết giá vào lệnh tối ưu",
+      "Nó thay thế được độ biến động σ trong rào",
+      "Uniqueness và purging khi chia CV đều cần nó",
+      "Nó giúp nén file Parquet tốt hơn"
+    ],
+    "optionsEn": [
+      "It tells you the optimal entry price",
+      "It can replace the volatility σ in the barriers",
+      "Uniqueness and CV purging both need it",
+      "It helps the Parquet file compress better"
+    ],
+    "answer": 2,
+    "explanation": "Concurrency, uniqueness, purging và embargo đều dựa trên cửa sổ [t0, t1] của từng nhãn.",
+    "explanationEn": "Concurrency, uniqueness, purging and embargo all rely on each label's [t0, t1] window.",
+    "optionExplanations": [
+      "Sai: t1 là thời điểm kết thúc, không phải giá.",
+      "Sai: σ và t1 là hai thứ khác hẳn nhau.",
+      "Đúng: cửa sổ [t0, t1] cho biết nhãn nào chồng lên nhãn nào.",
+      "Sai: lý do là thống kê, không phải lưu trữ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: t1 is an end time, not a price.",
+      "Wrong: σ and t1 are entirely different things.",
+      "Correct: the [t0, t1] window shows which labels overlap which.",
+      "Wrong: the reason is statistical, not storage."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Trong meta-labelling, mô hình phụ (secondary model) dự đoán điều gì?",
+    "questionEn": "In meta-labelling, what does the secondary model predict?",
+    "options": [
+      "Chiều đi tiếp theo của giá, long hay short",
+      "Độ biến động σ dùng để đặt rào",
+      "Thời điểm kết thúc t1 của từng nhãn",
+      "Lệnh của mô hình chính có thắng hay không"
+    ],
+    "optionsEn": [
+      "The next direction of the price, long or short",
+      "The volatility σ used to set the barriers",
+      "The end time t1 of each label",
+      "Whether the primary model's bet will pay off"
+    ],
+    "answer": 3,
+    "explanation": "Meta-label = 1 nếu lệnh theo chiều của mô hình chính có lãi. Xác suất của mô hình phụ dùng để lọc hoặc định cỡ lệnh.",
+    "explanationEn": "The meta label is 1 if the bet in the primary model's direction paid off. The secondary model's probability filters or sizes the bet.",
+    "optionExplanations": [
+      "Sai: đó là việc của mô hình chính.",
+      "Sai: σ là một input, không phải mục tiêu dự đoán.",
+      "Sai: t1 do triple barrier tính, không cần dự đoán.",
+      "Đúng: chiều đi do mô hình chính quyết định; mô hình phụ quyết định có vào lệnh và vào bao nhiêu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the primary model's job.",
+      "Wrong: σ is an input, not the prediction target.",
+      "Wrong: t1 comes from the triple barrier and needs no prediction.",
+      "Correct: the primary model sets the side; the secondary decides whether and how much to bet."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong demo, meta-labelling nâng tỷ lệ thắng từ 56.7% lên 68.3% nhưng chỉ giữ 142 trên 393 lệnh. Đây là đánh đổi gì?",
+    "questionEn": "In the demo, meta-labelling raises the hit rate from 56.7% to 68.3% but keeps only 142 of 393 bets. What trade-off is this?",
+    "options": [
+      "Precision cao hơn, đổi lại ít lệnh hơn",
+      "Recall cao hơn, đổi lại nhiều lệnh sai hơn",
+      "Lợi suất mỗi lệnh thấp hơn để có nhiều lệnh hơn",
+      "Không đánh đổi gì, vì đây là kết quả trong mẫu"
+    ],
+    "optionsEn": [
+      "Higher precision in exchange for fewer trades",
+      "Higher recall in exchange for more wrong trades",
+      "Lower return per bet to get more bets",
+      "No trade-off, since this is an in-sample result"
+    ],
+    "answer": 0,
+    "explanation": "Lọc lệnh làm tăng tỷ lệ đúng của các lệnh được chọn (precision) nhưng bỏ lỡ một số cơ hội — đó là bản chất của meta-labelling.",
+    "explanationEn": "Filtering raises the hit rate of the bets you take (precision) at the cost of skipping some — the essence of meta-labelling.",
+    "optionExplanations": [
+      "Đúng: mô hình phụ bỏ các lệnh trong chế độ mô hình chính hoạt động kém.",
+      "Sai: lệnh sai giảm chứ không tăng.",
+      "Sai: lợi suất mỗi lệnh tăng gấp ba và số lệnh giảm.",
+      "Sai: kết quả đo trên nửa sau, ngoài mẫu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the secondary model skips bets in the regime where the primary model fails.",
+      "Wrong: wrong trades fall rather than rise.",
+      "Wrong: return per bet triples and the bet count falls.",
+      "Wrong: the result is measured out of sample, on the second half."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Hai nhãn trên bar 0–2 phủ `[0, 1]` và `[1, 2]`. Uniqueness trung bình của nhãn thứ nhất là bao nhiêu?",
+    "questionEn": "Two labels on bars 0–2 span `[0, 1]` and `[1, 2]`. What is the first label's average uniqueness?",
+    "options": [
+      "0.5",
+      "0.75",
+      "1.0",
+      "0.667"
+    ],
+    "optionsEn": [
+      "0.5",
+      "0.75",
+      "1.0",
+      "0.667"
+    ],
+    "answer": 1,
+    "explanation": "Uniqueness tại mỗi bar = 1 / concurrency; trung bình trên vòng đời của nhãn: (1/1 + 1/2) / 2 = 0.75.",
+    "explanationEn": "Uniqueness at each bar = 1 / concurrency; averaged over the label's life: (1/1 + 1/2) / 2 = 0.75.",
+    "optionExplanations": [
+      "Sai: đó chỉ là uniqueness tại bar 1, nơi hai nhãn chồng nhau.",
+      "Đúng: concurrency [1, 2, 1]; nhãn 1 = (1 + 0.5) / 2 = 0.75.",
+      "Sai: nhãn 1 có chồng với nhãn 2 ở bar 1.",
+      "Sai: lấy trung bình trên 2 bar của nhãn, không phải 3 bar."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is only the uniqueness at bar 1, where they overlap.",
+      "Correct: concurrency [1, 2, 1]; label 1 = (1 + 0.5) / 2 = 0.75.",
+      "Wrong: label 1 does overlap label 2 at bar 1.",
+      "Wrong: average over the label's 2 bars, not 3."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Uniqueness trung bình của mẫu thường được dùng vào việc gì khi huấn luyện?",
+    "questionEn": "What is a sample's average uniqueness typically used for in training?",
+    "options": [
+      "Làm ngưỡng cho rào trên của triple barrier",
+      "Làm feature dự báo chiều giá tiếp theo",
+      "Làm trọng số mẫu, chống đếm thừa",
+      "Làm số fold k trong cross-validation"
+    ],
+    "optionsEn": [
+      "As the threshold for the upper triple barrier",
+      "As a feature that predicts the next price move",
+      "As a sample weight against over-counting",
+      "As the number of folds k in cross-validation"
+    ],
+    "answer": 2,
+    "explanation": "Trọng số theo uniqueness (và sequential bootstrap) giảm ảnh hưởng của các mẫu chồng lấn mạnh, gần với số mẫu hiệu dụng thật.",
+    "explanationEn": "Uniqueness weights (and the sequential bootstrap) reduce the influence of heavily overlapping samples, closer to the true effective sample size.",
+    "optionExplanations": [
+      "Sai: rào dựa trên σ, không trên uniqueness.",
+      "Sai: uniqueness mô tả cấu trúc nhãn, không chứa tín hiệu giá.",
+      "Đúng: 20 mẫu chồng lấn không phải 20 bằng chứng độc lập.",
+      "Sai: k là lựa chọn thiết kế, không suy ra từ uniqueness."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: barriers use σ, not uniqueness.",
+      "Wrong: uniqueness describes label structure and carries no price signal.",
+      "Correct: 20 overlapping samples are not 20 independent pieces of evidence.",
+      "Wrong: k is a design choice, not derived from uniqueness."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Feature là hai chuỗi ngẫu nhiên trôi chậm, nhãn là dấu 20 lợi suất tới, mô hình 1-NN. K-fold xáo trộn cho 68.5%. Vì sao?",
+    "questionEn": "Features are two slowly drifting random series, labels the sign of the next 20 returns, the model 1-NN. Shuffled k-fold gives 68.5%. Why?",
+    "options": [
+      "Hai feature thật sự có chút khả năng dự báo yếu",
+      "1-NN luôn đạt khoảng 68% với mọi bộ dữ liệu",
+      "Năm fold là quá ít để ước lượng tin cậy",
+      "Hàng xóm có nhãn gần giống lọt vào tập train"
+    ],
+    "optionsEn": [
+      "The two features genuinely carry some weak predictive power",
+      "1-NN always scores about 68% on any dataset you give it",
+      "Five folds are too few for a reliable estimate",
+      "Neighbours with near-identical labels leak into training"
+    ],
+    "answer": 3,
+    "explanation": "Mẫu kề nhau có feature gần nhau và nhãn dùng chung phần lớn lợi suất. Xáo trộn đặt chúng vào train và test cùng lúc — mô hình chỉ việc 'tra' hàng xóm.",
+    "explanationEn": "Adjacent samples have close features and labels sharing most returns. Shuffling puts them in both train and test — the model just looks up a neighbour.",
+    "optionExplanations": [
+      "Sai: chúng được dựng độc lập với lợi suất.",
+      "Sai: với h = 1 điểm số rơi về gần 50%.",
+      "Sai: số fold không tạo ra rò rỉ; cách chia mới tạo.",
+      "Đúng: nhãn chồng lấn cộng feature tự tương quan tạo rò rỉ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: they are built independently of the returns.",
+      "Wrong: with h = 1 the score falls back near 50%.",
+      "Wrong: the fold count does not create leakage; the split does.",
+      "Correct: overlapping labels plus autocorrelated features create leakage."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Nhãn nhìn trước `h = 10` bar, không embargo. Fold test là mẫu 1000–1199. Những mẫu train nào phải purge?",
+    "questionEn": "Labels look `h = 10` bars ahead, no embargo. The test fold is samples 1000–1199. Which training samples must be purged?",
+    "options": [
+      "990–999 và 1200–1209",
+      "Chỉ 990–999",
+      "Chỉ 1200–1209",
+      "980–999 và 1200–1219"
+    ],
+    "optionsEn": [
+      "990–999 and 1200–1209",
+      "Only 990–999",
+      "Only 1200–1209",
+      "980–999 and 1200–1219"
+    ],
+    "answer": 0,
+    "explanation": "Purge mọi j có cửa sổ [j, j+10] chồng lên [1000, 1209]: 990–999 trước khối test và 1200–1209 sau nó.",
+    "explanationEn": "Purge every j whose [j, j+10] window overlaps [1000, 1209]: 990–999 before the test block and 1200–1209 after it.",
+    "optionExplanations": [
+      "Đúng: j + 10 ≥ 1000 và j ≤ 1199 + 10, trừ khối test.",
+      "Sai: mẫu ngay sau khối test cũng có cửa sổ chồng lên nhãn test.",
+      "Sai: nhãn của 990–999 nhìn vào khối test.",
+      "Sai: đó là dùng 20 bar thay vì h = 10."
+    ],
+    "optionExplanationsEn": [
+      "Correct: j + 10 ≥ 1000 and j ≤ 1199 + 10, minus the test block.",
+      "Wrong: samples just after the test block also overlap the test labels.",
+      "Wrong: labels of 990–999 look into the test block.",
+      "Wrong: that uses 20 bars instead of h = 10."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Đồng nghiệp nói: 'Mình dùng `TimeSeriesSplit` nên không cần purge'. Nhãn nhìn trước 20 bar. Phản hồi đúng?",
+    "questionEn": "A colleague says: 'I use `TimeSeriesSplit`, so no purging is needed'. Labels look 20 bars ahead. The right reply?",
+    "options": [
+      "Đúng, walk-forward loại hết mọi loại rò rỉ",
+      "Chưa đủ: nhãn gần ranh giới vẫn chồng lấn",
+      "Chỉ cần xáo trộn mẫu bên trong từng fold",
+      "Ổn thôi, miễn là tăng số fold lên 20"
+    ],
+    "optionsEn": [
+      "Right, walk-forward removes every kind of leakage",
+      "Not enough: labels near the boundary still overlap",
+      "Shuffling the samples inside each fold is enough",
+      "It is fine as long as there are 20 folds"
+    ],
+    "answer": 1,
+    "explanation": "Ở mỗi ranh giới train/test, nhãn của các mẫu train cuối nhìn vào giai đoạn test. Phải purge (và thường embargo) ở mọi ranh giới.",
+    "explanationEn": "At each train/test boundary the last training samples' labels look into the test period. Purge (and usually embargo) at every boundary.",
+    "optionExplanations": [
+      "Sai: chồng lấn ở ranh giới vẫn còn.",
+      "Đúng: walk-forward sửa thứ tự, không sửa chồng lấn ở ranh giới.",
+      "Sai: xáo trộn không xử lý chồng lấn giữa train và test.",
+      "Sai: nhiều fold hơn còn tạo thêm ranh giới bị rò rỉ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: overlap at the boundary remains.",
+      "Correct: walk-forward fixes ordering, not overlap at the boundary.",
+      "Wrong: shuffling does nothing about train–test overlap.",
+      "Wrong: more folds create more leaky boundaries."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Điểm yếu chính của MDI (mean decrease impurity) là gì?",
+    "questionEn": "What is the main weakness of MDI (mean decrease impurity)?",
+    "options": [
+      "Chỉ chạy được với mô hình hồi quy tuyến tính",
+      "Phải hoán vị feature nên chạy rất chậm",
+      "Đo trong mẫu: ghi công cả cho nhiễu đã fit",
+      "Bỏ sót tương tác giữa các feature với nhau"
+    ],
+    "optionsEn": [
+      "It only works with linear regression models",
+      "It must permute features, so it is very slow",
+      "In-sample: it credits splits on fitted noise",
+      "It misses interactions between the features"
+    ],
+    "answer": 2,
+    "explanation": "MDI cộng mức giảm impurity trên dữ liệu huấn luyện. MDA và SFI đo ngoài mẫu (với purged CV) nên đáng tin hơn.",
+    "explanationEn": "MDI sums impurity reduction on training data. MDA and SFI measure out of sample (with purged CV), so they are more trustworthy.",
+    "optionExplanations": [
+      "Sai: MDI dành cho mô hình cây.",
+      "Sai: đó là MDA; MDI có sẵn và nhanh.",
+      "Đúng: cây có thể chia theo nhiễu và MDI vẫn ghi công cho feature đó.",
+      "Sai: đó là điểm yếu của SFI."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: MDI is for tree models.",
+      "Wrong: that is MDA; MDI comes for free and is fast.",
+      "Correct: trees can split on noise and MDI still credits that feature.",
+      "Wrong: that is SFI's weakness."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn có hai feature gần như giống hệt nhau, cả hai đều hữu ích. MDA cho chúng độ quan trọng thế nào?",
+    "questionEn": "You have two nearly identical features, both useful. What importance does MDA give them?",
+    "options": [
+      "Cả hai đều cao, vì mỗi cái đều hữu ích",
+      "Một cái cao, một cái bằng 0",
+      "Không xác định, vì MDA không chạy được khi có tương quan",
+      "Cả hai đều thấp, vì cái này che cho cái kia"
+    ],
+    "optionsEn": [
+      "Both high, since each one is useful",
+      "One high and the other exactly zero",
+      "Undefined, as MDA cannot run with correlated features",
+      "Both low, as each covers for the other"
+    ],
+    "answer": 3,
+    "explanation": "Khi thông tin bị trùng, hoán vị một feature không hại vì feature kia vẫn còn. Gom cụm feature tương quan rồi đo theo cụm.",
+    "explanationEn": "When information is duplicated, permuting one feature does no harm because the other remains. Cluster correlated features and measure per cluster.",
+    "optionExplanations": [
+      "Sai: hoán vị một cái hầu như không làm giảm điểm.",
+      "Sai: MDA hoán vị từng cái riêng, nên cả hai cùng bị đánh giá thấp.",
+      "Sai: MDA vẫn chạy, chỉ là kết quả gây hiểu lầm.",
+      "Đúng: đó là hiệu ứng thay thế (substitution effect)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: permuting one barely lowers the score.",
+      "Wrong: MDA permutes each separately, so both come out low.",
+      "Wrong: MDA still runs; the result is just misleading.",
+      "Correct: that is the substitution effect."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bảng FFD: d=0.0 ADF p=0.576, corr 1.000; d=0.2 p=0.014, corr 0.946; d=0.4 p=0.000, corr 0.787; d=1.0 p=0.000, corr 0.009. Chọn d nào?",
+    "questionEn": "FFD table: d=0.0 ADF p=0.576, corr 1.000; d=0.2 p=0.014, corr 0.946; d=0.4 p=0.000, corr 0.787; d=1.0 p=0.000, corr 0.009. Which d?",
+    "options": [
+      "0.2",
+      "0.0",
+      "0.4",
+      "1.0"
+    ],
+    "optionsEn": [
+      "0.2",
+      "0.0",
+      "0.4",
+      "1.0"
+    ],
+    "answer": 0,
+    "explanation": "Mục tiêu là d nhỏ nhất vượt kiểm định tính dừng để giữ nhiều trí nhớ nhất về mức giá.",
+    "explanationEn": "The goal is the smallest d that passes the stationarity test, keeping as much memory of the level as possible.",
+    "optionExplanations": [
+      "Đúng: d nhỏ nhất qua ADF ở 5% mà vẫn giữ tương quan 0.95.",
+      "Sai: p = 0.576, chuỗi vẫn không dừng.",
+      "Sai: dừng nhưng mất trí nhớ nhiều hơn mức cần.",
+      "Sai: lợi suất thông thường, gần như mất hết trí nhớ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the smallest d that passes ADF at 5% while keeping 0.95 correlation.",
+      "Wrong: p = 0.576, the series is still non-stationary.",
+      "Wrong: stationary, but loses more memory than needed.",
+      "Wrong: plain returns, with almost no memory left."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Với `d = 0.3`, dùng `w_0 = 1`, `w_k = −w_{k−1}·(d − k + 1)/k`. Trọng số w_2 bằng bao nhiêu?",
+    "questionEn": "For `d = 0.3`, using `w_0 = 1`, `w_k = −w_{k−1}·(d − k + 1)/k`. What is w_2?",
+    "options": [
+      "+0.105",
+      "−0.105",
+      "−0.150",
+      "−0.035"
+    ],
+    "optionsEn": [
+      "+0.105",
+      "−0.105",
+      "−0.150",
+      "−0.035"
+    ],
+    "answer": 1,
+    "explanation": "w_1 = −1 · (0.3 − 0)/1 = −0.3; w_2 = −(−0.3) · (0.3 − 1)/2 = 0.3 · (−0.7)/2 = −0.105.",
+    "explanationEn": "w_1 = −1 · (0.3 − 0)/1 = −0.3; w_2 = −(−0.3) · (0.3 − 1)/2 = 0.3 · (−0.7)/2 = −0.105.",
+    "optionExplanations": [
+      "Sai: (d − 1) âm nên w_2 âm.",
+      "Đúng: w_1 = −0.3; w_2 = 0.3 · (0.3 − 1) / 2 = −0.105.",
+      "Sai: đó là w_1 / 2, quên thừa số (d − 1).",
+      "Sai: không ra được từ công thức."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: (d − 1) is negative, so w_2 is negative.",
+      "Correct: w_1 = −0.3; w_2 = 0.3 · (0.3 − 1) / 2 = −0.105.",
+      "Wrong: that is w_1 / 2, missing the (d − 1) factor.",
+      "Wrong: the formula does not give this."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "100 biến thể thuần nhiễu; cái tốt nhất có Sharpe annualise 1.61, mức tốt nhất kỳ vọng do may mắn là 1.37, DSR = 0.68. Kết luận?",
+    "questionEn": "100 pure-noise variants; the best has annualised Sharpe 1.61, the expected best from luck is 1.37, DSR = 0.68. Conclusion?",
+    "options": [
+      "Có ý nghĩa, vì PSR so với 0 là 0.999",
+      "Có ý nghĩa, vì 1.61 lớn hơn 1.37",
+      "Không có ý nghĩa: 0.68 thấp hơn ngưỡng 0.95",
+      "Không kết luận được khi chưa biết phí giao dịch"
+    ],
+    "optionsEn": [
+      "Significant, since PSR against zero is 0.999",
+      "Significant, because 1.61 exceeds 1.37",
+      "Not significant: 0.68 is below the 0.95 bar",
+      "No conclusion is possible without transaction costs"
+    ],
+    "answer": 2,
+    "explanation": "DSR là PSR so với SR_0 (mức tốt nhất kỳ vọng từ N lần thử). 0.68 nghĩa là chỉ 68% khả năng Sharpe thật vượt SR_0 — dưới ngưỡng 95%.",
+    "explanationEn": "DSR is the PSR against SR_0 (the expected best of N trials). 0.68 means only a 68% chance the true Sharpe exceeds SR_0 — below the 95% bar.",
+    "optionExplanations": [
+      "Sai: PSR so với 0 bỏ qua số lần thử.",
+      "Sai: vượt mức kỳ vọng một chút chưa đủ với độ dài mẫu này.",
+      "Đúng: sau khi tính 100 lần thử, kết quả không khác may mắn.",
+      "Sai: DSR đã trả lời câu hỏi thống kê; phí chỉ làm kết quả tệ hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: PSR against zero ignores the number of trials.",
+      "Wrong: beating the expectation slightly is not enough for this sample length.",
+      "Correct: after accounting for 100 trials, the result is indistinguishable from luck.",
+      "Wrong: DSR answers the statistical question; costs would only make it worse."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Giữ nguyên phương sai Sharpe giữa các lần thử, tăng số lần thử N từ 10 lên 1,000. SR_0 (mức tốt nhất kỳ vọng do may mắn) thay đổi thế nào?",
+    "questionEn": "Holding the variance of Sharpe ratios fixed, N rises from 10 to 1,000 trials. How does SR_0 (the expected best from luck) change?",
+    "options": [
+      "Giảm xuống, vì nhiều dữ liệu hơn thì ước lượng chính xác hơn",
+      "Không đổi, vì nó chỉ phụ thuộc phương sai",
+      "Về 0, vì các lần thử triệt tiêu nhau",
+      "Tăng lên, nên thanh chắn ý nghĩa cao hơn"
+    ],
+    "optionsEn": [
+      "It falls, since more data gives more precise estimates",
+      "It stays the same, as it depends only on the variance",
+      "It goes to zero as trials cancel out",
+      "It rises, so the bar for significance rises"
+    ],
+    "answer": 3,
+    "explanation": "Φ⁻¹(1 − 1/N) tăng theo N, nên càng thử nhiều thì thanh chắn càng cao. Đó là lý do phải biết N.",
+    "explanationEn": "Φ⁻¹(1 − 1/N) increases with N, so the more you try, the higher the bar. That is why N must be known.",
+    "optionExplanations": [
+      "Sai: N là số lần thử, không phải số quan sát.",
+      "Sai: công thức có Φ⁻¹(1 − 1/N), phụ thuộc N.",
+      "Sai: không có sự triệt tiêu nào khi lấy giá trị lớn nhất.",
+      "Đúng: cực đại của nhiều số ngẫu nhiên lớn dần theo N."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: N counts trials, not observations.",
+      "Wrong: the formula contains Φ⁻¹(1 − 1/N), which depends on N.",
+      "Wrong: nothing cancels when you take a maximum.",
+      "Correct: the maximum of more random draws grows with N."
+    ]
+  },
+  {
+    "id": "q21",
+    "question": "Thực hành kỹ thuật nào giúp tính được deflated Sharpe ratio một cách trung thực?",
+    "questionEn": "Which engineering practice makes an honest deflated Sharpe ratio possible?",
+    "options": [
+      "Chỉ lưu cấu hình của biến thể tốt nhất",
+      "Chạy backtest trên GPU cho nhanh hơn",
+      "Annualise mọi Sharpe trước khi so sánh",
+      "Ghi log mọi lần thử và kết quả"
+    ],
+    "optionsEn": [
+      "Storing only the best variant's configuration",
+      "Running backtests on GPUs to go faster",
+      "Annualising every Sharpe before comparing",
+      "Logging every trial and its result"
+    ],
+    "answer": 3,
+    "explanation": "DSR cần số lần thử N và phương sai Sharpe giữa các lần thử. Nền tảng research nên tự động ghi lại mọi lần chạy.",
+    "explanationEn": "DSR needs the number of trials N and the variance of Sharpe across trials. The research platform should record every run automatically.",
+    "optionExplanations": [
+      "Sai: đó chính là cách đánh mất N.",
+      "Sai: tốc độ không liên quan tới hiệu chỉnh chọn lựa.",
+      "Sai: công thức PSR dùng Sharpe theo kỳ, và việc này không cho biết N.",
+      "Đúng: không có log thì N và phương sai Sharpe bị quên hoặc đoán."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is exactly how N gets lost.",
+      "Wrong: speed has nothing to do with selection correction.",
+      "Wrong: PSR uses per-period Sharpe, and this does not reveal N.",
+      "Correct: without a log, N and the Sharpe variance are forgotten or guessed."
+    ]
+  }
+]

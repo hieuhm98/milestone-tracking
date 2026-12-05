@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Một trader muốn strategy gửi lệnh khẩn cấp thẳng tới sàn, bỏ qua module pre-trade risk để tiết kiệm khoảng 50 µs. Đánh giá nào đúng?",
+    "questionEn": "A trader wants the strategy to send urgent orders straight to the exchange, skipping the pre-trade risk module to save about 50 µs. Which assessment is right?",
+    "options": [
+      "Chấp nhận được nếu lệnh khẩn cấp nhỏ hơn giới hạn thường ngày",
+      "Không: mọi lệnh phải đi qua risk, không có ngoại lệ",
+      "Chấp nhận được vì OMS vẫn thấy lệnh qua execution report",
+      "Không nên, nhưng chỉ vì strategy không giữ API key của sàn"
+    ],
+    "optionsEn": [
+      "Acceptable as long as urgent orders are smaller than the usual limits",
+      "No: every order passes pre-trade risk, no exceptions",
+      "Acceptable, because the OMS still sees the order via execution reports",
+      "Not advisable, but only because the strategy holds no exchange API key"
+    ],
+    "answer": 1,
+    "explanation": "Pre-trade risk là cổng bắt buộc: mọi lệnh đi qua nó trước khi rời hệ thống. 50 µs tiết kiệm được không đáng so với một lệnh sai không bị chặn.",
+    "explanationEn": "Pre-trade risk is a mandatory gate: every order passes it before leaving the system. Saving 50 µs is not worth one unchecked bad order.",
+    "optionExplanations": [
+      "Sai: chính module risk mới là thứ kiểm tra lệnh có nhỏ hơn giới hạn không; bỏ qua nó thì không ai kiểm tra.",
+      "Đúng: một hướng quyền hạn duy nhất — strategy → risk → OMS → sàn — là quy tắc cốt lõi của kiến trúc.",
+      "Sai: execution report đến sau khi lệnh đã ở trên sàn; khi đó đã quá muộn để chặn.",
+      "Sai: vấn đề không phải chỗ để key mà là lệnh không được kiểm tra rủi ro."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the risk module is what checks whether an order is under the limits; skip it and nobody checks.",
+      "Correct: one direction of authority — strategy → risk → OMS → exchange — is the core rule of the architecture.",
+      "Wrong: execution reports arrive after the order is already at the exchange; by then it is too late to stop it.",
+      "Wrong: the issue is not where the key lives but that the order escapes the risk checks."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Request đặt lệnh vừa timeout. Thành phần nào chịu trách nhiệm biết lệnh đó đang ở trạng thái `PENDING_NEW` và cần được truy vấn?",
+    "questionEn": "An order request just timed out. Which component is responsible for knowing that order is in `PENDING_NEW` and must be queried?",
+    "options": [
+      "Market data handler",
+      "Strategy",
+      "Position keeper",
+      "OMS"
+    ],
+    "optionsEn": [
+      "Market data handler",
+      "Strategy",
+      "Position keeper",
+      "OMS"
+    ],
+    "answer": 3,
+    "explanation": "OMS (Order Management System) sở hữu vòng đời lệnh: PENDING_NEW, NEW, PARTIALLY_FILLED, FILLED, CANCELED… Sau timeout, chính OMS truy vấn sàn theo client order id.",
+    "explanationEn": "The OMS owns the order lifecycle: PENDING_NEW, NEW, PARTIALLY_FILLED, FILLED, CANCELED… After a timeout it is the OMS that queries the exchange by client order id.",
+    "optionExplanations": [
+      "Sai: nó xử lý order book và trade công khai, không phải lệnh của bạn.",
+      "Sai: strategy chỉ đưa ra ý định đặt lệnh; vòng đời lệnh thuộc về OMS.",
+      "Sai: position keeper chỉ cập nhật khi có fill, nó không theo dõi lệnh chưa được ack.",
+      "Đúng: OMS nắm máy trạng thái của mọi lệnh, kể cả lệnh đã gửi mà chưa có ack."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it handles the public book and trades, not your own orders.",
+      "Wrong: the strategy only produces order intents; the order lifecycle belongs to the OMS.",
+      "Wrong: the position keeper only updates on fills; it does not track unacknowledged orders.",
+      "Correct: the OMS owns every order's state machine, including orders sent but not yet acknowledged."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "WebSocket bị ngắt âm thầm và bot tiếp tục giao dịch theo giá cũ hai phút. Cơ chế nào lẽ ra đã phát hiện vấn đề?",
+    "questionEn": "The WebSocket dropped silently and the bot kept trading on a two-minute-old price. Which mechanism should have caught this?",
+    "options": [
+      "Heartbeat timeout và kiểm tra độ cũ của feed",
+      "Reconciliation vị thế chạy định kỳ mỗi giờ một lần",
+      "Client order id duy nhất cho mỗi lệnh gửi đi",
+      "Cấu hình ECS `minimumHealthyPercent: 0` cho service"
+    ],
+    "optionsEn": [
+      "A heartbeat timeout plus a feed staleness check",
+      "A position reconciliation job that runs every hour",
+      "A unique client order id on every order sent",
+      "The ECS service setting `minimumHealthyPercent: 0`"
+    ],
+    "answer": 0,
+    "explanation": "Một kết nối TCP có thể chết mà không báo. Market data handler phải tự phát hiện bằng heartbeat, độ cũ của trade và sequence gap, rồi bảo strategy ngừng quote.",
+    "explanationEn": "A TCP connection can die without telling you. The market data handler must detect it via heartbeats, trade staleness and sequence gaps, then tell the strategy to stop quoting.",
+    "optionExplanations": [
+      "Đúng: không có message hay pong trong N giây, hoặc trade cuối quá cũ, là dấu hiệu feed đã chết.",
+      "Sai: đối soát mỗi giờ phát hiện quá muộn và không kiểm tra độ tươi của giá.",
+      "Sai: client order id chống lệnh trùng, không liên quan đến feed bị stale.",
+      "Sai: đây là cấu hình deploy, không phát hiện được kết nối chết."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no message or pong within N seconds, or a too-old last trade, signals a dead feed.",
+      "Wrong: an hourly reconcile is far too late and does not check price freshness.",
+      "Wrong: client order ids prevent duplicate orders; they say nothing about a stale feed.",
+      "Wrong: this is a deployment setting; it cannot detect a dead connection."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Lệnh `X` đang ở `PENDING_CANCEL` thì OMS nhận execution report báo `X` khớp toàn bộ. OMS nên làm gì?",
+    "questionEn": "Order `X` is in `PENDING_CANCEL` when the OMS receives an execution report saying `X` filled completely. What should the OMS do?",
+    "options": [
+      "Bỏ qua report, vì lệnh đã được yêu cầu huỷ",
+      "Báo lỗi chuyển trạng thái bất hợp lệ và dừng bot",
+      "Chuyển `X` sang FILLED và cập nhật vị thế theo đúng fill nhận được",
+      "Gửi lại lệnh huỷ liên tục cho tới khi sàn xác nhận CANCELED"
+    ],
+    "optionsEn": [
+      "Ignore the report, because a cancel was already requested",
+      "Raise an illegal-transition error and stop the bot",
+      "Move `X` to FILLED and update the position from that fill report",
+      "Resend the cancel until the exchange confirms CANCELED"
+    ],
+    "answer": 2,
+    "explanation": "`PENDING_CANCEL -> FILLED` là hợp lệ và thường gặp khi thị trường nhanh. OMS ghi nhận fill, position keeper cập nhật vị thế.",
+    "explanationEn": "`PENDING_CANCEL -> FILLED` is legal and common in fast markets. The OMS records the fill and the position keeper updates the position.",
+    "optionExplanations": [
+      "Sai: bỏ qua fill thật làm vị thế local sai ngay lập tức.",
+      "Sai: chuyển này hợp lệ; dừng bot vì nó là phản ứng thừa.",
+      "Đúng: lệnh huỷ chỉ là yêu cầu; lệnh vẫn có thể khớp trước khi lệnh huỷ được xử lý.",
+      "Sai: lệnh đã khớp là trạng thái cuối; sàn sẽ không bao giờ trả CANCELED."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ignoring a real fill makes the local position wrong immediately.",
+      "Wrong: this transition is legal; stopping the bot over it is an overreaction.",
+      "Correct: a cancel is only a request; the order can still fill before the cancel is processed.",
+      "Wrong: a filled order is terminal; the exchange will never return CANCELED."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Với bảng `ALLOWED` trong bài, gọi `apply(\"NEW\", \"CANCELED\")` cho kết quả gì?",
+    "questionEn": "With the article's `ALLOWED` table, what does `apply(\"NEW\", \"CANCELED\")` do?",
+    "options": [
+      "Trả về `\"CANCELED\"`",
+      "Ném `ValueError`: illegal transition NEW -> CANCELED",
+      "Trả về `\"PENDING_CANCEL\"`",
+      "Ném `KeyError` vì trạng thái `CANCELED` không có trong bảng"
+    ],
+    "optionsEn": [
+      "Returns `\"CANCELED\"`",
+      "Raises `ValueError`: illegal transition NEW -> CANCELED",
+      "Returns `\"PENDING_CANCEL\"`",
+      "Raises `KeyError` because `CANCELED` is not in the table"
+    ],
+    "answer": 1,
+    "explanation": "Tập cho phép của `NEW` là {PARTIALLY_FILLED, FILLED, PENDING_CANCEL}. `CANCELED` không nằm trong đó, nên hàm ném ValueError.",
+    "explanationEn": "The allowed set for `NEW` is {PARTIALLY_FILLED, FILLED, PENDING_CANCEL}. `CANCELED` is not in it, so the function raises ValueError.",
+    "optionExplanations": [
+      "Sai: `NEW` chỉ được chuyển sang PARTIALLY_FILLED, FILLED hoặc PENDING_CANCEL.",
+      "Đúng: lệnh phải qua PENDING_CANCEL trước khi thành CANCELED, nên chuyển thẳng bị từ chối.",
+      "Sai: hàm trả về đúng event được truyền vào hoặc ném lỗi; nó không tự chèn trạng thái trung gian.",
+      "Sai: `ALLOWED.get(state, set())` không bao giờ ném KeyError."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `NEW` may only move to PARTIALLY_FILLED, FILLED or PENDING_CANCEL.",
+      "Correct: an order must pass through PENDING_CANCEL before CANCELED, so the direct jump is rejected.",
+      "Wrong: the function returns the event passed in or raises; it never inserts an intermediate state.",
+      "Wrong: `ALLOWED.get(state, set())` never raises a KeyError."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Dockerfile của bot kết thúc bằng `CMD python -m src.main` (dạng shell). Khi ECS dừng task, rủi ro chính là gì?",
+    "questionEn": "The bot's Dockerfile ends with `CMD python -m src.main` (shell form). When ECS stops the task, what is the main risk?",
+    "options": [
+      "`SIGTERM` tới shell, không tới Python: bot chết mà chưa huỷ lệnh",
+      "Image không build được vì `CMD` thiếu dấu ngoặc vuông của dạng exec",
+      "Container chạy bằng quyền root dù Dockerfile đã có dòng `USER bot`",
+      "ECS từ chối khởi động task vì Dockerfile không khai báo healthcheck"
+    ],
+    "optionsEn": [
+      "SIGTERM goes to the shell, so Python never cancels its orders",
+      "The image fails to build because the exec-form brackets are missing",
+      "The container runs as root even though the file has `USER bot`",
+      "ECS refuses to start the task because no healthcheck is declared"
+    ],
+    "answer": 0,
+    "explanation": "Dạng exec `CMD [\"python\", ...]` làm Python thành PID 1 và nhận `SIGTERM` trực tiếp, để code kịp chặn lệnh mới, huỷ lệnh đang mở và lưu trạng thái.",
+    "explanationEn": "Exec form `CMD [\"python\", ...]` makes Python PID 1 so it receives `SIGTERM` directly and can block new orders, cancel open ones and save state.",
+    "optionExplanations": [
+      "Đúng: ở dạng shell, `/bin/sh` là PID 1; Python có thể không nhận tín hiệu và bị SIGKILL sau `stopTimeout`.",
+      "Sai: dạng shell vẫn build bình thường; vấn đề nằm ở cách nhận tín hiệu.",
+      "Sai: `USER` vẫn có hiệu lực với dạng shell.",
+      "Sai: healthcheck là tuỳ chọn; thiếu nó ECS vẫn chạy task."
+    ],
+    "optionExplanationsEn": [
+      "Correct: in shell form `/bin/sh` is PID 1; Python may never see the signal and gets SIGKILLed after `stopTimeout`.",
+      "Wrong: shell form builds fine; the problem is signal delivery.",
+      "Wrong: `USER` still applies with shell form.",
+      "Wrong: a healthcheck is optional; ECS runs the task without one."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Một chiến lược swing giữ vị thế 2–3 ngày đang chạy ở `us-east-1`. Team đề xuất chuyển sang Tokyo để giảm 150 ms tới sàn. Nhận định hợp lý nhất?",
+    "questionEn": "A swing strategy holding positions for 2–3 days runs in `us-east-1`. The team proposes moving to Tokyo to cut 150 ms to the exchange. The most sensible view?",
+    "options": [
+      "Bắt buộc chuyển, vì mọi chiến lược đều cần latency thấp nhất",
+      "Chuyển, vì 150 ms sẽ cải thiện rõ Sharpe ratio",
+      "Chỉ chuyển nếu dùng Fargate thay vì EC2",
+      "Không đáng: so với slippage, 150 ms gần như không ảnh hưởng"
+    ],
+    "optionsEn": [
+      "Must move, because every strategy needs the lowest latency",
+      "Move, because 150 ms will clearly improve the Sharpe ratio",
+      "Only move if it runs on Fargate rather than EC2",
+      "Not worth it: next to slippage and fees, 150 ms is noise"
+    ],
+    "answer": 3,
+    "explanation": "Hãy chọn theo ngân sách latency. Chiến lược chậm bị chi phối bởi spread, phí và slippage; 150 ms không thay đổi kết quả.",
+    "explanationEn": "Choose by latency budget. A slow strategy is dominated by spread, fees and slippage; 150 ms does not change the outcome.",
+    "optionExplanations": [
+      "Sai: latency chỉ là lợi thế khi tốc độ quyết định ai được khớp.",
+      "Sai: với kỳ nắm giữ nhiều ngày, 150 ms gần như không ảnh hưởng tới lợi nhuận.",
+      "Sai: launch type không liên quan tới việc có cần gần sàn hay không.",
+      "Đúng: tối ưu latency chủ yếu đáng giá cho market making và arbitrage."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: latency only matters when speed decides who gets the fill.",
+      "Wrong: over a multi-day holding period, 150 ms barely touches returns.",
+      "Wrong: the launch type has nothing to do with whether proximity matters.",
+      "Correct: latency work mainly pays off for market making and arbitrage."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Bạn cần chọn region AWS cho một market maker crypto. Cách làm đáng tin nhất là gì?",
+    "questionEn": "You need to pick an AWS region for a crypto market maker. What is the most reliable approach?",
+    "options": [
+      "Chọn region mà một bài blog nói sàn đang dùng",
+      "Chọn region gần văn phòng team nhất",
+      "Probe vài region, đo p50 và p99 của request thật",
+      "Chọn region có giá EC2 rẻ nhất rồi bù bằng instance mạnh hơn"
+    ],
+    "optionsEn": [
+      "Pick the region a blog post says the exchange uses",
+      "Pick the region closest to the team's office",
+      "Probe several regions and compare measured p50/p99",
+      "Pick the cheapest EC2 region and compensate with a bigger instance"
+    ],
+    "answer": 2,
+    "explanation": "Sàn hiếm khi công bố vị trí chính xác. Probe ở các region ứng viên và so percentile (p50, p99), không so trung bình.",
+    "explanationEn": "Exchanges rarely publish exact locations. Probe candidate regions and compare percentiles (p50, p99), not averages.",
+    "optionExplanations": [
+      "Sai: thông tin không chính thức có thể sai hoặc đã cũ.",
+      "Sai: điều quan trọng là khoảng cách tới matching engine, không phải tới con người.",
+      "Đúng: đo thực tế ở nhiều region, nhìn cả đuôi phân phối, là bằng chứng tốt nhất.",
+      "Sai: instance mạnh không rút ngắn được khoảng cách vật lý."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: unofficial claims can be wrong or out of date.",
+      "Wrong: what matters is distance to the matching engine, not to the people.",
+      "Correct: real measurements from several regions, including the tail, are the best evidence.",
+      "Wrong: a bigger instance cannot shorten physical distance."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Nếu API key của bot bị lộ, cấu hình phía sàn nào giới hạn thiệt hại tốt nhất?",
+    "questionEn": "If the bot's API key leaks, which exchange-side setting limits the damage best?",
+    "options": [
+      "Tắt quyền rút và khoá key theo IP của NAT",
+      "Bật quyền rút nhưng đặt hạn mức rút mỗi ngày thấp",
+      "Mã hoá key bằng base64 trong biến môi trường",
+      "Dùng chung một key cho paper và live để dễ xoay vòng"
+    ],
+    "optionsEn": [
+      "Withdrawals off, key locked to the NAT's IP",
+      "Withdrawals on, but with a low daily withdrawal limit",
+      "Base64-encode the key in the environment variable",
+      "Share one key between paper and live for easier rotation"
+    ],
+    "answer": 0,
+    "explanation": "Key chỉ có quyền giao dịch, không có quyền rút, và bị khoá theo IP: kẻ gian không chuyển được tiền đi và không gọi được API từ ngoài.",
+    "explanationEn": "A trade-only key with withdrawals disabled and an IP whitelist means an attacker can neither move funds out nor call the API from elsewhere.",
+    "optionExplanations": [
+      "Đúng: kẻ gian không rút được tiền và không dùng được key từ máy của họ.",
+      "Sai: vẫn mất tiền mỗi ngày, và key vẫn dùng được từ bất cứ đâu.",
+      "Sai: base64 là encoding, không phải mã hoá; ai đọc được đều giải ra được.",
+      "Sai: dùng chung làm tăng chỗ có thể lộ key live."
+    ],
+    "optionExplanationsEn": [
+      "Correct: an attacker can neither withdraw nor use the key from their own machine.",
+      "Wrong: money still leaks every day, and the key works from anywhere.",
+      "Wrong: base64 is an encoding, not encryption; anyone who reads it can decode it.",
+      "Wrong: sharing widens the places a live key can leak from."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Backoff có `base = 1 s`, `cap = 20 s`, trần ở lần thử `n` là `min(cap, base * 2**n)`. Mức trần ở lần thử `n = 5` là bao nhiêu?",
+    "questionEn": "Backoff uses `base = 1 s`, `cap = 20 s`, with ceiling `min(cap, base * 2**n)` for attempt `n`. What is the ceiling at attempt `n = 5`?",
+    "options": [
+      "32 giây",
+      "20 giây",
+      "10 giây",
+      "16 giây"
+    ],
+    "optionsEn": [
+      "32 seconds",
+      "20 seconds",
+      "10 seconds",
+      "16 seconds"
+    ],
+    "answer": 1,
+    "explanation": "`base * 2**5 = 32 s`, lớn hơn cap 20 s, nên trần là 20 s. Với full jitter, thời gian ngủ thực tế là ngẫu nhiên đều trong [0, 20].",
+    "explanationEn": "`base * 2**5 = 32 s`, above the 20 s cap, so the ceiling is 20 s. With full jitter the actual sleep is uniform in [0, 20].",
+    "optionExplanations": [
+      "Sai: đó là `2**5` trước khi áp dụng cap.",
+      "Đúng: `1 * 2**5 = 32`, bị cap xuống 20.",
+      "Sai: không có bước nào chia đôi giá trị.",
+      "Sai: 16 là trần ở lần thử `n = 4`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `2**5` before the cap is applied.",
+      "Correct: `1 * 2**5 = 32`, capped down to 20.",
+      "Wrong: no step halves the value.",
+      "Wrong: 16 is the ceiling at attempt `n = 4`."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao thêm jitter vào exponential backoff khi kết nối lại tới sàn?",
+    "questionEn": "Why add jitter to exponential backoff when reconnecting to an exchange?",
+    "options": [
+      "Để lần thử đầu tiên luôn kết thúc thành công nhanh hơn",
+      "Để vượt qua rate limit của sàn bằng cách đổi IP mỗi lần thử",
+      "Để thời gian chờ tối đa nhỏ hơn mức cap",
+      "Để các client không đồng loạt thử vào cùng một thời điểm"
+    ],
+    "optionsEn": [
+      "So that the very first attempt always succeeds sooner",
+      "To beat rate limits by changing IP address on each attempt",
+      "So that the maximum wait always stays below the cap",
+      "So that many clients don't all retry in the same instant"
+    ],
+    "answer": 3,
+    "explanation": "Không có jitter, mọi client bị ngắt cùng lúc sẽ thử lại cùng lúc (thundering herd). Jitter rải các lần thử ra theo thời gian.",
+    "explanationEn": "Without jitter, every client cut off at the same moment retries at the same moments (a thundering herd). Jitter spreads the attempts over time.",
+    "optionExplanations": [
+      "Sai: jitter không làm kết nối thành công hơn; nó chỉ rải thời điểm thử.",
+      "Sai: jitter không đổi IP; nó chỉ thay đổi thời gian chờ.",
+      "Sai: cap đã giới hạn thời gian chờ; jitter không cần cho việc đó.",
+      "Đúng: rải ngẫu nhiên tránh làn sóng kết nối đồng loạt vào một sàn đang yếu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: jitter does not make connections succeed; it only spreads the timing.",
+      "Wrong: jitter does not change IPs; it only varies the wait.",
+      "Wrong: the cap already bounds the wait; jitter is not needed for that.",
+      "Correct: random spreading avoids a synchronized wave hitting a struggling exchange."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bot vừa kết nối lại WebSocket sau 40 giây gián đoạn. Bước nào phải làm trước khi bật lại strategy?",
+    "questionEn": "The bot has just reconnected its WebSocket after a 40-second gap. What must happen before the strategy is re-enabled?",
+    "options": [
+      "Không cần gì: luồng message sẽ tự gửi bù toàn bộ phần đã lỡ",
+      "Tăng gấp đôi khối lượng lệnh để bù thời gian đã mất",
+      "Snapshot book, truy vấn lệnh/fill/vị thế, rồi reconcile",
+      "Restart lại container để bắt đầu từ một trạng thái sạch"
+    ],
+    "optionsEn": [
+      "Nothing: the stream will replay everything that was missed",
+      "Double the order size to make up for the time lost",
+      "Snapshot the book, query orders/fills/positions, reconcile",
+      "Restart the container so it starts from a clean state"
+    ],
+    "answer": 2,
+    "explanation": "Trình tự: resubscribe → snapshot → replay delta → truy vấn lệnh mở, fill, vị thế → reconcile → rồi mới giao dịch.",
+    "explanationEn": "Sequence: resubscribe → snapshot → replay deltas → query open orders, fills, positions → reconcile → only then trade.",
+    "optionExplanations": [
+      "Sai: đa số luồng không gửi bù; fill trong khoảng gián đoạn sẽ bị mất nếu không truy vấn.",
+      "Sai: đây là tăng rủi ro, không phải phục hồi trạng thái.",
+      "Đúng: kết nối lại chỉ khôi phục đường ống; trạng thái phải được dựng lại và đối soát.",
+      "Sai: restart vẫn cần đúng các bước đồng bộ đó, và còn mất thêm thời gian."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: most streams do not replay; fills during the gap are lost unless you query.",
+      "Wrong: this adds risk; it does not restore state.",
+      "Correct: reconnecting restores the pipe only; state must be rebuilt and reconciled.",
+      "Wrong: a restart still needs the same resync steps, and costs more time."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Bot sinh client order id là `mr-000001`, `mr-000002`… từ một bộ đếm trong bộ nhớ, bắt đầu từ 1 mỗi lần khởi động. Điều gì có thể sai sau một lần crash?",
+    "questionEn": "The bot creates client order ids `mr-000001`, `mr-000002`… from an in-memory counter that starts at 1 on every start. What can go wrong after a crash?",
+    "options": [
+      "Id mới trùng id trước crash nên truy vấn nhầm lệnh cũ",
+      "Không có gì, vì sàn luôn tự sinh order id riêng cho mỗi lệnh",
+      "Id quá ngắn nên sàn sẽ từ chối toàn bộ lệnh của bot",
+      "Bộ đếm trong bộ nhớ sẽ tràn số sau vài nghìn lệnh"
+    ],
+    "optionsEn": [
+      "New ids collide with pre-crash ids, so queries hit old orders",
+      "Nothing, because the exchange always assigns its own order id",
+      "The ids are too short, so the exchange rejects every order",
+      "The in-memory counter overflows after a few thousand orders"
+    ],
+    "answer": 0,
+    "explanation": "Sau crash, `mr-000001` lại được dùng, trong khi sàn vẫn nhớ `mr-000001` cũ. Thêm run id (deploy id, thời điểm khởi động) hoặc lưu bộ đếm bền vững.",
+    "explanationEn": "After a crash, `mr-000001` is reused while the exchange still remembers the old `mr-000001`. Add a run id (deploy id, start time) or persist the counter.",
+    "optionExplanations": [
+      "Đúng: id phải duy nhất qua các lần restart; thêm run id hoặc lưu bộ đếm xuống đĩa.",
+      "Sai: sàn có id riêng, nhưng truy vấn sau timeout lại dựa vào client order id của bạn.",
+      "Sai: id ngắn vẫn hợp lệ; vấn đề là trùng lặp.",
+      "Sai: số nguyên Python không tràn; vấn đề là việc đặt lại về 1."
+    ],
+    "optionExplanationsEn": [
+      "Correct: ids must be unique across restarts; add a run id or persist the counter.",
+      "Wrong: the exchange has its own id, but post-timeout queries rely on your client order id.",
+      "Wrong: short ids are valid; the problem is collisions.",
+      "Wrong: Python integers do not overflow; the problem is the reset to 1."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Sau timeout, bot truy vấn theo client order id và sàn trả lời \"không tìm thấy\". Bước tiếp theo an toàn nhất là gì?",
+    "questionEn": "After a timeout the bot queries by client order id and the exchange answers \"not found\". What is the safest next step?",
+    "options": [
+      "Gửi lại với một client order id mới cho chắc",
+      "Gửi lại, dùng đúng client order id cũ của lệnh đó",
+      "Coi như lệnh đã khớp và cập nhật vị thế",
+      "Huỷ mọi lệnh trên toàn tài khoản"
+    ],
+    "optionsEn": [
+      "Resend with a fresh client order id to be sure",
+      "Resend it, reusing that order's original client id",
+      "Assume it filled and update the position",
+      "Cancel every order on the whole account"
+    ],
+    "answer": 1,
+    "explanation": "Dùng lại cùng id biến việc retry thành idempotent: hoặc lệnh đầu đã có và bản sao bị từ chối, hoặc bản gửi lại là lệnh duy nhất.",
+    "explanationEn": "Reusing the same id makes the retry idempotent: either the first request exists and the copy is rejected, or the resend is the only order.",
+    "optionExplanations": [
+      "Sai: nếu lệnh đầu tới muộn, id mới tạo ra lệnh thứ hai.",
+      "Đúng: nếu lệnh đầu tới muộn, sàn từ chối id trùng, nên tối đa chỉ có một lệnh.",
+      "Sai: không có bằng chứng nào cho thấy lệnh đã khớp.",
+      "Sai: phản ứng quá mức và có thể huỷ cả lệnh của người khác."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: if the first request arrives late, a fresh id creates a second order.",
+      "Correct: if the first request arrives late, the exchange rejects the duplicate id, so at most one order exists.",
+      "Wrong: there is no evidence at all that it filled.",
+      "Wrong: an overreaction that may cancel other people's orders too."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Reconcile sau restart cho ra `POSITION_MISMATCH BTCUSDT 0.5 -> 0.6` và `LOCAL_ORDER_NOT_OPEN mr-r7-000041 BUY 0.1`. Cách diễn giải hợp lý nhất?",
+    "questionEn": "Reconciliation after a restart reports `POSITION_MISMATCH BTCUSDT 0.5 -> 0.6` and `LOCAL_ORDER_NOT_OPEN mr-r7-000041 BUY 0.1`. The most sensible reading?",
+    "options": [
+      "Sàn tính sai vị thế, cần mở ticket hỗ trợ với sàn ngay",
+      "Có người giao dịch tay 0.1 BTC, phải dừng bot ngay lập tức",
+      "Bán 0.1 BTC để đưa vị thế về 0.5 như local",
+      "Lệnh 000041 khớp lúc bot chết; lấy fill và ghi nhận"
+    ],
+    "optionsEn": [
+      "The exchange miscalculated the position; open a support ticket",
+      "Someone traded 0.1 BTC by hand; halt immediately",
+      "Sell 0.1 BTC to bring the position back to the local 0.5",
+      "Order 000041 filled during downtime; fetch and book its fills"
+    ],
+    "answer": 3,
+    "explanation": "Chênh lệch được giải thích bởi một lệnh của chính ta. Xác nhận bằng cách lấy fill của id đó, cập nhật local, rồi chạy tiếp.",
+    "explanationEn": "The difference is explained by one of our own orders. Confirm by fetching that id's fills, update local state, then continue.",
+    "optionExplanations": [
+      "Sai: chênh lệch khớp đúng khối lượng một lệnh của ta; không cần nghi sàn.",
+      "Sai: giao dịch tay không giải thích vì sao lệnh 000041 biến mất.",
+      "Sai: sàn là nguồn sự thật; local mới là thứ phải sửa.",
+      "Đúng: lệnh BUY 0.1 không còn mở và vị thế tăng đúng 0.1."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the gap matches one of our orders exactly; no reason to suspect the exchange.",
+      "Wrong: a manual trade does not explain why order 000041 disappeared.",
+      "Wrong: the exchange is the truth; it is the local state that must be fixed.",
+      "Correct: the BUY 0.1 is no longer open and the position rose by exactly 0.1."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Database nội bộ ghi vị thế 1.2 BTC; API của sàn báo 1.0 BTC. Nguồn nào là sự thật khi reconcile?",
+    "questionEn": "The internal database records a 1.2 BTC position; the exchange API reports 1.0 BTC. Which is the truth when reconciling?",
+    "options": [
+      "Database, vì nó lưu mọi fill đã nhận",
+      "Trung bình hai số, 1.1 BTC",
+      "Sàn, vì cuối cùng bạn được thanh toán theo sổ cái của sàn",
+      "Số nào lớn hơn, để thận trọng hơn khi quản lý rủi ro"
+    ],
+    "optionsEn": [
+      "The database, since it stored every fill received",
+      "The average of the two, 1.1 BTC",
+      "The exchange, because you are settled on its own ledger",
+      "Whichever is larger, to be conservative on risk"
+    ],
+    "answer": 2,
+    "explanation": "Sàn là nguồn sự thật; journal giải thích vì sao. Ở đây chênh 0.2 BTC cần được giải thích bằng fill, nếu không thì dừng và cảnh báo.",
+    "explanationEn": "The exchange is the truth; your journal explains why. Here the 0.2 BTC gap must be explained by fills, otherwise halt and alert.",
+    "optionExplanations": [
+      "Sai: nó chỉ lưu những gì đã nhận; message có thể mất khi rớt kết nối.",
+      "Sai: lấy trung bình không phản ánh tài sản thật nào cả.",
+      "Đúng: sàn là nguồn sự thật cho vị thế, số dư và lệnh mở.",
+      "Sai: chọn số lớn hơn không phải là đối soát; vẫn cần tìm nguyên nhân."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it stores only what arrived; messages can be lost during disconnects.",
+      "Wrong: averaging reflects no real holding at all.",
+      "Correct: the exchange is the source of truth for positions, balances and open orders.",
+      "Wrong: picking the larger number is not reconciliation; you still need the cause."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Service ECS của bot có `desiredCount: 1`, `minimumHealthyPercent: 100`, `maximumPercent: 200`. Trong lúc deploy, có thể có tối đa bao nhiêu task chạy cùng lúc?",
+    "questionEn": "The bot's ECS service has `desiredCount: 1`, `minimumHealthyPercent: 100`, `maximumPercent: 200`. During a deploy, how many tasks can run at once?",
+    "options": [
+      "1 task",
+      "2 task",
+      "0 task",
+      "3 task"
+    ],
+    "optionsEn": [
+      "1 task",
+      "2 tasks",
+      "0 tasks",
+      "3 tasks"
+    ],
+    "answer": 1,
+    "explanation": "Với 100/200, ECS khởi động task mới trước khi dừng task cũ, nên hai bot cùng giao dịch. Bot cần `0/100` cộng một lease.",
+    "explanationEn": "With 100/200, ECS starts the new task before stopping the old one, so two bots trade at once. A bot needs `0/100` plus a lease.",
+    "optionExplanations": [
+      "Sai: chỉ đúng khi `maximumPercent: 100`.",
+      "Đúng: 200% của 1 là 2: task cũ và task mới chạy song song.",
+      "Sai: `minimumHealthyPercent: 100` buộc luôn có ít nhất 1 task.",
+      "Sai: trần là 200% của 1, tức 2."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: only true with `maximumPercent: 100`.",
+      "Correct: 200% of 1 is 2: old and new tasks run side by side.",
+      "Wrong: `minimumHealthyPercent: 100` keeps at least 1 task running.",
+      "Wrong: the ceiling is 200% of 1, i.e. 2."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Bot đang giữ lease không gia hạn được vì mất kết nối tới DynamoDB, nhưng vẫn kết nối được tới sàn. Nó nên làm gì?",
+    "questionEn": "The bot holding the lease cannot renew it because it lost its connection to DynamoDB, yet it can still reach the exchange. What should it do?",
+    "options": [
+      "Ngừng giao dịch: có thể đã có leader khác",
+      "Tiếp tục bình thường cho tới khi kết nối DynamoDB trở lại",
+      "Tăng TTL của lease lên 24 giờ",
+      "Xoá lease để instance khác tiếp quản ngay"
+    ],
+    "optionsEn": [
+      "Stop trading: another leader may exist soon",
+      "Carry on normally until DynamoDB is reachable again",
+      "Raise the lease TTL to 24 hours",
+      "Delete the lease so another instance takes over at once"
+    ],
+    "answer": 0,
+    "explanation": "Quy tắc an toàn: chỉ được giao dịch khi đang giữ một lease còn hiệu lực. Mất khả năng gia hạn thì tự dừng, để tránh hai leader khi mạng bị chia cắt.",
+    "explanationEn": "The safety rule: trade only while holding a valid lease. If you cannot renew, stop yourself, so a network partition never yields two leaders.",
+    "optionExplanations": [
+      "Đúng: không gia hạn được nghĩa là không còn chắc mình là leader duy nhất.",
+      "Sai: trong lúc đó lease có thể hết hạn và một bot khác bắt đầu giao dịch.",
+      "Sai: nó không ghi được vào DynamoDB, nên không đổi được TTL.",
+      "Sai: nó không với tới DynamoDB nên không xoá được, và vẫn đang giao dịch."
+    ],
+    "optionExplanationsEn": [
+      "Correct: failing to renew means it can no longer be sure it is the only leader.",
+      "Wrong: meanwhile the lease may expire and another bot may start trading.",
+      "Wrong: it cannot write to DynamoDB, so it cannot change the TTL.",
+      "Wrong: it cannot reach DynamoDB to delete it, and it is still trading."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Task paper và task live dùng chung một IAM role có quyền đọc mọi secret `prod/*`. Biện pháp nào xử lý đúng gốc vấn đề?",
+    "questionEn": "The paper and live tasks share one IAM role that can read every `prod/*` secret. Which measure fixes the root cause?",
+    "options": [
+      "Thêm tiền tố `[PAPER]` vào mọi dòng log mà task paper ghi ra",
+      "Đổi tên secret live thành một cái tên dài và khó đoán hơn",
+      "Bật tính năng xoay vòng tự động cho mọi secret mỗi 30 ngày",
+      "Mỗi môi trường một danh tính riêng, chỉ dùng ARN của nó"
+    ],
+    "optionsEn": [
+      "Add a `[PAPER]` prefix to every log line the paper task writes",
+      "Rename the live secret so its name is much harder to guess",
+      "Turn on automatic rotation of every secret every 30 days",
+      "Give each environment its own identity, scoped to its own ARN"
+    ],
+    "answer": 3,
+    "explanation": "Môi trường phải không thể bị nhầm: tách account hoặc ít nhất tách role và secret, mỗi task role chỉ đọc đúng ARN của mình.",
+    "explanationEn": "Environments must be impossible to confuse: separate accounts, or at least separate roles and secrets, each task role reading only its own ARN.",
+    "optionExplanations": [
+      "Sai: nhãn giúp con người phân biệt, nhưng task paper vẫn đọc được key live.",
+      "Sai: quyền `prod/*` vẫn bao phủ tên mới.",
+      "Sai: xoay vòng không ngăn task paper đọc key mới.",
+      "Đúng: quyền tối thiểu theo môi trường loại bỏ khả năng dùng nhầm key."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: labels help humans tell them apart, but the paper task can still read live keys.",
+      "Wrong: the `prod/*` permission still covers the new name.",
+      "Wrong: rotation does not stop the paper task reading the new key.",
+      "Correct: least privilege per environment removes the chance of using the wrong key."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Chiến lược có slippage gần như bằng 0 trên testnet của sàn suốt hai tuần. Kết luận nào hợp lý?",
+    "questionEn": "A strategy showed almost zero slippage on an exchange testnet for two weeks. Which conclusion is reasonable?",
+    "options": [
+      "Có thể lên full size live, vì testnet dùng cùng matching engine",
+      "Mô hình slippage trong backtest nên đặt về 0",
+      "Testnet kiểm chứng API, chưa kiểm chứng slippage thật",
+      "Chiến lược đã chứng minh có alpha thật"
+    ],
+    "optionsEn": [
+      "Go live at full size, since the testnet uses the same matching engine",
+      "The backtest's slippage model should be set to zero",
+      "The testnet validated the API, not real-world slippage",
+      "The strategy has proven it has real alpha"
+    ],
+    "answer": 2,
+    "explanation": "Testnet/demo dùng để test API, xác thực, xử lý lỗi. Fill ở đó nói rất ít về slippage thật; bước tiếp theo là live khối lượng rất nhỏ.",
+    "explanationEn": "Testnet/demo is for testing the API, auth and error handling. Its fills say little about real slippage; the next step is live at tiny size.",
+    "optionExplanations": [
+      "Sai: cùng loại engine không có nghĩa là cùng thanh khoản và người tham gia.",
+      "Sai: đặt slippage bằng 0 sẽ thổi phồng kết quả backtest.",
+      "Đúng: order book testnet mỏng và lạ; slippage thật chỉ đo được ở live khối lượng nhỏ.",
+      "Sai: hai tuần trên thị trường giả không chứng minh được alpha."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the same engine type does not mean the same liquidity or participants.",
+      "Wrong: zero slippage would inflate backtest results.",
+      "Correct: testnet books are thin and odd; real slippage is only measured live at small size.",
+      "Wrong: two weeks on a fake market proves no alpha."
+    ]
+  }
+]

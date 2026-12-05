@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI việc Numba `@njit` biên dịch tốt.",
+      "promptEn": "Pick TWO things Numba `@njit` compiles well.",
+      "options": [
+        "Vòng lặp trên mảng NumPy float64",
+        "Hàm nhận `pd.DataFrame` làm tham số",
+        "Toán vô hướng và `max`/`min` trong vòng lặp",
+        "Code xử lý chuỗi và dict chứa object",
+        "Gọi `requests.get` để tải dữ liệu"
+      ],
+      "optionsEn": [
+        "Loops over float64 NumPy arrays",
+        "A function taking a `pd.DataFrame` argument",
+        "Scalar maths and `max`/`min` inside loops",
+        "String handling and dicts of objects",
+        "Calling `requests.get` to download data"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Numba mạnh ở vòng lặp số trên mảng NumPy. pandas, object tuỳ ý và thư viện mạng không biên dịch được ở chế độ nopython.",
+      "explanationEn": "Numba shines on numeric loops over NumPy arrays. pandas, arbitrary objects and network libraries do not compile in nopython mode.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn BA cách chạy song song đúng cho phần việc tính toán nặng trong Python.",
+      "promptEn": "Pick THREE correct ways to parallelise heavy computation in Python.",
+      "options": [
+        "ThreadPoolExecutor cho vòng lặp Python thuần",
+        "ProcessPoolExecutor cho vòng lặp Python thuần",
+        "Thread gọi kernel Numba `nogil=True`",
+        "`prange` trên vòng ngoài độc lập trong hàm `@njit(parallel=True)`",
+        "`prange` trên vòng lặp thời gian của một backtest"
+      ],
+      "optionsEn": [
+        "ThreadPoolExecutor for pure-Python loops",
+        "ProcessPoolExecutor for pure-Python loops",
+        "Threads calling a `nogil=True` Numba kernel",
+        "`prange` over an independent outer loop in `@njit(parallel=True)`",
+        "`prange` over the time loop of one backtest"
+      ],
+      "answers": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "Process có GIL riêng; code Numba `nogil` nhả GIL; prange hợp với vòng ngoài độc lập. Thread Python thuần bị GIL chặn, còn vòng thời gian thì phụ thuộc đường đi.",
+      "explanationEn": "Processes have their own GIL; `nogil` Numba code releases it; prange suits independent outer loops. Pure-Python threads are blocked by the GIL, and the time loop is path-dependent.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Biến môi trường nào làm Numba chạy các hàm như Python thường để debug?",
+      "promptEn": "Which environment variable makes Numba run functions as plain Python for debugging?",
+      "answer": "NUMBA_DISABLE_JIT",
+      "answerEn": "NUMBA_DISABLE_JIT",
+      "accept": [
+        "NUMBA_DISABLE_JIT",
+        "NUMBA_DISABLE_JIT=1",
+        "numba_disable_jit"
+      ],
+      "explanation": "`NUMBA_DISABLE_JIT=1` tắt biên dịch để bạn bước qua code bằng debugger.",
+      "explanationEn": "`NUMBA_DISABLE_JIT=1` turns compilation off so you can step through with a debugger.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`cache=True` lưu mã máy Numba xuống đĩa để lần chạy chương trình sau bỏ qua bước biên dịch.",
+      "promptEn": "`cache=True` saves Numba's machine code to disk so the next program run skips compilation.",
+      "answer": true,
+      "explanation": "Đúng. Không có nó, mỗi lần khởi động chương trình lại trả khoảng nửa giây biên dịch cho mỗi signature.",
+      "explanationEn": "True. Without it, every program start pays about half a second of compilation per signature.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Chạy 4 thread Python thuần trên máy 8 nhân làm vòng lặp tính toán nhanh gần 4 lần.",
+      "promptEn": "Running 4 pure-Python threads on an 8-core machine makes a compute loop almost 4x faster.",
+      "answer": false,
+      "explanation": "Sai. GIL chỉ cho một thread chạy bytecode mỗi lúc; trong bài, 4 thread chỉ đưa 0.81 s xuống 0.76 s.",
+      "explanationEn": "False. The GIL lets one thread run bytecode at a time; in the article 4 threads only went from 0.81 s to 0.76 s.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "cProfile thêm chi phí cho mỗi lời gọi hàm, nên thứ hạng đáng tin hơn con số tuyệt đối.",
+      "promptEn": "cProfile adds overhead per function call, so its ranking is more trustworthy than its absolute numbers.",
+      "answer": true,
+      "explanation": "Đúng. Code gọi hàm nhiều (như 954,334 lần `max`) bị phóng đại thời gian; thứ tự các hàm chậm thì vẫn đúng.",
+      "explanationEn": "True. Call-heavy code (like 954,334 calls to `max`) is inflated; the order of slow functions still holds.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào phần nói về cột của cProfile.",
+      "promptEn": "Fill in the part about cProfile's columns.",
+      "text": "Cột [[1]] là thời gian bên trong chính hàm, còn cột [[2]] tính cả các hàm nó gọi.",
+      "textEn": "The [[1]] column is time inside the function itself, while the [[2]] column also counts its callees.",
+      "options": [
+        "ncalls",
+        "percall",
+        "cumtime",
+        "tottime",
+        "walltime"
+      ],
+      "optionsEn": [
+        "ncalls",
+        "percall",
+        "cumtime",
+        "tottime",
+        "walltime"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "tottime = thời gian riêng; cumtime = tích luỹ cả hàm con.",
+      "explanationEn": "tottime = self time; cumtime = cumulative, including callees.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào phần nói về Numba.",
+      "promptEn": "Fill in the part about Numba.",
+      "text": "Numba là trình biên dịch [[1]] sinh mã máy qua [[2]]; `@njit` nghĩa là chế độ [[3]].",
+      "textEn": "Numba compiles in [[1]] style, generates machine code through [[2]], and `@njit` means [[3]] mode.",
+      "options": [
+        "object",
+        "ahead-of-time",
+        "nopython",
+        "JIT",
+        "LLVM",
+        "GCC"
+      ],
+      "optionsEn": [
+        "object",
+        "ahead-of-time",
+        "nopython",
+        "JIT",
+        "LLVM",
+        "GCC"
+      ],
+      "answers": [
+        3,
+        4,
+        2
+      ],
+      "explanation": "Numba biên dịch lúc chạy (JIT) qua LLVM; nopython nghĩa là cả hàm chạy không cần trình thông dịch.",
+      "explanationEn": "Numba compiles at runtime (JIT) through LLVM; nopython means the whole function runs without the interpreter.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi công cụ với tình huống hợp nhất.",
+      "promptEn": "Match each tool to the situation it fits best.",
+      "pairs": [
+        {
+          "left": "`timeit`",
+          "leftEn": "`timeit`",
+          "right": "So hai cách cài đặt một hàm",
+          "rightEn": "Comparing two implementations of a function"
+        },
+        {
+          "left": "`cProfile`",
+          "leftEn": "`cProfile`",
+          "right": "Tìm hàm chậm trong cả pipeline",
+          "rightEn": "Finding the slow function in a pipeline"
+        },
+        {
+          "left": "`line_profiler`",
+          "leftEn": "`line_profiler`",
+          "right": "Tìm dòng chậm bên trong một hàm",
+          "rightEn": "Finding the slow line inside a function"
+        },
+        {
+          "left": "`py-spy`",
+          "leftEn": "`py-spy`",
+          "right": "Xem một tiến trình production đang chạy",
+          "rightEn": "Inspecting a running production process"
+        }
+      ],
+      "explanation": "Mỗi công cụ một độ mịn: câu lệnh, hàm, dòng, và lấy mẫu từ bên ngoài.",
+      "explanationEn": "Each tool has its own granularity: statement, function, line, and sampling from outside.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bậc tăng tốc theo thứ tự nên thử, từ rẻ nhất tới đắt nhất.",
+      "promptEn": "Order the speed-up steps from cheapest to most expensive to try.",
+      "items": [
+        {
+          "text": "Profile để tìm chỗ chậm",
+          "textEn": "Profile to find the hot spot"
+        },
+        {
+          "text": "Vector hoá bằng NumPy/Polars",
+          "textEn": "Vectorize with NumPy/Polars"
+        },
+        {
+          "text": "Biên dịch vòng lặp bằng Numba",
+          "textEn": "Compile the loop with Numba"
+        },
+        {
+          "text": "Viết extension Cython hoặc C++",
+          "textEn": "Write a Cython or C++ extension"
+        },
+        {
+          "text": "Viết dịch vụ C++/Rust hoàn chỉnh",
+          "textEn": "Build a full C++/Rust service"
+        }
+      ],
+      "explanation": "Đo trước, rồi leo bậc thang chỉ tới mức profile yêu cầu; mỗi bậc thêm độ phức tạp build.",
+      "explanationEn": "Measure first, then climb the ladder only as far as the profile demands; each step adds build complexity.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú review code cho một kernel Numba. Chọn HAI câu sai.",
+      "promptEn": "Code-review notes for a Numba kernel. Pick the TWO wrong statements.",
+      "statements": [
+        "Kernel nhận `prices.to_numpy()` thay vì Series.",
+        "Vòng lặp thời gian của backtest dùng `prange` để nhanh hơn.",
+        "Hàm có `cache=True` để tránh biên dịch lại mỗi lần chạy.",
+        "Số đo lấy từ lần gọi đầu tiên cho chính xác.",
+        "Kết quả được so với bản Python bằng `np.array_equal`."
+      ],
+      "statementsEn": [
+        "The kernel takes `prices.to_numpy()` instead of the Series.",
+        "The backtest's time loop uses `prange` to go faster.",
+        "The function has `cache=True` to avoid recompiling every run.",
+        "Timings come from the first call for accuracy.",
+        "Results are checked against the Python version with `np.array_equal`."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Vòng thời gian phụ thuộc đường đi nên không được song song hoá. Lần gọi đầu gồm cả biên dịch; phải khởi động trước rồi mới đo.",
+      "explanationEn": "The time loop is path-dependent, so it must not be parallelised. The first call includes compilation; warm up before timing.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một memo chọn công nghệ cho đội quant. Chọn MỘT câu sai.",
+      "promptEn": "A technology memo for a quant team. Pick the ONE wrong statement.",
+      "statements": [
+        "Order gateway nhạy độ trễ được viết bằng C++.",
+        "Lõi mô phỏng khớp lệnh viết C++ và đưa sang Python bằng pybind11.",
+        "Từ Python 3.14, bản build không GIL là mặc định nên thread Python thuần luôn chạy song song.",
+        "Quét tham số dùng Numba `prange` trên vòng ngoài.",
+        "Extension Cython có `boundscheck=False` chỉ sau khi đã test kỹ."
+      ],
+      "statementsEn": [
+        "The latency-sensitive order gateway is written in C++.",
+        "The fill-simulator core is C++, exposed to Python with pybind11.",
+        "Since Python 3.14 the no-GIL build is the default, so pure-Python threads always run in parallel.",
+        "Parameter sweeps use Numba `prange` on the outer loop.",
+        "Cython extensions use `boundscheck=False` only after thorough testing."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Từ 3.14 bản free-threaded được hỗ trợ chính thức nhưng vẫn là bản build tuỳ chọn, không phải mặc định.",
+      "explanationEn": "Since 3.14 the free-threaded build is officially supported but remains optional, not the default.",
+      "id": "d12"
+    }
+  ]
+}

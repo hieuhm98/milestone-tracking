@@ -5,6 +5,7 @@ import {
   Cpu,
   FileText,
   KanbanSquare,
+  CandlestickChart,
   ListChecks,
   Network,
   Target,
@@ -26,6 +27,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   dev: Cloud,
   dsa: Binary,
   sa: Network,
+  quant: CandlestickChart,
 };
 
 export function groupIconFor(groupId: string | undefined): LucideIcon {

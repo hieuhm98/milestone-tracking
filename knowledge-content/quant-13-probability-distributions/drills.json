@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Giá được mô hình hoá là `P1 = P0 × exp(r)` với `r ~ N(0, σ²)`, σ > 0. Chọn HAI phát biểu đúng về `P1`.",
+      "promptEn": "Prices are modelled as `P1 = P0 × exp(r)` with `r ~ N(0, σ²)`, σ > 0. Pick TWO true statements about `P1`.",
+      "options": [
+        "`P1` luôn dương",
+        "`P1` đối xứng quanh `P0`",
+        "Trung bình của `P1` lớn hơn trung vị",
+        "`P1` có thể âm khi σ đủ lớn",
+        "Trung bình và trung vị của `P1` bằng nhau"
+      ],
+      "optionsEn": [
+        "`P1` is always positive",
+        "`P1` is symmetric around `P0`",
+        "The mean of `P1` is above its median",
+        "`P1` can go negative if σ is large enough",
+        "The mean and median of `P1` are equal"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`exp` của mọi số đều dương, nên giá log-normal không bao giờ âm. Phân phối lệch phải: trung vị là `P0` còn trung bình là `P0 × exp(σ²/2)`, cao hơn.",
+      "explanationEn": "`exp` of any number is positive, so a log-normal price never goes negative. The distribution is right-skewed: the median is `P0` and the mean is `P0 × exp(σ²/2)`, which is higher.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn BA điểm mà lợi suất thị trường thật thường vi phạm giả định \"i.i.d. chuẩn\".",
+      "promptEn": "Pick THREE ways real market returns usually break the \"i.i.d. normal\" assumption.",
+      "options": [
+        "Ngày cực đoan xảy ra thường hơn dự đoán (đuôi dày)",
+        "Lợi suất luôn dương trong dài hạn",
+        "Volatility co cụm: tuần yên ả, tuần dữ dội",
+        "Phương sai bằng 0 vào ngày nghỉ",
+        "Regime thay đổi nên dữ liệu cũ mô tả thị trường khác"
+      ],
+      "optionsEn": [
+        "Extreme days happen more often than predicted (fat tails)",
+        "Returns are always positive over the long run",
+        "Volatility clusters: calm weeks and wild weeks",
+        "The variance is zero on holidays",
+        "Regimes change, so old data describes a different market"
+      ],
+      "answers": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Đuôi dày phá phần \"chuẩn\", volatility co cụm phá phần \"độc lập\", và thay đổi regime phá phần \"cùng phân phối\". Hai lựa chọn còn lại không phải tính chất thật của lợi suất.",
+      "explanationEn": "Fat tails break the \"normal\" part, volatility clustering breaks \"independent\", and regime changes break \"identically distributed\". The other two options are not real properties of returns.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Kiểm định nào (tên hai nhà thống kê) kiểm tra xem skewness và kurtosis của mẫu có khớp với phân phối chuẩn không?",
+      "promptEn": "Which test (named after two statisticians) checks whether a sample's skewness and kurtosis are consistent with a normal distribution?",
+      "answer": "Jarque–Bera",
+      "answerEn": "Jarque–Bera",
+      "accept": [
+        "Jarque–Bera",
+        "Jarque-Bera",
+        "Jarque Bera",
+        "JB",
+        "JB test",
+        "Jarque-Bera test"
+      ],
+      "explanation": "Jarque–Bera — `scipy.stats.jarque_bera`. p-value nhỏ nghĩa là bác bỏ tính chuẩn; nó không cho biết phân phối thật là gì.",
+      "explanationEn": "Jarque–Bera — `scipy.stats.jarque_bera`. A small p-value rejects normality; it does not tell you what the true distribution is.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Phân phối Student-t với ν = 3 có phương sai hữu hạn nhưng kurtosis vô hạn.",
+      "promptEn": "A Student-t distribution with ν = 3 has a finite variance but an infinite kurtosis.",
+      "answer": true,
+      "explanation": "Đúng. Phương sai tồn tại khi ν > 2 (ở đây bằng 3), kurtosis chỉ tồn tại khi ν > 4. Vì vậy kurtosis mẫu từ dữ liệu t(3) dao động rất mạnh.",
+      "explanationEn": "True. The variance exists for ν > 2 (here it is 3), the kurtosis only for ν > 4. That is why sample kurtosis from t(3) data jumps around so much.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Theo mô hình chuẩn, một ngày biến động quá 1σ (theo bất kỳ chiều nào) chỉ xảy ra khoảng 5% số ngày.",
+      "promptEn": "Under a normal model, a move larger than 1σ (in either direction) happens on only about 5% of days.",
+      "answer": false,
+      "explanation": "Sai. Ngoài ±1σ là khoảng 31.7%, tức gần một ngày trong ba. 5% là ngưỡng của ±2σ (chính xác là 4.55%).",
+      "explanationEn": "False. Outside ±1σ is about 31.7%, close to one day in three. 5% is the ±2σ threshold (4.55% exactly).",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Định lý giới hạn trung tâm đảm bảo trung bình của 1.000 mẫu Cauchy gần với phân phối chuẩn.",
+      "promptEn": "The central limit theorem guarantees that the mean of 1,000 Cauchy draws is close to normal.",
+      "answer": false,
+      "explanation": "Sai. CLT cần phương sai hữu hạn, mà Cauchy còn không có trung bình. Trung bình của n mẫu Cauchy vẫn có đúng phân phối Cauchy như một mẫu (IQR khoảng 2 trong cả hai trường hợp).",
+      "explanationEn": "False. The CLT needs a finite variance, and Cauchy does not even have a mean. The mean of n Cauchy draws has exactly the same Cauchy distribution as one draw (an IQR of about 2 in both cases).",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền từ đúng về lợi suất và giá.",
+      "promptEn": "Fill in the right words about returns and prices.",
+      "text": "Lợi suất [[1]] cộng được qua các ngày, và nếu chúng có phân phối chuẩn thì giá có phân phối [[2]].",
+      "textEn": "Returns of the [[1]] kind add up across days, and if they are normal then prices follow the [[2]] distribution.",
+      "options": [
+        "đơn",
+        "chuẩn",
+        "log",
+        "đều",
+        "log-normal"
+      ],
+      "optionsEn": [
+        "simple",
+        "normal",
+        "log",
+        "uniform",
+        "log-normal"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Lợi suất log cộng được: `ln(P2/P0) = ln(P1/P0) + ln(P2/P1)`. Nếu lợi suất log chuẩn thì `P = P0 × exp(r)` là log-normal. Lợi suất đơn phải gộp lãi bằng phép nhân.",
+      "explanationEn": "Log returns add: `ln(P2/P0) = ln(P1/P0) + ln(P2/P1)`. If log returns are normal then `P = P0 × exp(r)` is log-normal. Simple returns compound by multiplying.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào ghi chú về quy ước kurtosis trong SciPy.",
+      "promptEn": "Complete the note on SciPy's kurtosis convention.",
+      "text": "Mặc định `scipy.stats.kurtosis` trả về excess kurtosis, nên phân phối chuẩn cho kết quả gần [[1]]; muốn có kurtosis toàn phần (chuẩn bằng [[2]]) thì truyền `fisher=False`.",
+      "textEn": "By default `scipy.stats.kurtosis` returns excess kurtosis, so a normal gives a result near [[1]]; to get total kurtosis (normal equals [[2]]) pass `fisher=False`.",
+      "options": [
+        "1",
+        "3",
+        "6",
+        "0",
+        "-3"
+      ],
+      "optionsEn": [
+        "1",
+        "3",
+        "6",
+        "0",
+        "-3"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "Excess kurtosis = kurtosis - 3, nên chuẩn cho 0. Kurtosis toàn phần của chuẩn là 3. Nhầm hai quy ước này là bug phổ biến trong code giám sát đuôi.",
+      "explanationEn": "Excess kurtosis = kurtosis - 3, so a normal gives 0. The total kurtosis of a normal is 3. Mixing the two conventions is a common bug in tail-monitoring code.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi hàm của `scipy.stats.norm` với việc nó làm.",
+      "promptEn": "Match each `scipy.stats.norm` method to what it does.",
+      "pairs": [
+        {
+          "left": "`pdf(x)`",
+          "leftEn": "`pdf(x)`",
+          "right": "Mật độ tại x, có thể lớn hơn 1",
+          "rightEn": "Density at x, may exceed 1"
+        },
+        {
+          "left": "`cdf(x)`",
+          "leftEn": "`cdf(x)`",
+          "right": "Xác suất nhỏ hơn hoặc bằng x",
+          "rightEn": "Probability of being at or below x"
+        },
+        {
+          "left": "`sf(x)`",
+          "leftEn": "`sf(x)`",
+          "right": "Xác suất lớn hơn x, chính xác ở đuôi xa",
+          "rightEn": "Probability above x, accurate far out"
+        },
+        {
+          "left": "`ppf(q)`",
+          "leftEn": "`ppf(q)`",
+          "right": "Giá trị mà xác suất q nằm dưới nó",
+          "rightEn": "The value with probability q below it"
+        }
+      ],
+      "explanation": "`pdf` là mật độ, `cdf` là xác suất tích luỹ, `sf = 1 - cdf` nhưng tính trực tiếp nên không bị làm tròn về 0, và `ppf` là hàm ngược của `cdf` (phân vị, lõi của VaR tham số).",
+      "explanationEn": "`pdf` is the density, `cdf` the cumulative probability, `sf = 1 - cdf` computed directly so it does not round to 0, and `ppf` is the inverse of `cdf` (the quantile, the core of parametric VaR).",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Các phân phối dưới đây đều được co giãn về cùng phương sai 1. Xếp theo xác suất một biến động vượt ±4σ, từ NHỎ nhất đến LỚN nhất.",
+      "promptEn": "The distributions below are all rescaled to variance 1. Order them by the probability of a move beyond ±4σ, from SMALLEST to LARGEST.",
+      "items": [
+        {
+          "text": "Phân phối chuẩn",
+          "textEn": "Normal"
+        },
+        {
+          "text": "Student-t với ν = 30",
+          "textEn": "Student-t with ν = 30"
+        },
+        {
+          "text": "Student-t với ν = 5",
+          "textEn": "Student-t with ν = 5"
+        },
+        {
+          "text": "Student-t với ν = 3",
+          "textEn": "Student-t with ν = 3"
+        }
+      ],
+      "explanation": "ν càng nhỏ thì đuôi càng nặng. Chạy với SciPy: chuẩn `6.3e-5`, t(30) `2.6e-4`, t(5) `3.6e-3`, t(3) `6.2e-3`.",
+      "explanationEn": "The smaller ν, the heavier the tail. Computed with SciPy: normal `6.3e-5`, t(30) `2.6e-4`, t(5) `3.6e-3`, t(3) `6.2e-3`.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một bản ghi chú rủi ro cho desk BTC-perp. Chọn HAI câu sai.",
+      "promptEn": "A risk memo for the BTC-perp desk. Pick the TWO wrong statements.",
+      "context": "Volatility ngày ước lượng: 2%. Dữ liệu: 5 năm lợi suất ngày.",
+      "contextEn": "Estimated daily volatility: 2%. Data: 5 years of daily returns.",
+      "statements": [
+        "Một ngày -8% là biến động 4σ; theo phân phối chuẩn nó chỉ xảy ra khoảng 125 năm một lần, nên ta không cần kịch bản stress cho nó.",
+        "Ta báo cáo cả phân vị lịch sử 1% và 0.1% bên cạnh con số theo phân phối chuẩn.",
+        "Excess kurtosis mẫu là 6.8; con số này nhiễu nên ta chỉ coi nó là dấu hiệu đuôi dày, không phải tham số chính xác.",
+        "Vì lợi suất trung bình 5 năm gần chuẩn theo CLT, ngày tệ nhất trong năm tới cũng sẽ theo phân phối chuẩn.",
+        "Lợi suất nhiều ngày được tính bằng cách cộng lợi suất log, không cộng lợi suất đơn."
+      ],
+      "statementsEn": [
+        "A -8% day is a 4σ move; under a normal it happens only about once in 125 years, so we need no stress scenario for it.",
+        "We report the historical 1% and 0.1% quantiles alongside the normal-model numbers.",
+        "Sample excess kurtosis is 6.8; it is noisy, so we treat it as a fat-tail signal, not a precise parameter.",
+        "Because the 5-year average return is near normal by the CLT, next year's worst day will also follow a normal.",
+        "Multi-day returns are computed by adding log returns, not simple returns."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Câu về ngày -8%: với đuôi dày kiểu t(3) cùng volatility, nó xảy ra khoảng 1.3 năm một lần, nên bắt buộc phải có kịch bản stress. Câu về CLT: CLT nói về trung bình, không nói về một ngày đơn lẻ ở đuôi; ngày tệ nhất vẫn đuôi dày.",
+      "explanationEn": "The -8% statement: with t(3)-style fat tails at the same volatility it happens about once every 1.3 years, so a stress scenario is essential. The CLT statement: the CLT is about averages, not about a single day in the tail; the worst day is still fat-tailed.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một pull request thêm bộ sinh lợi suất đuôi dày cho Monte Carlo. Chọn MỘT câu sai trong mô tả PR.",
+      "promptEn": "A pull request adds a fat-tailed return generator for Monte Carlo. Pick the ONE wrong statement in the PR description.",
+      "statements": [
+        "Bộ sinh nhận một `np.random.default_rng(seed)` truyền vào để kết quả tái lập được.",
+        "Mẫu `standard_t(nu)` được nhân với `sqrt((nu - 2) / nu)` để có phương sai 1 trước khi nhân volatility mục tiêu.",
+        "Ta dùng `nu = 2` để đuôi dày nhất có thể mà vẫn giữ phương sai hữu hạn.",
+        "Test kiểm tra std mẫu của 1 triệu lợi suất nằm trong 2% quanh volatility mục tiêu."
+      ],
+      "statementsEn": [
+        "The generator takes an `np.random.default_rng(seed)` argument so results are reproducible.",
+        "`standard_t(nu)` draws are multiplied by `sqrt((nu - 2) / nu)` to get variance 1 before scaling to the target volatility.",
+        "We use `nu = 2` to get the fattest tails possible while keeping a finite variance.",
+        "A test checks that the sample std of 1 million returns is within 2% of the target volatility."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Câu về `nu = 2` sai: phương sai của t chỉ hữu hạn khi ν > 2, và hệ số `sqrt((nu - 2)/nu)` bằng 0 khi ν = 2, nên mọi lợi suất thành 0. Cần chọn ν > 2 (ví dụ 3 đến 5).",
+      "explanationEn": "The `nu = 2` statement is wrong: a t has finite variance only for ν > 2, and the factor `sqrt((nu - 2)/nu)` is 0 at ν = 2, so every return becomes 0. Pick ν > 2 (for example 3 to 5).",
+      "id": "d12"
+    }
+  ]
+}

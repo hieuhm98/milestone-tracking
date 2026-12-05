@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về p-value.",
+      "promptEn": "Pick TWO true statements about p-values.",
+      "options": [
+        "Nó được tính với giả định H0 đúng",
+        "Nó là xác suất H0 đúng",
+        "p nhỏ có thể đi kèm một hiệu ứng nhỏ vô dụng nếu dữ liệu rất nhiều",
+        "p = 0.2 chứng minh chiến lược không có edge",
+        "1 - p là xác suất chiến lược kiếm ra tiền"
+      ],
+      "optionsEn": [
+        "It is computed assuming H0 is true",
+        "It is the probability that H0 is true",
+        "A small p can come with a tiny, useless effect when there is lots of data",
+        "p = 0.2 proves the strategy has no edge",
+        "1 - p is the probability that the strategy makes money"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "p-value là xác suất có dữ liệu cực đoan như vậy *nếu* H0 đúng. Với rất nhiều dữ liệu, edge nhỏ hơn chi phí vẫn có thể có p rất nhỏ. Không bác bỏ được H0 không chứng minh H0, và p không đổi được thành xác suất có lãi.",
+      "explanationEn": "A p-value is the probability of data this extreme *if* H0 is true. With lots of data, an edge smaller than costs can still have a tiny p. Failing to reject H0 does not prove it, and p cannot be turned into a probability of profit.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cách phòng vệ hiệu quả trước data snooping khi sweep tham số.",
+      "promptEn": "Pick TWO effective defences against data snooping in a parameter sweep.",
+      "options": [
+        "Chạy thêm nhiều tổ hợp tham số để chắc chắn tìm được cái tốt nhất",
+        "Hiệu chỉnh ngưỡng p theo số lần thử, ví dụ Bonferroni",
+        "Chỉ báo cáo tổ hợp tốt nhất cho gọn",
+        "Kiểm tra tổ hợp thắng trên dữ liệu holdout chưa hề dùng khi tìm kiếm",
+        "Dùng `ddof=0` để std ổn định hơn"
+      ],
+      "optionsEn": [
+        "Run even more combinations to be sure of finding the best one",
+        "Adjust the p threshold for the number of trials, e.g. Bonferroni",
+        "Report only the best combination to keep it short",
+        "Test the winner on holdout data never used during the search",
+        "Use `ddof=0` so the std is more stable"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Hiệu chỉnh theo số lần thử và kiểm tra trên dữ liệu chưa đụng tới là hai cách phòng vệ chuẩn. Thử thêm và chỉ báo cáo cái tốt nhất chính là data snooping; `ddof` không liên quan.",
+      "explanationEn": "Correcting for the number of trials and testing on untouched data are the two standard defences. Trying more and reporting only the best *is* data snooping; `ddof` is irrelevant.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Phương pháp hiệu chỉnh kiểm định nhiều lần nào chia α cho số kiểm định m?",
+      "promptEn": "Which multiple-testing correction divides α by the number of tests m?",
+      "answer": "Bonferroni",
+      "answerEn": "Bonferroni",
+      "accept": [
+        "Bonferroni",
+        "Bonferroni correction",
+        "hiệu chỉnh Bonferroni",
+        "Bonferoni"
+      ],
+      "explanation": "Bonferroni: mỗi kiểm định dùng ngưỡng `α / m`. Đơn giản và an toàn nhưng mất power; Holm và Benjamini–Hochberg ít chặt hơn.",
+      "explanationEn": "Bonferroni: each test uses the threshold `α / m`. Simple and safe but it loses power; Holm and Benjamini–Hochberg are less strict.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Gấp đôi số quan sát thì sai số chuẩn của trung bình giảm một nửa.",
+      "promptEn": "Doubling the number of observations halves the standard error of the mean.",
+      "answer": false,
+      "explanation": "Sai. `SE = s / sqrt(n)`, nên gấp đôi n chỉ chia SE cho `sqrt(2) ≈ 1.41`. Muốn giảm một nửa phải gấp bốn dữ liệu.",
+      "explanationEn": "False. `SE = s / sqrt(n)`, so doubling n only divides SE by `sqrt(2) ≈ 1.41`. Halving it takes four times the data.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Hai biến có tương quan bằng 0 vẫn có thể phụ thuộc hoàn toàn vào nhau.",
+      "promptEn": "Two variables with zero correlation can still be completely dependent on each other.",
+      "answer": true,
+      "explanation": "Đúng. Ví dụ `Z` chuẩn tắc và `Z²`: hiệp phương sai bằng 0 vì tính đối xứng, dù Z² được xác định hoàn toàn bởi Z. Tương quan chỉ đo quan hệ tuyến tính.",
+      "explanationEn": "True. For example a standard normal `Z` and `Z²`: the covariance is 0 by symmetry, even though Z² is fully determined by Z. Correlation only measures linear relationships.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Nếu t-test cho p = 0.25, ta đã chứng minh được chiến lược không có edge.",
+      "promptEn": "If a t-test gives p = 0.25, we have proved that the strategy has no edge.",
+      "answer": false,
+      "explanation": "Sai. Không bác bỏ được H0 chỉ nghĩa là dữ liệu chưa đủ bằng chứng. Ví dụ trong bài: một chiến lược có Sharpe thật 0.95 vẫn cho p = 0.16 trên 4 năm — sai lầm loại II.",
+      "explanationEn": "False. Failing to reject H0 only means the evidence is insufficient. In the article, a strategy with a true Sharpe of 0.95 still gave p = 0.16 over 4 years — a Type II error.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền công thức sai số chuẩn.",
+      "promptEn": "Complete the standard-error formula.",
+      "text": "Sai số chuẩn của trung bình bằng [[1]] chia cho [[2]].",
+      "textEn": "The standard error of the mean equals [[1]] divided by [[2]].",
+      "options": [
+        "trung bình mẫu",
+        "`sqrt(n)`",
+        "`n`",
+        "std mẫu",
+        "`n - 1`"
+      ],
+      "optionsEn": [
+        "the sample mean",
+        "`sqrt(n)`",
+        "`n`",
+        "the sample std",
+        "`n - 1`"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "`SE = s / sqrt(n)`. Chia cho `n` là bug kinh điển làm khoảng tin cậy hẹp đi `sqrt(n)` lần; `n - 1` thuộc về công thức phương sai mẫu.",
+      "explanationEn": "`SE = s / sqrt(n)`. Dividing by `n` is a classic bug that makes intervals `sqrt(n)` times too narrow; `n - 1` belongs in the sample-variance formula.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào định lý Bayes.",
+      "promptEn": "Complete Bayes' theorem.",
+      "text": "`P(A | B) = P(B | A) ×` [[1]] `/` [[2]]",
+      "textEn": "`P(A | B) = P(B | A) ×` [[1]] `/` [[2]]",
+      "options": [
+        "`P(B | A)`",
+        "`P(not A)`",
+        "`P(A)`",
+        "`P(A | B)`",
+        "`P(B)`"
+      ],
+      "optionsEn": [
+        "`P(B | A)`",
+        "`P(not A)`",
+        "`P(A)`",
+        "`P(A | B)`",
+        "`P(B)`"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Likelihood nhân prior, chia cho xác suất của bằng chứng: `P(A|B) = P(B|A) · P(A) / P(B)`, với `P(B) = P(B|A)P(A) + P(B|not A)P(not A)`.",
+      "explanationEn": "Likelihood times prior, divided by the probability of the evidence: `P(A|B) = P(B|A) · P(A) / P(B)`, where `P(B) = P(B|A)P(A) + P(B|not A)P(not A)`.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm kiểm định với ví dụ trong nghiên cứu chiến lược.",
+      "promptEn": "Match each testing concept to its strategy-research example.",
+      "pairs": [
+        {
+          "left": "Sai lầm loại I",
+          "leftEn": "Type I error",
+          "right": "Triển khai một chiến lược thực ra không có edge",
+          "rightEn": "Deploying a strategy that actually has no edge"
+        },
+        {
+          "left": "Sai lầm loại II",
+          "leftEn": "Type II error",
+          "right": "Loại bỏ một chiến lược thực ra có edge",
+          "rightEn": "Discarding a strategy that actually has an edge"
+        },
+        {
+          "left": "Power",
+          "leftEn": "Power",
+          "right": "Khả năng nhận ra edge thật khi nó tồn tại",
+          "rightEn": "Chance of spotting a real edge when one exists"
+        },
+        {
+          "left": "Mức ý nghĩa α",
+          "leftEn": "Significance level α",
+          "right": "Tỉ lệ dương tính giả chấp nhận, chọn trước",
+          "rightEn": "Accepted false-positive rate, fixed in advance"
+        }
+      ],
+      "explanation": "Loại I là phát hiện giả, loại II là bỏ lỡ cái thật. Power = 1 - P(loại II), tăng theo lượng dữ liệu và độ lớn edge. α là xác suất loại I bạn chấp nhận cho một kiểm định.",
+      "explanationEn": "Type I is a false discovery, Type II a missed real effect. Power = 1 - P(Type II) and grows with data and edge size. α is the Type I probability you accept for one test.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một quy trình kiểm định chiến lược trung thực.",
+      "promptEn": "Put the steps of an honest strategy test in order.",
+      "items": [
+        {
+          "text": "Viết ra H0, H1, α và số biến thể sẽ thử trước khi xem kết quả",
+          "textEn": "Write down H0, H1, α and the number of variants before seeing results"
+        },
+        {
+          "text": "Tính lợi suất sau chi phí trên dữ liệu in-sample",
+          "textEn": "Compute net-of-cost returns on the in-sample data"
+        },
+        {
+          "text": "Tính thống kê kiểm định và p-value",
+          "textEn": "Compute the test statistic and p-value"
+        },
+        {
+          "text": "So p với ngưỡng đã hiệu chỉnh theo số lần thử",
+          "textEn": "Compare p with the threshold adjusted for the number of trials"
+        },
+        {
+          "text": "Kiểm tra biến thể thắng một lần trên dữ liệu holdout chưa đụng tới",
+          "textEn": "Test the winning variant once on untouched holdout data"
+        }
+      ],
+      "explanation": "Quyết định quy tắc trước, rồi mới tính toán; hiệu chỉnh cho số lần thử; và cuối cùng xác nhận đúng một lần trên dữ liệu chưa dùng. Đảo thứ tự (chọn α sau khi xem p, dùng holdout nhiều lần) là data snooping.",
+      "explanationEn": "Fix the rules first, then compute; correct for the number of trials; and finally confirm exactly once on unused data. Changing the order (picking α after seeing p, reusing the holdout) is data snooping.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một báo cáo nghiên cứu gửi tới hội đồng đầu tư. Chọn HAI câu sai.",
+      "promptEn": "A research report sent to the investment committee. Pick the TWO wrong statements.",
+      "context": "Chiến lược momentum trên 30 cặp crypto, dữ liệu ngày 2021–2024.",
+      "contextEn": "Momentum strategy on 30 crypto pairs, daily data 2021–2024.",
+      "statements": [
+        "Chúng tôi đã thử 120 tổ hợp tham số; tổ hợp tốt nhất có p = 0.01, nên nó có ý nghĩa ở mức 5%.",
+        "Lợi suất được tính sau phí taker và slippage ước lượng.",
+        "p = 0.01 nghĩa là có 99% khả năng chiến lược có edge thật.",
+        "Khoảng tin cậy bootstrap theo khối 20 ngày cho Sharpe là [0.1, 1.9].",
+        "Tổ hợp thắng sẽ được kiểm tra một lần trên dữ liệu 2025 chưa dùng."
+      ],
+      "statementsEn": [
+        "We tried 120 parameter combinations; the best has p = 0.01, so it is significant at 5%.",
+        "Returns are computed after taker fees and estimated slippage.",
+        "p = 0.01 means there is a 99% chance the strategy has a real edge.",
+        "A 20-day block-bootstrap confidence interval for the Sharpe is [0.1, 1.9].",
+        "The winning combination will be tested once on unused 2025 data."
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Câu về 120 tổ hợp: với 120 lần thử, ngưỡng Bonferroni là `0.05 / 120 ≈ 0.0004`, nên p = 0.01 không đủ. Câu về 99%: p-value không phải xác suất H0 sai; muốn có xác suất đó cần prior.",
+      "explanationEn": "The 120-combinations statement: with 120 trials the Bonferroni threshold is `0.05 / 120 ≈ 0.0004`, so p = 0.01 is not enough. The 99% statement: a p-value is not the probability that H0 is false; that needs a prior.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một code review cho hàm `mean_ci(returns)` trong thư viện nghiên cứu. Chọn MỘT nhận xét sai.",
+      "promptEn": "A code review of `mean_ci(returns)` in the research library. Pick the ONE wrong comment.",
+      "statements": [
+        "Dùng `returns.std(ddof=1)` vì đây là thống kê mẫu.",
+        "SE nên là `std / np.sqrt(n)`, không phải `std / n`.",
+        "Với n = 30, dùng `stats.t.ppf(0.975, n - 1)` thay vì 1.96.",
+        "Lợi suất 5 ngày tính mỗi ngày (chồng lấn) có thể đưa thẳng vào hàm này vì có nhiều điểm hơn sẽ chính xác hơn."
+      ],
+      "statementsEn": [
+        "Use `returns.std(ddof=1)` because this is a sample statistic.",
+        "SE should be `std / np.sqrt(n)`, not `std / n`.",
+        "With n = 30, use `stats.t.ppf(0.975, n - 1)` instead of 1.96.",
+        "Overlapping 5-day returns computed daily can go straight into this function, since more points mean more precision."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Câu về lợi suất chồng lấn sai: các giá trị chồng lấn chia sẻ dữ liệu nên không độc lập, khiến SE ngây thơ quá nhỏ. Cần dữ liệu không chồng lấn hoặc SE dạng HAC.",
+      "explanationEn": "The overlapping-returns comment is wrong: overlapping values share data and are not independent, so the naive SE is too small. Use non-overlapping data or HAC standard errors.",
+      "id": "d12"
+    }
+  ]
+}

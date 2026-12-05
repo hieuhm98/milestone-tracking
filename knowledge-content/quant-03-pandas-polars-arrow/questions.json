@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Đội đang lưu timestamp giao dịch dạng naive theo giờ laptop ở Việt Nam. Cách làm đúng là gì?",
+    "questionEn": "The team stores trade timestamps as naive local time from a laptop in Vietnam. What is the right practice?",
+    "options": [
+      "Giữ timestamp naive, ghi chú múi giờ trong README",
+      "UTC có múi giờ khi nạp; địa phương chỉ để hiển thị",
+      "Lưu dạng chuỗi để không thư viện nào đổi được",
+      "Làm tròn về giây để join dễ hơn"
+    ],
+    "optionsEn": [
+      "Keep naive timestamps and note the zone in the README",
+      "Tz-aware UTC at ingestion; local only for display",
+      "Store them as strings so no library can change them",
+      "Round them to seconds to make joins easier"
+    ],
+    "answer": 1,
+    "explanation": "Quy tắc: UTC, tz-aware, đủ độ phân giải; giờ địa phương chỉ dùng khi hiển thị.",
+    "explanationEn": "The rule: UTC, tz-aware, full resolution; local time only for display.",
+    "optionExplanations": [
+      "Sai: tài liệu không ngăn được ai đó gán nhầm múi giờ.",
+      "Đúng: múi giờ nằm trong kiểu dữ liệu, chuyển đổi một lần.",
+      "Sai: chuỗi chậm, tốn bộ nhớ và vẫn mơ hồ về múi giờ.",
+      "Sai: mất độ phân giải mà không giải quyết múi giờ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: documentation does not stop someone localising to the wrong zone.",
+      "Correct: the zone lives in the type and is converted once.",
+      "Wrong: strings are slow, large and still ambiguous about the zone.",
+      "Wrong: it loses resolution and does not fix the zone."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Bộ thu dữ liệu nhận message trễ ~80 ms so với exchange time. Câu hỏi nào bắt buộc phải dùng receive time?",
+    "questionEn": "Your collector receives messages ~80 ms after exchange time. Which question must use receive time?",
+    "options": [
+      "Lệnh thực sự được khớp ở sàn lúc nào?",
+      "Thứ tự các trade trong feed của một sàn",
+      "VWAP của thị trường trong một phút là bao nhiêu?",
+      "Lúc quyết định, chiến lược biết gì?"
+    ],
+    "optionsEn": [
+      "When was the trade actually matched at the venue?",
+      "How trades are ordered within one venue's feed",
+      "What VWAP the market printed during a minute",
+      "What could my strategy know when deciding?"
+    ],
+    "answer": 3,
+    "explanation": "Backtest dùng exchange time mà bỏ qua độ trễ nhận sẽ có look-ahead nhỏ nhưng thật: chiến lược 'thấy' dữ liệu sớm hơn thực tế.",
+    "explanationEn": "A backtest that uses exchange time and ignores receive latency has a small but real look-ahead: it 'sees' data earlier than it could.",
+    "optionExplanations": [
+      "Sai: đó chính là exchange time.",
+      "Sai: thứ tự do sàn quyết định, theo exchange time/sequence.",
+      "Sai: VWAP của thị trường tính theo exchange time.",
+      "Đúng: dữ liệu chỉ 'có' với bạn khi nó tới server."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is exactly exchange time.",
+      "Wrong: the venue's own time and sequence numbers decide that.",
+      "Wrong: the market's VWAP is defined in exchange time.",
+      "Correct: data only exists for you once it reaches your server."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Ba giao dịch trong nến 09:00: 50.0 × 2 (09:00:10), 52.0 × 1 (09:00:30), 49.0 × 1 (09:00:50). Nến OHLCV là gì?",
+    "questionEn": "Three trades in the 09:00 bar: 50.0 × 2 (09:00:10), 52.0 × 1 (09:00:30), 49.0 × 1 (09:00:50). What is the OHLCV bar?",
+    "options": [
+      "O 50, H 52, L 49, C 49, V 4, VWAP 50.25",
+      "O 50, H 52, L 49, C 49, V 4, VWAP 50.33",
+      "O 49, H 52, L 49, C 50, V 4, VWAP 50.25",
+      "O 50, H 52, L 49, C 49, V 3, VWAP 50.25"
+    ],
+    "optionsEn": [
+      "O 50, H 52, L 49, C 49, V 4, VWAP 50.25",
+      "O 50, H 52, L 49, C 49, V 4, VWAP 50.33",
+      "O 49, H 52, L 49, C 50, V 4, VWAP 50.25",
+      "O 50, H 52, L 49, C 49, V 3, VWAP 50.25"
+    ],
+    "answer": 0,
+    "explanation": "Open = giá đầu, Close = giá cuối, Volume = Σ khối lượng, VWAP = Σ(giá × khối lượng) / Σ khối lượng.",
+    "explanationEn": "Open = first price, Close = last price, Volume = Σ size, VWAP = Σ(price × size) / Σ size.",
+    "optionExplanations": [
+      "Đúng: VWAP = (100 + 52 + 49) / 4 = 50.25.",
+      "Sai: 50.33 là trung bình giá đơn giản, bỏ qua khối lượng.",
+      "Sai: đảo open và close; open là giao dịch đầu tiên.",
+      "Sai: volume là tổng khối lượng (4), không phải số giao dịch."
+    ],
+    "optionExplanationsEn": [
+      "Correct: VWAP = (100 + 52 + 49) / 4 = 50.25.",
+      "Wrong: 50.33 is the simple average price, ignoring size.",
+      "Wrong: open and close are swapped; open is the first trade.",
+      "Wrong: volume is total size (4), not the trade count."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một nến 1 phút không có giao dịch nào. Quy ước thường dùng là gì?",
+    "questionEn": "A 1-minute bar has no trades. What is the usual convention?",
+    "options": [
+      "Bỏ nến đó để chuỗi chỉ còn dữ liệu thật",
+      "Đặt OHLC bằng 0 và volume bằng 0",
+      "Mang close trước sang làm O=H=L=C, volume 0",
+      "Nội suy giữa close trước và close sau"
+    ],
+    "optionsEn": [
+      "Drop the bar so the series holds only real data",
+      "Set OHLC to 0 and volume to 0",
+      "Carry the last close as O=H=L=C, volume 0",
+      "Interpolate between the previous and next close"
+    ],
+    "answer": 2,
+    "explanation": "Nến rỗng phải được xử lý rõ ràng; forward-fill close là quy ước phổ biến và không nhìn trước.",
+    "explanationEn": "Empty bars must be handled explicitly; forward-filling the close is the common convention and never looks ahead.",
+    "optionExplanations": [
+      "Sai: bỏ nến làm đổi nghĩa của 'N nến gần nhất'.",
+      "Sai: giá 0 tạo ra lợi nhuận −100% giả.",
+      "Đúng: giá không đổi khi không có giao dịch.",
+      "Sai: dùng close sau là look-ahead."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: dropping bars changes what 'the last N bars' means.",
+      "Wrong: a zero price creates a fake −100% return.",
+      "Correct: the price did not change without trades.",
+      "Wrong: using the next close is look-ahead."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Giao dịch BTC: 09:00:00 giá 100, 09:00:50 giá 104, 09:01:20 giá 102. `rolling(\"60s\").mean()` tại 09:01:20 bằng bao nhiêu?",
+    "questionEn": "BTC trades: 09:00:00 at 100, 09:00:50 at 104, 09:01:20 at 102. What is `rolling(\"60s\").mean()` at 09:01:20?",
+    "options": [
+      "102.0",
+      "103.0",
+      "102.67",
+      "104.0"
+    ],
+    "optionsEn": [
+      "102.0",
+      "103.0",
+      "102.67",
+      "104.0"
+    ],
+    "answer": 1,
+    "explanation": "Cửa sổ theo thời gian lấy mọi dòng trong 60 giây gần nhất, bất kể có bao nhiêu dòng.",
+    "explanationEn": "A time-based window takes every row in the last 60 seconds, however many there are.",
+    "optionExplanations": [
+      "Sai: cửa sổ còn chứa giao dịch 09:00:50.",
+      "Đúng: cửa sổ (09:00:20, 09:01:20] gồm 104 và 102.",
+      "Sai: đó là trung bình cả ba, nhưng 09:00:00 đã ra khỏi cửa sổ.",
+      "Sai: đó chỉ là giao dịch trước đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the window still contains the 09:00:50 trade.",
+      "Correct: the window (09:00:20, 09:01:20] holds 104 and 102.",
+      "Wrong: that averages all three, but 09:00:00 is outside the window.",
+      "Wrong: that is only the previous trade."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bảng chứa xen kẽ dòng BTC (~67.000) và ETH (~3.500), sắp theo thời gian. `df[\"price\"].pct_change()` cho ra gì?",
+    "questionEn": "A table holds interleaved BTC (~67,000) and ETH (~3,500) rows sorted by time. What does `df[\"price\"].pct_change()` produce?",
+    "options": [
+      "Lợi nhuận theo từng mã, vì pandas tự nhận ra cột symbol",
+      "NaN ở mọi dòng mà mã thay đổi",
+      "Lỗi, vì các mã khác nhau",
+      "Lợi nhuận giữa hai dòng liền nhau, trộn mã"
+    ],
+    "optionsEn": [
+      "Per-symbol returns, since pandas detects the symbol column",
+      "NaN on every row where the symbol changes",
+      "An error, because the symbols differ",
+      "Row-to-row returns across symbols, e.g. ≈ −95%"
+    ],
+    "answer": 3,
+    "explanation": "Mọi phép tính theo mã phải nằm trong `groupby(\"symbol\")`.",
+    "explanationEn": "Every per-symbol computation must live inside `groupby(\"symbol\")`.",
+    "optionExplanations": [
+      "Sai: pandas không biết cột nào là mã.",
+      "Sai: nó vẫn tính, chỉ là tính sai.",
+      "Sai: không có lỗi nào — đó mới là cái nguy hiểm.",
+      "Đúng: 3500/67000 − 1 ≈ −95%."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: pandas has no idea which column is the symbol.",
+      "Wrong: it still computes, just wrongly.",
+      "Wrong: no error is raised — that is the danger.",
+      "Correct: 3500/67000 − 1 ≈ −95%."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Khi dùng `merge_asof` để tạo feature cho trade, chọn `direction` nào?",
+    "questionEn": "When using `merge_asof` to build features for trades, which `direction` should you use?",
+    "options": [
+      "`backward`",
+      "`forward`",
+      "`nearest`",
+      "Hướng nào cũng được nếu có `tolerance`"
+    ],
+    "optionsEn": [
+      "`backward`",
+      "`forward`",
+      "`nearest`",
+      "Any direction, as long as `tolerance` is set"
+    ],
+    "answer": 0,
+    "explanation": "Feature chỉ được dùng thông tin đã có lúc ra quyết định, nên phải là backward.",
+    "explanationEn": "Features may only use information available at decision time, so backward it is.",
+    "optionExplanations": [
+      "Đúng: chỉ dùng quote tại hoặc trước thời điểm giao dịch.",
+      "Sai: gắn quote tương lai — look-ahead.",
+      "Sai: quote gần nhất có thể nằm sau giao dịch.",
+      "Sai: tolerance giới hạn độ cũ, không ngăn nhìn trước."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it only uses quotes at or before the trade time.",
+      "Wrong: it attaches a future quote — look-ahead.",
+      "Wrong: the nearest quote may come after the trade.",
+      "Wrong: tolerance limits staleness; it does not prevent peeking."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Quote: t = 0 bid 20.0 / ask 20.4; t = 5 bid 20.2 / ask 20.6. Trade lúc t = 3 giá 20.1. As-of backward phân loại trade thế nào?",
+    "questionEn": "Quotes: t = 0 bid 20.0 / ask 20.4; t = 5 bid 20.2 / ask 20.6. A trade at t = 3 at 20.1. How does a backward as-of join classify it?",
+    "options": [
+      "+1, dùng quote lúc t = 5",
+      "0, vì giao dịch nằm đúng ở mid",
+      "−1, dưới mid 20.2 của t = 0",
+      "+1, vì cao hơn bid 20.0"
+    ],
+    "optionsEn": [
+      "+1, using the t = 5 quote",
+      "0, because the trade is at mid",
+      "−1, below the t = 0 mid of 20.2",
+      "+1, because it is above the 20.0 bid"
+    ],
+    "answer": 2,
+    "explanation": "Backward lấy quote t = 0; giá dưới mid nghĩa là bên bán chấp nhận giá thấp hơn: dấu −1.",
+    "explanationEn": "Backward picks the t = 0 quote; a price below mid means a seller hit the bid side: sign −1.",
+    "optionExplanations": [
+      "Sai: quote t = 5 nằm sau giao dịch.",
+      "Sai: mid là 20.2, không phải 20.1.",
+      "Đúng: (20.0 + 20.4)/2 = 20.2 > 20.1, bên bán chủ động.",
+      "Sai: so với mid, không so với bid."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the t = 5 quote comes after the trade.",
+      "Wrong: the mid is 20.2, not 20.1.",
+      "Correct: (20.0 + 20.4)/2 = 20.2 > 20.1, seller-initiated.",
+      "Wrong: compare with the mid, not the bid."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "DataFrame 5 triệu dòng có cột `symbol` là chuỗi `object` với 4 giá trị khác nhau. Thay đổi nào giảm bộ nhớ nhiều nhất mà vẫn an toàn?",
+    "questionEn": "A 5-million-row DataFrame has a `symbol` column of `object` strings with 4 distinct values. Which change saves the most memory safely?",
+    "options": [
+      "Đổi `price` từ float64 sang float32",
+      "Đổi `symbol` sang `category`",
+      "Sắp xếp theo `ts`",
+      "Gọi `reset_index()`"
+    ],
+    "optionsEn": [
+      "Cast `price` from float64 to float32",
+      "Convert `symbol` to `category`",
+      "Sort by `ts`",
+      "Call `reset_index()`"
+    ],
+    "answer": 1,
+    "explanation": "Chuỗi object tốn một object Python cho mỗi dòng; category lưu mỗi giá trị một lần cộng mã nhỏ.",
+    "explanationEn": "Object strings cost one Python object per row; a category stores each value once plus small codes.",
+    "optionExplanations": [
+      "Sai: không an toàn — float32 làm mất hàng cent của BTC.",
+      "Đúng: mã int8 thay cho hàng triệu object chuỗi.",
+      "Sai: sắp xếp không đổi kích thước dữ liệu.",
+      "Sai: còn có thể thêm một cột."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: unsafe — float32 loses BTC's cents.",
+      "Correct: int8 codes replace millions of string objects.",
+      "Wrong: sorting does not change data size.",
+      "Wrong: it can even add a column."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Code tìm cột chuỗi bằng `df.dtypes == object`. Điều gì xảy ra trên pandas 3.0?",
+    "questionEn": "Code finds string columns with `df.dtypes == object`. What happens on pandas 3.0?",
+    "options": [
+      "Chạy như cũ; chuỗi vẫn là `object`",
+      "Báo lỗi ngay khi import pandas",
+      "Chuỗi tự động thành `category`",
+      "Bỏ sót cột chuỗi (nay là `str`)"
+    ],
+    "optionsEn": [
+      "It works as before; strings are still `object`",
+      "It raises an error when pandas is imported",
+      "Strings are automatically converted to `category`",
+      "Misses string columns, now dtype `str`"
+    ],
+    "answer": 3,
+    "explanation": "pandas 3.0 (tháng 1/2026) dùng dtype `str` mặc định cho chuỗi; `pd.api.types.is_string_dtype` chạy được trên cả 2.x và 3.x.",
+    "explanationEn": "pandas 3.0 (January 2026) uses a default `str` dtype for strings; `pd.api.types.is_string_dtype` works on both 2.x and 3.x.",
+    "optionExplanations": [
+      "Sai: pandas 3.0 đổi mặc định cho chuỗi.",
+      "Sai: không có lỗi; nó âm thầm sai.",
+      "Sai: mặc định mới là `str`, không phải category.",
+      "Đúng: theo hướng dẫn chuyển đổi của pandas 3.0."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: pandas 3.0 changed the default for strings.",
+      "Wrong: there is no error; it silently misbehaves.",
+      "Wrong: the new default is `str`, not category.",
+      "Correct: per the pandas 3.0 migration guide."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Benchmark nến 1 phút: pandas `groupby+resample` 4.27 s, pandas `Grouper` 0.27 s, Polars 0.24 s. Kết luận hợp lý nhất?",
+    "questionEn": "1-minute bars benchmark: pandas `groupby+resample` 4.27 s, pandas `Grouper` 0.27 s, Polars 0.24 s. What is the most reasonable conclusion?",
+    "options": [
+      "Cách viết pandas quan trọng hơn thư viện",
+      "Polars luôn nhanh hơn pandas khoảng 18 lần",
+      "Bản `Grouper` hẳn sai vì nhanh bất thường",
+      "Polars đã dùng GPU để tính"
+    ],
+    "optionsEn": [
+      "The pandas idiom mattered more than the library",
+      "Polars is always about 18x faster than pandas",
+      "The `Grouper` version must be wrong, being so fast",
+      "Polars used the GPU for the computation"
+    ],
+    "answer": 0,
+    "explanation": "Đo trên một laptop; một phép gộp đơn lẻ không đại diện cho mọi workload. Polars vượt lên ở pipeline dài và khi đọc file có chọn lọc.",
+    "explanationEn": "One laptop run; a single aggregation does not represent every workload. Polars pulls ahead on long pipelines and selective file reads.",
+    "optionExplanations": [
+      "Đúng: cùng thư viện mà chênh ~15 lần.",
+      "Sai: so với pandas viết tốt thì gần ngang nhau.",
+      "Sai: cả ba cho cùng 5.760 nến.",
+      "Sai: không có GPU nào trong benchmark này."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the same library differs by ~15x.",
+      "Wrong: against good pandas they are close.",
+      "Wrong: all three return the same 5,760 bars.",
+      "Wrong: no GPU was involved."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Projection pushdown trong Polars lazy làm gì?",
+    "questionEn": "What does projection pushdown do in Polars lazy mode?",
+    "options": [
+      "Đẩy bộ lọc xuống bước đọc file",
+      "Chuyển phép tính sang GPU",
+      "Chỉ đọc cột cần dùng",
+      "Lưu cache kết quả giữa các lần collect"
+    ],
+    "optionsEn": [
+      "Pushes filters down into the file scan",
+      "Moves the computation onto the GPU",
+      "Reads only needed columns",
+      "Caches results between collect calls"
+    ],
+    "answer": 2,
+    "explanation": "Projection = chọn cột; predicate = lọc dòng. Cả hai giảm lượng dữ liệu phải đọc.",
+    "explanationEn": "Projection = choosing columns; predicate = filtering rows. Both cut the data that must be read.",
+    "optionExplanations": [
+      "Sai: đó là predicate pushdown.",
+      "Sai: không liên quan.",
+      "Đúng: ví dụ plan đọc 2 trên 5 cột.",
+      "Sai: mỗi collect chạy lại plan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is predicate pushdown.",
+      "Wrong: unrelated.",
+      "Correct: e.g. the plan read 2 of 5 columns.",
+      "Wrong: each collect runs the plan again."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Trade ETH lúc 0.500; quote ETH lúc 0.300, quote BTC lúc 0.400. Nếu quên `by=\"symbol\"` trong `join_asof`, trade ETH nhận quote nào?",
+    "questionEn": "An ETH trade at 0.500; an ETH quote at 0.300 and a BTC quote at 0.400. If you forget `by=\"symbol\"` in `join_asof`, which quote does the ETH trade get?",
+    "options": [
+      "Quote ETH lúc 0.300",
+      "Quote BTC (0.400)",
+      "Không có quote nào (NaN)",
+      "Quote ETH kế tiếp sau 0.500"
+    ],
+    "optionsEn": [
+      "The ETH quote at 0.300",
+      "BTC quote, 0.400",
+      "No quote at all (NaN)",
+      "The next ETH quote after 0.500"
+    ],
+    "answer": 1,
+    "explanation": "Thiếu `by` thì trade ETH khớp với giá BTC ~67.000 — feature vô nghĩa mà không có lỗi nào.",
+    "explanationEn": "Without `by`, the ETH trade matches a ~67,000 BTC price — a meaningless feature with no error.",
+    "optionExplanations": [
+      "Sai: không có `by`, mã không được xét tới.",
+      "Đúng: đó là quote gần nhất trước 0.500, bất kể mã.",
+      "Sai: vẫn có quote trước 0.500.",
+      "Sai: backward không lấy quote tương lai."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: without `by`, the symbol is ignored.",
+      "Correct: it is the latest quote before 0.500, whatever the symbol.",
+      "Wrong: there are quotes before 0.500.",
+      "Wrong: backward never takes a future quote."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Chuyển đổi nào KHÔNG thể là zero-copy?",
+    "questionEn": "Which conversion can NOT be zero-copy?",
+    "options": [
+      "Cột Arrow float64 không có null → NumPy",
+      "Bảng Arrow → DataFrame Polars",
+      "Bảng Arrow được DuckDB quét trực tiếp",
+      "Cột Arrow float64 có null → NumPy"
+    ],
+    "optionsEn": [
+      "An Arrow float64 column with no nulls → NumPy",
+      "An Arrow table → a Polars DataFrame",
+      "An Arrow table scanned directly by DuckDB",
+      "An Arrow float64 column with nulls → NumPy"
+    ],
+    "answer": 3,
+    "explanation": "Zero-copy chỉ khả thi khi không phải đổi byte nào; null, chuỗi sang object, nối chunk hay đổi dtype đều buộc phải sao chép.",
+    "explanationEn": "Zero-copy works only when no bytes change; nulls, strings to objects, chunk concatenation or dtype casts force a copy.",
+    "optionExplanations": [
+      "Sai: cùng bố cục, chia sẻ được buffer.",
+      "Sai: Polars dùng Arrow, chia sẻ được.",
+      "Sai: DuckDB đọc buffer Arrow tại chỗ.",
+      "Đúng: NumPy không có null, phải ghi NaN vào bản sao."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: same layout, the buffer can be shared.",
+      "Wrong: Polars uses Arrow and can share it.",
+      "Wrong: DuckDB reads Arrow buffers in place.",
+      "Correct: NumPy has no nulls, so NaNs must be written to a copy."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Điều gì cho phép trình đọc Parquet bỏ qua cả một row group với bộ lọc `ts < cutoff`?",
+    "questionEn": "What lets a Parquet reader skip a whole row group for a filter `ts < cutoff`?",
+    "options": [
+      "Thống kê min/max trong footer",
+      "Dòng tiêu đề như của file CSV",
+      "Validity bitmap của cột `ts`",
+      "Bảng dictionary của cột `symbol`"
+    ],
+    "optionsEn": [
+      "Min/max statistics in the footer",
+      "A header row like a CSV file's",
+      "The validity bitmap of the `ts` column",
+      "The dictionary of the `symbol` column"
+    ],
+    "answer": 0,
+    "explanation": "Footer Parquet chứa min, max, số null cho từng cột của từng row group; sắp file theo `ts` làm khoảng min–max hẹp và dễ bỏ qua.",
+    "explanationEn": "The Parquet footer stores min, max and null counts per column per row group; sorting by `ts` keeps those ranges narrow and easy to skip.",
+    "optionExplanations": [
+      "Đúng: min của `ts` ≥ cutoff thì cả nhóm bị bỏ qua.",
+      "Sai: Parquet không có header kiểu CSV; tiêu đề cũng không chứa khoảng giá trị.",
+      "Sai: bitmap chỉ cho biết giá trị nào bị null.",
+      "Sai: không liên quan tới cột `ts`."
+    ],
+    "optionExplanationsEn": [
+      "Correct: if the group's `ts` min ≥ cutoff, it is skipped.",
+      "Wrong: Parquet has no CSV-style header, and headers hold no value ranges.",
+      "Wrong: the bitmap only marks which values are null.",
+      "Wrong: it has nothing to do with `ts`."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Phần lớn truy vấn là 'một mã, một khoảng ngày' trên 2 năm dữ liệu. Bố cục nào hợp lý nhất?",
+    "questionEn": "Most queries are 'one symbol, a date range' over 2 years of data. Which layout fits best?",
+    "options": [
+      "Một file khổng lồ cho mỗi năm dữ liệu",
+      "Mỗi giao dịch được ghi thành một file",
+      "Partition theo ngày (và mã), file cỡ vừa",
+      "Partition theo hash của trade_id cho đều"
+    ],
+    "optionsEn": [
+      "One huge file per year of data",
+      "One small file for every single trade",
+      "Hive partitions by date (and symbol), mid-size files",
+      "Partition by a hash of trade_id for balance"
+    ],
+    "answer": 2,
+    "explanation": "Partition theo thứ bạn lọc nhiều nhất, giữ kích thước file vừa phải.",
+    "explanationEn": "Partition by what you filter on most, and keep file sizes moderate.",
+    "optionExplanations": [
+      "Sai: mọi truy vấn phải mở file lớn, khó song song.",
+      "Sai: hàng tỷ file tí hon, chi phí mở file khổng lồ.",
+      "Đúng: partition pruning bỏ qua cả thư mục không khớp.",
+      "Sai: không ai lọc theo hash, nên không prune được gì."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: every query opens a huge file and parallelism suffers.",
+      "Wrong: billions of tiny files and huge open overhead.",
+      "Correct: partition pruning skips non-matching folders.",
+      "Wrong: nobody filters on the hash, so nothing is pruned."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Dữ liệu lớn gấp 3 lần RAM; cần VWAP theo ngày cho từng mã. Cách nào hợp lý nhất?",
+    "questionEn": "The data is 3× larger than RAM; you need daily VWAP per symbol. What is the best approach?",
+    "options": [
+      "`pd.read_csv` cả file rồi mới groupby",
+      "Polars streaming, hoặc DuckDB trên Parquet",
+      "Mua thêm RAM cho tới khi dữ liệu vừa",
+      "Ép mọi cột, kể cả giá, sang float32"
+    ],
+    "optionsEn": [
+      "`pd.read_csv` the whole file, then groupby",
+      "Polars streaming, or DuckDB over Parquet",
+      "Buy RAM until it fits",
+      "Cast every column, prices included, to float32"
+    ],
+    "answer": 1,
+    "explanation": "Engine streaming và SQL trên Parquet giữ bộ nhớ ở mức một batch, bất kể kích thước dữ liệu.",
+    "explanationEn": "Streaming engines and SQL over Parquet keep memory at one batch, whatever the data size.",
+    "optionExplanations": [
+      "Sai: không vừa bộ nhớ.",
+      "Đúng: xử lý theo batch, chỉ đọc cột cần.",
+      "Sai: không mở rộng được và tốn kém.",
+      "Sai: vẫn chưa chắc vừa và làm hỏng giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it does not fit in memory.",
+      "Correct: processed in batches, reading only needed columns.",
+      "Wrong: it does not scale and costs a lot.",
+      "Wrong: it may still not fit, and it corrupts prices."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một giao dịch lúc `2026-07-01 09:30` giờ New York là mấy giờ UTC?",
+    "questionEn": "A trade at `2026-07-01 09:30` New York time is what time in UTC?",
+    "options": [
+      "14:30",
+      "09:30",
+      "12:30",
+      "13:30"
+    ],
+    "optionsEn": [
+      "14:30",
+      "09:30",
+      "12:30",
+      "13:30"
+    ],
+    "answer": 3,
+    "explanation": "Đừng hard-code độ lệch: để thư viện múi giờ xử lý giờ mùa hè.",
+    "explanationEn": "Never hard-code an offset: let the time-zone library handle daylight saving.",
+    "optionExplanations": [
+      "Sai: đó là độ lệch giờ chuẩn mùa đông (UTC−5).",
+      "Sai: New York không dùng UTC.",
+      "Sai: không có độ lệch UTC−3 ở New York.",
+      "Đúng: tháng 7 dùng giờ mùa hè, UTC−4."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the winter standard-time offset (UTC−5).",
+      "Wrong: New York is not on UTC.",
+      "Wrong: New York never uses UTC−3.",
+      "Correct: in July daylight time applies, UTC−4."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "50 triệu dòng với `ts` (8 byte), `price` float64, `size` float32, `side` int8. Cần khoảng bao nhiêu RAM cho dữ liệu?",
+    "questionEn": "50 million rows with `ts` (8 bytes), `price` float64, `size` float32, `side` int8. Roughly how much RAM does the data need?",
+    "options": [
+      "≈ 1.05 GB",
+      "≈ 0.21 GB",
+      "≈ 2.1 GB",
+      "≈ 10.5 GB"
+    ],
+    "optionsEn": [
+      "≈ 1.05 GB",
+      "≈ 0.21 GB",
+      "≈ 2.1 GB",
+      "≈ 10.5 GB"
+    ],
+    "answer": 0,
+    "explanation": "Bộ nhớ ≈ số dòng × tổng kích thước dtype: 50M × 21 B ≈ 1.05 GB (chưa kể overhead nhỏ).",
+    "explanationEn": "Memory ≈ rows × sum of dtype sizes: 50M × 21 B ≈ 1.05 GB (plus small overhead).",
+    "optionExplanations": [
+      "Đúng: 8 + 8 + 4 + 1 = 21 byte × 50 triệu.",
+      "Sai: nhầm 50 triệu thành 10 triệu.",
+      "Sai: gấp đôi, như thể mọi cột đều 8 byte và thêm cột.",
+      "Sai: lệch một bậc độ lớn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 8 + 8 + 4 + 1 = 21 bytes × 50 million.",
+      "Wrong: that treats 50 million as 10 million.",
+      "Wrong: double, as if columns were larger.",
+      "Wrong: off by an order of magnitude."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "File Parquet có 10 row group sắp theo `ts`. Với `filter(ts < cutoff)` và `cutoff` nằm trong row group 6, những row group nào phải đọc?",
+    "questionEn": "A Parquet file has 10 row groups sorted by `ts`. With `filter(ts < cutoff)` and `cutoff` inside row group 6, which row groups must be read?",
+    "options": [
+      "Cả 10 row group",
+      "Chỉ row group 6",
+      "Nhóm 0–6",
+      "Row group 6–9"
+    ],
+    "optionsEn": [
+      "All 10 row groups",
+      "Only row group 6",
+      "Groups 0–6",
+      "Row groups 6–9"
+    ],
+    "answer": 2,
+    "explanation": "Predicate pushdown so bộ lọc với min/max của từng row group; nhóm 6 được đọc và lọc từng dòng.",
+    "explanationEn": "Predicate pushdown compares the filter with each row group's min/max; group 6 is read and filtered row by row.",
+    "optionExplanations": [
+      "Sai: thống kê min/max cho phép bỏ qua nhóm 7–9.",
+      "Sai: nhóm 0–5 toàn bộ đều thoả `ts < cutoff`.",
+      "Đúng: nhóm 7–9 có min ≥ cutoff nên bị bỏ qua.",
+      "Sai: đảo chiều bộ lọc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: min/max statistics let groups 7–9 be skipped.",
+      "Wrong: groups 0–5 entirely satisfy `ts < cutoff`.",
+      "Correct: groups 7–9 have min ≥ cutoff and are skipped.",
+      "Wrong: that reverses the filter."
+    ]
+  }
+]

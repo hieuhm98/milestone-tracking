@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thực hành đúng khi dùng số ngẫu nhiên trong một mô phỏng chạy song song.",
+      "promptEn": "Pick TWO correct practices for random numbers in a parallel simulation.",
+      "options": [
+        "Cho mọi worker cùng `default_rng(42)` để kết quả tái lập được",
+        "Gọi `np.random.seed(42)` một lần ở đầu chương trình rồi dùng `np.random.normal`",
+        "Tạo stream con cho mỗi worker bằng `SeedSequence(root).spawn(n)`",
+        "Dùng `secrets` thay cho PRNG để mô phỏng nhanh hơn",
+        "Log seed gốc cùng version code và version dữ liệu của mỗi lần chạy"
+      ],
+      "optionsEn": [
+        "Give every worker the same `default_rng(42)` so results are reproducible",
+        "Call `np.random.seed(42)` once at start-up, then use `np.random.normal`",
+        "Create a child stream per worker with `SeedSequence(root).spawn(n)`",
+        "Use `secrets` instead of a PRNG to make the simulation faster",
+        "Log the root seed with the code version and data version of each run"
+      ],
+      "answers": [2, 4],
+      "explanation": "Stream con từ một `SeedSequence` vừa độc lập vừa tái lập được, và log seed gốc cho phép chạy lại chính xác. Cùng seed cho mọi worker tạo ra các đường trùng nhau; trạng thái global có thể bị thư viện khác đẩy tới; `secrets` dành cho bí mật, không nhanh hơn và không tái lập được.",
+      "explanationEn": "Child streams from one `SeedSequence` are both independent and reproducible, and logging the root seed allows an exact re-run. The same seed for every worker duplicates paths; global state can be advanced by any library; `secrets` is for secrets, not faster and not reproducible."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA cách làm sai số chuẩn của một giá Monte Carlo nhỏ đi.",
+      "promptEn": "Pick THREE ways to make a Monte Carlo price's standard error smaller.",
+      "options": [
+        "Tăng số đường lên gấp 4 lần",
+        "Dùng control variate là giá chiết khấu `e^{−rT}·S_T`",
+        "Đổi seed cho tới khi giá gần Black–Scholes nhất",
+        "Dùng antithetic variates cho một call",
+        "Tính sai số chuẩn trên 100.000 payoff antithetic thay vì 50.000 cặp"
+      ],
+      "optionsEn": [
+        "Use 4× as many paths",
+        "Use the discounted price `e^{−rT}·S_T` as a control variate",
+        "Change the seed until the price is closest to Black–Scholes",
+        "Use antithetic variates for a call",
+        "Compute the SE on 100,000 antithetic payoffs instead of 50,000 pairs"
+      ],
+      "answers": [0, 1, 3],
+      "explanation": "Gấp 4 số đường làm SE giảm một nửa; control variate và antithetic giảm phương sai thật sự. Chọn seed là gian lận (cherry-picking), còn tính SE trên các payoff tương quan chỉ làm con số trông nhỏ hơn mà không chính xác hơn.",
+      "explanationEn": "4× the paths halves the SE; control and antithetic variates genuinely reduce variance. Picking seeds is cherry-picking, and computing the SE on correlated payoffs only makes the number look smaller without being more accurate."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Kỹ thuật giảm phương sai ghép mỗi lần rút `Z` với ảnh gương `−Z` của nó rồi lấy trung bình hai payoff tên là gì? (một từ tiếng Anh)",
+      "promptEn": "What is the variance-reduction technique that pairs each draw `Z` with its mirror `−Z` and averages the two payoffs called? (one word)",
+      "answer": "antithetic",
+      "answerEn": "antithetic",
+      "accept": [
+        "antithetic",
+        "antithetic variates",
+        "antithetic variate",
+        "antithetic sampling",
+        "biến đối ngẫu"
+      ],
+      "explanation": "Antithetic variates. Nó giúp khi payoff đơn điệu theo Z (như call: phương sai giảm khoảng một nửa trong bài) và vô dụng khi payoff đối xứng như `Z²`.",
+      "explanationEn": "Antithetic variates. It helps when the payoff is monotone in Z (like a call: about half the variance in the article) and is useless for symmetric payoffs such as `Z²`."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Dưới GBM, giá kỳ vọng `E[S_T]` cao hơn trung vị của `S_T`.",
+      "promptEn": "Under GBM, the expected price `E[S_T]` is higher than the median of `S_T`.",
+      "answer": true,
+      "explanation": "Đúng. `E[S_T] = S_0·e^{μT}` còn trung vị là `S_0·e^{(μ − σ²/2)T}`. Với μ = 10%, σ = 30%: trung bình 110.5, trung vị 105.7 — vài đường tăng rất mạnh kéo trung bình lên.",
+      "explanationEn": "True. `E[S_T] = S_0·e^{μT}` while the median is `S_0·e^{(μ − σ²/2)T}`. With μ = 10%, σ = 30%: mean 110.5, median 105.7 — a few very strong paths pull the mean up."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Muốn sai số Monte Carlo nhỏ đi 10 lần thì cần gấp 10 lần số đường.",
+      "promptEn": "To make Monte Carlo error 10× smaller you need 10× as many paths.",
+      "answer": false,
+      "explanation": "Sai. Sai số giảm theo `1/sqrt(N)`, nên nhỏ đi 10 lần cần gấp `10² = 100` lần số đường. Đó là lý do giảm phương sai thường rẻ hơn mua thêm đường.",
+      "explanationEn": "False. Error shrinks like `1/sqrt(N)`, so 10× smaller needs `10² = 100×` the paths. That is why variance reduction is usually cheaper than buying more paths."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Bootstrap block giữ lại tự tương quan ngắn hạn mà bootstrap i.i.d. từng ngày phá huỷ.",
+      "promptEn": "A block bootstrap keeps short-range autocorrelation that a day-by-day i.i.d. bootstrap destroys.",
+      "answer": true,
+      "explanation": "Đúng. Các block liên tiếp (ví dụ 20 ngày) giữ nguyên thứ tự bên trong. Trong ví dụ của bài, độ lệch chuẩn năm tăng từ 0.165 lên 0.194 và drawdown sâu hơn.",
+      "explanationEn": "True. Contiguous blocks (for example 20 days) keep their internal order. In the article's example the annual sd rose from 0.165 to 0.194 and drawdowns got deeper."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Một mô phỏng định giá có độ lệch chuẩn payoff `s = 15`. Điền hai con số.",
+      "promptEn": "A pricing simulation has payoff standard deviation `s = 15`. Fill in the two numbers.",
+      "text": "Với 10.000 đường, sai số chuẩn là [[1]]; để sai số chuẩn còn 0.05 cần [[2]] đường.",
+      "textEn": "With 10,000 paths the standard error is [[1]]; a standard error of 0.05 needs [[2]] paths.",
+      "options": [
+        "0.0015",
+        "300.000",
+        "1.5",
+        "90.000",
+        "0.15"
+      ],
+      "optionsEn": [
+        "0.0015",
+        "300,000",
+        "1.5",
+        "90,000",
+        "0.15"
+      ],
+      "answers": [4, 3],
+      "explanation": "`15 / sqrt(10,000) = 15 / 100 = 0.15`, và `N = (15 / 0.05)² = 300² = 90,000`. 300.000 là quên bình phương; 0.0015 là chia cho N.",
+      "explanationEn": "`15 / sqrt(10,000) = 15 / 100 = 0.15`, and `N = (15 / 0.05)² = 300² = 90,000`. 300,000 forgets the square; 0.0015 divides by N."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào công thức một bước GBM chính xác.",
+      "promptEn": "Fill in the exact one-step GBM update.",
+      "text": "`S_{t+dt} = S_t · exp( (μ − [[1]])·dt + σ·[[2]]·Z )`",
+      "textEn": "`S_{t+dt} = S_t · exp( (μ − [[1]])·dt + σ·[[2]]·Z )`",
+      "options": [
+        "σ",
+        "dt",
+        "σ²/2",
+        "sqrt(dt)",
+        "σ²"
+      ],
+      "optionsEn": [
+        "σ",
+        "dt",
+        "σ²/2",
+        "sqrt(dt)",
+        "σ²"
+      ],
+      "answers": [2, 3],
+      "explanation": "Drift của log giá là `μ − σ²/2`, và độ lệch chuẩn của một bước tỷ lệ với `sqrt(dt)`. Quên `−σ²/2` làm giá bị lệch lên; dùng `dt` thay cho `sqrt(dt)` làm volatility quá nhỏ.",
+      "explanationEn": "The log-price drift is `μ − σ²/2`, and one step's standard deviation scales with `sqrt(dt)`. Forgetting `−σ²/2` biases prices up; using `dt` instead of `sqrt(dt)` makes volatility far too small."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi kỹ thuật với ý tưởng của nó.",
+      "promptEn": "Match each technique to its idea.",
+      "pairs": [
+        {
+          "left": "Antithetic variates",
+          "leftEn": "Antithetic variates",
+          "right": "Ghép mỗi lần rút Z với −Z",
+          "rightEn": "Pair each draw Z with −Z"
+        },
+        {
+          "left": "Control variates",
+          "leftEn": "Control variates",
+          "right": "Hiệu chỉnh bằng một đại lượng tương quan có kỳ vọng đã biết",
+          "rightEn": "Correct with a correlated quantity of known mean"
+        },
+        {
+          "left": "Common random numbers",
+          "leftEn": "Common random numbers",
+          "right": "Dùng cùng các lần rút để so sánh hai kịch bản",
+          "rightEn": "Use the same draws to compare two scenarios"
+        },
+        {
+          "left": "Block bootstrap",
+          "leftEn": "Block bootstrap",
+          "right": "Lấy mẫu lại các đoạn lịch sử liên tiếp",
+          "rightEn": "Resample contiguous stretches of history"
+        }
+      ],
+      "explanation": "Ba kỹ thuật đầu giảm phương sai của ước lượng; block bootstrap là cách tạo kịch bản giữ được cấu trúc thời gian của dữ liệu thật.",
+      "explanationEn": "The first three reduce an estimate's variance; the block bootstrap generates scenarios that keep the time structure of real data."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước định giá một call châu Âu bằng Monte Carlo.",
+      "promptEn": "Put in order the steps for pricing a European call by Monte Carlo.",
+      "items": [
+        {
+          "text": "Rút N số chuẩn Z từ một generator có seed",
+          "textEn": "Draw N standard normals Z from a seeded generator"
+        },
+        {
+          "text": "Tính `S_T` với drift risk-neutral r",
+          "textEn": "Compute `S_T` with the risk-neutral drift r"
+        },
+        {
+          "text": "Tính payoff `max(S_T − K, 0)` cho mỗi đường",
+          "textEn": "Compute the payoff `max(S_T − K, 0)` for each path"
+        },
+        {
+          "text": "Chiết khấu bằng `e^{−rT}` và lấy trung bình",
+          "textEn": "Discount by `e^{−rT}` and average"
+        },
+        {
+          "text": "Báo cáo giá kèm sai số chuẩn `s / sqrt(N)`",
+          "textEn": "Report the price with its standard error `s / sqrt(N)`"
+        }
+      ],
+      "explanation": "Rút số, mô phỏng giá cuối kỳ, tính payoff, chiết khấu và lấy trung bình, rồi luôn báo cáo kèm sai số chuẩn để biết con số tin được đến đâu.",
+      "explanationEn": "Draw numbers, simulate the terminal price, compute payoffs, discount and average, then always report the standard error so you know how far to trust the number."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một design note cho job mô phỏng drawdown hằng đêm. Chọn HAI câu sai.",
+      "promptEn": "A design note for the nightly drawdown simulation job. Pick the TWO statements that are wrong.",
+      "context": "Job chạy cho 50 chiến lược, 100.000 đường mỗi chiến lược:",
+      "contextEn": "The job runs for 50 strategies, 100,000 paths each:",
+      "statements": [
+        "Mỗi chiến lược dùng một stream con riêng từ `SeedSequence(root).spawn(50)`.",
+        "Để tiết kiệm thời gian, ta bootstrap i.i.d. từng ngày dù các chiến lược momentum có tự tương quan dương.",
+        "Đường được chia chunk 10.000 và chỉ lưu max drawdown và lợi suất cuối kỳ của mỗi đường.",
+        "Phân vị 99.9 của drawdown được báo cáo từ 1.000 đường đầu tiên để job chạy nhanh hơn.",
+        "Seed gốc, version code và version dữ liệu được log cùng kết quả."
+      ],
+      "statementsEn": [
+        "Each strategy uses its own child stream from `SeedSequence(root).spawn(50)`.",
+        "To save time, we use a day-by-day i.i.d. bootstrap even though momentum strategies have positive autocorrelation.",
+        "Paths are chunked in 10,000s and only each path's max drawdown and final return are kept.",
+        "The 99.9th percentile drawdown is reported from the first 1,000 paths to make the job faster.",
+        "The root seed, code version and data version are logged with the results."
+      ],
+      "answers": [1, 3],
+      "explanation": "Bootstrap i.i.d. phá vỡ tự tương quan dương nên đánh giá thấp drawdown của chiến lược momentum — cần block bootstrap. Và phân vị 99.9 từ 1.000 đường chỉ dựa trên khoảng 1 đường, gần như vô nghĩa.",
+      "explanationEn": "An i.i.d. bootstrap breaks positive autocorrelation and so understates a momentum strategy's drawdowns — a block bootstrap is needed. And a 99.9th percentile from 1,000 paths rests on about one path, which is nearly meaningless."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đoạn review code cho engine định giá Monte Carlo. Chọn MỘT câu sai.",
+      "promptEn": "A code-review note for a Monte Carlo pricing engine. Pick the ONE statement that is wrong.",
+      "context": "Ghi chú của reviewer:",
+      "contextEn": "Reviewer's notes:",
+      "statements": [
+        "Engine khớp Black–Scholes trong 2 sai số chuẩn ở 5 bộ tham số thử.",
+        "Giá put được kiểm tra chéo bằng put–call parity.",
+        "Engine mô phỏng với drift μ thực tế của cổ phiếu và chiết khấu theo r, vì định giá cần μ.",
+        "Khi so sánh hai strike, engine dùng cùng các lần rút Z cho cả hai."
+      ],
+      "statementsEn": [
+        "The engine matches Black–Scholes within 2 standard errors on 5 test parameter sets.",
+        "Put prices are cross-checked with put–call parity.",
+        "The engine simulates with the stock's real-world drift μ and discounts at r, because pricing needs μ.",
+        "When comparing two strikes, the engine uses the same Z draws for both."
+      ],
+      "answers": [2],
+      "explanation": "Định giá risk-neutral dùng drift r, không phải μ; μ không xuất hiện trong giá quyền chọn. Dùng μ cho ra một giá khác Black–Scholes. Ba câu còn lại là các kiểm tra tốt.",
+      "explanationEn": "Risk-neutral pricing uses drift r, not μ; μ does not appear in the option price. Using μ gives a price that disagrees with Black–Scholes. The other three are good checks."
+    }
+  ]
+}

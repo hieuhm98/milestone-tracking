@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Trên libc++, chọn HAI dòng sẽ cấp phát heap nếu chạy trong một market-data handler.",
+      "promptEn": "On libc++, pick TWO lines that allocate on the heap when run inside a market-data handler.",
+      "options": [
+        "`std::string key = \"BINANCE:BTCUSDT-PERP-2026\";`",
+        "`std::array<long, 16> depth{};`",
+        "`v.push_back(x);` khi `v.size() == v.capacity()`",
+        "Nhận tham số dạng `const Quote& q`",
+        "`std::string_view sym = msg.symbol();`"
+      ],
+      "optionsEn": [
+        "`std::string key = \"BINANCE:BTCUSDT-PERP-2026\";`",
+        "`std::array<long, 16> depth{};`",
+        "`v.push_back(x);` when `v.size() == v.capacity()`",
+        "Taking a parameter as `const Quote& q`",
+        "`std::string_view sym = msg.symbol();`"
+      ],
+      "answers": [0, 2],
+      "explanation": "Chuỗi 25 ký tự vượt buffer chuỗi ngắn 22 ký tự của libc++, và `push_back` khi đầy buộc vector cấp phát lại. `std::array` nằm trên stack, reference và `string_view` không sở hữu gì nên không cấp phát.",
+      "explanationEn": "A 25-character string exceeds libc++'s 22-character small-string buffer, and `push_back` at full capacity forces a reallocation. `std::array` lives on the stack; a reference and a `string_view` own nothing, so they never allocate."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu ĐÚNG về smart pointer.",
+      "promptEn": "Pick TWO statements that are true about smart pointers.",
+      "options": [
+        "`std::make_shared` cấp phát object và control block bằng hai lần riêng biệt",
+        "`std::unique_ptr<T>` có cùng kích thước với một con trỏ thô",
+        "`std::unique_ptr` copy được bằng phép gán `=` thông thường",
+        "Copy một `std::shared_ptr` tăng refcount bằng một lệnh atomic",
+        "`std::shared_ptr` không tốn gì thêm nếu chương trình chỉ có một thread"
+      ],
+      "optionsEn": [
+        "`std::make_shared` allocates the object and the control block separately",
+        "`std::unique_ptr<T>` is the same size as a raw pointer",
+        "A `std::unique_ptr` can be copied with a plain `=` assignment",
+        "Copying a `std::shared_ptr` bumps the refcount with an atomic instruction",
+        "A `std::shared_ptr` costs nothing extra when the program has one thread"
+      ],
+      "answers": [1, 3],
+      "explanation": "`unique_ptr` chỉ là một con trỏ (8 B) với destructor; `shared_ptr` cập nhật refcount bằng atomic vì nó không biết sẽ bị copy trên bao nhiêu thread. `make_shared` gộp thành một lần cấp phát, và `unique_ptr` chỉ move được.",
+      "explanationEn": "`unique_ptr` is just a pointer (8 B) with a destructor; `shared_ptr` updates its refcount atomically because it cannot know how many threads will copy it. `make_shared` combines everything into one allocation, and `unique_ptr` can only be moved."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Move constructor phải có từ khoá nào để `std::vector` move (thay vì copy) phần tử khi cấp phát lại?",
+      "promptEn": "Which keyword must a move constructor carry so that `std::vector` moves (instead of copies) elements when it reallocates?",
+      "answer": "noexcept",
+      "answerEn": "noexcept",
+      "accept": ["noexcept", "noexcept(true)", "`noexcept`"],
+      "explanation": "`noexcept`. Vector dùng `std::move_if_noexcept` để giữ strong exception guarantee: nếu move có thể ném exception, nó copy. Trong bài, thiếu từ khoá này biến 1023 lần move thành 1023 lần copy.",
+      "explanationEn": "`noexcept`. The vector uses `std::move_if_noexcept` to keep its strong exception guarantee: if a move might throw, it copies. In the topic, the missing keyword turned 1023 moves into 1023 copies."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Bản thân lời gọi `std::move(x)` đã chuyển dữ liệu của `x` sang chỗ khác.",
+      "promptEn": "Calling `std::move(x)` by itself transfers the data of `x` somewhere else.",
+      "answer": false,
+      "explanation": "Sai. `std::move` chỉ là một phép ép kiểu sang rvalue reference. Việc chuyển dữ liệu chỉ xảy ra khi kết quả được đưa cho một move constructor hoặc move assignment — và với object `const` thì sẽ là copy.",
+      "explanationEn": "False. `std::move` is only a cast to an rvalue reference. Data moves only when the result is handed to a move constructor or move assignment — and for a `const` object you get a copy instead."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trên libc++, một `std::vector<int>` rỗng không `reserve` sẽ cấp phát lại 11 lần khi nhận 1000 lần `push_back`.",
+      "promptEn": "On libc++, an empty `std::vector<int>` without `reserve` reallocates 11 times over 1000 `push_back` calls.",
+      "answer": true,
+      "explanation": "Đúng. Capacity đi 1, 2, 4, …, 512, 1024 — 11 lần cấp phát. Đó là O(1) khấu hao, nhưng lần push thứ 513 phải move 512 phần tử, một đỉnh latency nếu xảy ra trên hot path.",
+      "explanationEn": "True. Capacity goes 1, 2, 4, …, 512, 1024 — 11 allocations. That is amortised O(1), but push number 513 must move 512 elements, a latency spike if it lands on the hot path."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "`std::chrono::high_resolution_clock` được chuẩn đảm bảo là đơn điệu, nên nó là lựa chọn tốt nhất để đo latency.",
+      "promptEn": "`std::chrono::high_resolution_clock` is guaranteed by the standard to be monotonic, so it is the best choice for measuring latency.",
+      "answer": false,
+      "explanation": "Sai. Nó chỉ là bí danh của `steady_clock` hoặc `system_clock` tuỳ thư viện, nên không có đảm bảo nào. Hãy dùng thẳng `steady_clock` cho khoảng thời gian.",
+      "explanationEn": "False. It is merely an alias of `steady_clock` or `system_clock` depending on the library, so nothing is guaranteed. Use `steady_clock` directly for durations."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền clock phù hợp.",
+      "promptEn": "Fill in the right clock.",
+      "text": "Đo latency của handler bằng [[1]] vì nó không bao giờ lùi; ghi timestamp theo giờ thực vào log bằng [[2]].",
+      "textEn": "Measure handler latency with [[1]] because it never goes backwards; stamp wall-clock times into the log with [[2]].",
+      "options": ["`system_clock`", "`utc_clock`", "`steady_clock`", "`high_resolution_clock`"],
+      "optionsEn": ["`system_clock`", "`utc_clock`", "`steady_clock`", "`high_resolution_clock`"],
+      "answers": [2, 0],
+      "explanation": "`steady_clock` đơn điệu, hợp để đo khoảng thời gian. `system_clock` cho giờ thực nhưng có thể nhảy khi NTP chỉnh. `high_resolution_clock` chỉ là bí danh; `utc_clock` (C++20) xử lý giây nhuận, không dùng để đo latency.",
+      "explanationEn": "`steady_clock` is monotonic, right for durations. `system_clock` gives wall-clock time but can jump when NTP adjusts it. `high_resolution_clock` is only an alias; `utc_clock` (C++20) handles leap seconds and is not for latency."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào đoạn nói về `std::vector`.",
+      "promptEn": "Complete the note about `std::vector`.",
+      "text": "`reserve(n)` chỉ thay đổi [[1]]; `resize(n)` thay đổi [[2]] và dựng phần tử; mỗi lần cấp phát lại làm vô hiệu mọi [[3]] trỏ vào vector.",
+      "textEn": "`reserve(n)` changes only the [[1]]; `resize(n)` changes the [[2]] and constructs elements; every reallocation invalidates each [[3]] into the vector.",
+      "options": ["size", "pointer", "capacity", "allocator", "element type"],
+      "optionsEn": ["size", "pointer", "capacity", "allocator", "element type"],
+      "answers": [2, 0, 1],
+      "explanation": "Capacity là chỗ đã cấp phát, size là số phần tử thật. Cấp phát lại chuyển phần tử sang buffer mới, nên pointer, reference và iterator cũ đều trở thành dangling.",
+      "explanationEn": "Capacity is the room allocated, size is the number of real elements. Reallocation moves the elements to a new buffer, so old pointers, references and iterators all dangle."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi cách truyền/sở hữu với ý nghĩa của nó.",
+      "promptEn": "Match each way of passing or owning with what it means.",
+      "pairs": [
+        { "left": "`std::unique_ptr<T>`", "leftEn": "`std::unique_ptr<T>`", "right": "Một chủ duy nhất, không tốn thêm gì", "rightEn": "Exactly one owner, no extra cost" },
+        { "left": "`std::shared_ptr<T>`", "leftEn": "`std::shared_ptr<T>`", "right": "Nhiều chủ, đếm tham chiếu bằng atomic", "rightEn": "Many owners, atomically counted" },
+        { "left": "`const T&`", "leftEn": "`const T&`", "right": "Đọc object có sẵn, không copy", "rightEn": "Read an existing object without copying" },
+        { "left": "`std::string_view`", "leftEn": "`std::string_view`", "right": "Nhìn vào chuỗi của người khác, không sở hữu", "rightEn": "A non-owning look at someone else's text" }
+      ],
+      "explanation": "Sở hữu thì dùng `unique_ptr` (hoặc giữ theo giá trị); `shared_ptr` chỉ khi quyền sở hữu thật sự chia sẻ. Hàm chỉ đọc thì nhận `const T&` hoặc `string_view`.",
+      "explanationEn": "Own with `unique_ptr` (or by value); use `shared_ptr` only when ownership is truly shared. Functions that only read take `const T&` or `string_view`."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp thứ tự hợp lý để tăng tốc một market-data handler đang chậm.",
+      "promptEn": "Put in a sensible order the steps to speed up a slow market-data handler.",
+      "items": [
+        { "text": "Đo latency hiện tại theo percentile (p50, p99, max) trên bản build -O2", "textEn": "Measure the current latency percentiles (p50, p99, max) on an -O2 build" },
+        { "text": "Đếm số lần cấp phát mỗi message và loại bỏ chúng", "textEn": "Count allocations per message and remove them" },
+        { "text": "Bỏ các bản copy thừa: `const&`, range-for bằng reference, move có `noexcept`", "textEn": "Remove needless copies: `const&`, reference range-for, `noexcept` moves" },
+        { "text": "Bỏ virtual call và các lớp gián tiếp trong vòng lặp trong cùng", "textEn": "Remove virtual calls and indirections from the innermost loops" },
+        { "text": "Đo lại và so sánh percentile với số liệu ban đầu", "textEn": "Measure again and compare the percentiles with the baseline" }
+      ],
+      "explanation": "Luôn đo trước để có mốc so sánh, rồi xử lý từ thứ tốn kém và khó đoán nhất (cấp phát) tới các chi phí nhỏ hơn, và cuối cùng đo lại để chứng minh cải thiện.",
+      "explanationEn": "Always measure first to get a baseline, then fix the most expensive and least predictable cost (allocation) before smaller ones, and finally measure again to prove the improvement."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một ghi chú thiết kế cho handler dữ liệu thị trường. Chọn HAI câu sai.",
+      "promptEn": "A design note for a market-data handler. Pick the TWO statements that are wrong.",
+      "context": "Handler `on_book_update` — mục tiêu p99 dưới 5 µs:",
+      "contextEn": "Handler `on_book_update` — target p99 under 5 µs:",
+      "statements": [
+        "Object `Order` lấy từ một pool đã cấp phát sẵn lúc khởi động.",
+        "Mỗi callback nhận `std::shared_ptr<Book>` theo giá trị cho rõ quyền sở hữu; chi phí không đáng kể.",
+        "Giá lưu bằng tick `int64`, khối lượng lưu bằng lot `int64`.",
+        "Vector `fills` được `reserve(256)` lúc khởi động và `clear()` mỗi message.",
+        "Latency đo bằng `system_clock` quanh mỗi lần gọi và báo cáo giá trị trung bình."
+      ],
+      "statementsEn": [
+        "`Order` objects come from a pool pre-allocated at start-up.",
+        "Each callback takes `std::shared_ptr<Book>` by value to make ownership clear; the cost is negligible.",
+        "Prices are stored as `int64` ticks and quantities as `int64` lots.",
+        "The `fills` vector is `reserve(256)`d at start-up and `clear()`ed on each message.",
+        "Latency is measured with `system_clock` around each call, and we report the mean."
+      ],
+      "answers": [1, 4],
+      "explanation": "Truyền `shared_ptr` theo giá trị tốn một cặp tăng/giảm refcount atomic mỗi callback (~17 ns trong bài) — hãy truyền `const Book&`. Và latency phải đo bằng `steady_clock` (system_clock có thể nhảy), báo cáo theo percentile chứ không phải trung bình, vì mục tiêu là p99.",
+      "explanationEn": "Passing `shared_ptr` by value costs an atomic refcount increment/decrement per callback (~17 ns in the topic) — pass `const Book&`. And latency must be measured with `steady_clock` (system_clock can jump) and reported as percentiles, not the mean, since the target is a p99."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một báo cáo micro-benchmark gửi kèm pull request. Chọn MỘT câu sai.",
+      "promptEn": "A micro-benchmark report attached to a pull request. Pick the ONE wrong statement.",
+      "statements": [
+        "Benchmark được build với -O2, cùng cờ với bản production.",
+        "Chạy 10.000 vòng warm-up trước khi bắt đầu ghi mẫu.",
+        "Kết quả của hàm không được dùng ở đâu, và vòng lặp đo ra 0,0 ns, chứng tỏ hàm gần như miễn phí.",
+        "Các mẫu được ghi vào buffer đã reserve; chỉ in kết quả sau khi đo xong."
+      ],
+      "statementsEn": [
+        "The benchmark is built with -O2, the same flags as production.",
+        "It runs 10,000 warm-up iterations before recording samples.",
+        "The function's result is never used and the loop measured 0.0 ns, proving the function is nearly free.",
+        "Samples go into a reserved buffer; results are printed only after measuring."
+      ],
+      "answers": [2],
+      "explanation": "Kết quả không được dùng thì optimizer có quyền xoá cả vòng lặp, nên 0,0 ns nghĩa là không có gì chạy cả. Hãy dùng kết quả (in ra, hoặc `do_not_optimize` / `benchmark::DoNotOptimize`).",
+      "explanationEn": "If the result is unused the optimiser may delete the whole loop, so 0.0 ns means nothing ran at all. Use the result (print it, or `do_not_optimize` / `benchmark::DoNotOptimize`)."
+    }
+  ]
+}

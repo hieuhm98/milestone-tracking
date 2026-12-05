@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI metric thuộc lớp market data.",
+      "promptEn": "Pick TWO metrics that belong to the market data layer.",
+      "options": [
+        "Reject rate của lệnh",
+        "Số giây kể từ lần cập nhật cuối",
+        "Drawdown so với đỉnh equity",
+        "Số sequence gap phát hiện được",
+        "Số lần container restart"
+      ],
+      "optionsEn": [
+        "Order reject rate",
+        "Seconds since the last update",
+        "Drawdown from peak equity",
+        "Number of sequence gaps detected",
+        "Container restart count"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Độ cũ của cập nhật và sequence gap cho biết feed còn tươi và đầy đủ không. Reject rate thuộc lớp giao dịch, drawdown thuộc lớp rủi ro/PnL, restart thuộc lớp hạ tầng.",
+      "explanationEn": "Update age and sequence gaps tell you whether the feed is fresh and complete. Reject rate belongs to the trading layer, drawdown to risk/PnL, restarts to infrastructure."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA việc một kill switch được thiết kế tốt phải làm.",
+      "promptEn": "Pick THREE things a well-designed kill switch must do.",
+      "options": [
+        "Chặn mọi lệnh mới trong phạm vi bị ảnh hưởng",
+        "Tự reset sau 5 phút nếu PnL ổn định lại",
+        "Huỷ mọi lệnh đang mở, tốt nhất bằng cancel-all",
+        "Giữ trạng thái đã kích hoạt cho tới khi con người reset",
+        "Tự nâng giới hạn lỗ để strategy gỡ lại"
+      ],
+      "optionsEn": [
+        "Block all new orders in the affected scope",
+        "Reset itself after 5 minutes if PnL stabilises",
+        "Cancel all open orders, ideally with cancel-all",
+        "Stay tripped until a human resets it",
+        "Raise the loss limit so the strategy can win it back"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Chặn, huỷ, và giữ trạng thái cho tới khi có người reset có kiểm soát. Tự reset hay tự nâng giới hạn đều cho giao dịch lại trước khi ai hiểu nguyên nhân.",
+      "explanationEn": "Block, cancel, and stay tripped until a controlled human reset. Auto-reset or auto-raising limits both resume trading before anyone understands the cause."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trong alarm CloudWatch, `TreatMissingData` phải đặt giá trị nào để việc bot im lặng được tính là lỗi?",
+      "promptEn": "In a CloudWatch alarm, which `TreatMissingData` value makes a silent bot count as a failure?",
+      "answer": "breaching",
+      "answerEn": "breaching",
+      "accept": [
+        "breaching",
+        "TreatMissingData: breaching",
+        "treatmissingdata breaching",
+        "breach"
+      ],
+      "explanation": "`breaching` coi dữ liệu thiếu là vi phạm ngưỡng, nên khi bot crash và ngừng gửi heartbeat, alarm sẽ kêu — đó là dead man's switch. Mặc định (`missing`) hay `notBreaching` sẽ để alarm im lặng.",
+      "explanationEn": "`breaching` treats missing data as crossing the threshold, so when the bot crashes and stops sending heartbeats the alarm fires — a dead man's switch. The default (`missing`) or `notBreaching` leave it quiet."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Lấy trung bình p99 của hai host có tải như nhau sẽ ra p99 của cả cụm.",
+      "promptEn": "Averaging the p99 of two equally loaded hosts gives the fleet-wide p99.",
+      "answer": false,
+      "explanation": "Sai. Percentile không cộng hay lấy trung bình được. Phải gộp bucket histogram (hoặc dữ liệu gốc) của các host rồi mới tính percentile.",
+      "explanationEn": "False. Percentiles cannot be averaged or summed. Merge the hosts' histogram buckets (or raw data), then compute the percentile."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Token bucket có burst 10 và rate 5/giây có thể cho 10 lệnh đi qua trong cùng một khoảnh khắc khi xô đang đầy.",
+      "promptEn": "A token bucket with burst 10 and rate 5/s can let 10 orders through in the same instant when it is full.",
+      "answer": true,
+      "explanation": "Đúng. Burst là số token tối đa trong xô; xô đầy cho phép bùng 10 lệnh ngay. Về dài hạn, tốc độ trung bình vẫn bị giới hạn ở 5 lệnh/giây.",
+      "explanationEn": "True. The burst is the maximum tokens held; a full bucket allows a burst of 10 at once. Over the long run the average is still capped at 5 orders/s."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Gắn label `order_id` cho metric Prometheus là rẻ, vì Prometheus nén dữ liệu rất tốt.",
+      "promptEn": "Adding an `order_id` label to a Prometheus metric is cheap, because Prometheus compresses data well.",
+      "answer": false,
+      "explanation": "Sai. Mỗi giá trị label tạo một chuỗi thời gian mới; một label theo từng lệnh tạo ra hàng triệu chuỗi và làm quá tải Prometheus. Gắn label theo symbol, venue, strategy; order id để trong log.",
+      "explanationEn": "False. Every label value creates a new time series; a per-order label creates millions of series and overloads Prometheus. Label by symbol, venue and strategy; keep order ids in logs."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền loại metric Prometheus phù hợp.",
+      "promptEn": "Fill in the matching Prometheus metric type.",
+      "text": "Tổng như số lệnh đã gửi là [[1]] (chỉ tăng, về 0 khi restart); giá trị như vị thế hiện tại là [[2]] (tăng và giảm); thời gian ack được đưa vào [[3]] để tính percentile.",
+      "textEn": "Totals such as orders sent are [[1]] (they only go up and reset on restart); values such as the current position are [[2]] (up and down); ack times go into [[3]] so you can compute percentiles.",
+      "options": [
+        "alarm",
+        "histogram",
+        "counter",
+        "log",
+        "gauge"
+      ],
+      "optionsEn": [
+        "alarms",
+        "histograms",
+        "counters",
+        "logs",
+        "gauges"
+      ],
+      "answers": [
+        2,
+        4,
+        1
+      ],
+      "explanation": "Counter cho tổng chỉ tăng, gauge cho giá trị lên xuống, histogram cho phân phối (bucket) để tính p50/p99 bằng `histogram_quantile`.",
+      "explanationEn": "A counter for ever-growing totals, a gauge for values that go up and down, a histogram for distributions (buckets) so `histogram_quantile` can compute p50/p99."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền mốc mà mỗi giới hạn dùng để đo.",
+      "promptEn": "Fill in the reference point each limit is measured from.",
+      "text": "Max drawdown đo từ [[1]] gần nhất của equity, còn giới hạn lỗ ngày đo từ equity lúc [[2]] ngày.",
+      "textEn": "Max drawdown is measured from the running [[1]] of equity, while the daily loss limit is measured from equity at the [[2]] of the day.",
+      "options": [
+        "trung bình",
+        "đỉnh",
+        "đáy",
+        "đầu",
+        "cuối"
+      ],
+      "optionsEn": [
+        "average",
+        "peak",
+        "low",
+        "start",
+        "close"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Drawdown = đỉnh − hiện tại, nên nó có thể kích hoạt ngay cả khi ngày vẫn đang lãi. Giới hạn lỗ ngày so với mốc đầu ngày, chặn ngày tệ nhất.",
+      "explanationEn": "Drawdown = peak − current, so it can fire even while the day is still positive. The daily limit compares with the start of the day and caps the worst day."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi kiểm tra trước giao dịch với lỗi mà nó bắt.",
+      "promptEn": "Match each pre-trade check to the mistake it catches.",
+      "pairs": [
+        {
+          "left": "Price collar",
+          "leftEn": "Price collar",
+          "right": "Giá 6,400 trong khi mid là 64,000",
+          "rightEn": "A price of 6,400 when the mid is 64,000"
+        },
+        {
+          "left": "Khối lượng tối đa mỗi lệnh",
+          "leftEn": "Max order size",
+          "right": "Gõ 20 BTC thay vì 0.2 BTC",
+          "rightEn": "Typing 20 BTC instead of 0.2 BTC"
+        },
+        {
+          "left": "Token bucket",
+          "leftEn": "Token bucket",
+          "right": "Vòng lặp gửi 400 lệnh mỗi phút",
+          "rightEn": "A loop sending 400 orders a minute"
+        },
+        {
+          "left": "Danh sách symbol được phép",
+          "leftEn": "Symbol whitelist",
+          "right": "Strategy BTC đặt lệnh vào một altcoin",
+          "rightEn": "A BTC strategy ordering an altcoin"
+        }
+      ],
+      "explanation": "Mỗi kiểm tra rẻ và đồng bộ, chặn một loại bug cụ thể trước khi lệnh rời hệ thống — nơi một lệnh bị từ chối không tốn đồng nào.",
+      "explanationEn": "Each check is cheap and synchronous, stopping one class of bug before the order leaves — where a rejected order costs nothing."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự xử lý khi kill switch kích hoạt vì chạm giới hạn lỗ ngày.",
+      "promptEn": "Put in order the response when the kill switch trips on the daily loss limit.",
+      "items": [
+        {
+          "text": "Xác nhận switch đã kích hoạt và không còn lệnh mở trên sàn",
+          "textEn": "Confirm the switch is tripped and no orders remain open at the venue"
+        },
+        {
+          "text": "Kiểm tra vị thế, cùng người phụ trách rủi ro quyết định giữ hay đóng",
+          "textEn": "Check the position and decide hold vs close with the risk owner"
+        },
+        {
+          "text": "Đính kèm log và metric 2 giờ gần nhất vào ticket sự cố",
+          "textEn": "Attach the last 2 hours of logs and metrics to the incident ticket"
+        },
+        {
+          "text": "Tìm nguyên nhân gốc: feed stale, reject tăng vọt, deploy gần đây",
+          "textEn": "Find the root cause: stale feed, reject spike, recent deploy"
+        },
+        {
+          "text": "Reset có duyệt, khởi động lại với khối lượng giảm",
+          "textEn": "Reset with sign-off and restart at reduced size"
+        },
+        {
+          "text": "Viết postmortem không đổ lỗi, có việc cần làm và người phụ trách",
+          "textEn": "Write a blameless postmortem with action items and owners"
+        }
+      ],
+      "explanation": "Trước hết chặn thiệt hại và xác nhận trạng thái an toàn, rồi xử lý rủi ro còn lại, lưu bằng chứng, tìm nguyên nhân, mới reset — và cuối cùng học từ sự cố.",
+      "explanationEn": "First contain and confirm a safe state, then handle the remaining risk, preserve evidence, find the cause, only then reset — and finally learn from it."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một bản ghi nhớ thiết kế kiểm soát rủi ro cho market maker BTC. Chọn HAI câu sai.",
+      "promptEn": "A risk-control design memo for a BTC market maker. Pick the TWO wrong statements.",
+      "context": "Risk controls cho `mm-btc`:",
+      "contextEn": "Risk controls for `mm-btc`:",
+      "statements": [
+        "Mọi lệnh đi qua kiểm tra đồng bộ: khối lượng, notional, price collar 2% quanh mid còn tươi.",
+        "Kiểm tra vị thế chỉ so `position + qty` của lệnh mới, vì lệnh đang chờ có thể không khớp.",
+        "Rate limit bằng token bucket 5 lệnh/giây, burst 10.",
+        "Kill switch tự reset sau 10 phút để không lỡ cơ hội khi thị trường ổn định lại.",
+        "Đã bật dead man's switch phía sàn và test nó trên testnet mỗi tháng."
+      ],
+      "statementsEn": [
+        "Every order passes synchronous checks: size, notional, a 2% price collar around a fresh mid.",
+        "The position check compares only `position + qty` of the new order, since resting orders may never fill.",
+        "Rate limiting uses a token bucket of 5 orders/s, burst 10.",
+        "The kill switch resets itself after 10 minutes so we don't miss opportunities once markets calm down.",
+        "The venue-side dead man's switch is enabled and tested on testnet every month."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Kiểm tra vị thế phải tính cả lệnh đang chờ (kịch bản xấu nhất), nếu không nhiều lệnh nhỏ cộng lại có thể vượt giới hạn. Và kill switch không bao giờ tự reset: phải có người reset sau khi hiểu nguyên nhân.",
+      "explanationEn": "The position check must include resting orders (worst case), or several small orders can add up past the limit. And a kill switch never resets itself: a human resets it once the cause is understood."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Ghi chú thiết lập monitoring cho bot `mr-btc`. Chọn MỘT câu sai.",
+      "promptEn": "A monitoring setup note for the `mr-btc` bot. Pick the ONE wrong statement.",
+      "context": "Monitoring cho `mr-btc`:",
+      "contextEn": "Monitoring for `mr-btc`:",
+      "statements": [
+        "Bot đẩy metric `Heartbeat` mỗi 5 giây; alarm dùng `TreatMissingData: breaching`.",
+        "Dashboard vẽ giới hạn vị thế trên cùng biểu đồ với vị thế hiện tại.",
+        "Cảnh báo latency dùng latency trung bình, vì nó ổn định hơn p99.",
+        "Mỗi cảnh báo mức page đều có link tới runbook.",
+        "Label metric gồm `symbol`, `venue`, `strategy`; order id chỉ nằm trong log."
+      ],
+      "statementsEn": [
+        "The bot publishes a `Heartbeat` metric every 5 s; the alarm uses `TreatMissingData: breaching`.",
+        "The dashboard draws the position limit on the same chart as the current position.",
+        "Latency alerts use the mean latency, because it is more stable than p99.",
+        "Every page-level alert links to a runbook.",
+        "Metric labels are `symbol`, `venue`, `strategy`; order ids live only in logs."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Trung bình \"ổn định\" chính vì nó che mất đuôi. Latency có đuôi dài, và đuôi là lúc mất tiền — hãy cảnh báo theo p99/p99.9.",
+      "explanationEn": "The mean is \"stable\" precisely because it hides the tail. Latency is long-tailed and the tail is where money is lost — alert on p99/p99.9."
+    }
+  ]
+}

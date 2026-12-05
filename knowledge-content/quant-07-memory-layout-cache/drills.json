@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI cấu trúc mà việc duyệt chúng là pointer chasing phụ thuộc (mỗi bước phải chờ load trước).",
+      "promptEn": "Pick TWO structures whose traversal is dependent pointer chasing (each step waits for the previous load).",
+      "options": [
+        "`std::vector<int64_t>`",
+        "`std::map<int64_t, Level>`",
+        "`std::array<Level, 4096>`",
+        "`std::list<Order>`",
+        "Các mảng dạng cột (SoA) của giá và khối lượng"
+      ],
+      "optionsEn": [
+        "`std::vector<int64_t>`",
+        "`std::map<int64_t, Level>`",
+        "`std::array<Level, 4096>`",
+        "`std::list<Order>`",
+        "Columnar (SoA) arrays of prices and sizes"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Node của cây và của linked list nằm rải rác, và địa chỉ node kế tiếp chỉ biết sau khi load node hiện tại. Vector, array và mảng SoA là bộ nhớ liền mạch, duyệt tuần tự được prefetch.",
+      "explanationEn": "Tree and linked-list nodes are scattered, and the next node's address is known only after loading the current one. Vectors, arrays and SoA columns are contiguous memory, read sequentially with prefetching."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Bốn thread feed cập nhật `Stats per_feed[4]` (mỗi phần tử 16 byte). Chọn HAI cách loại bỏ false sharing.",
+      "promptEn": "Four feed threads update `Stats per_feed[4]` (16 bytes per entry). Pick TWO ways to remove false sharing.",
+      "options": [
+        "Đổi các trường sang `std::atomic<long>`",
+        "Khai báo các trường là `volatile`",
+        "Khai báo `struct alignas(128) Stats` để mỗi feed có line riêng",
+        "Sắp các trường theo kích thước giảm dần",
+        "Giữ bộ đếm cục bộ trong thread và công bố định kỳ"
+      ],
+      "optionsEn": [
+        "Change the fields to `std::atomic<long>`",
+        "Declare the fields `volatile`",
+        "Declare `struct alignas(128) Stats` so each feed owns a line",
+        "Order the fields by decreasing size",
+        "Keep counters thread-local and publish them periodically"
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "False sharing hết khi mỗi thread ghi vào cache line của riêng nó: padding bằng `alignas`, hoặc không ghi vào bộ nhớ chung trên hot path. Atomic và `volatile` không đổi vị trí bộ nhớ; sắp trường không tách các phần tử ra.",
+      "explanationEn": "False sharing disappears when each thread writes to its own cache line: pad with `alignas`, or stop writing to shared memory on the hot path. Atomics and `volatile` don't move anything in memory; reordering fields doesn't separate the entries."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Cache nào của CPU lưu các bản dịch từ địa chỉ ảo sang địa chỉ vật lý? (viết tắt)",
+      "promptEn": "Which CPU cache stores virtual-to-physical address translations? (abbreviation)",
+      "answer": "TLB",
+      "answerEn": "TLB",
+      "accept": [
+        "TLB",
+        "tlb",
+        "translation lookaside buffer",
+        "Translation Lookaside Buffer"
+      ],
+      "explanation": "TLB (translation lookaside buffer). Nó chỉ có một số mục giới hạn, nên working set trải trên nhiều page gây TLB miss; huge page giảm số mục cần dùng.",
+      "explanationEn": "TLB (translation lookaside buffer). It holds a limited number of entries, so a working set spread over many pages causes TLB misses; huge pages cut the number of entries needed."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Stack nhanh hơn heap vì nó nằm trên một loại RAM vật lý nhanh hơn.",
+      "promptEn": "The stack is faster than the heap because it lives in a faster kind of physical RAM.",
+      "answer": false,
+      "explanation": "Sai. Stack và heap là cùng một RAM, đứng sau cùng các cache. Thứ đắt là việc cấp phát/giải phóng và bố cục rải rác của nhiều object cấp phát riêng; stack thường \"nóng\" trong L1 vì luôn được dùng lại.",
+      "explanationEn": "False. Stack and heap are the same RAM behind the same caches. What costs is allocating/freeing and the scattered layout of many separate objects; the stack is usually hot in L1 because it is constantly reused."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Sắp lại các trường của struct từ lớn đến nhỏ có thể làm `sizeof` giảm mà struct vẫn lưu đúng những dữ liệu đó.",
+      "promptEn": "Reordering a struct's fields from largest to smallest can reduce its `sizeof` while it still stores exactly the same data.",
+      "answer": true,
+      "explanation": "Đúng. Padding phụ thuộc thứ tự trường. Trong bài, `FillBad` 32 byte trở thành `FillGood` 24 byte chỉ nhờ đổi thứ tự.",
+      "explanationEn": "True. Padding depends on field order. In the topic, the 32-byte `FillBad` became the 24-byte `FillGood` just by reordering."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Thuộc tính `[[likely]]` của C++20 huấn luyện bộ dự đoán rẽ nhánh của CPU.",
+      "promptEn": "The C++20 `[[likely]]` attribute trains the CPU's branch predictor.",
+      "answer": false,
+      "explanation": "Sai. Nó chỉ gợi ý cho compiler cách bố trí code (đặt nhánh hay dùng ở đường thẳng). Bộ dự đoán phần cứng học từ hành vi lúc chạy.",
+      "explanationEn": "False. It only hints the compiler's code layout (keeping the common path straight-line). The hardware predictor learns from runtime behaviour."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền loại locality.",
+      "promptEn": "Fill in the kind of locality.",
+      "text": "Sớm dùng các địa chỉ nằm cạnh địa chỉ vừa đọc là [[1]] locality; sớm dùng lại chính địa chỉ đó là [[2]] locality.",
+      "textEn": "Soon using the addresses next to the one just read is [[1]] locality; soon reusing that same address is [[2]] locality.",
+      "options": [
+        "temporal",
+        "spatial",
+        "sequential",
+        "causal"
+      ],
+      "optionsEn": [
+        "temporal",
+        "spatial",
+        "sequential",
+        "causal"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Spatial locality tận dụng cả cache line vừa lấy về; temporal locality giữ dữ liệu nóng ở L1. \"Sequential\" là một kiểu truy cập, không phải tên loại locality.",
+      "explanationEn": "Spatial locality uses the rest of the fetched cache line; temporal locality keeps hot data in L1. \"Sequential\" is an access pattern, not a kind of locality."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào ghi chú về bộ nhớ trên server Linux.",
+      "promptEn": "Complete the note about memory on a Linux server.",
+      "text": "Mặc định, một page được đặt trên NUMA node của thread [[1]]; các bảng lớn dùng [[2]] page để giảm TLB miss.",
+      "textEn": "By default a page is placed on the NUMA node of the thread that [[1]] it; big tables use [[2]] pages to cut TLB misses.",
+      "options": [
+        "cấp phát nó",
+        "chạm vào nó đầu tiên",
+        "giải phóng nó",
+        "huge",
+        "small"
+      ],
+      "optionsEn": [
+        "allocates",
+        "first touches",
+        "frees",
+        "huge",
+        "small"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Chính sách first-touch: `malloc` chỉ giữ chỗ địa chỉ ảo, page vật lý được cấp khi lần đầu ghi vào. Huge page (2 MB/1 GB) phủ nhiều bộ nhớ hơn với mỗi mục TLB.",
+      "explanationEn": "First-touch policy: `malloc` only reserves virtual addresses; the physical page is assigned on the first write. Huge pages (2 MB/1 GB) cover more memory per TLB entry."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi tầng bộ nhớ với latency trong cầu thang đo ở bài (một laptop).",
+      "promptEn": "Match each memory level with its latency from the ladder measured in the topic (one laptop).",
+      "pairs": [
+        {
+          "left": "L1 (working set 16–64 KB)",
+          "leftEn": "L1 (16–64 KB working set)",
+          "right": "~1,7 ns",
+          "rightEn": "~1.7 ns"
+        },
+        {
+          "left": "L2 (working set 256 KB – 4 MB)",
+          "leftEn": "L2 (256 KB – 4 MB working set)",
+          "right": "~5–12 ns",
+          "rightEn": "~5–12 ns"
+        },
+        {
+          "left": "DRAM (working set 64–256 MB)",
+          "leftEn": "DRAM (64–256 MB working set)",
+          "right": "~130 ns",
+          "rightEn": "~130 ns"
+        },
+        {
+          "left": "SSD NVMe / mạng",
+          "leftEn": "NVMe SSD / network",
+          "right": "10–100 µs trở lên",
+          "rightEn": "10–100 µs and up"
+        }
+      ],
+      "explanation": "Mỗi bậc chậm hơn bậc trên khoảng một bậc độ lớn. Từ L1 tới DRAM là khoảng 80 lần trong lần đo của bài.",
+      "explanationEn": "Each step is roughly an order of magnitude slower than the one above. From L1 to DRAM was about 80× in the topic's measurement."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp từ nhanh nhất tới chậm nhất.",
+      "promptEn": "Order from fastest to slowest.",
+      "items": [
+        {
+          "text": "Thanh ghi",
+          "textEn": "Registers"
+        },
+        {
+          "text": "Cache L1",
+          "textEn": "L1 cache"
+        },
+        {
+          "text": "Cache L2",
+          "textEn": "L2 cache"
+        },
+        {
+          "text": "L3 / system-level cache",
+          "textEn": "L3 / system-level cache"
+        },
+        {
+          "text": "DRAM",
+          "textEn": "DRAM"
+        },
+        {
+          "text": "SSD NVMe",
+          "textEn": "NVMe SSD"
+        }
+      ],
+      "explanation": "Càng xa core càng lớn và càng chậm: từ dưới 1 ns ở thanh ghi tới hàng chục micro giây ở SSD.",
+      "explanationEn": "The further from the core, the bigger and slower: from under 1 ns for registers to tens of microseconds for an SSD."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Ghi chú review thiết kế cho một order book mới. Chọn HAI câu sai.",
+      "promptEn": "Design review notes for a new order book. Pick the TWO statements that are wrong.",
+      "context": "Order book cho feed ITCH, mục tiêu p99 < 1 µs:",
+      "contextEn": "Order book for an ITCH feed, p99 target < 1 µs:",
+      "statements": [
+        "Các mức giá nằm trong một mảng phẳng đánh chỉ số theo `tick - base`.",
+        "Lệnh ở mỗi mức giá là một `std::list`, vì chèn O(1) là điều quyết định latency.",
+        "Struct thống kê của mỗi thread được khai báo `alignas(128)`.",
+        "Các trường của `Order` được sắp theo kích thước, kèm `static_assert(sizeof(Order) == 48)`.",
+        "Không cần nghĩ tới NUMA: hệ điều hành luôn đặt bộ nhớ cạnh thread dùng nó nhiều nhất."
+      ],
+      "statementsEn": [
+        "Price levels live in a flat array indexed by `tick - base`.",
+        "Orders at each level are a `std::list`, because O(1) insertion is what decides latency.",
+        "Each thread's stats struct is declared `alignas(128)`.",
+        "`Order` fields are ordered by size, with `static_assert(sizeof(Order) == 48)`.",
+        "No need to think about NUMA: the OS always places memory next to the thread that uses it most."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Latency bị chi phối bởi cache miss, không phải số phép toán: `std::list` cấp phát từng node rải rác, nên dùng pool cấp phát sẵn với liên kết bằng chỉ số. Và Linux đặt page theo thread chạm vào nó đầu tiên, không theo thread dùng nhiều nhất — phải first-touch hoặc bind tường minh.",
+      "explanationEn": "Latency is dominated by cache misses, not operation counts: `std::list` allocates scattered nodes, so use a pre-allocated pool with index links. And Linux places pages by the thread that first touches them, not the one that uses them most — first-touch or bind explicitly."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp tóm tắt các benchmark của bài. Chọn MỘT câu sai.",
+      "promptEn": "A colleague summarises the topic's benchmarks. Pick the ONE wrong statement.",
+      "statements": [
+        "Cộng theo cột chậm hơn cộng theo hàng 3,8 lần trên cùng ma trận 128 MB.",
+        "Đọc ngẫu nhiên nhưng độc lập tốn ~4 ns mỗi phần tử nhờ memory-level parallelism.",
+        "Pointer chasing trên 256 MB tốn ~130 ns mỗi load.",
+        "Vì bài test 16 KB chạy 1,65 ns mỗi load, mọi truy cập mảng đều tốn 1,65 ns bất kể kích thước."
+      ],
+      "statementsEn": [
+        "Summing by columns was 3.8× slower than by rows on the same 128 MB matrix.",
+        "Random but independent reads cost ~4 ns per element thanks to memory-level parallelism.",
+        "Pointer chasing over 256 MB cost ~130 ns per load.",
+        "Since the 16 KB test ran at 1.65 ns per load, any array access costs 1.65 ns regardless of size."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "1,65 ns chỉ đúng khi working set vừa L1. Cùng vòng lặp đó lên ~130 ns khi mảng lớn hơn cache — cả bài là về điều này.",
+      "explanationEn": "1.65 ns only holds while the working set fits in L1. The same loop rises to ~130 ns once the array outgrows the caches — the whole topic is about this."
+    }
+  ]
+}

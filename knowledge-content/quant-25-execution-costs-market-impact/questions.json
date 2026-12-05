@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Tín hiệu bắn ra khi giá là 100.00. Khi lệnh mua tới sàn, mid đã là 100.08 và bạn chưa khớp cổ phiếu nào. Khoản 8 bps này là chi phí gì?",
+    "questionEn": "Your signal fires at 100.00. When the buy order reaches the exchange the mid is already 100.08 and nothing has filled yet. What is this 8 bps cost?",
+    "options": [
+      "Chi phí trễ (delay cost)",
+      "Market impact của chính lệnh",
+      "Chi phí spread khi băng qua",
+      "Chi phí cơ hội (opportunity cost)"
+    ],
+    "optionsEn": [
+      "Delay cost",
+      "Market impact of the order itself",
+      "Spread cost of crossing",
+      "Opportunity cost"
+    ],
+    "answer": 0,
+    "explanation": "Giá chạy trong khoảng giữa lúc quyết định và lúc lệnh tới thị trường, trước khi có lần khớp nào, là chi phí trễ. Sửa nó bằng pipeline nhanh hơn chứ không phải bằng thuật toán khớp lệnh.",
+    "explanationEn": "A price move between the decision and the order reaching the market, before any fill, is delay cost. You fix it with a faster pipeline, not a better execution algorithm.",
+    "optionExplanations": [
+      "Đúng: giá đã chạy trước khi lệnh tới sàn, đó là phần trễ.",
+      "Sai: chưa có lần khớp nào nên lệnh chưa thể đẩy giá.",
+      "Sai: spread chỉ trả khi khớp, mà chưa có lần khớp nào.",
+      "Sai: chi phí cơ hội tính trên phần không bao giờ khớp, đo tới cuối khung thời gian."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the price moved before the order arrived, which is the delay part.",
+      "Wrong: nothing has filled, so the order cannot have pushed the price yet.",
+      "Wrong: the spread is paid on a fill, and there has been no fill.",
+      "Wrong: opportunity cost applies to shares never filled, measured at the end of the horizon."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Hai báo cáo TCA cho cùng một lần khớp: một báo chi phí 3 bps, một báo −2 bps. Giải thích hợp lý nhất là gì?",
+    "questionEn": "Two TCA reports on the same fill show a cost of 3 bps and of −2 bps. What is the most likely explanation?",
+    "options": [
+      "Một báo cáo đã quên trừ phí sàn ra khỏi giá khớp trung bình",
+      "Một báo cáo dùng log return thay cho return thường khi tính",
+      "Hai báo cáo dùng benchmark khác nhau (mid lúc tới, VWAP ngày)",
+      "Lần khớp bị ghi trùng hai lần trong một trong hai hệ thống"
+    ],
+    "optionsEn": [
+      "One report forgot to subtract exchange fees from the fill price",
+      "One report uses log returns instead of simple returns throughout",
+      "They use different benchmarks (arrival mid vs the day's VWAP)",
+      "The fill was recorded twice in one of the two trading systems"
+    ],
+    "answer": 2,
+    "explanation": "Chi phí luôn là \"so với cái gì\". Cùng một giá khớp có thể tệ hơn mid lúc lệnh tới nhưng tốt hơn VWAP cả ngày. Luôn ghi rõ benchmark.",
+    "explanationEn": "A cost is always \"relative to what\". The same fill can be worse than the arrival mid and better than the day's VWAP. Always name the benchmark.",
+    "optionExplanations": [
+      "Sai: phí chỉ vài bps, khả năng gây ra khác biệt này thấp hơn nhiều so với dùng benchmark khác.",
+      "Sai: với vài bps, log return và return thường gần như bằng nhau.",
+      "Đúng: benchmark khác nhau cho chi phí khác nhau, kể cả khác dấu.",
+      "Sai: ghi trùng làm sai khối lượng, không làm chi phí trên mỗi cổ phiếu đổi dấu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fees of a few bps are a far less likely cause than a different benchmark.",
+      "Wrong: at a few bps, log and simple returns are practically identical.",
+      "Correct: different benchmarks give different costs, even with opposite signs.",
+      "Wrong: a duplicate changes the quantity, not the sign of the per-share cost."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bạn mua 0.5 BTC ở giá $60,000 bằng lệnh market, phí taker 5 bps. Phí là bao nhiêu?",
+    "questionEn": "You buy 0.5 BTC at $60,000 with a market order and a 5 bps taker fee. What is the fee?",
+    "options": [
+      "$1.50",
+      "$15",
+      "$150",
+      "$30"
+    ],
+    "optionsEn": [
+      "$1.50",
+      "$15",
+      "$150",
+      "$30"
+    ],
+    "answer": 1,
+    "explanation": "Notional = 0.5 × 60,000 = $30,000. Phí = 30,000 × 5 / 10,000 = $15.",
+    "explanationEn": "Notional = 0.5 × 60,000 = $30,000. Fee = 30,000 × 5 / 10,000 = $15.",
+    "optionExplanations": [
+      "Sai: đây là 0.5 bp, nhỏ hơn mười lần.",
+      "Đúng: 30,000 × 0.0005 = $15.",
+      "Sai: đây là 50 bps, lớn hơn mười lần.",
+      "Sai: đây là 5 bps tính trên 1 BTC chứ không phải 0.5 BTC."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is 0.5 bp, ten times too small.",
+      "Correct: 30,000 × 0.0005 = $15.",
+      "Wrong: that is 50 bps, ten times too large.",
+      "Wrong: that is 5 bps on 1 BTC, not on 0.5 BTC."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Bid tốt nhất 49.98, ask tốt nhất 50.02 (100 cổ phiếu). Bạn gửi lệnh limit mua 100 cổ phiếu ở 50.03. Điều gì xảy ra?",
+    "questionEn": "Best bid 49.98, best ask 50.02 (100 shares). You send a limit buy for 100 shares at 50.03. What happens?",
+    "options": [
+      "Nó nằm chờ ở 50.03 và bạn được tính phí maker",
+      "Sàn từ chối vì giá limit cao hơn ask",
+      "Nó khớp ở 50.03 vì đó là giá bạn đặt",
+      "Nó khớp ngay ở 50.02 và bạn trả phí taker"
+    ],
+    "optionsEn": [
+      "It rests at 50.03 and you are charged the maker fee",
+      "The exchange rejects it because the limit is above the ask",
+      "It fills at 50.03 because that is the price you set",
+      "It fills at once at 50.02 and you pay the taker fee"
+    ],
+    "answer": 3,
+    "explanation": "Lệnh limit mua có giá ≥ ask là lệnh \"marketable\": nó khớp ngay với lệnh nằm chờ ở giá của lệnh đó (50.02) và lấy đi thanh khoản, nên là taker.",
+    "explanationEn": "A buy limit priced at or above the ask is marketable: it fills at once against the resting order at that order's price (50.02) and removes liquidity, so it is a taker.",
+    "optionExplanations": [
+      "Sai: nó vượt spread nên khớp ngay, không nằm chờ.",
+      "Sai: lệnh limit vượt spread là hoàn toàn hợp lệ.",
+      "Sai: khớp theo giá của lệnh đang nằm chờ, ở đây là 50.02.",
+      "Đúng: lệnh vượt spread khớp ở giá ask và là taker."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it crosses the spread, so it fills immediately instead of resting.",
+      "Wrong: a limit order that crosses the spread is perfectly valid.",
+      "Wrong: the fill happens at the resting order's price, here 50.02.",
+      "Correct: a crossing order fills at the ask and counts as a taker."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bid 99.95, ask 100.05, phí taker 1 bp mỗi chiều. Một vòng mua rồi bán bằng lệnh market (giá không đổi) tốn bao nhiêu so với mid?",
+    "questionEn": "Bid 99.95, ask 100.05, taker fee 1 bp each way. What does one round trip, buy then sell with market orders (prices unchanged), cost vs the mid?",
+    "options": [
+      "12 bps",
+      "7 bps",
+      "11 bps",
+      "22 bps"
+    ],
+    "optionsEn": [
+      "12 bps",
+      "7 bps",
+      "11 bps",
+      "22 bps"
+    ],
+    "answer": 0,
+    "explanation": "Nửa spread = 0.05 / 100 = 5 bps, trả hai lần = 10 bps. Phí 1 bp × 2 = 2 bps. Tổng 12 bps.",
+    "explanationEn": "Half-spread = 0.05 / 100 = 5 bps, paid twice = 10 bps. Fees 1 bp × 2 = 2 bps. Total 12 bps.",
+    "optionExplanations": [
+      "Đúng: 2 × 5 bps nửa spread + 2 × 1 bp phí.",
+      "Sai: chỉ tính nửa spread và phí một chiều.",
+      "Sai: quên một trong hai lần phí.",
+      "Sai: tính cả spread đầy đủ (10 bps) hai lần."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 2 × 5 bps half-spread + 2 × 1 bp fee.",
+      "Wrong: that counts the half-spread and the fee only once.",
+      "Wrong: it forgets one of the two fees.",
+      "Wrong: it charges the full spread (10 bps) twice."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Phía ask: 10.00 × 1,000; 10.01 × 1,000; 10.03 × 2,000. Lệnh market mua 2,500 cổ phiếu có giá khớp trung bình bao nhiêu?",
+    "questionEn": "Ask side: 10.00 × 1,000; 10.01 × 1,000; 10.03 × 2,000. What is the average fill price of a market buy for 2,500 shares?",
+    "options": [
+      "10.013",
+      "10.000",
+      "10.010",
+      "10.020"
+    ],
+    "optionsEn": [
+      "10.013",
+      "10.000",
+      "10.010",
+      "10.020"
+    ],
+    "answer": 2,
+    "explanation": "1,000 × 10.00 + 1,000 × 10.01 + 500 × 10.03 = 10,000 + 10,010 + 5,015 = 25,025; chia 2,500 = 10.010.",
+    "explanationEn": "1,000 × 10.00 + 1,000 × 10.01 + 500 × 10.03 = 10,000 + 10,010 + 5,015 = 25,025; divided by 2,500 = 10.010.",
+    "optionExplanations": [
+      "Sai: đây là trung bình cộng ba mức giá, không theo khối lượng.",
+      "Sai: chỉ 1,000 cổ phiếu có giá 10.00, phần còn lại khớp ở mức tệ hơn.",
+      "Đúng: trung bình có trọng số theo khối lượng khớp ở từng mức.",
+      "Sai: kết quả này tính quá nhiều cổ phiếu ở 10.03."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the plain average of the three prices, not volume-weighted.",
+      "Wrong: only 1,000 shares are available at 10.00; the rest fill worse.",
+      "Correct: the average weighted by the quantity filled at each level.",
+      "Wrong: that puts far too many shares at 10.03."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Mid là 50.00 khi bạn bắt đầu mua. Giá đạt đỉnh 50.30 lúc bạn mua xong, rồi lùi về 50.18 và ở đó. Đâu là impact vĩnh viễn và tạm thời?",
+    "questionEn": "The mid is 50.00 when you start buying. It peaks at 50.30 as you finish, then falls back to 50.18 and stays. Which is permanent and which is temporary impact?",
+    "options": [
+      "Vĩnh viễn 0.30, tạm thời 0.12",
+      "Vĩnh viễn 0.18, tạm thời 0.12",
+      "Vĩnh viễn 0.12, tạm thời 0.18",
+      "Vĩnh viễn 0.30, tạm thời 0.18"
+    ],
+    "optionsEn": [
+      "Permanent 0.30, temporary 0.12",
+      "Permanent 0.18, temporary 0.12",
+      "Permanent 0.12, temporary 0.18",
+      "Permanent 0.30, temporary 0.18"
+    ],
+    "answer": 1,
+    "explanation": "Phần ở lại sau khi bạn dừng (50.18 − 50.00 = 0.18) là vĩnh viễn; phần phai đi (50.30 − 50.18 = 0.12) là tạm thời.",
+    "explanationEn": "What stays after you stop (50.18 − 50.00 = 0.18) is permanent; what fades (50.30 − 50.18 = 0.12) is temporary.",
+    "optionExplanations": [
+      "Sai: 0.30 là tổng impact lúc đỉnh, không phải phần còn lại.",
+      "Đúng: 0.18 ở lại, 0.12 phai đi.",
+      "Sai: hai con số bị đảo chỗ.",
+      "Sai: tổng ở đỉnh không phải phần vĩnh viễn, và 0.18 là phần ở lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 0.30 is the total at the peak, not what remains.",
+      "Correct: 0.18 stays, 0.12 fades.",
+      "Wrong: the two numbers are swapped.",
+      "Wrong: the peak total is not the permanent part, and 0.18 is what stays."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao backtest trên dữ liệu giá lịch sử cần một mô hình market impact riêng?",
+    "questionEn": "Why does a backtest on historical prices need a separate market impact model?",
+    "options": [
+      "Vì dữ liệu lịch sử luôn bị điều chỉnh theo cổ tức và chia tách",
+      "Vì sàn công bố impact riêng trong file dữ liệu tick",
+      "Vì impact chỉ tồn tại ở thị trường crypto chạy 24/7",
+      "Vì giá lịch sử được tạo ra khi không có lệnh của bạn"
+    ],
+    "optionsEn": [
+      "Because historical data is always adjusted for dividends and splits",
+      "Because exchanges publish impact separately in their tick files",
+      "Because impact only exists in 24/7 crypto markets",
+      "Because historical prices were formed without your orders in them"
+    ],
+    "answer": 3,
+    "explanation": "Backtest phát lại giá đã xảy ra mà không có lệnh của bạn. Bất cứ size nào bạn \"giao dịch\" thêm vào đó đều không làm giá dịch chuyển trừ khi bạn mô hình hoá impact.",
+    "explanationEn": "A backtest replays prices that happened without your orders. Any size you \"trade\" on top of them moves nothing unless you model impact.",
+    "optionExplanations": [
+      "Sai: điều chỉnh corporate action là vấn đề khác, không liên quan tới impact.",
+      "Sai: không có trường \"impact\" nào trong dữ liệu sàn; nó phải được ước lượng.",
+      "Sai: impact có ở mọi thị trường, từ cổ phiếu tới futures.",
+      "Đúng: lệnh của bạn không có trong lịch sử, nên phải mô hình hoá tác động của chúng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: corporate-action adjustment is a separate issue, unrelated to impact.",
+      "Wrong: there is no \"impact\" field in exchange data; it must be estimated.",
+      "Wrong: impact exists in every market, from equities to futures.",
+      "Correct: your orders are not in the history, so their effect must be modelled."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Mô hình căn bậc hai của bạn cho impact 30 bps khi mua 2% ADV. Mua 8% ADV (cùng cổ phiếu, cùng ngày) thì impact mỗi cổ phiếu khoảng bao nhiêu?",
+    "questionEn": "Your square-root model gives 30 bps of impact for buying 2% of ADV. What is the per-share impact for 8% of ADV (same stock, same day)?",
+    "options": [
+      "60 bps",
+      "120 bps",
+      "30 bps",
+      "240 bps"
+    ],
+    "optionsEn": [
+      "60 bps",
+      "120 bps",
+      "30 bps",
+      "240 bps"
+    ],
+    "answer": 0,
+    "explanation": "Size gấp 4, sqrt(4) = 2, nên impact mỗi cổ phiếu gấp đôi: 60 bps.",
+    "explanationEn": "Size × 4, sqrt(4) = 2, so per-share impact doubles: 60 bps.",
+    "optionExplanations": [
+      "Đúng: 30 × sqrt(4) = 60.",
+      "Sai: đây là tăng tuyến tính theo size (× 4).",
+      "Sai: impact có tăng theo size, chỉ là tăng chậm hơn tuyến tính.",
+      "Sai: đây là tăng theo size^1.5, tức tổng đô, nhân đôi thêm lần nữa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 30 × sqrt(4) = 60.",
+      "Wrong: that scales linearly with size (× 4).",
+      "Wrong: impact does grow with size, just slower than linearly.",
+      "Wrong: that is 30 × 4^1.5, the growth of total dollars, not per share."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Theo luật căn bậc hai, nếu size lệnh gấp 9 lần thì tổng số đô bị mất vì impact gấp bao nhiêu lần?",
+    "questionEn": "Under the square-root law, if the order size grows 9 times, how many times larger is the total dollar impact?",
+    "options": [
+      "3 lần",
+      "9 lần",
+      "27 lần",
+      "81 lần"
+    ],
+    "optionsEn": [
+      "3 times",
+      "9 times",
+      "27 times",
+      "81 times"
+    ],
+    "answer": 2,
+    "explanation": "Impact mỗi cổ phiếu × sqrt(9) = 3; số cổ phiếu × 9; tổng đô × 27 = 9^1.5.",
+    "explanationEn": "Per-share impact × sqrt(9) = 3; shares × 9; total dollars × 27 = 9^1.5.",
+    "optionExplanations": [
+      "Sai: 3 lần là mức tăng impact trên mỗi cổ phiếu.",
+      "Sai: nó bỏ qua việc mỗi cổ phiếu cũng đắt hơn.",
+      "Đúng: 9 × 3 = 27.",
+      "Sai: đây là tăng theo bình phương size."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 3 times is the per-share increase.",
+      "Wrong: it ignores that each share also costs more.",
+      "Correct: 9 × 3 = 27.",
+      "Wrong: that is growth with the square of size."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Quyết định mua 1,000 cổ phiếu ở 20.00. Lệnh tới sàn khi mid 20.02, khớp hết ở giá trung bình 20.05, phí tổng $5. Implementation shortfall là bao nhiêu?",
+    "questionEn": "You decide to buy 1,000 shares at 20.00. The order arrives with the mid at 20.02, all fill at an average of 20.05, fees total $5. What is the implementation shortfall?",
+    "options": [
+      "$50, tức 25 bps",
+      "$30, tức 15 bps",
+      "$35, tức 17.5 bps",
+      "$55, tức 27.5 bps"
+    ],
+    "optionsEn": [
+      "$50, i.e. 25 bps",
+      "$30, i.e. 15 bps",
+      "$35, i.e. 17.5 bps",
+      "$55, i.e. 27.5 bps"
+    ],
+    "answer": 3,
+    "explanation": "Trễ = 1,000 × 0.02 = $20, giao dịch = 1,000 × 0.03 = $30, phí $5, cơ hội 0. Tổng $55 trên notional giấy $20,000 = 27.5 bps.",
+    "explanationEn": "Delay = 1,000 × 0.02 = $20, trading = 1,000 × 0.03 = $30, fees $5, opportunity 0. Total $55 on $20,000 of paper notional = 27.5 bps.",
+    "optionExplanations": [
+      "Sai: quên phí $5.",
+      "Sai: chỉ tính phần giao dịch so với arrival, bỏ phần trễ và phí.",
+      "Sai: tính giao dịch và phí nhưng quên phần trễ $20.",
+      "Đúng: trễ + giao dịch + phí = 20 + 30 + 5."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it forgets the $5 of fees.",
+      "Wrong: only the trading part vs arrival, without delay and fees.",
+      "Wrong: trading plus fees, but it leaves out the $20 of delay.",
+      "Correct: delay + trading + fees = 20 + 30 + 5."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một thuật toán rất thụ động chỉ đặt lệnh maker. Nó khớp 40% lệnh mẹ trong khi giá chạy lên 1%. Thành phần IS nào lớn nhất khả năng cao?",
+    "questionEn": "A very passive algorithm only posts maker orders. It fills 40% of the parent while the price runs up 1%. Which IS component is most likely the largest?",
+    "options": [
+      "Phí, vì lệnh maker có phí cao hơn",
+      "Chi phí cơ hội trên 60% chưa khớp",
+      "Chi phí trễ trước lần khớp đầu tiên",
+      "Impact tạm thời của lệnh con"
+    ],
+    "optionsEn": [
+      "Fees, because maker orders cost more",
+      "Opportunity cost on the 60% left unfilled",
+      "Delay cost before the first fill",
+      "Temporary impact of the child orders"
+    ],
+    "answer": 1,
+    "explanation": "60% còn lại bị tính theo (giá cuối − giá quyết định) ≈ 1%, tức khoảng 60 bps trên toàn lệnh — lớn hơn hẳn spread hay phí. Thụ động trông rẻ cho tới khi tính chi phí cơ hội.",
+    "explanationEn": "The 60% left over is charged at (final − decision) ≈ 1%, about 60 bps on the whole order, far more than spread or fees. Passive looks cheap until opportunity cost is counted.",
+    "optionExplanations": [
+      "Sai: maker thường trả phí thấp hơn hoặc nhận rebate.",
+      "Đúng: phần chưa khớp chịu toàn bộ biến động 1%.",
+      "Sai: lệnh thụ động có thể đã được đặt rất nhanh; vấn đề là nó không khớp.",
+      "Sai: lệnh maker gần như không gây impact tạm thời."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: makers usually pay lower fees or earn rebates.",
+      "Correct: the unfilled part bears the whole 1% move.",
+      "Wrong: the passive orders may have been posted quickly; the problem is they did not fill.",
+      "Wrong: resting maker orders create almost no temporary impact."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Một quỹ phải mua cổ phiếu nhỏ kém thanh khoản, quy định nội bộ cấm vượt 5% khối lượng thị trường, không có hạn chót. Thuật toán nào hợp nhất?",
+    "questionEn": "A fund must buy an illiquid small cap; an internal rule forbids exceeding 5% of market volume, and there is no deadline. Which algorithm fits best?",
+    "options": [
+      "TWAP trong một giờ đầu phiên",
+      "Một lệnh market lớn lúc mở cửa",
+      "POV ở mức 5% hoặc thấp hơn",
+      "VWAP cố định hoàn tất trước 11 giờ"
+    ],
+    "optionsEn": [
+      "TWAP over the first hour of the session",
+      "One large market order at the open",
+      "POV at 5% or below",
+      "VWAP fixed to complete before 11:00"
+    ],
+    "answer": 2,
+    "explanation": "POV giới hạn trực tiếp tỉ lệ tham gia so với khối lượng thực, và việc không có hạn chót khiến thời điểm hoàn tất không xác định cũng không sao.",
+    "explanationEn": "POV caps participation against real volume directly, and with no deadline an unknown finishing time is acceptable.",
+    "optionExplanations": [
+      "Sai: TWAP theo đồng hồ, có thể vượt 5% khi thị trường vắng.",
+      "Sai: một lệnh lớn sẽ vượt xa 5% và ăn sâu vào sổ lệnh.",
+      "Đúng: POV là cách tự nhiên để giữ dưới 5%.",
+      "Sai: hạn chót tự đặt buộc thuật toán tăng tốc, có thể vượt giới hạn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: TWAP follows the clock and can exceed 5% when volume is thin.",
+      "Wrong: a single large order blows far past 5% and walks the book.",
+      "Correct: POV is the natural way to stay under 5%.",
+      "Wrong: a self-imposed deadline forces it to speed up and may breach the cap."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Lệnh mẹ 5,000 cổ phiếu chạy VWAP. Profile khối lượng dự kiến cho khung đầu tiên là 20% khối lượng ngày. Khung đầu tiên lên lịch bao nhiêu cổ phiếu?",
+    "questionEn": "A 5,000-share parent runs VWAP. The expected volume profile gives the first bin 20% of the day's volume. How many shares are scheduled in the first bin?",
+    "options": [
+      "1,000",
+      "1,250",
+      "2,500",
+      "385"
+    ],
+    "optionsEn": [
+      "1,000",
+      "1,250",
+      "2,500",
+      "385"
+    ],
+    "answer": 0,
+    "explanation": "VWAP phân bổ lệnh mẹ theo tỉ lệ khối lượng dự kiến: 5,000 × 20% = 1,000.",
+    "explanationEn": "VWAP allocates the parent in proportion to expected volume: 5,000 × 20% = 1,000.",
+    "optionExplanations": [
+      "Đúng: 20% của 5,000.",
+      "Sai: đây là 25%, không phải 20%.",
+      "Sai: đây là 50% lệnh mẹ, nhiều hơn hẳn mức profile cho phép.",
+      "Sai: đây là chia đều cho 13 khung, tức TWAP."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 20% of 5,000.",
+      "Wrong: that is 25%, not 20%.",
+      "Wrong: that is 50% of the parent, far more than the profile says.",
+      "Wrong: that is 5,000 split evenly over 13 bins, i.e. TWAP."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong mô phỏng ở mục 10, kéo dài từ 30 lên 120 phút giảm chi phí trung bình từ 32.3 xuống 8.7 bps nhưng tăng độ lệch chuẩn từ 31.1 lên 63.3 bps. Tín hiệu của bạn mất giá trị trong khoảng 20 phút. Nên làm gì?",
+    "questionEn": "In the section 10 simulation, going from 30 to 120 minutes cuts mean cost from 32.3 to 8.7 bps but raises the std from 31.1 to 63.3 bps. Your signal loses its value within about 20 minutes. What should you do?",
+    "options": [
+      "Chọn 120 phút, vì đó là khung có chi phí trung bình thấp hơn 30 phút",
+      "Chọn 390 phút để giảm impact xuống mức thấp nhất có thể",
+      "Bỏ qua độ gấp và chỉ tối thiểu hoá độ lệch chuẩn của chi phí",
+      "Ưu tiên khung ngắn, vì alpha decay là chi phí mô phỏng chưa tính"
+    ],
+    "optionsEn": [
+      "Pick 120 minutes, since its mean cost is lower than at 30 minutes",
+      "Pick 390 minutes to push impact as low as it can possibly go",
+      "Ignore urgency and minimise only the standard deviation of cost",
+      "Favour a short horizon: alpha decay is a cost the model leaves out"
+    ],
+    "answer": 3,
+    "explanation": "Mô phỏng giả định giá không có xu hướng. Nếu tín hiệu dự báo một biến động trong 20 phút, chờ lâu hơn là để giá chạy mất — một chi phí kỳ vọng thật cộng thêm cho khung dài.",
+    "explanationEn": "The simulation assumes zero drift. If the signal predicts a move within 20 minutes, waiting longer lets the price run away, a real expected cost added to long horizons.",
+    "optionExplanations": [
+      "Sai: chi phí trung bình đó chưa tính phần giá chạy theo tín hiệu.",
+      "Sai: đó là lựa chọn tệ nhất khi alpha phai trong 20 phút.",
+      "Sai: tối thiểu hoá độ lệch chuẩn dẫn tới khung 5 phút với impact rất lớn, và vẫn bỏ qua alpha.",
+      "Đúng: alpha decay đẩy lựa chọn về khung ngắn hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that mean ignores the move the signal predicts.",
+      "Wrong: that is the worst choice when alpha fades in 20 minutes.",
+      "Wrong: minimising std alone picks 5 minutes with huge impact, and still ignores alpha.",
+      "Correct: alpha decay pushes the choice toward shorter horizons."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Điểm yếu chính của TWAP thuần (cùng size, cùng khoảng thời gian, không ngẫu nhiên hoá) là gì?",
+    "questionEn": "What is the main weakness of a pure TWAP (same size, same interval, no randomisation)?",
+    "options": [
+      "Nó cần một profile khối lượng trong ngày thật chính xác",
+      "Mẫu hình đều đặn dễ bị người khác phát hiện và đi trước",
+      "Nó không bao giờ hoàn tất được nếu thị trường quá vắng",
+      "Nó luôn trả phí maker cao hơn so với một lệnh VWAP"
+    ],
+    "optionsEn": [
+      "It needs a very accurate intraday volume profile to work",
+      "Its regular pattern is easy for others to detect and front-run",
+      "It never manages to finish if the market is very quiet",
+      "It always pays higher maker fees than an equivalent VWAP"
+    ],
+    "answer": 1,
+    "explanation": "Lệnh con đều đặn theo đồng hồ để lại dấu vết dễ nhận ra, và giao dịch lúc vắng nhiều như lúc đông. Thuật toán thật ngẫu nhiên hoá size và thời điểm.",
+    "explanationEn": "Clock-regular child orders leave an easy footprint, and trade as much when quiet as when busy. Real algorithms randomise size and timing.",
+    "optionExplanations": [
+      "Sai: TWAP không dùng profile khối lượng; đó là VWAP.",
+      "Đúng: mẫu hình đều đặn là dấu vết dễ thấy.",
+      "Sai: đó là điểm yếu của POV; TWAP hoàn tất đúng lịch.",
+      "Sai: phí phụ thuộc vào kiểu lệnh con, không phụ thuộc vào lịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: TWAP uses no volume profile; that is VWAP.",
+      "Correct: a regular pattern is an easy footprint to spot.",
+      "Wrong: that is POV's weakness; TWAP finishes on schedule.",
+      "Wrong: fees depend on the child order type, not on the schedule."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Một backtest có lợi nhuận gộp 15% một năm (252 ngày) và turnover trung bình 0.5 lần notional mỗi ngày. Chi phí hoà vốn trên mỗi đơn vị turnover xấp xỉ bao nhiêu?",
+    "questionEn": "A backtest earns 15% a year gross (252 days) with an average turnover of 0.5× notional per day. What is the break-even cost per unit of turnover, approximately?",
+    "options": [
+      "6.0 bps",
+      "30.0 bps",
+      "11.9 bps",
+      "23.8 bps"
+    ],
+    "optionsEn": [
+      "6.0 bps",
+      "30.0 bps",
+      "11.9 bps",
+      "23.8 bps"
+    ],
+    "answer": 2,
+    "explanation": "Lợi nhuận gộp ngày = 0.15 / 252 ≈ 0.000595. Chia cho turnover 0.5 = 0.00119 = 11.9 bps.",
+    "explanationEn": "Daily gross = 0.15 / 252 ≈ 0.000595. Divided by turnover 0.5 = 0.00119 = 11.9 bps.",
+    "optionExplanations": [
+      "Sai: nhân với turnover thay vì chia.",
+      "Sai: đây là 15% chia cho 500 ngày, không có ý nghĩa.",
+      "Đúng: lợi nhuận gộp mỗi ngày chia cho turnover mỗi ngày.",
+      "Sai: đây là dùng turnover 0.25 thay vì 0.5."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it multiplies by turnover instead of dividing.",
+      "Wrong: that is 15% over 500 days, which means nothing here.",
+      "Correct: daily gross return divided by daily turnover.",
+      "Wrong: that uses a turnover of 0.25 instead of 0.5."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một chiến lược giữ vị thế trung bình 20 ngày. Code tính: `net = gross - df[\"pos\"].abs() * cost`. Kết quả sẽ sai thế nào?",
+    "questionEn": "A strategy holds positions for 20 days on average. The code computes `net = gross - df[\"pos\"].abs() * cost`. How will the result be wrong?",
+    "options": [
+      "Tính phí mỗi ngày đang giữ, nên chi phí quá cao",
+      "Phí trở thành số âm khi bán, nên chi phí gần bằng không",
+      "Bỏ qua phí của giao dịch đầu tiên",
+      "Chỉ sai khi vị thế là short"
+    ],
+    "optionsEn": [
+      "It charges every day held, so costs are far too high",
+      "Fees turn negative on sells, so costs are near zero",
+      "It skips the cost of the very first trade",
+      "It is only wrong when the position is short"
+    ],
+    "answer": 0,
+    "explanation": "Chi phí phải tính trên turnover `|pos_t − pos_(t−1)|`, không phải trên vị thế. Với vị thế giữ 20 ngày, code này tính phí khoảng 20 lần thay vì một lần.",
+    "explanationEn": "Costs belong on turnover `|pos_t − pos_(t−1)|`, not on the position. For a 20-day hold this code charges about 20 times instead of once.",
+    "optionExplanations": [
+      "Đúng: nó tính phí cả những ngày không giao dịch.",
+      "Sai: `.abs()` khiến chi phí không bao giờ âm; đó là bug của `diff()` không có trị tuyệt đối.",
+      "Sai: ngày đầu |pos| khác không nên vẫn bị tính phí.",
+      "Sai: `.abs()` xử lý long và short như nhau."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it charges on days with no trade at all.",
+      "Wrong: `.abs()` keeps costs non-negative; the negative-cost bug comes from an unsigned `diff()`.",
+      "Wrong: on day one |pos| is non-zero, so it is charged.",
+      "Wrong: `.abs()` treats long and short the same."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Backtest của một chiến lược maker giả định lệnh limit khớp mỗi khi giá giao dịch chạm mức giá của lệnh. Vì sao kết quả gần như chắc chắn quá lạc quan?",
+    "questionEn": "A maker strategy's backtest assumes a limit order fills whenever a trade prints at its price. Why is the result almost certainly too optimistic?",
+    "options": [
+      "Vì lệnh limit luôn trả phí taker trên hầu hết các sàn",
+      "Vì giá giao dịch lịch sử thường được làm tròn tới cent",
+      "Vì lệnh limit không bao giờ khớp một phần trên sàn thật",
+      "Vì nó bỏ qua hàng đợi và adverse selection khi khớp"
+    ],
+    "optionsEn": [
+      "Because limit orders pay taker fees on most venues",
+      "Because historical trade prices are usually rounded to cents",
+      "Because limit orders never fill partially on real venues",
+      "Because it ignores queue position and adverse selection on fills"
+    ],
+    "answer": 3,
+    "explanation": "Chạm giá không có nghĩa là tới lượt bạn trong hàng đợi. Và bạn thường được khớp khi giá sắp đi xuyên qua mức của bạn, trong khi lỡ những lần giá chạm rồi quay đầu theo hướng có lợi.",
+    "explanationEn": "A touch does not mean your place in the queue was reached. And you tend to get filled when the price is about to move through you, while missing touches that bounce your way.",
+    "optionExplanations": [
+      "Sai: lệnh limit nằm chờ là maker, không phải taker.",
+      "Sai: làm tròn giá không phải nguồn lạc quan có hệ thống ở đây.",
+      "Sai: khớp một phần là chuyện thường; và đó cũng không phải lý do kết quả lạc quan.",
+      "Đúng: hàng đợi và adverse selection khiến fill model này quá hào phóng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a resting limit order is a maker, not a taker.",
+      "Wrong: price rounding is not a systematic source of optimism here.",
+      "Wrong: partial fills are common; and that is not why the result is optimistic.",
+      "Correct: queues and adverse selection make this fill model far too generous."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Một chiến lược lãi ròng 12% với $5M nhưng chỉ còn 3% khi quản lý $200M, cùng tín hiệu. Nguyên nhân chính nhiều khả năng là gì?",
+    "questionEn": "A strategy nets 12% at $5M but only 3% at $200M, with the same signal. What is the most likely main cause?",
+    "options": [
+      "Phí sàn tăng khi tài khoản có khối lượng lớn hơn",
+      "Impact tăng vì lệnh chiếm tỉ lệ ADV lớn hơn",
+      "Spread niêm yết thu hẹp lại khi bạn giao dịch nhiều",
+      "Sharpe ratio luôn giảm theo căn bậc hai của vốn"
+    ],
+    "optionsEn": [
+      "Exchange fees rise as the account trades more volume",
+      "Impact grows as orders become a larger share of ADV",
+      "Quoted spreads tighten when you trade more",
+      "Sharpe ratios always fall with the square root of capital"
+    ],
+    "answer": 1,
+    "explanation": "Lệnh lớn gấp 40 lần chiếm tỉ lệ ADV lớn hơn nhiều; theo luật căn bậc hai, chi phí mỗi đô tăng khoảng sqrt(40) ≈ 6.3 lần. Đó chính là giới hạn capacity.",
+    "explanationEn": "Orders 40 times larger are a much bigger share of ADV; under the square-root law the cost per dollar rises about sqrt(40) ≈ 6.3 times. That is the capacity limit.",
+    "optionExplanations": [
+      "Sai: bậc phí thường giảm khi khối lượng tăng.",
+      "Đúng: impact theo size so với ADV là thứ giới hạn capacity.",
+      "Sai: spread hẹp hơn sẽ làm lợi nhuận tăng, không giảm.",
+      "Sai: không có quy luật như vậy; Sharpe giảm vì chi phí tăng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fee tiers usually get cheaper as volume grows.",
+      "Correct: impact relative to ADV is what limits capacity.",
+      "Wrong: tighter spreads would raise returns, not cut them.",
+      "Wrong: there is no such rule; Sharpe falls because costs rise."
+    ]
+  }
+]

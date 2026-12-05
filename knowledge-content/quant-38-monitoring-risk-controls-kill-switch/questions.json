@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Trong sự cố Knight Capital 2012, code cũ cứ gửi lệnh con mà không tính tới số đã khớp. Kiểm soát nào chặn trực tiếp nhất kiểu thua lỗ này?",
+    "questionEn": "In the 2012 Knight Capital incident, old code kept sending child orders without regard to fills. Which control most directly stops this kind of loss?",
+    "options": [
+      "Dashboard Grafana hiển thị PnL của bot theo thời gian thực",
+      "Health check HTTP cho từng server định tuyến lệnh",
+      "Giới hạn vị thế và exposure ngay trong đường đi của lệnh",
+      "Một buổi postmortem không đổ lỗi được tổ chức sau sự cố"
+    ],
+    "optionsEn": [
+      "A Grafana dashboard showing the bot's PnL in real time",
+      "An HTTP health check on each order-routing server",
+      "Position and exposure limits inside the order path",
+      "A blameless postmortem held after the incident"
+    ],
+    "answer": 2,
+    "explanation": "Theo SEC, Knight thiếu kiểm soát tự động gắn luồng lệnh với giới hạn vốn. Giới hạn vị thế/exposure trong đường đi của lệnh sẽ từ chối lệnh khi vị thế vượt ngưỡng.",
+    "explanationEn": "Per the SEC, Knight lacked automated controls tying order flow to capital limits. Position/exposure limits in the order path reject orders once the position crosses the threshold.",
+    "optionExplanations": [
+      "Sai: dashboard chỉ hiển thị; phải có người nhìn và hành động.",
+      "Sai: server vẫn trả lời HTTP bình thường trong lúc gửi lệnh sai.",
+      "Đúng: kiểm tra đồng bộ từng lệnh sẽ chặn khi vị thế vượt giới hạn.",
+      "Sai: postmortem rất có giá trị nhưng đến sau khi đã mất tiền."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a dashboard only displays; someone must notice and act.",
+      "Wrong: the servers answered HTTP fine while sending bad orders.",
+      "Correct: a synchronous per-order check blocks once the position exceeds the limit.",
+      "Wrong: postmortems are valuable but come after the money is gone."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Health check của container vẫn pass, nhưng order book không được cập nhật suốt 90 giây. Metric nào lẽ ra phải báo động?",
+    "questionEn": "The container health check keeps passing, but the order book has not updated for 90 seconds. Which metric should have raised the alarm?",
+    "options": [
+      "Độ cũ của feed: số giây từ message cuối",
+      "Mức dùng CPU trung bình của task ECS",
+      "Số lần container restart trong mỗi giờ",
+      "Dung lượng đĩa còn trống trên máy host"
+    ],
+    "optionsEn": [
+      "Feed age: seconds since last message",
+      "Average CPU utilisation of the ECS task",
+      "Number of container restarts per hour",
+      "Free disk space left on the host"
+    ],
+    "answer": 0,
+    "explanation": "Health check chỉ chứng minh tiến trình trả lời HTTP. Lớp market data cần metric riêng: độ cũ của cập nhật cuối, message/giây, sequence gap.",
+    "explanationEn": "A health check only proves the process answers HTTP. The market data layer needs its own metrics: age of the last update, messages/second, sequence gaps.",
+    "optionExplanations": [
+      "Đúng: đo độ tươi của feed trực tiếp; 90 giây là bất thường với hầu hết thị trường.",
+      "Sai: feed chết thường làm CPU giảm chứ không tăng, nên CPU trông vẫn ổn.",
+      "Sai: không có restart nào — tiến trình vẫn sống.",
+      "Sai: không liên quan tới độ tươi của feed."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it measures feed freshness directly; 90 s is abnormal for most markets.",
+      "Wrong: a dead feed usually lowers CPU, so CPU looks fine.",
+      "Wrong: there were no restarts — the process is alive.",
+      "Wrong: unrelated to feed freshness."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Ngay sau một lần deploy, reject rate tăng từ 1% lên 35% trong 2 phút. Cách hiểu và phản ứng hợp lý nhất?",
+    "questionEn": "Right after a deploy, the reject rate jumps from 1% to 35% within 2 minutes. What is the most sensible reading and response?",
+    "options": [
+      "Sàn đang quá tải, cứ để bot chạy tiếp như bình thường",
+      "Bình thường sau deploy vì cache của bot còn lạnh",
+      "Tăng giới hạn rate limit trong config để giảm reject",
+      "Nghi bug hoặc throttle: page người trực, cân nhắc rollback"
+    ],
+    "optionsEn": [
+      "The exchange is overloaded; let the bot keep running",
+      "Normal after a deploy because the caches are still cold",
+      "Raise the rate limit in config so fewer orders get rejected",
+      "Suspect a bug or throttling: page on-call, consider rollback"
+    ],
+    "answer": 3,
+    "explanation": "Reject rate là triệu chứng gây mất tiền và phải page. Trùng thời điểm với deploy gợi ý mạnh rằng code mới có lỗi; rollback thường là phản ứng an toàn nhất.",
+    "explanationEn": "Reject rate is a money-costing symptom and should page. Coinciding with a deploy strongly suggests the new code is at fault; rollback is often the safest response.",
+    "optionExplanations": [
+      "Sai: đổ cho sàn mà không kiểm tra là bỏ qua dấu hiệu bug rõ nhất.",
+      "Sai: cache lạnh không làm sàn từ chối lệnh.",
+      "Sai: có thể làm tình hình tệ hơn nếu nguyên nhân là vòng lặp mất kiểm soát.",
+      "Đúng: reject tăng vọt ngay sau deploy là triệu chứng điển hình của bug."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: blaming the venue without checking ignores the clearest bug signal.",
+      "Wrong: cold caches do not make an exchange reject orders.",
+      "Wrong: this can make things worse if the cause is a runaway loop.",
+      "Correct: a reject spike right after a deploy is a classic bug symptom."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Latency tick-to-trade có mean 51 µs, p50 40 µs, p99.9 1,767 µs. Kết luận nào đúng?",
+    "questionEn": "Tick-to-trade latency shows mean 51 µs, p50 40 µs, p99.9 1,767 µs. Which conclusion is right?",
+    "options": [
+      "Hệ thống ổn vì trung bình chỉ 51 µs",
+      "Có đường chậm hiếm: 1/1000 message mất ~1.8 ms",
+      "p50 lớn hơn mean nên phân phối lệch trái",
+      "Phải là lỗi đo, vì p99.9 không thể lớn gấp 40 lần p50"
+    ],
+    "optionsEn": [
+      "The system is fine because the mean is only 51 µs",
+      "A rare slow path exists; 1 in 1,000 messages takes ~1.8 ms",
+      "The p50 exceeds the mean, so the distribution is left-skewed",
+      "It must be a measurement error; p99.9 can't be 40× p50"
+    ],
+    "answer": 1,
+    "explanation": "Latency có đuôi dài: một phần nhỏ message rơi vào đường chậm (GC, lock, page fault). Hãy cảnh báo theo p99/p99.9, không theo trung bình.",
+    "explanationEn": "Latency is long-tailed: a small share of messages hit a slow path (GC, locks, page faults). Alert on p99/p99.9, not the mean.",
+    "optionExplanations": [
+      "Sai: trung bình che mất cái đuôi dài.",
+      "Đúng: p99.9 cho thấy đuôi chậm hơn trung vị hơn 40 lần.",
+      "Sai: ở đây p50 (40) nhỏ hơn mean (51) — lệch phải.",
+      "Sai: đuôi dài như vậy rất phổ biến trong hệ thống thật."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the mean hides the long tail.",
+      "Correct: the p99.9 shows a tail more than 40× the median.",
+      "Wrong: here the p50 (40) is below the mean (51) — right-skewed.",
+      "Wrong: tails like this are very common in real systems."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Hai host xử lý lượng message như nhau: host A có p99 = 100 µs, host B có p99 = 300 µs. p99 của cả cụm là bao nhiêu?",
+    "questionEn": "Two hosts handle equal message volumes: host A has p99 = 100 µs, host B has p99 = 300 µs. What is the fleet-wide p99?",
+    "options": [
+      "200 µs, là trung bình cộng của hai giá trị",
+      "300 µs, giá trị lớn nhất",
+      "Không suy ra được; phải gộp bucket",
+      "400 µs, tổng của hai giá trị"
+    ],
+    "optionsEn": [
+      "200 µs, the simple average of the two values",
+      "300 µs, the larger value",
+      "Unknowable from p99s alone; merge buckets",
+      "400 µs, the sum of the two values"
+    ],
+    "answer": 2,
+    "explanation": "Percentile không cộng hay lấy trung bình được. Prometheus giải quyết bằng cách cộng bucket histogram từ các host, rồi chạy `histogram_quantile`.",
+    "explanationEn": "Percentiles cannot be summed or averaged. Prometheus solves this by summing histogram buckets across hosts, then running `histogram_quantile`.",
+    "optionExplanations": [
+      "Sai: không được lấy trung bình percentile.",
+      "Sai: p99 cụm có thể khác cả hai; chỉ biết nó nằm trong khoảng, không biết chính xác.",
+      "Đúng: percentile cần phân phối gốc — cộng bucket histogram rồi mới tính.",
+      "Sai: cộng percentile không có ý nghĩa thống kê."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: percentiles cannot be averaged.",
+      "Wrong: the fleet p99 can differ from both; you only know a range, not the value.",
+      "Correct: a percentile needs the raw distribution — merge histogram buckets, then compute.",
+      "Wrong: summing percentiles has no statistical meaning."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Lúc 10:02, counter `orders_sent_total` của bot rơi từ 5,210 xuống 3. Giải thích khả dĩ nhất?",
+    "questionEn": "At 10:02, the bot's `orders_sent_total` counter drops from 5,210 to 3. What is the most likely explanation?",
+    "options": [
+      "Tiến trình đã restart",
+      "Sàn đã huỷ 5,207 lệnh của bot",
+      "Prometheus đã nén dữ liệu cũ",
+      "Counter bị tràn số nên quay vòng"
+    ],
+    "optionsEn": [
+      "The process restarted",
+      "The exchange cancelled 5,207 orders",
+      "Prometheus compacted old data",
+      "The counter overflowed and wrapped"
+    ],
+    "answer": 0,
+    "explanation": "Counter chỉ đi lên; một cú rơi về gần 0 nghĩa là restart. `rate()` của PromQL tự xử lý reset, nhưng một restart ngoài dự kiến lúc 10:02 đáng được điều tra (và reconcile).",
+    "explanationEn": "Counters only go up; a drop to near zero means a restart. PromQL's `rate()` handles resets, but an unplanned restart at 10:02 deserves investigation (and a reconcile).",
+    "optionExplanations": [
+      "Đúng: counter chỉ tăng, trừ khi tiến trình khởi động lại.",
+      "Sai: huỷ lệnh không làm giảm số lệnh đã gửi.",
+      "Sai: nén dữ liệu không thay đổi giá trị metric.",
+      "Sai: counter float64 không tràn ở vài nghìn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a counter only goes up, except when the process restarts.",
+      "Wrong: cancellations do not reduce the number of orders sent.",
+      "Wrong: compaction does not change metric values.",
+      "Wrong: a float64 counter does not overflow at a few thousand."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Alarm heartbeat của CloudWatch được cấu hình `TreatMissingData: notBreaching`. Bot crash lúc 3 giờ sáng. Điều gì xảy ra?",
+    "questionEn": "A CloudWatch heartbeat alarm is configured with `TreatMissingData: notBreaching`. The bot crashes at 3 a.m. What happens?",
+    "options": [
+      "Alarm kêu sau một period vì không có heartbeat",
+      "Alarm kêu ngay lập tức vì task đã dừng",
+      "CloudWatch tự khởi động lại task",
+      "Alarm vẫn im lặng, vì im lặng được coi là ổn"
+    ],
+    "optionsEn": [
+      "The alarm fires after one period because the heartbeat is missing",
+      "The alarm fires immediately because the task stopped",
+      "CloudWatch restarts the task automatically",
+      "The alarm stays quiet, because silence counts as OK"
+    ],
+    "answer": 3,
+    "explanation": "Khi bot chết, nó không gửi gì cả. Chỉ `TreatMissingData: breaching` biến sự im lặng thành báo động — mẫu dead man's switch.",
+    "explanationEn": "A dead bot sends nothing at all. Only `TreatMissingData: breaching` turns silence into an alarm — the dead man's switch pattern.",
+    "optionExplanations": [
+      "Sai: với `notBreaching`, dữ liệu thiếu được coi là bình thường.",
+      "Sai: alarm này theo dõi metric heartbeat, không theo dõi trạng thái task.",
+      "Sai: alarm chỉ báo động; nó không restart task trừ khi bạn cấu hình thêm.",
+      "Đúng: đây chính là lỗi: alarm phải dùng `breaching` để im lặng là thất bại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: with `notBreaching`, missing data counts as fine.",
+      "Wrong: this alarm watches the heartbeat metric, not the task state.",
+      "Wrong: an alarm only notifies; it does not restart tasks unless you add that.",
+      "Correct: this is exactly the bug: use `breaching` so silence means failure."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Với histogram ở mục 4 (`le=\"0.025\"` là 896, `le=\"0.05\"` là 992, tổng 1000), có bao nhiêu ack mất hơn 25 ms?",
+    "questionEn": "Using the section 4 histogram (`le=\"0.025\"` is 896, `le=\"0.05\"` is 992, total 1000), how many acks took longer than 25 ms?",
+    "options": [
+      "96 ack",
+      "104 ack",
+      "896 ack",
+      "8 ack"
+    ],
+    "optionsEn": [
+      "96 acks",
+      "104 acks",
+      "896 acks",
+      "8 acks"
+    ],
+    "answer": 1,
+    "explanation": "Bucket luỹ kế: `le=\"0.025\"` = số ack ≤ 25 ms = 896. Phần còn lại, 1000 − 896 = 104, mất hơn 25 ms.",
+    "explanationEn": "Cumulative buckets: `le=\"0.025\"` = acks ≤ 25 ms = 896. The rest, 1000 − 896 = 104, took longer than 25 ms.",
+    "optionExplanations": [
+      "Sai: đó là số ack trong khoảng (25, 50] ms, chưa tính phần trên 50 ms.",
+      "Đúng: 1000 − 896 = 104, vì bucket là luỹ kế.",
+      "Sai: 896 là số ack mất 25 ms trở xuống.",
+      "Sai: 8 là số ack trên 50 ms (1000 − 992)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is only the (25, 50] ms band, missing those above 50 ms.",
+      "Correct: 1000 − 896 = 104, because buckets are cumulative.",
+      "Wrong: 896 is the number of acks at or below 25 ms.",
+      "Wrong: 8 is the count above 50 ms (1000 − 992)."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Cảnh báo nào nên được cấu hình để gọi (page) người trực lúc nửa đêm?",
+    "questionEn": "Which alert should be configured to page the on-call engineer at midnight?",
+    "options": [
+      "Feed stale > 10 giây trong giờ giao dịch",
+      "CPU của task vượt 60% trong vòng 1 phút liên tục",
+      "Bất kỳ dòng log nào ở mức WARN xuất hiện",
+      "Dung lượng log tăng 5% so với hôm qua"
+    ],
+    "optionsEn": [
+      "Feed stale > 10 s in trading hours",
+      "Task CPU above 60% for one continuous minute",
+      "Any single log line logged at WARN level",
+      "Log volume up 5% compared with yesterday"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ page khi con người phải hành động ngay, dựa trên triệu chứng gây mất tiền: feed stale, reject tăng vọt, chạm giới hạn lỗ, mất heartbeat.",
+    "explanationEn": "Page only when a human must act now, based on money-costing symptoms: stale feed, reject spike, loss limit hit, missing heartbeat.",
+    "optionExplanations": [
+      "Đúng: triệu chứng gây mất tiền trực tiếp, cần hành động ngay.",
+      "Sai: 60% CPU thường là bình thường; page vì nó gây mệt mỏi cảnh báo.",
+      "Sai: quá nhiễu; sẽ dạy mọi người phớt lờ cảnh báo.",
+      "Sai: không cần hành động ngay; phù hợp với báo cáo ban ngày."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a symptom that directly costs money and needs action now.",
+      "Wrong: 60% CPU is usually normal; paging on it breeds alert fatigue.",
+      "Wrong: far too noisy; it teaches people to ignore alerts.",
+      "Wrong: not urgent; fine for a daytime report."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Với `Limits()` mặc định trong bài (collar 2%), mid = 64,000, lệnh `SELL 0.5 @ 6,400` sẽ ra sao?",
+    "questionEn": "With the article's default `Limits()` (2% collar), mid = 64,000, what happens to `SELL 0.5 @ 6,400`?",
+    "options": [
+      "Được duyệt, vì khối lượng 0.5 nằm trong giới hạn",
+      "Bị từ chối vì vượt giới hạn notional",
+      "Bị từ chối vì giá lệch 90% so với mid",
+      "Bị từ chối vì vượt rate limit"
+    ],
+    "optionsEn": [
+      "Approved, since the 0.5 quantity is within limits",
+      "Rejected for exceeding the notional limit",
+      "Rejected because the price is 90% away from mid",
+      "Rejected by the rate limit"
+    ],
+    "answer": 2,
+    "explanation": "Price collar so giá với giá tham chiếu: 6,400 so với 64,000 là lệch 90%, vượt xa 2%. Đây là lỗi gõ thiếu một số 0 điển hình.",
+    "explanationEn": "The price collar compares against a reference price: 6,400 vs 64,000 is 90% off, far beyond 2%. A classic missing-zero typo.",
+    "optionExplanations": [
+      "Sai: khối lượng ổn nhưng giá lệch 90% so với mid.",
+      "Sai: 0.5 × 6,400 = 3,200 USD, thấp hơn nhiều so với 100,000.",
+      "Đúng: |6,400/64,000 − 1| = 0.9 > 0.02, collar chặn lỗi gõ thiếu một số 0.",
+      "Sai: rate limit chỉ được kiểm tra khi các kiểm tra khác đã qua."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the size is fine but the price is 90% off the mid.",
+      "Wrong: 0.5 × 6,400 = 3,200 USD, far below 100,000.",
+      "Correct: |6,400/64,000 − 1| = 0.9 > 0.02; the collar catches a missing zero.",
+      "Wrong: the rate limit is only checked once other checks pass."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Token bucket có `rate = 5/s`, `burst = 10`, xô rỗng ở `t = 0` và không có lệnh nào sau đó. Ở `t = 1.2 s` xô có bao nhiêu token?",
+    "questionEn": "A token bucket has `rate = 5/s`, `burst = 10`, is empty at `t = 0`, and no orders follow. How many tokens does it hold at `t = 1.2 s`?",
+    "options": [
+      "10 token",
+      "5 token",
+      "12 token",
+      "6 token"
+    ],
+    "optionsEn": [
+      "10 tokens",
+      "5 tokens",
+      "12 tokens",
+      "6 tokens"
+    ],
+    "answer": 3,
+    "explanation": "Token nạp lại = thời gian × rate = 1.2 × 5 = 6, giới hạn bởi burst 10. Vậy có thể gửi 6 lệnh ngay lập tức.",
+    "explanationEn": "Refill = elapsed × rate = 1.2 × 5 = 6, capped at the burst of 10. So 6 orders could go out immediately.",
+    "optionExplanations": [
+      "Sai: xô chưa đầy; mới nạp được 6.",
+      "Sai: đó là lượng nạp sau đúng 1 giây.",
+      "Sai: không thể vượt burst 10, và 1.2 × 5 = 6.",
+      "Đúng: 1.2 s × 5 token/s = 6, chưa chạm trần 10."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the bucket is not full yet; only 6 have refilled.",
+      "Wrong: that is the refill after exactly 1 second.",
+      "Wrong: it cannot exceed the burst of 10, and 1.2 × 5 = 6.",
+      "Correct: 1.2 s × 5 tokens/s = 6, still under the cap of 10."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vị thế hiện tại 2 BTC, có lệnh mua 2 BTC đang chờ, giới hạn vị thế 5 BTC. Strategy gửi thêm lệnh mua 1.5 BTC. Một kiểm tra tính cả lệnh đang mở sẽ làm gì?",
+    "questionEn": "The position is 2 BTC, a 2 BTC buy is resting, and the position limit is 5 BTC. The strategy sends another 1.5 BTC buy. What does a check that includes open orders do?",
+    "options": [
+      "Duyệt, vì 2 + 1.5 = 3.5 ≤ 5",
+      "Từ chối, vì kịch bản xấu nhất là 5.5 BTC",
+      "Duyệt, vì lệnh đang chờ có thể không bao giờ khớp",
+      "Từ chối, vì không được có hai lệnh mua cùng lúc"
+    ],
+    "optionsEn": [
+      "Approve, because 2 + 1.5 = 3.5 ≤ 5",
+      "Reject, because the worst case is 5.5 BTC",
+      "Approve, because the resting order may never fill",
+      "Reject, because two buys cannot be open at once"
+    ],
+    "answer": 1,
+    "explanation": "Vị thế xấu nhất = vị thế + lệnh mua đang mở + lệnh mới = 2 + 2 + 1.5 = 5.5 BTC, vượt giới hạn 5 BTC, nên phải từ chối.",
+    "explanationEn": "Worst-case position = position + open buys + new order = 2 + 2 + 1.5 = 5.5 BTC, over the 5 BTC limit, so it must be rejected.",
+    "optionExplanations": [
+      "Sai: đây là kiểm tra bỏ qua lệnh đang mở — lỗ hổng của bài tập 3.",
+      "Đúng: 2 + 2 + 1.5 = 5.5 > 5 nếu mọi lệnh mua đều khớp.",
+      "Sai: kiểm soát rủi ro phải giả định kịch bản xấu nhất.",
+      "Sai: không có quy tắc như vậy; vấn đề là tổng khối lượng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this is the check that ignores open orders — exercise 3's gap.",
+      "Correct: 2 + 2 + 1.5 = 5.5 > 5 if every buy fills.",
+      "Wrong: risk control must assume the worst case.",
+      "Wrong: there is no such rule; the issue is total size."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Equity đạt đỉnh 8,000 USD, hiện là 5,200 USD, giới hạn max drawdown là 3,000 USD. Kết luận?",
+    "questionEn": "Equity peaked at 8,000 USD and is now 5,200 USD; the max drawdown limit is 3,000 USD. Conclusion?",
+    "options": [
+      "Chưa kích hoạt: drawdown là 2,800 USD",
+      "Đã kích hoạt: equity giảm 35%",
+      "Đã kích hoạt, vì equity thấp hơn 8,000",
+      "Không xác định được nếu chưa biết PnL hôm nay"
+    ],
+    "optionsEn": [
+      "Not triggered: the drawdown is 2,800 USD",
+      "Triggered: equity fell 35%",
+      "Triggered, because equity is below 8,000",
+      "Cannot tell without today's PnL"
+    ],
+    "answer": 0,
+    "explanation": "Drawdown = đỉnh − hiện tại = 8,000 − 5,200 = 2,800 USD, còn cách giới hạn 200 USD. Đây là lúc cảnh báo mức mềm hữu ích.",
+    "explanationEn": "Drawdown = peak − current = 8,000 − 5,200 = 2,800 USD, 200 USD short of the limit. A good moment for a soft warning.",
+    "optionExplanations": [
+      "Đúng: 8,000 − 5,200 = 2,800 < 3,000.",
+      "Sai: giới hạn tính bằng USD, và mức giảm thật là 35% của 8,000 = 2,800 USD — vẫn dưới 3,000.",
+      "Sai: drawdown phải đạt 3,000 mới kích hoạt.",
+      "Sai: drawdown chỉ cần đỉnh và giá trị hiện tại."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 8,000 − 5,200 = 2,800 < 3,000.",
+      "Wrong: the limit is in USD; 35% of 8,000 = 2,800 USD — still under 3,000.",
+      "Wrong: the drawdown must reach 3,000 to trigger.",
+      "Wrong: drawdown needs only the peak and the current value."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao nên đặt giới hạn lỗ ngày từ phân phối drawdown của backtest và paper trading thay vì một con số tròn?",
+    "questionEn": "Why set the daily loss limit from the backtest and paper-trading drawdown distribution rather than a round number?",
+    "options": [
+      "Vì con số tròn khiến sàn từ chối lệnh của bot",
+      "Vì backtest đảm bảo được lợi nhuận trong tương lai",
+      "Vì giới hạn thấp hơn luôn an toàn hơn",
+      "Để tách nhiễu thường ngày khỏi strategy hỏng thật"
+    ],
+    "optionsEn": [
+      "Because round numbers make the exchange reject orders",
+      "Because the backtest guarantees future profits",
+      "Because a lower limit is always the safer choice",
+      "To tell everyday noise from a truly broken strategy"
+    ],
+    "answer": 3,
+    "explanation": "Điểm dừng không miễn phí. Đặt dựa trên drawdown thường gặp của chính strategy giúp tránh dừng nhầm, mà vẫn bắt được khi hành vi vượt ra ngoài phân phối đó.",
+    "explanationEn": "A stop is not free. Setting it from the strategy's own typical drawdowns avoids false stops while still catching behaviour outside that distribution.",
+    "optionExplanations": [
+      "Sai: sàn không biết giới hạn nội bộ của bạn.",
+      "Sai: backtest không phải lời hứa.",
+      "Sai: giới hạn quá chặt dừng strategy ở đáy của những nhịp giảm bình thường.",
+      "Đúng: giới hạn phải phân biệt được nhiễu thường ngày với một strategy đã hỏng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the exchange knows nothing about your internal limits.",
+      "Wrong: a backtest is not a promise.",
+      "Wrong: a too-tight limit stops the strategy at the bottom of normal dips.",
+      "Correct: the limit must separate everyday noise from a broken strategy."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Kill switch vừa kích hoạt vì chạm giới hạn lỗ ngày. Trader muốn bật lại ngay để \"gỡ\". Cách reset đúng là gì?",
+    "questionEn": "The kill switch just tripped on the daily loss limit. A trader wants it back on immediately to \"win it back\". What is the correct reset?",
+    "options": [
+      "Tự động reset sau 5 phút nếu thị trường ổn định",
+      "Trader tự reset bằng nút trên dashboard",
+      "Reset tay sau khi rõ nguyên nhân, có duyệt",
+      "Nâng giới hạn lỗ lên rồi bật lại ngay lập tức"
+    ],
+    "optionsEn": [
+      "Auto-reset after 5 minutes if the market is calm",
+      "The trader resets it with a dashboard button",
+      "Manual, signed-off reset once the cause is known",
+      "Raise the loss limit and switch back on at once"
+    ],
+    "answer": 2,
+    "explanation": "Kill switch phải giữ trạng thái cho tới khi có reset thủ công, có lý do, ticket và người phụ trách rủi ro duyệt — sau khi đã hiểu nguyên nhân.",
+    "explanationEn": "The kill switch must stay tripped until a manual reset with a reason, a ticket and the risk owner's approval — after the cause is understood.",
+    "optionExplanations": [
+      "Sai: reset tự động cho giao dịch lại trước khi ai biết nguyên nhân.",
+      "Sai: cần người chịu trách nhiệm rủi ro duyệt, kèm lý do và ticket.",
+      "Đúng: kill switch giữ trạng thái cho tới khi con người reset có kiểm soát.",
+      "Sai: dời cột gôn sau khi thua là cách biến ngày xấu thành thảm hoạ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: auto-reset resumes trading before anyone knows the cause.",
+      "Wrong: it needs the risk owner's sign-off, a reason and a ticket.",
+      "Correct: the switch stays tripped until a controlled human reset.",
+      "Wrong: moving the goalposts after losing turns a bad day into a disaster."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Tiến trình strategy bị deadlock, vẫn còn lệnh đang chờ trên sàn. Lớp nào vẫn huỷ được các lệnh đó mà không cần tiến trình?",
+    "questionEn": "The strategy process is deadlocked with orders still resting at the exchange. Which layer can still cancel them without the process?",
+    "options": [
+      "Kill switch bên trong tiến trình strategy",
+      "Dead man's switch phía sàn",
+      "Alarm CPU được cấu hình trên CloudWatch",
+      "Luật cảnh báo trong Prometheus"
+    ],
+    "optionsEn": [
+      "The kill switch inside the strategy process",
+      "The venue's dead man's switch",
+      "A CPU alarm configured in CloudWatch",
+      "An alerting rule in Prometheus"
+    ],
+    "answer": 1,
+    "explanation": "Lớp trong tiến trình chết cùng tiến trình. Dead man's switch của sàn (và một ops service độc lập) không phụ thuộc vào tiến trình strategy.",
+    "explanationEn": "The in-process layer dies with the process. The venue's dead man's switch (and an independent ops service) do not depend on the strategy process.",
+    "optionExplanations": [
+      "Sai: nó nằm trong chính tiến trình đang bị treo.",
+      "Đúng: heartbeat ngừng thì sàn tự huỷ lệnh, không cần tiến trình của bạn.",
+      "Sai: alarm chỉ báo động; nó không huỷ lệnh.",
+      "Sai: cảnh báo gửi cho người, không gửi lệnh huỷ tới sàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it lives in the very process that is hung.",
+      "Correct: when heartbeats stop, the venue cancels orders itself.",
+      "Wrong: an alarm notifies; it cancels nothing.",
+      "Wrong: alerts go to humans, not cancel requests to the exchange."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Hàm `trip()` của kill switch có flatten nhưng không idempotent. Hai trigger gọi nó liền nhau khi bot đang long 0.8 BTC. Hậu quả?",
+    "questionEn": "A kill switch's `trip()` flattens but is not idempotent. Two triggers call it back to back while the bot is long 0.8 BTC. What happens?",
+    "options": [
+      "Không có gì, sàn tự gộp hai lệnh",
+      "Lần gọi thứ hai bị sàn từ chối vì trùng lệnh",
+      "Bot đóng 0.8 BTC hai lần, thành ra đúng vị thế 0",
+      "Có thể bán 1.6 BTC, biến long thành short 0.8 BTC"
+    ],
+    "optionsEn": [
+      "Nothing; the exchange merges the two orders",
+      "The second call is rejected as a duplicate",
+      "The bot closes 0.8 BTC twice, ending exactly flat",
+      "It may sell 1.6 BTC, flipping long into short 0.8 BTC"
+    ],
+    "answer": 3,
+    "explanation": "Kill switch phải idempotent: lần trigger thứ hai không làm gì. Nếu không, flatten hai lần có thể lật vị thế — đúng lúc hệ thống đang hỗn loạn.",
+    "explanationEn": "A kill switch must be idempotent: a second trigger does nothing. Otherwise flattening twice can flip the position — just when the system is in chaos.",
+    "optionExplanations": [
+      "Sai: sàn không gộp lệnh của bạn.",
+      "Sai: nếu dùng client order id mới, sàn coi đó là lệnh khác.",
+      "Sai: đóng hai lần là bán 1.6 BTC, không phải về 0.",
+      "Đúng: flatten lần hai dựa trên vị thế cũ sẽ mở vị thế ngược chiều."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the exchange does not merge your orders.",
+      "Wrong: with a fresh client order id, the venue treats it as a new order.",
+      "Wrong: closing twice sells 1.6 BTC, not back to zero.",
+      "Correct: a second flatten based on the old position opens the opposite one."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Ở Knight Capital, code mới lên 7 trên 8 server và không ai phát hiện server thứ tám. Kiểm soát nào nhắm đúng lỗi này?",
+    "questionEn": "At Knight Capital, new code reached 7 of 8 servers and nobody noticed the eighth. Which control targets exactly this failure?",
+    "options": [
+      "Deploy tự động, mỗi máy báo phiên bản",
+      "Tăng số server lên mười sáu để chia tải",
+      "Bật mã hoá cho log của bộ định tuyến",
+      "Giảm mức log để server chạy nhanh hơn"
+    ],
+    "optionsEn": [
+      "Automated deploys; each host reports its version",
+      "Double the number of servers to sixteen to spread load",
+      "Encrypt all of the order router's logs",
+      "Lower the log level so servers run faster"
+    ],
+    "answer": 0,
+    "explanation": "Deploy thủ công dễ sót. Deploy tự động, có kiểm tra sau deploy và metric phiên bản trên từng máy làm lệch phiên bản lộ ra trước giờ mở cửa.",
+    "explanationEn": "Manual deploys miss things. Automated deploys with post-deploy checks and a per-host version metric expose a mismatch before the open.",
+    "optionExplanations": [
+      "Đúng: lệch phiên bản giữa các server sẽ hiện ra ngay.",
+      "Sai: thêm server chỉ thêm chỗ để deploy sót.",
+      "Sai: mã hoá log không liên quan tới phiên bản code.",
+      "Sai: không phát hiện được server chạy code cũ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a version mismatch between servers shows up at once.",
+      "Wrong: more servers just means more places to miss.",
+      "Wrong: log encryption has nothing to do with code versions.",
+      "Wrong: it would not reveal a server running old code."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Vì sao ops service trong kiến trúc mẫu giữ một API key sàn riêng chỉ có quyền huỷ lệnh?",
+    "questionEn": "Why does the ops service in the reference layout hold its own exchange API key with cancel rights only?",
+    "options": [
+      "Để có thêm rate limit cho strategy dùng",
+      "Vì sàn cấm một key vừa đặt vừa huỷ lệnh",
+      "Để vẫn dừng được khi strategy hỏng",
+      "Để ops service tự đặt lệnh đóng vị thế khi cần"
+    ],
+    "optionsEn": [
+      "To give the strategy extra rate limit to use",
+      "Because exchanges forbid one key that both places and cancels",
+      "To stop trading even if the strategy is broken",
+      "So the ops service can place closing orders itself"
+    ],
+    "answer": 2,
+    "explanation": "Lớp bảo vệ phải độc lập: key riêng, role riêng, tiến trình riêng. Quyền chỉ-huỷ giữ cho key đó không thể tự tạo rủi ro mới.",
+    "explanationEn": "A safety layer must be independent: its own key, role and process. Cancel-only rights mean that key can never create new risk itself.",
+    "optionExplanations": [
+      "Sai: mục đích là an toàn, không phải thêm thông lượng.",
+      "Sai: không có quy định như vậy.",
+      "Đúng: lớp dừng độc lập không chia sẻ điểm hỏng với strategy.",
+      "Sai: key này chỉ có quyền huỷ; đóng vị thế là quyết định của con người."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the purpose is safety, not extra throughput.",
+      "Wrong: there is no such rule.",
+      "Correct: an independent stop layer shares no failure point with the strategy.",
+      "Wrong: this key can only cancel; closing positions is a human decision."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Equity đi từ 0 lên +3,000 USD rồi giảm đều xuống −1,000 USD. Giới hạn: lỗ ngày −2,000, max drawdown 2,500. Điểm dừng nào kích hoạt, ở mức equity nào?",
+    "questionEn": "Equity goes from 0 up to +3,000 USD, then falls steadily to −1,000 USD. Limits: daily loss −2,000, max drawdown 2,500. Which stop fires, at what equity?",
+    "options": [
+      "Giới hạn lỗ ngày, ở −2,000 USD",
+      "Giới hạn drawdown, ở +500 USD",
+      "Giới hạn drawdown, ở −1,000 USD",
+      "Không điểm dừng nào kích hoạt"
+    ],
+    "optionsEn": [
+      "The daily loss limit, at −2,000 USD",
+      "The drawdown limit, at +500 USD",
+      "The drawdown limit, at −1,000 USD",
+      "Neither stop fires"
+    ],
+    "answer": 1,
+    "explanation": "Drawdown đo từ đỉnh +3,000. Nó chạm 2,500 khi equity = +500, nên giới hạn drawdown kích hoạt trước, bảo vệ phần lãi đã có.",
+    "explanationEn": "Drawdown is measured from the +3,000 peak. It reaches 2,500 when equity = +500, so the drawdown stop fires first, protecting profits already made.",
+    "optionExplanations": [
+      "Sai: equity chỉ xuống thấp nhất −1,000, không chạm −2,000.",
+      "Đúng: 3,000 − 2,500 = 500: drawdown chạm 2,500 khi ngày vẫn đang lãi.",
+      "Sai: drawdown đã đạt 2,500 từ lúc equity ở +500.",
+      "Sai: drawdown tối đa là 4,000, vượt giới hạn 2,500."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: equity only bottoms at −1,000, never reaching −2,000.",
+      "Correct: 3,000 − 2,500 = 500: the drawdown hits 2,500 while the day is still up.",
+      "Wrong: the drawdown already reached 2,500 back at +500.",
+      "Wrong: the maximum drawdown is 4,000, above the 2,500 limit."
+    ]
+  }
+]

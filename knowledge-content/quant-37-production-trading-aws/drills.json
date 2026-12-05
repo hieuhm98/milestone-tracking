@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "API key của bot bị lộ. Chọn HAI cấu hình phía sàn giới hạn thiệt hại tốt nhất.",
+      "promptEn": "The bot's API key has leaked. Pick TWO exchange-side settings that limit the damage best.",
+      "options": [
+        "Mã hoá key bằng base64 trong biến môi trường",
+        "Tắt quyền rút tiền của key",
+        "Dùng chung một key cho paper và live",
+        "Whitelist IP, chỉ cho Elastic IP của NAT gateway",
+        "Đặt tên key dài và khó đoán"
+      ],
+      "optionsEn": [
+        "Base64-encode the key in the environment variable",
+        "Disable withdrawals on the key",
+        "Share one key between paper and live",
+        "IP-whitelist the key to the NAT gateway's Elastic IP",
+        "Give the key a long, hard-to-guess label"
+      ],
+      "answers": [1, 3],
+      "explanation": "Không có quyền rút thì kẻ gian không chuyển tiền đi được; whitelist IP thì key vô dụng khi gọi từ máy khác. base64 không phải mã hoá, còn dùng chung key chỉ làm tăng chỗ có thể lộ.",
+      "explanationEn": "Without withdrawal rights an attacker cannot move funds out; with an IP whitelist the key is useless from other machines. base64 is not encryption, and sharing keys only widens the exposure."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA tính chất của một client order id được thiết kế tốt.",
+      "promptEn": "Pick THREE properties of a well-designed client order id.",
+      "options": [
+        "Duy nhất qua các lần restart (có run id hoặc bộ đếm được lưu)",
+        "Sinh mới ở mỗi lần retry để sàn không từ chối",
+        "Sinh trước lần gửi đầu tiên và dùng lại khi retry",
+        "Được ghi vào journal local trước khi gửi lệnh",
+        "Chỉ được gán sau khi sàn trả ack"
+      ],
+      "optionsEn": [
+        "Unique across restarts (includes a run id or a persisted counter)",
+        "Regenerated on every retry so the exchange won't reject it",
+        "Created before the first send and reused on retries",
+        "Written to the local journal before the order is sent",
+        "Assigned only after the exchange returns an ack"
+      ],
+      "answers": [0, 2, 3],
+      "explanation": "Id phải có trước khi gửi, được ghi journal và dùng lại khi retry — đó là cái làm lệnh idempotent. Sinh id mới mỗi lần retry chính là cách tạo ra lệnh trùng; chờ ack mới gán id thì không truy vấn được sau timeout.",
+      "explanationEn": "The id must exist before sending, be journaled and be reused on retries — that is what makes the order idempotent. A fresh id per retry is exactly how duplicates happen; assigning it after the ack leaves nothing to query after a timeout."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Tham số `deploymentConfiguration` nào của ECS phải đặt bằng 0 để task cũ dừng trước khi task mới của bot khởi động?",
+      "promptEn": "Which ECS `deploymentConfiguration` parameter must be set to 0 so the old bot task stops before the new one starts?",
+      "answer": "minimumHealthyPercent",
+      "answerEn": "minimumHealthyPercent",
+      "accept": ["minimumHealthyPercent", "minimum healthy percent", "minimumhealthypercent", "min healthy percent"],
+      "explanation": "minimumHealthyPercent = 0 (cùng maximumPercent = 100) cho phép ECS dừng task cũ trước, nên không bao giờ có hai bot giao dịch cùng lúc. Giữ thêm một lease làm lớp bảo vệ thứ hai.",
+      "explanationEn": "minimumHealthyPercent = 0 (with maximumPercent = 100) lets ECS stop the old task first, so two bots never trade at once. Keep a lease as a second guard."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Nếu request huỷ lệnh trả về HTTP 200 thì lệnh đó chắc chắn không thể khớp nữa.",
+      "promptEn": "If a cancel request returns HTTP 200, the order can no longer fill.",
+      "answer": false,
+      "explanation": "Sai. HTTP 200 thường chỉ nghĩa là yêu cầu huỷ đã được nhận để xử lý. Lệnh vẫn có thể khớp trước khi lệnh huỷ được xử lý — `PENDING_CANCEL -> FILLED` là hợp lệ. Hãy chờ execution report cuối cùng.",
+      "explanationEn": "False. HTTP 200 usually means only that the cancel was accepted for processing. The order can still fill before the cancel is processed — `PENDING_CANCEL -> FILLED` is legal. Wait for the final execution report."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Với full jitter, thời gian ngủ trước lần thử `n` là ngẫu nhiên đều trong khoảng từ 0 tới `min(cap, base * 2**n)`.",
+      "promptEn": "With full jitter, the sleep before attempt `n` is uniformly random between 0 and `min(cap, base * 2**n)`.",
+      "answer": true,
+      "explanation": "Đúng. Mức trần tăng theo cấp số nhân tới cap, còn thời gian ngủ thật được rải ngẫu nhiên dưới mức trần, để các client không thử lại đồng loạt.",
+      "explanationEn": "True. The ceiling grows exponentially up to the cap, and the actual sleep is spread randomly below it so clients do not retry in lockstep."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Khi reconcile, nếu database nội bộ và sàn lệch nhau thì database thắng, vì nó đã lưu mọi fill.",
+      "promptEn": "When reconciling, if the internal database and the exchange disagree, the database wins because it recorded every fill.",
+      "answer": false,
+      "explanation": "Sai. Database chỉ lưu những gì bạn đã nhận; message có thể mất khi rớt kết nối. Sàn là nguồn sự thật cho vị thế, số dư và lệnh mở — bạn được thanh toán theo sổ cái của sàn.",
+      "explanationEn": "False. The database holds only what you received; messages get lost during disconnects. The exchange is the source of truth for positions, balances and open orders — you are settled on its ledger."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào quy trình xử lý một request đặt lệnh bị timeout.",
+      "promptEn": "Fill in the procedure for an order request that timed out.",
+      "text": "Đầu tiên truy vấn sàn theo [[1]]. Nếu sàn chưa có lệnh, gửi lại với [[2]]. Nếu trạng thái vẫn không rõ, [[3]] lệnh mới cho symbol đó và reconcile.",
+      "textEn": "First query the exchange by the [[1]]. If the exchange does not have it, resend with the [[2]]. If the state is still unknown, [[3]] new orders for that symbol and reconcile.",
+      "options": ["id do sàn cấp", "id mới", "dừng", "client order id", "cùng id cũ", "nhân đôi"],
+      "optionsEn": ["exchange-assigned id", "fresh id", "stop", "client order id", "same id", "double"],
+      "answers": [3, 4, 2],
+      "explanation": "Sau timeout bạn chưa có id do sàn cấp, nên chỉ truy vấn được bằng client order id. Gửi lại với cùng id giữ cho lệnh idempotent; nếu vẫn không chắc thì dừng lệnh mới thay vì đoán.",
+      "explanationEn": "After a timeout you have no exchange-assigned id yet, so you can only query by client order id. Resending with the same id keeps the order idempotent; if still unsure, stop new orders rather than guess."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền tín hiệu ECS dùng khi dừng một task.",
+      "promptEn": "Fill in the signals ECS uses when stopping a task.",
+      "text": "ECS gửi [[1]], chờ `stopTimeout` (mặc định 30 giây), rồi gửi [[2]] nếu tiến trình vẫn chưa thoát.",
+      "textEn": "ECS sends [[1]], waits `stopTimeout` (30 seconds by default), then sends [[2]] if the process has not exited.",
+      "options": ["`SIGHUP`", "`SIGKILL`", "`SIGINT`", "`SIGTERM`", "`SIGSTOP`"],
+      "optionsEn": ["`SIGHUP`", "`SIGKILL`", "`SIGINT`", "`SIGTERM`", "`SIGSTOP`"],
+      "answers": [3, 1],
+      "explanation": "`SIGTERM` là lời mời dừng lịch sự — bot dùng nó để chặn lệnh mới, huỷ lệnh đang mở và lưu trạng thái. `SIGKILL` không bắt được; nếu tới lúc đó bot chưa xong, lệnh có thể bị bỏ lại trên sàn.",
+      "explanationEn": "`SIGTERM` is the polite request to stop — the bot uses it to block new orders, cancel open ones and save state. `SIGKILL` cannot be caught; if the bot is not done by then, orders may be left on the exchange."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi thành phần của hệ thống giao dịch live với nhiệm vụ của nó.",
+      "promptEn": "Match each live trading component to its job.",
+      "pairs": [
+        {"left": "OMS", "leftEn": "OMS", "right": "Theo dõi vòng đời từng lệnh: gửi, ack, khớp, huỷ", "rightEn": "Tracks each order's lifecycle: sent, acked, filled, cancelled"},
+        {"left": "EMS", "leftEn": "EMS", "right": "Chọn sàn, loại lệnh và cách chia nhỏ", "rightEn": "Chooses venue, order type and slicing"},
+        {"left": "Pre-trade risk", "leftEn": "Pre-trade risk", "right": "Chặn lệnh vượt giới hạn trước khi rời hệ thống", "rightEn": "Blocks orders over the limits before they leave"},
+        {"left": "Position keeper", "leftEn": "Position keeper", "right": "Tính vị thế, tiền mặt và PnL từ các fill", "rightEn": "Computes positions, cash and PnL from fills"}
+      ],
+      "explanation": "Strategy tạo ý định đặt lệnh, risk kiểm tra, OMS/EMS gửi và theo dõi, fill chảy ngược về position keeper. Ở hệ thống nhỏ OMS và EMS thường là một module.",
+      "explanationEn": "The strategy creates intents, risk checks them, the OMS/EMS sends and tracks them, and fills flow back to the position keeper. In small systems the OMS and EMS are often one module."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự những việc bot làm khi khởi động lại, trước lệnh đầu tiên.",
+      "promptEn": "Put in order what the bot does on restart, before its first order.",
+      "items": [
+        {"text": "Nạp config, kiểm tra môi trường paper hay live", "textEn": "Load config and check whether the environment is paper or live"},
+        {"text": "Lấy API key từ Secrets Manager qua task role", "textEn": "Fetch API keys from Secrets Manager via the task role"},
+        {"text": "Giành lease leader; thoát nếu instance khác đang giữ", "textEn": "Acquire the leader lease; exit if another instance holds it"},
+        {"text": "Kết nối market data và lấy snapshot order book", "textEn": "Connect market data and take an order book snapshot"},
+        {"text": "Truy vấn lệnh mở, fill gần đây, vị thế và reconcile", "textEn": "Query open orders, recent fills and positions, then reconcile"},
+        {"text": "Bật strategy, tốt nhất với khối lượng giảm lúc đầu", "textEn": "Enable the strategy, ideally at reduced size at first"}
+      ],
+      "explanation": "Không thể lấy key trước khi biết môi trường, không được động vào sàn trước khi chắc mình là instance duy nhất, và strategy chỉ chạy khi trạng thái đã được đối soát với sàn.",
+      "explanationEn": "You cannot fetch keys before knowing the environment, must not touch the exchange before knowing you are the only instance, and the strategy runs only once state has been reconciled with the exchange."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế deploy cho bot mean-reversion. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a deployment design note for the mean-reversion bot. Pick the TWO wrong statements.",
+      "context": "Deploy bot `mr-btc` lên ECS:",
+      "contextEn": "Deploying the `mr-btc` bot on ECS:",
+      "statements": [
+        "Service dùng `minimumHealthyPercent: 100`, `maximumPercent: 200` để không có giây nào bot ngừng giao dịch.",
+        "Dockerfile dùng `CMD` dạng exec để Python nhận `SIGTERM` trực tiếp.",
+        "Khi nhận `SIGTERM`, bot chặn lệnh mới, huỷ lệnh đang mở và lưu snapshot trạng thái.",
+        "Bot chỉ giao dịch khi đang giữ lease DynamoDB còn hạn.",
+        "Image tag là `latest` để mỗi lần restart luôn chạy code mới nhất."
+      ],
+      "statementsEn": [
+        "The service uses `minimumHealthyPercent: 100`, `maximumPercent: 200` so the bot never stops trading for a second.",
+        "The Dockerfile uses exec-form `CMD` so Python receives `SIGTERM` directly.",
+        "On `SIGTERM` the bot blocks new orders, cancels open ones and saves a state snapshot.",
+        "The bot trades only while it holds an unexpired DynamoDB lease.",
+        "The image tag is `latest` so every restart runs the newest code."
+      ],
+      "answers": [0, 4],
+      "explanation": "100/200 chạy task cũ và mới song song — hai bot cùng giao dịch; bot cần `0/100`. Và tag `latest` làm mất khả năng truy vết: hãy dùng git commit SHA để mỗi fill truy ngược được về đúng code, và để restart không âm thầm nâng cấp.",
+      "explanationEn": "100/200 runs old and new tasks side by side — two bots trading; a bot needs `0/100`. And a `latest` tag destroys traceability: use the git commit SHA so every fill maps to exact code and a restart never upgrades silently."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là trích đoạn runbook xử lý mất kết nối market data. Chọn MỘT câu sai.",
+      "promptEn": "Here is an excerpt from the runbook for a market-data disconnect. Pick the ONE wrong statement.",
+      "context": "Runbook: WebSocket tới sàn bị ngắt",
+      "contextEn": "Runbook: exchange WebSocket disconnected",
+      "statements": [
+        "Khi không có message nào trong 10 giây, bot coi feed là stale và ngừng quote.",
+        "Bot kết nối lại với exponential backoff có jitter, trần 30 giây.",
+        "Sau khi kết nối lại, luồng sẽ tự gửi bù các fill bị lỡ, nên không cần truy vấn REST.",
+        "Bot lấy snapshot order book mới rồi mới áp dụng các delta tiếp theo.",
+        "Sau 10 lần thử thất bại, bot dừng hẳn và page người trực."
+      ],
+      "statementsEn": [
+        "If no message arrives for 10 seconds, the bot treats the feed as stale and stops quoting.",
+        "The bot reconnects with exponential backoff and jitter, capped at 30 seconds.",
+        "After reconnecting, the stream replays any missed fills, so no REST query is needed.",
+        "The bot takes a fresh order book snapshot before applying further deltas.",
+        "After 10 failed attempts the bot stops and pages the on-call engineer."
+      ],
+      "answers": [2],
+      "explanation": "Đa số luồng không gửi bù những gì đã phát trong lúc bạn mất kết nối. Phải truy vấn lệnh mở, fill gần đây và vị thế qua REST rồi reconcile trước khi giao dịch tiếp.",
+      "explanationEn": "Most streams do not replay what was sent while you were disconnected. Query open orders, recent fills and positions over REST and reconcile before trading again."
+    }
+  ]
+}

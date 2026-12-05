@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao matching engine thật thường xử lý sự kiện của một symbol trên một luồng duy nhất?",
+    "questionEn": "Why do real matching engines usually process one symbol's events on a single thread?",
+    "options": [
+      "Giữ đúng thứ tự tới, không cần lock",
+      "Vì C++ không hỗ trợ đa luồng an toàn",
+      "Vì CPU hiện đại chỉ có một core nhanh",
+      "Để tiết kiệm bộ nhớ cho order book"
+    ],
+    "optionsEn": [
+      "Arrival order is kept, with no locks",
+      "Because C++ cannot do multithreading safely",
+      "Because modern CPUs have only one fast core",
+      "To save memory for the order book"
+    ],
+    "answer": 0,
+    "explanation": "Thứ tự xử lý quyết định ai được ưu tiên. Một luồng cho mỗi symbol vừa tất định vừa nhanh; song song hoá bằng cách chạy nhiều symbol trên nhiều core.",
+    "explanationEn": "Processing order decides who gets priority. One thread per symbol is deterministic and fast; parallelism comes from running many symbols on many cores.",
+    "optionExplanations": [
+      "Đúng: xử lý tuần tự giữ đúng thứ tự tới và tránh chi phí đồng bộ.",
+      "Sai: C++ có thread, atomic, mutex đầy đủ.",
+      "Sai: CPU có nhiều core; engine dùng chúng bằng cách chia theo symbol.",
+      "Sai: số luồng hầu như không ảnh hưởng tới bộ nhớ của book."
+    ],
+    "optionExplanationsEn": [
+      "Correct: sequential processing preserves arrival order and avoids synchronisation costs.",
+      "Wrong: C++ has full threads, atomics and mutexes.",
+      "Wrong: CPUs have many cores; engines use them by sharding symbols.",
+      "Wrong: the thread count barely affects the book's memory."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Tick của BTC là 0.1 USD. Giá 64,000.5 USD được lưu thành số nguyên tick nào?",
+    "questionEn": "BTC's tick is 0.1 USD. Which integer tick value stores a price of 64,000.5 USD?",
+    "options": [
+      "64000",
+      "6400050",
+      "640005",
+      "6400005"
+    ],
+    "optionsEn": [
+      "64000",
+      "6400050",
+      "640005",
+      "6400005"
+    ],
+    "answer": 2,
+    "explanation": "Số tick = giá / kích thước tick = 64,000.5 / 0.1 = 640,005. Chỉ đổi sang số thập phân ở biên của hệ thống.",
+    "explanationEn": "Ticks = price / tick size = 64,000.5 / 0.1 = 640,005. Convert to decimals only at the system's edges.",
+    "optionExplanations": [
+      "Sai: đó là giá đô la đã bỏ phần lẻ, không phải số tick.",
+      "Sai: đó là số tick nếu tick là 0.01 USD.",
+      "Đúng: 64,000.5 / 0.1 = 640,005.",
+      "Sai: sai một bậc mười."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the dollar price truncated, not ticks.",
+      "Wrong: that would be the count for a 0.01 USD tick.",
+      "Correct: 64,000.5 / 0.1 = 640,005.",
+      "Wrong: off by a factor of ten."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Lệnh SELL 2 @ 10000 đang chờ trên book. Lệnh BUY 2 @ 10005 tới. Ai là maker, và trade in ở giá nào?",
+    "questionEn": "A SELL 2 @ 10000 is resting on the book. A BUY 2 @ 10005 arrives. Who is the maker, and at what price does the trade print?",
+    "options": [
+      "Mua là maker; giá 10005",
+      "Lệnh bán là maker; giá 10000",
+      "Bán là maker; giá 10002.5",
+      "Không ai; hai lệnh không cắt nhau"
+    ],
+    "optionsEn": [
+      "Buy is maker; price 10005",
+      "The sell is the maker; price 10000",
+      "Sell is maker; price 10002.5",
+      "Neither; the orders do not cross"
+    ],
+    "answer": 1,
+    "explanation": "Maker là lệnh nằm sẵn trên book; taker cắt qua spread. Taker được giá tốt hơn giới hạn của nó: khớp ở 10000.",
+    "explanationEn": "The maker is the resting order; the taker crosses the spread. The taker gets better than its limit: it fills at 10000.",
+    "optionExplanations": [
+      "Sai: lệnh mới tới là taker, không phải maker.",
+      "Đúng: lệnh đang chờ là maker, và trade in ở giá của maker.",
+      "Sai: sàn không chia đôi khoảng chênh; trade in ở giá maker.",
+      "Sai: 10005 ≥ 10000 nên hai lệnh cắt nhau."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the incoming order is the taker, not the maker.",
+      "Correct: the resting order is the maker, and trades print at its price.",
+      "Wrong: exchanges do not split the difference; trades print at the maker's price.",
+      "Wrong: 10005 ≥ 10000, so they cross."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Ask: 10000 `[A1 3, A2 5]`, 10002 `[A3 4]`. Lệnh BUY 10 @ 10001 tới. Chuyện gì xảy ra với 2 đơn vị còn lại?",
+    "questionEn": "Asks: 10000 `[A1 3, A2 5]`, 10002 `[A3 4]`. A BUY 10 @ 10001 arrives. What happens to the remaining 2 units?",
+    "options": [
+      "Khớp với A3 ở giá 10002",
+      "Bị bỏ đi vì lệnh limit không khớp hết",
+      "Bị sàn từ chối cả lệnh",
+      "Nằm chờ thành bid ở 10001"
+    ],
+    "optionsEn": [
+      "They fill against A3 at 10002",
+      "They are dropped because the limit order did not fully fill",
+      "The exchange rejects the whole order",
+      "They rest as a bid at 10001"
+    ],
+    "answer": 3,
+    "explanation": "Khớp A1 3 và A2 5 ở 10000 (tổng 8). Mức 10002 không cắt giới hạn 10001, nên 2 đơn vị còn lại nằm chờ ở 10001.",
+    "explanationEn": "A1 3 and A2 5 fill at 10000 (8 total). The 10002 level does not cross the 10001 limit, so the last 2 rest at 10001.",
+    "optionExplanations": [
+      "Sai: 10002 > 10001, vượt giới hạn của lệnh mua.",
+      "Sai: lệnh limit GTC để phần còn lại nằm chờ; chỉ IOC/market mới bỏ.",
+      "Sai: 8 đơn vị đã khớp hợp lệ ở 10000.",
+      "Đúng: sau khi khớp 8 ở 10000, phần còn lại thành lệnh chờ ở giá giới hạn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 10002 > 10001, beyond the buy's limit.",
+      "Wrong: a GTC limit rests its remainder; only IOC/market orders drop it.",
+      "Wrong: 8 units already filled legitimately at 10000.",
+      "Correct: after 8 fill at 10000, the remainder rests at its limit price."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Ask: 10000 `[qty 4]`, 10010 `[qty 9]`. Lệnh BUY 6 @ 10010 khớp hết. Giá trung bình của taker (tính bằng tick) là bao nhiêu?",
+    "questionEn": "Asks: 10000 `[qty 4]`, 10010 `[qty 9]`. A BUY 6 @ 10010 fills completely. What is the taker's average price in ticks?",
+    "options": [
+      "10005.00",
+      "10003.33",
+      "10010.00",
+      "10006.67"
+    ],
+    "optionsEn": [
+      "10005.00",
+      "10003.33",
+      "10010.00",
+      "10006.67"
+    ],
+    "answer": 1,
+    "explanation": "Khớp 4 ở 10000 và 2 ở 10010. Trung bình có trọng số = (40000 + 20020) / 6 = 10003.33 tick.",
+    "explanationEn": "4 fill at 10000 and 2 at 10010. Weighted average = (40000 + 20020) / 6 = 10003.33 ticks.",
+    "optionExplanations": [
+      "Sai: đó là trung bình hai mức giá, không trọng số theo khối lượng.",
+      "Đúng: (4×10000 + 2×10010) / 6 = 10003.33.",
+      "Sai: đó là giới hạn, không phải giá khớp trung bình.",
+      "Sai: đảo ngược trọng số: 2 ở 10000 và 4 ở 10010."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that averages the two prices without weighting by quantity.",
+      "Correct: (4×10000 + 2×10010) / 6 = 10003.33.",
+      "Wrong: that is the limit, not the average fill price.",
+      "Wrong: the weights are swapped: 2 at 10000 and 4 at 10010."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Hai lệnh bán ở cùng giá 10000: A (qty 5) tới lúc 10:00:01, B (qty 5) tới lúc 10:00:00. Lệnh BUY 5 @ 10000 tới. Lệnh nào khớp?",
+    "questionEn": "Two sells rest at 10000: A (qty 5) arrived at 10:00:01, B (qty 5) at 10:00:00. A BUY 5 @ 10000 arrives. Which one fills?",
+    "options": [
+      "B, vì nó tới sớm hơn",
+      "A, vì nó là lệnh mới nhất",
+      "Mỗi lệnh khớp 2.5",
+      "Ngẫu nhiên một trong hai"
+    ],
+    "optionsEn": [
+      "B, because it arrived earlier",
+      "A, because it is the most recent order",
+      "Each fills 2.5",
+      "One of them at random"
+    ],
+    "answer": 0,
+    "explanation": "Ưu tiên giá–thời gian: cùng giá thì FIFO. B nằm ở head của mức 10000 nên khớp trước.",
+    "explanationEn": "Price-time priority: FIFO within a price. B is at the head of the 10000 level, so it fills first.",
+    "optionExplanations": [
+      "Đúng: cùng giá thì lệnh cũ hơn được ưu tiên.",
+      "Sai: đó là LIFO, ngược với ưu tiên thời gian.",
+      "Sai: đó là pro-rata, không phải ưu tiên giá–thời gian.",
+      "Sai: matching engine tất định, không chọn ngẫu nhiên."
+    ],
+    "optionExplanationsEn": [
+      "Correct: at equal price, the older order has priority.",
+      "Wrong: that is LIFO, the opposite of time priority.",
+      "Wrong: that is pro-rata, not price-time priority.",
+      "Wrong: matching engines are deterministic, not random."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao dự án dùng intrusive list trong một pool cấp phát trước thay cho `std::list<Order>`?",
+    "questionEn": "Why does the project use an intrusive list in a pre-allocated pool instead of `std::list<Order>`?",
+    "options": [
+      "Vì `std::list` không giữ được thứ tự FIFO",
+      "Vì intrusive list có độ phức tạp tiệm cận tốt hơn",
+      "Không cấp phát cho mỗi lệnh, node nằm liền nhau",
+      "Vì chuẩn C++20 đã bỏ `std::list`"
+    ],
+    "optionsEn": [
+      "Because `std::list` cannot keep orders in FIFO order",
+      "Because intrusive lists have better big-O",
+      "No allocation per order, and nodes sit together",
+      "Because C++20 removed `std::list`"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi node `std::list` là một lần cấp phát heap nằm rải rác. Pool + chỉ số giữ mọi node trong một vector, không `malloc` trên hot path.",
+    "explanationEn": "Every `std::list` node is a separate scattered heap allocation. A pool with indexes keeps all nodes in one vector, with no `malloc` on the hot path.",
+    "optionExplanations": [
+      "Sai: `std::list` giữ thứ tự tốt; vấn đề là cấp phát và bố cục bộ nhớ.",
+      "Sai: cả hai đều O(1) cho thêm và gỡ.",
+      "Đúng: thêm lệnh chỉ ghi vài số nguyên vào mảng có sẵn, thân thiện với cache.",
+      "Sai: `std::list` vẫn có trong chuẩn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `std::list` keeps order fine; the issue is allocation and layout.",
+      "Wrong: both are O(1) for insert and remove.",
+      "Correct: adding an order writes a few integers into an existing array, cache-friendly.",
+      "Wrong: `std::list` is still in the standard."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Nhược điểm chính của việc lưu các mức giá trong `std::vector<Level>` đánh chỉ số theo tick là gì?",
+    "questionEn": "What is the main drawback of storing price levels in a `std::vector<Level>` indexed by tick?",
+    "options": [
+      "Tra cứu một mức giá tốn O(log n)",
+      "Không giữ được ưu tiên thời gian",
+      "Phải cấp phát lại mỗi khi có lệnh mới",
+      "Cần khoảng giá cố định, tốn bộ nhớ"
+    ],
+    "optionsEn": [
+      "Looking up a level costs O(log n)",
+      "It cannot keep time priority within a level",
+      "It must reallocate on every new order",
+      "Needs a fixed price range; memory-hungry"
+    ],
+    "answer": 3,
+    "explanation": "Mảng cho O(1) và bộ nhớ liên tục, đổi lại cần khoảng giá cố định. Engine thật dùng cửa sổ quanh giá hiện tại và dời tâm, hoặc cây cho giá ở xa.",
+    "explanationEn": "The array buys O(1) and contiguous memory at the cost of a fixed range. Real engines use a recentred window around the price, or a tree for far prices.",
+    "optionExplanations": [
+      "Sai: tra cứu là O(1): chỉ một phép trừ và đánh chỉ số.",
+      "Sai: ưu tiên thời gian nằm ở danh sách trong mỗi mức.",
+      "Sai: vector được định kích thước một lần trong constructor.",
+      "Đúng: BTC tick 0.1 trên 0–200,000 cần hai triệu mức mỗi bên."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: lookup is O(1): one subtraction and an index.",
+      "Wrong: time priority lives in each level's list.",
+      "Wrong: the vector is sized once in the constructor.",
+      "Correct: BTC with a 0.1 tick over 0–200,000 needs two million levels per side."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`slot_of_` là một `std::vector` đánh chỉ số bằng order id. Khi nào thiết kế này không còn phù hợp?",
+    "questionEn": "`slot_of_` is a `std::vector` indexed by order id. When does this design stop being appropriate?",
+    "options": [
+      "Khi id do client đặt, thưa và rất lớn",
+      "Khi có hơn 100 lệnh đang sống cùng lúc",
+      "Khi book có lệnh ở cả phía bid và ask",
+      "Khi lệnh market được hỗ trợ"
+    ],
+    "optionsEn": [
+      "When ids are client-chosen and sparse",
+      "When more than 100 orders are live at once",
+      "When the book has both bids and asks",
+      "When market orders are supported"
+    ],
+    "answer": 0,
+    "explanation": "Vector theo id chỉ hợp lý khi id dày đặc và nhỏ, ví dụ do engine tự cấp tăng dần. Với id thưa, dùng hash map có reserve để tránh rehash trên hot path.",
+    "explanationEn": "An id-indexed vector only makes sense for small dense ids, e.g. engine-assigned and increasing. For sparse ids, use a reserved hash map to avoid rehashing on the hot path.",
+    "optionExplanations": [
+      "Đúng: vector khi đó phải khổng lồ; hãy dùng hash map đã reserve.",
+      "Sai: kích thước vector do `max_ids` quyết định, không phải số lệnh sống.",
+      "Sai: một ánh xạ id dùng chung cho cả hai phía là bình thường.",
+      "Sai: lệnh market không nằm chờ nên không cần slot."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the vector would be enormous; use a reserved hash map instead.",
+      "Wrong: the vector size is set by `max_ids`, not the live count.",
+      "Wrong: one id map serving both sides is normal.",
+      "Wrong: market orders never rest, so they need no slot."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Book không có ask nào. Gọi `add_market(7, Side::Buy, 10, t)`. Kết quả?",
+    "questionEn": "The book has no asks. You call `add_market(7, Side::Buy, 10, t)`. What happens?",
+    "options": [
+      "Lệnh nằm chờ thành bid ở giá cao nhất",
+      "Không có trade nào, và không có gì nằm chờ",
+      "Chương trình rơi vào vòng lặp vô hạn",
+      "Hàm ném exception vì book rỗng"
+    ],
+    "optionsEn": [
+      "The order rests as a bid at the top price",
+      "No trades at all, and nothing rests on the book",
+      "The program loops forever",
+      "The function throws because the book is empty"
+    ],
+    "answer": 1,
+    "explanation": "Lệnh market là một lần khớp với giới hạn ở biên khoảng giá. Không có ask thì không cắt, và phần chưa khớp bị bỏ, không bao giờ nằm chờ.",
+    "explanationEn": "A market order is a match with the limit at the edge of the range. With no asks nothing crosses, and the unfilled part is dropped, never rested.",
+    "optionExplanations": [
+      "Sai: lệnh market không bao giờ nằm chờ.",
+      "Đúng: `match` thoát ngay vì `has_ask()` sai; phần chưa khớp bị bỏ.",
+      "Sai: `crosses` sai nên vòng `while` thoát ngay.",
+      "Sai: code không ném exception; nó chỉ không tạo trade."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: market orders never rest.",
+      "Correct: `match` exits at once because `has_ask()` is false; the remainder is dropped.",
+      "Wrong: `crosses` is false, so the `while` exits immediately.",
+      "Wrong: the code throws nothing; it just produces no trades."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Đồng nghiệp sửa `out.push_back({m.id, taker, px, fill})` thành dùng `limit` thay cho `px`. Hậu quả?",
+    "questionEn": "A teammate changes `out.push_back({m.id, taker, px, fill})` to use `limit` instead of `px`. What is the effect?",
+    "options": [
+      "Không đổi gì, vì `px` luôn bằng `limit`",
+      "Lệnh không còn khớp được nữa",
+      "Trade in ở giá giới hạn của taker",
+      "Chỉ lệnh market bị ảnh hưởng"
+    ],
+    "optionsEn": [
+      "Nothing, because `px` always equals `limit`",
+      "Orders can no longer match",
+      "Trades print at the taker's limit price",
+      "Only market orders are affected"
+    ],
+    "answer": 2,
+    "explanation": "Trade phải in ở giá của maker (mức `px`). Dùng `limit` làm sai giá cho mọi trade khớp ở mức tốt hơn giới hạn — test nhóm 3 sẽ bắt được lỗi này.",
+    "explanationEn": "Trades must print at the maker's price (level `px`). Using `limit` misprices every trade that fills better than the limit — test group 3 catches it.",
+    "optionExplanations": [
+      "Sai: `px` là giá mức đang khớp, thường tốt hơn `limit`.",
+      "Sai: điều kiện khớp vẫn dùng `px`; chỉ giá in ra bị sai.",
+      "Đúng: taker mất phần giá tốt hơn và maker nhận giá sai.",
+      "Sai: mọi lệnh khớp qua nhiều mức giá đều bị in sai."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `px` is the level being matched, often better than `limit`.",
+      "Wrong: the crossing check still uses `px`; only the printed price is wrong.",
+      "Correct: the taker loses its price improvement and makers get a wrong price.",
+      "Wrong: every order that matches below its limit prints wrong."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một lệnh đang chờ có qty 10. Gọi `reduce(id, 20)`. Hàm trả về gì, và vì sao?",
+    "questionEn": "A resting order has qty 10. You call `reduce(id, 20)`. What does it return, and why?",
+    "options": [
+      "`true`, và qty thành 20 tại chỗ",
+      "`true`, và lệnh được chuyển xuống cuối hàng",
+      "Lỗi biên dịch vì 20 vượt kiểu `Qty`",
+      "`false`: tăng thì phải mất ưu tiên"
+    ],
+    "optionsEn": [
+      "`true`, and qty becomes 20 in place",
+      "`true`, and the order moves to the back of the queue",
+      "A compile error because 20 overflows `Qty`",
+      "`false`: increasing size must lose time priority"
+    ],
+    "answer": 3,
+    "explanation": "Ưu tiên thời gian gắn với khối lượng đã xếp hàng. Tăng khối lượng (hoặc đổi giá) phải là huỷ và đặt lệnh mới ở cuối hàng.",
+    "explanationEn": "Time priority belongs to the size you queued with. Increasing size (or changing price) must be a cancel plus a new order at the back.",
+    "optionExplanations": [
+      "Sai: tăng tại chỗ sẽ cho phép chen hàng với khối lượng mới.",
+      "Sai: `reduce` không di chuyển lệnh; tăng phải là huỷ cộng lệnh mới.",
+      "Sai: `Qty` là `int32_t`, chứa được 20 thoải mái.",
+      "Đúng: chỉ giảm mới giữ được vị trí trong hàng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an in-place increase would let new size jump the queue.",
+      "Wrong: `reduce` never moves orders; an increase must be cancel plus new.",
+      "Wrong: `Qty` is `int32_t`; 20 fits easily.",
+      "Correct: only a decrease may keep its queue position."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Lệnh duy nhất ở best ask 10000 bị huỷ; mức ask kế tiếp có lệnh là 10050. Vòng quét trong `remove()` kiểm tra khoảng bao nhiêu mức trống?",
+    "questionEn": "The only order at the best ask 10000 is cancelled; the next ask level with orders is 10050. About how many empty levels does the scan in `remove()` check?",
+    "options": [
+      "1 mức",
+      "50 mức",
+      "log2(50) ≈ 6 mức",
+      "Toàn bộ 2,001 mức"
+    ],
+    "optionsEn": [
+      "1 level",
+      "50 levels",
+      "log2(50) ≈ 6 levels",
+      "All 2,001 levels"
+    ],
+    "answer": 1,
+    "explanation": "Chi phí là O(khoảng cách tới mức kế tiếp): ở đây khoảng 50 bước. Bitmap các mức không trống giảm xuống vài lệnh máy cho mỗi 64 mức.",
+    "explanationEn": "The cost is O(distance to the next level): about 50 steps here. A bitmap of non-empty levels cuts this to a few instructions per 64 levels.",
+    "optionExplanations": [
+      "Sai: vòng quét đi từng tick, không nhảy thẳng tới mức kế tiếp.",
+      "Đúng: 10000 tới 10049 đều trống, rồi dừng ở 10050.",
+      "Sai: đó là chi phí của cây, không phải quét mảng.",
+      "Sai: vòng quét dừng ngay ở mức không trống đầu tiên."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the scan steps one tick at a time; it does not jump.",
+      "Correct: 10000 through 10049 are empty, then it stops at 10050.",
+      "Wrong: that is a tree's cost, not an array scan.",
+      "Wrong: the scan stops at the first non-empty level."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Benchmark cho cùng chuỗi 2 triệu thao tác có seed chạy qua engine mảng và engine `std::map`, rồi so số trade và tổng khối lượng. Kỹ thuật này mang lại gì?",
+    "questionEn": "The benchmark feeds the same seeded 2-million-operation stream through the array engine and the `std::map` engine, then compares trade count and volume. What does this technique give you?",
+    "options": [
+      "Một differential test giữa hai cài đặt",
+      "Đo chính xác độ phân giải timer",
+      "Bảo đảm engine không có lỗi chỉ số bộ nhớ",
+      "Chứng minh engine mảng nhanh hơn ở mọi workload"
+    ],
+    "optionsEn": [
+      "A differential test of two implementations",
+      "An exact measurement of timer resolution",
+      "A guarantee of no memory index bugs",
+      "Proof the array engine is faster on every workload"
+    ],
+    "answer": 0,
+    "explanation": "Differential testing so một bản tối ưu với một \"oracle\" đơn giản. Cả hai ra 924,375 trade và cùng khối lượng, nên so tốc độ là công bằng.",
+    "explanationEn": "Differential testing compares an optimised version with a simple oracle. Both produced 924,375 trades and the same volume, so the speed comparison is fair.",
+    "optionExplanations": [
+      "Đúng: khớp nhau trên hàng triệu thao tác ngẫu nhiên là bằng chứng mạnh về logic.",
+      "Sai: so số trade không nói gì về đồng hồ.",
+      "Sai: lỗi chỉ số cần sanitizer; kết quả giống nhau không loại trừ được chúng.",
+      "Sai: một workload chỉ cho một điểm dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: agreement over millions of random operations is strong evidence of correct logic.",
+      "Wrong: comparing trades says nothing about the clock.",
+      "Wrong: index bugs need sanitizers; equal results do not rule them out.",
+      "Wrong: one workload is one data point."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao nên chạy test với `-fsanitize=address,undefined` dù chúng đã qua ở `-O2`?",
+    "questionEn": "Why run the tests with `-fsanitize=address,undefined` even though they already pass at `-O2`?",
+    "options": [
+      "Để chương trình chạy nhanh hơn",
+      "Vì `-O2` tắt mọi kiểm tra `CHECK`",
+      "Bắt lỗi chỉ số và UB vốn im lặng ở `-O2`",
+      "Vì clang yêu cầu sanitizer để dùng C++20"
+    ],
+    "optionsEn": [
+      "To make the test program run noticeably faster",
+      "Because `-O2` disables every `CHECK`",
+      "They catch index bugs and UB that `-O2` hides",
+      "Because clang requires sanitizers for C++20"
+    ],
+    "answer": 2,
+    "explanation": "Với intrusive list dùng chỉ số, một chỉ số sai có thể đọc vào vùng hợp lệ của vector và cho kết quả trông đúng. ASan/UBSan biến lỗi im lặng thành lỗi rõ ràng.",
+    "explanationEn": "With index-based intrusive lists, a wrong index may read valid vector memory and look correct. ASan/UBSan turn silent bugs into loud ones.",
+    "optionExplanations": [
+      "Sai: sanitizer làm chương trình chậm đi nhiều lần.",
+      "Sai: macro `CHECK` vẫn chạy ở `-O2`.",
+      "Đúng: đọc ngoài mảng có thể vô tình cho kết quả đúng; ASan báo ngay.",
+      "Sai: C++20 không cần sanitizer."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: sanitizers make the program several times slower.",
+      "Wrong: the `CHECK` macro still runs at `-O2`.",
+      "Correct: an out-of-bounds read may happen to give the right answer; ASan flags it.",
+      "Wrong: C++20 needs no sanitizers."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Latency từng thao tác đo được là 41, 84, 166, 250 ns… — luôn theo bậc khoảng 42 ns. Giải thích hợp lý nhất?",
+    "questionEn": "Per-operation latencies come out as 41, 84, 166, 250 ns… — always in steps of about 42 ns. The most sensible explanation?",
+    "options": [
+      "Engine xử lý theo lô 42 ns",
+      "Mỗi cache miss tốn đúng 42 ns",
+      "Compiler chèn lệnh chờ 42 ns",
+      "Bước của timer là ~42 ns"
+    ],
+    "optionsEn": [
+      "The engine processes in 42 ns batches",
+      "Each cache miss costs exactly 42 ns",
+      "The compiler inserts 42 ns delays",
+      "The timer itself ticks every ~42 ns"
+    ],
+    "answer": 3,
+    "explanation": "Đồng hồ chỉ hiển thị bội số của bước nhỏ nhất của nó. Với thao tác ngắn hơn một tick, hãy dùng throughput (tổng thời gian ÷ số thao tác).",
+    "explanationEn": "A clock can only show multiples of its smallest step. For operations shorter than a tick, use throughput (total time ÷ operations).",
+    "optionExplanations": [
+      "Sai: engine không có khái niệm lô theo thời gian.",
+      "Sai: cache miss không làm mọi số đo thành bội số đều nhau.",
+      "Sai: compiler không chèn độ trễ như vậy.",
+      "Đúng: số đo bị lượng tử hoá theo tick của timer."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the engine has no notion of time batches.",
+      "Wrong: cache misses do not make every reading an exact multiple.",
+      "Wrong: compilers insert no such delays.",
+      "Correct: readings are quantised to the timer's tick."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Engine đạt 46.4 triệu thao tác/giây. Thời gian trung bình mỗi thao tác là bao nhiêu?",
+    "questionEn": "The engine reaches 46.4 million operations per second. What is the average time per operation?",
+    "options": [
+      "Khoảng 46 ns",
+      "Khoảng 22 ns",
+      "Khoảng 2.2 ns",
+      "Khoảng 216 ns"
+    ],
+    "optionsEn": [
+      "About 46 ns",
+      "About 22 ns",
+      "About 2.2 ns",
+      "About 216 ns"
+    ],
+    "answer": 1,
+    "explanation": "Thời gian trung bình = 1 / throughput = 1 / 46,400,000 giây ≈ 21.6 ns — dưới một tick của timer, đó là lý do số đo từng thao tác không đáng tin ở mức này.",
+    "explanationEn": "Average time = 1 / throughput = 1 / 46,400,000 s ≈ 21.6 ns — under one timer tick, which is why per-op readings are unreliable at this scale.",
+    "optionExplanations": [
+      "Sai: nhầm thông lượng với thời gian.",
+      "Đúng: 1 / 46.4×10^6 s ≈ 21.6 ns.",
+      "Sai: sai một bậc mười.",
+      "Sai: lớn gấp mười lần kết quả đúng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this confuses throughput with time.",
+      "Correct: 1 / 46.4×10^6 s ≈ 21.6 ns.",
+      "Wrong: off by a factor of ten.",
+      "Wrong: ten times the right answer."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vì sao nên giữ lại bản `std::map` đơn giản sau khi đã có engine tối ưu?",
+    "questionEn": "Why keep the simple `std::map` version after the optimised engine exists?",
+    "options": [
+      "Làm oracle để đối chiếu và làm mốc",
+      "Vì production nên chạy cả hai song song",
+      "Vì `std::map` nhanh hơn ở mọi workload nhỏ",
+      "Vì compiler cần nó để tối ưu bản mảng"
+    ],
+    "optionsEn": [
+      "As the test oracle and benchmark baseline",
+      "Because production should run both side by side",
+      "Because `std::map` wins on every small workload",
+      "Because the compiler needs it to optimise the array version"
+    ],
+    "answer": 0,
+    "explanation": "Đúng trước, nhanh sau: bản `std::map` có test là chuẩn mực. Mọi bước tối ưu sau đều phải cho ra cùng trade với nó.",
+    "explanationEn": "Correct first, fast second: the tested `std::map` version is the reference. Every later optimisation must produce the same trades.",
+    "optionExplanations": [
+      "Đúng: bản đơn giản dễ đúng, nên là thước đo cho bản nhanh.",
+      "Sai: chạy hai engine song song trên live không phải mục đích.",
+      "Sai: không có bằng chứng nào như vậy trong bài.",
+      "Sai: hai cài đặt độc lập về mặt biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the simple version is easy to get right, so it checks the fast one.",
+      "Wrong: running two engines live is not the point.",
+      "Wrong: nothing in the article shows that.",
+      "Wrong: the two implementations compile independently."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Trong bản Rust, vì sao liên kết của danh sách là chỉ số `Option<u32>` trong một `Vec` thay vì tham chiếu giữa các node?",
+    "questionEn": "In the Rust version, why are list links `Option<u32>` indexes into a `Vec` rather than references between nodes?",
+    "options": [
+      "Vì Rust không có kiểu số nguyên không dấu",
+      "Vì tham chiếu trong Rust chậm hơn chỉ số",
+      "Tránh rắc rối với borrow checker",
+      "Vì `Vec` của Rust không chứa được struct"
+    ],
+    "optionsEn": [
+      "Because Rust has no unsigned integer types",
+      "Because Rust references are slower than indexes",
+      "To avoid fights with the borrow checker",
+      "Because a Rust `Vec` cannot hold structs"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi node được hai node khác trỏ tới là thứ borrow checker không cho phép bằng tham chiếu thường. Chỉ số vào một `Vec` (kiểu slab) vừa an toàn vừa thân thiện với cache.",
+    "explanationEn": "A node pointed to by two neighbours is what the borrow checker forbids with plain references. Indexes into a `Vec` (slab style) are safe and cache-friendly.",
+    "optionExplanations": [
+      "Sai: Rust có `u8`…`u128`.",
+      "Sai: tham chiếu không chậm; vấn đề là quy tắc mượn.",
+      "Đúng: danh sách liên kết đôi bằng tham chiếu khó biểu diễn an toàn; chỉ số thì đơn giản.",
+      "Sai: `Vec` chứa được mọi kiểu có kích thước cố định."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has `u8` through `u128`.",
+      "Wrong: references are not slow; the problem is the borrowing rules.",
+      "Correct: doubly linked lists of references are hard to express safely; indexes are simple.",
+      "Wrong: a `Vec` holds any sized type."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Nếu xoá khối \"level emptied: maybe move best\" khỏi `remove()`, điều gì xảy ra ở test nhóm 3?",
+    "questionEn": "If the \"level emptied: maybe move best\" block is deleted from `remove()`, what happens in test group 3?",
+    "options": [
+      "Test fail với một thông báo `CHECK`",
+      "Test vẫn qua vì `match` tự tìm tiếp",
+      "Chương trình crash do truy cập ngoài mảng",
+      "Vòng `match` lặp vô hạn trên mức đã trống"
+    ],
+    "optionsEn": [
+      "The test fails with a `CHECK` message",
+      "It still passes; `match` finds the next level",
+      "The program crashes on an out-of-bounds access",
+      "The `match` loop spins forever on the emptied level"
+    ],
+    "answer": 3,
+    "explanation": "Khi best level trống mà `best_ask_` không đổi, vòng ngoài không bao giờ tiến. Treo còn tệ hơn crash: engine im lặng ngừng xử lý.",
+    "explanationEn": "When the best level empties but `best_ask_` does not move, the outer loop never advances. A hang is worse than a crash: the engine silently stops.",
+    "optionExplanations": [
+      "Sai: nó không tới được `CHECK`; nó kẹt trước đó.",
+      "Sai: `match` chỉ đọc `best_ask_`, không tự quét.",
+      "Sai: chỉ số vẫn nằm trong mảng; nó không crash.",
+      "Đúng: `best_ask_` vẫn trỏ vào mức trống nên `crosses` luôn đúng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it never reaches the `CHECK`; it gets stuck first.",
+      "Wrong: `match` only reads `best_ask_`; it does not scan.",
+      "Wrong: the index stays in range; nothing crashes.",
+      "Correct: `best_ask_` still points at the empty level, so `crosses` stays true."
+    ]
+  }
+]

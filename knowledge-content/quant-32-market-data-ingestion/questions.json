@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao nên lưu dữ liệu tick-by-tick thay vì chỉ lưu bar một phút?",
+    "questionEn": "Why store tick-by-tick data rather than only one-minute bars?",
+    "options": [
+      "Tick chiếm ít dung lượng lưu trữ hơn bar một phút",
+      "Các sàn ngừng cung cấp bar cho khách hàng chuyên nghiệp",
+      "Dựng được bar từ tick, nhưng không làm ngược lại được",
+      "Tick luôn sạch hơn nên không cần kiểm tra khoảng trống"
+    ],
+    "optionsEn": [
+      "Ticks take less storage space than one-minute bars do",
+      "Venues have stopped providing bars to professional clients",
+      "Bars can be rebuilt from ticks, but ticks can never be rebuilt from bars",
+      "Ticks are always cleaner, so they need no gap checks at all"
+    ],
+    "answer": 2,
+    "explanation": "Bar là tóm tắt mất thông tin; từ tick bạn suy ra được mọi loại bar, VWAP và đặc trưng vi cấu trúc, còn từ bar thì không.",
+    "explanationEn": "Bars are a lossy summary; from ticks you can derive any bar, VWAP and microstructure feature, but not from bars.",
+    "optionExplanations": [
+      "Sai: tick lớn hơn bar nhiều bậc độ lớn.",
+      "Sai: bar vẫn được cung cấp rộng rãi.",
+      "Đúng: bar là bản tóm tắt mất thông tin.",
+      "Sai: tick càng cần kiểm tra sequence và khoảng trống."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ticks are orders of magnitude larger than bars.",
+      "Wrong: bars are still widely provided.",
+      "Correct: bars are a lossy summary.",
+      "Wrong: ticks need sequence and gap checks even more."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Loại dữ liệu nào cho biết vị trí của từng lệnh trong hàng đợi ở một mức giá?",
+    "questionEn": "Which data type tells you each order's place in the queue at a price level?",
+    "options": [
+      "L2 / market by price",
+      "L3 / market by order",
+      "L1 / top of book với giá bid và ask tốt nhất",
+      "Bar OHLCV một phút kèm khối lượng"
+    ],
+    "optionsEn": [
+      "L2 / market by price",
+      "L3 / market by order",
+      "L1 / top of book with the best bid and ask",
+      "One-minute OHLCV bars with volume"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ dữ liệu market by order (L3) theo dõi từng lệnh riêng lẻ, nên mới dựng lại được hàng đợi.",
+    "explanationEn": "Only market-by-order (L3) data tracks individual orders, so only it lets you rebuild queues.",
+    "optionExplanations": [
+      "Sai: L2 chỉ có tổng khối lượng mỗi mức giá, không có từng lệnh.",
+      "Đúng: L3 ghi từng lệnh được thêm, sửa, huỷ và khớp.",
+      "Sai: L1 chỉ có mức giá tốt nhất ở mỗi phía.",
+      "Sai: bar không chứa thông tin sổ lệnh."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: L2 has only total size per level, not individual orders.",
+      "Correct: L3 records each order added, modified, cancelled and executed.",
+      "Wrong: L1 has only the best level on each side.",
+      "Wrong: bars carry no order-book information."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bản ghi trade thường gồm những gì mà bar OHLCV không có?",
+    "questionEn": "What does a trade record usually include that an OHLCV bar does not?",
+    "options": [
+      "Giá đóng cửa của khoảng thời gian",
+      "Tổng khối lượng giao dịch trong khoảng thời gian",
+      "Giá cao nhất trong khoảng thời gian đó",
+      "Phía chủ động (aggressor) của từng lần khớp"
+    ],
+    "optionsEn": [
+      "The closing price of the interval",
+      "The total volume traded in the interval",
+      "The highest price within that interval",
+      "The aggressor side of each execution"
+    ],
+    "answer": 3,
+    "explanation": "Mỗi trade có thời gian, giá, khối lượng và phía chủ động — dùng cho tín hiệu dòng lệnh mà bar không cung cấp.",
+    "explanationEn": "Each trade has time, price, size and aggressor side — inputs to trade-flow signals that bars cannot provide.",
+    "optionExplanations": [
+      "Sai: bar có giá đóng cửa.",
+      "Sai: bar có khối lượng.",
+      "Sai: bar có giá cao nhất.",
+      "Đúng: bar gộp mất thông tin ai đã vượt spread."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: bars have a close.",
+      "Wrong: bars have volume.",
+      "Wrong: bars have a high.",
+      "Correct: bars lose who crossed the spread."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một feed delta gửi \"bid 100.0 giờ là 2.5\". Vì sao khối lượng tuyệt đối an toàn hơn thay đổi tương đối?",
+    "questionEn": "A delta feed sends \"bid 100.0 is now 2.5\". Why are absolute quantities safer than relative changes?",
+    "options": [
+      "Áp dụng lại cùng cập nhật hai lần không làm sai sổ lệnh",
+      "Chúng giúp bỏ qua hoàn toàn việc kiểm tra sequence number",
+      "Chúng nhỏ hơn nên tiết kiệm băng thông hơn nhiều",
+      "Chúng chứa sẵn toàn bộ sổ lệnh trong mỗi message"
+    ],
+    "optionsEn": [
+      "Applying the same update twice does not corrupt the book",
+      "They make it safe to skip sequence-number checks entirely",
+      "They are smaller, so they save a lot of bandwidth overall",
+      "They contain the whole order book inside every message"
+    ],
+    "answer": 0,
+    "explanation": "Với khối lượng tuyệt đối, một sự kiện chồng lấn hoặc trùng lặp chỉ đặt lại cùng giá trị, nên các sự kiện chồng lấn quanh snapshot an toàn.",
+    "explanationEn": "With absolute quantities a duplicate or overlapping event just sets the same value again, which makes overlap around a snapshot safe.",
+    "optionExplanations": [
+      "Đúng: đặt lại cùng giá trị là thao tác idempotent.",
+      "Sai: mất một cập nhật vẫn làm sổ lệnh sai.",
+      "Sai: kích thước gần như như nhau; lợi ích là tính idempotent.",
+      "Sai: đó là snapshot, không phải delta."
+    ],
+    "optionExplanationsEn": [
+      "Correct: setting the same value again is idempotent.",
+      "Wrong: a lost update still leaves the book wrong.",
+      "Wrong: the size is about the same; the benefit is idempotence.",
+      "Wrong: that is a snapshot, not a delta."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Trong feed diff-depth của Binance, sổ lệnh có update ID 1020. Sự kiện tiếp theo có U = 1022. Bạn nên làm gì?",
+    "questionEn": "In Binance's diff-depth feed your book's update ID is 1020. The next event has U = 1022. What should you do?",
+    "options": [
+      "Áp dụng sự kiện vì khoảng trống một cập nhật là chấp nhận được",
+      "Bỏ sổ lệnh và đồng bộ lại từ snapshot mới",
+      "Bỏ qua sự kiện này và chờ sự kiện bắt đầu từ 1021",
+      "Đổi sang luồng @100ms để tốc độ cập nhật nhanh hơn"
+    ],
+    "optionsEn": [
+      "Apply it anyway, since a gap of just one update is within normal tolerance",
+      "Discard the local book and rebuild it from a fresh snapshot",
+      "Skip this event and wait for one starting at 1021 instead",
+      "Switch to the @100ms stream to get faster updates"
+    ],
+    "answer": 1,
+    "explanation": "Quy trình của Binance: nếu U lớn hơn update ID của sổ lệnh + 1 thì đã lỡ dữ liệu — vứt sổ lệnh và làm lại từ bước snapshot.",
+    "explanationEn": "Binance's procedure: if U is greater than the book's update ID + 1, you missed data — discard the book and restart from the snapshot step.",
+    "optionExplanations": [
+      "Sai: một cập nhật mất có thể để lại mức giá không tồn tại.",
+      "Đúng: U > 1021 nghĩa là cập nhật 1021 đã mất.",
+      "Sai: cập nhật 1021 sẽ không đến nữa.",
+      "Sai: tốc độ không lấp được khoảng trống."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: one lost update can leave a level that no longer exists.",
+      "Correct: U > 1021 means update 1021 is missing.",
+      "Wrong: update 1021 is not coming again.",
+      "Wrong: speed does not fill a gap."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vì sao feed multicast như CME MDP 3.0 gửi hai đường A và B giống hệt nhau?",
+    "questionEn": "Why do multicast feeds such as CME MDP 3.0 send identical A and B lines?",
+    "options": [
+      "Để đường A mang trade và đường B mang quote",
+      "Để client có thể tắt hẳn việc kiểm tra sequence number",
+      "Để nhân đôi băng thông cho các client trả phí cao",
+      "Để gói tin mất trên đường này lấy được từ đường kia"
+    ],
+    "optionsEn": [
+      "So that line A carries trades and line B carries the quotes",
+      "So clients can safely switch off all of their sequence-number checks completely",
+      "To double the bandwidth available to premium-paying clients",
+      "So that a packet lost on one line can be recovered from the other line"
+    ],
+    "answer": 3,
+    "explanation": "Hai bản sao giống hệt nhau có đánh số cho phép lấp gói mất từ đường còn lại; nếu cả hai cùng mất thì dùng kênh snapshot.",
+    "explanationEn": "Two identical sequenced copies let you fill a lost packet from the other line; if both lose it, use the snapshot channel.",
+    "optionExplanations": [
+      "Sai: hai đường mang cùng dữ liệu.",
+      "Sai: chính sequence number cho phép gộp hai đường.",
+      "Sai: dữ liệu giống hệt nhau, không tăng thông tin.",
+      "Đúng: đây là line arbitration."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both lines carry the same data.",
+      "Wrong: sequence numbers are what let you merge the lines.",
+      "Wrong: the data is identical; no extra information.",
+      "Correct: this is line arbitration."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trong demo dựng sổ lệnh, vì sao ba sự kiện đệm đầu tiên bị đánh dấu \"stale\"?",
+    "questionEn": "In the order-book demo, why are the first three buffered events marked \"stale\"?",
+    "options": [
+      "Chúng đến quá chậm so với ngưỡng độ trễ cho phép",
+      "Chúng có khối lượng bằng 0 ở mọi mức giá",
+      "u của chúng ≤ lastUpdateId nên snapshot đã chứa chúng",
+      "Chúng thuộc một symbol khác với snapshot đã tải"
+    ],
+    "optionsEn": [
+      "They arrived too late compared with the allowed latency limit",
+      "They had a quantity of zero at every single price level",
+      "Their u ≤ lastUpdateId, so the snapshot already has them",
+      "They belonged to a different symbol than the snapshot"
+    ],
+    "answer": 2,
+    "explanation": "Ba sự kiện được gửi trước snapshot nên u ≤ 1004; snapshot đã phản ánh chúng.",
+    "explanationEn": "The three events were sent before the snapshot, so u ≤ 1004; the snapshot already reflects them.",
+    "optionExplanations": [
+      "Sai: phép kiểm tra dùng update ID, không dùng thời gian.",
+      "Sai: khối lượng 0 xoá mức giá, không làm sự kiện cũ.",
+      "Đúng: đó là bước 3 của quy trình.",
+      "Sai: tất cả đều cùng một sàn giả và một symbol."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the check uses update IDs, not time.",
+      "Wrong: zero quantity removes a level; it does not make an event stale.",
+      "Correct: that is step 3 of the procedure.",
+      "Wrong: all came from the same fake venue and symbol."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Nếu comment dòng raise GapError trong demo, chuyện gì thường xảy ra?",
+    "questionEn": "If you comment out the raise GapError line in the demo, what usually happens?",
+    "options": [
+      "Sổ lệnh lệch khỏi sàn mà không có báo lỗi nào",
+      "Chương trình crash với KeyError ở mức giá bị thiếu",
+      "Sàn tự gửi lại sự kiện bị mất sau vài giây",
+      "Sổ lệnh vẫn khớp vì các sự kiện sau ghi đè mọi thứ"
+    ],
+    "optionsEn": [
+      "The local book silently drifts away from the venue, with no error raised",
+      "The program crashes with a KeyError on the missing level",
+      "The venue resends the missing event after a few seconds",
+      "The book still matches the venue, since later events overwrite every level anyway"
+    ],
+    "answer": 0,
+    "explanation": "Bỏ qua khoảng trống không gây lỗi gì nhìn thấy được; sổ lệnh chỉ âm thầm sai. Đó là lý do phải phát hiện khoảng trống.",
+    "explanationEn": "Ignoring a gap raises nothing visible; the book is just silently wrong. That is why gap detection is mandatory.",
+    "optionExplanations": [
+      "Đúng: dòng cuối in False.",
+      "Sai: code dùng pop(px, None) nên không crash.",
+      "Sai: luồng WebSocket không tự gửi lại.",
+      "Sai: các mức giá chỉ có trong sự kiện bị mất vẫn sai."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the last line prints False.",
+      "Wrong: the code uses pop(px, None), so it does not crash.",
+      "Wrong: the WebSocket stream does not resend.",
+      "Wrong: levels touched only by the lost event stay wrong."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong demo timestamp, đồng hồ chậm 3 ms làm gì với độ trễ đo được?",
+    "questionEn": "In the timestamp demo, what did a clock 3 ms slow do to measured latency?",
+    "options": [
+      "Độ trễ tăng thêm 3 ms nhưng vẫn trông hợp lý",
+      "Không có thay đổi vì mạng mới là nguồn trễ",
+      "Độ phân tán p99 tăng gấp đôi còn trung vị giữ nguyên",
+      "78% message có độ trễ âm"
+    ],
+    "optionsEn": [
+      "Latency rose by 3 ms but still looked perfectly plausible",
+      "Nothing changed, because the network is the source of delay",
+      "The p99 spread doubled while the median stayed the same",
+      "Most messages (78%) showed a negative latency"
+    ],
+    "answer": 3,
+    "explanation": "Độ lệch đồng hồ cố định dịch toàn bộ phân phối độ trễ; chậm 3 ms khiến phần lớn message trông như đến trước khi được gửi.",
+    "explanationEn": "A constant clock offset shifts the whole latency distribution; 3 ms slow made most messages appear to arrive before they were sent.",
+    "optionExplanations": [
+      "Sai: đó là đồng hồ nhanh, không phải chậm.",
+      "Sai: sai số đồng hồ cộng thẳng vào độ trễ đo được.",
+      "Sai: độ lệch cố định dịch cả phân phối.",
+      "Đúng: trung vị giảm từ 2.01 xuống −0.99 ms."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a fast clock, not a slow one.",
+      "Wrong: clock error adds straight into measured latency.",
+      "Wrong: a constant offset shifts the whole distribution.",
+      "Correct: the median fell from 2.01 to −0.99 ms."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Vì sao đồng hồ nhanh 3 ms nguy hiểm hơn đồng hồ chậm 3 ms?",
+    "questionEn": "Why is a clock 3 ms fast more dangerous than one 3 ms slow?",
+    "options": [
+      "Độ trễ chỉ trông lớn hơn, không có gì vô lý",
+      "Đồng hồ nhanh làm hỏng thứ tự của sequence number",
+      "Sàn sẽ từ chối kết nối từ máy có đồng hồ nhanh",
+      "Đồng hồ nhanh làm timestamp của sàn bị sai theo"
+    ],
+    "optionsEn": [
+      "Latency just looks bigger, so nothing ever looks impossible",
+      "A fast clock scrambles the order of the sequence numbers",
+      "The venue refuses connections from machines with fast clocks",
+      "A fast clock makes the exchange timestamps wrong as well"
+    ],
+    "answer": 0,
+    "explanation": "Lỗi không có dấu hiệu dễ thấy là lỗi nguy hiểm nhất; vì thế phải giám sát độ lệch đồng hồ trực tiếp.",
+    "explanationEn": "An error without an obvious symptom is the most dangerous kind, which is why you monitor clock offset directly.",
+    "optionExplanations": [
+      "Đúng: không có độ trễ âm để cảnh báo.",
+      "Sai: sequence number do sàn gán, không phụ thuộc đồng hồ của bạn.",
+      "Sai: luồng dữ liệu công khai không kiểm tra điều này.",
+      "Sai: timestamp sàn do đồng hồ của sàn gán."
+    ],
+    "optionExplanationsEn": [
+      "Correct: there is no negative latency to warn you.",
+      "Wrong: sequence numbers come from the venue, not your clock.",
+      "Wrong: public data streams do not check this.",
+      "Wrong: exchange timestamps come from the venue's clock."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Theo MiFID II RTS 25, đồng hồ nghiệp vụ của công ty HFT được lệch tối đa bao nhiêu so với UTC?",
+    "questionEn": "Under MiFID II RTS 25, how far may an HFT firm's business clocks diverge from UTC?",
+    "options": [
+      "1 giây",
+      "1 mili giây",
+      "100 micro giây",
+      "10 nano giây"
+    ],
+    "optionsEn": [
+      "1 second",
+      "1 millisecond",
+      "100 microseconds",
+      "10 nanoseconds"
+    ],
+    "answer": 2,
+    "explanation": "RTS 25 (Quy định uỷ quyền 2017/574) đặt mức 100 µs lệch tối đa so với UTC và độ chi tiết 1 µs cho HFT.",
+    "explanationEn": "RTS 25 (Delegated Regulation 2017/574) sets 100 µs maximum divergence from UTC and 1 µs granularity for HFT.",
+    "optionExplanations": [
+      "Sai: đó là mức cho giao dịch qua điện thoại (voice).",
+      "Sai: đó là mức cho một số loại sàn, không phải HFT.",
+      "Đúng: kèm độ chi tiết timestamp 1 µs.",
+      "Sai: quy định không chặt đến thế."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the level for voice trading.",
+      "Wrong: that applies to some venues, not to HFT.",
+      "Correct: with 1 µs timestamp granularity.",
+      "Wrong: the regulation is not that strict."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao không được gộp BTCUSDT của Binance với BTC-USD của Coinbase thành một sản phẩm?",
+    "questionEn": "Why must you not merge Binance's BTCUSDT and Coinbase's BTC-USD into one instrument?",
+    "options": [
+      "Coinbase không cho phép lưu dữ liệu của họ",
+      "Đồng định giá khác nhau: USDT không phải USD",
+      "Tick size của hai sàn khác nhau nên không thể so sánh",
+      "Một bên là hợp đồng perpetual, bên kia là spot"
+    ],
+    "optionsEn": [
+      "Coinbase does not allow its data to be stored",
+      "Their quote currencies differ, because USDT is not the same as USD",
+      "Their tick sizes differ, so prices cannot be compared",
+      "One of them is a perpetual and the other is spot"
+    ],
+    "answer": 1,
+    "explanation": "Chuẩn hoá dùng ID sản phẩm chuẩn từ dữ liệu tham chiếu (đồng cơ sở, đồng định giá, loại) và không gộp thứ chỉ trông giống nhau.",
+    "explanationEn": "Normalisation uses canonical IDs from reference data (base, quote, product type) and never merges things that only look alike.",
+    "optionExplanations": [
+      "Sai: vấn đề là sản phẩm khác nhau, không phải giấy phép.",
+      "Đúng: chúng là hai sản phẩm khác nhau.",
+      "Sai: demo dùng cùng tick 0.01; tick không phải lý do.",
+      "Sai: cả hai là spot; perpetual là XBTUSD của BitMEX."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the issue is different instruments, not licensing.",
+      "Correct: they are different instruments.",
+      "Wrong: the demo uses the same 0.01 tick; ticks are not the reason.",
+      "Wrong: both are spot; the perpetual is BitMEX's XBTUSD."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Một message trade của Binance có m = true. Phía taker là gì?",
+    "questionEn": "A Binance trade message has m = true. What is the taker side?",
+    "options": [
+      "Buy",
+      "Không xác định nếu thiếu sổ lệnh",
+      "Cả hai phía (khớp nội bộ)",
+      "Sell"
+    ],
+    "optionsEn": [
+      "Buy",
+      "Unknown without the order book",
+      "Both sides (an internal cross)",
+      "Sell"
+    ],
+    "answer": 3,
+    "explanation": "Nếu người mua là maker (lệnh chờ) thì người bán là bên vượt spread, nên phía taker là sell — đúng như hàm from_binance.",
+    "explanationEn": "If the buyer was the resting maker, the seller crossed the spread, so the taker side is sell — as in from_binance.",
+    "optionExplanations": [
+      "Sai: m là cờ \"buyer is maker\".",
+      "Sai: cờ m đủ để suy ra.",
+      "Sai: không có khái niệm đó trong message này.",
+      "Đúng: m nghĩa là người mua là maker."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: m is the \"buyer is maker\" flag.",
+      "Wrong: the m flag is enough.",
+      "Wrong: there is no such notion in this message.",
+      "Correct: m means the buyer is the maker."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao demo chuẩn hoá lưu giá dưới dạng số tick nguyên?",
+    "questionEn": "Why does the normalisation demo store prices as integer ticks?",
+    "options": [
+      "Số nguyên so sánh chính xác; float nhị phân thì không",
+      "Số nguyên luôn chiếm ít bộ nhớ hơn mọi kiểu Decimal",
+      "Sàn gửi giá dưới dạng số tick nguyên sẵn rồi",
+      "pandas không đọc được cột kiểu float khi resample"
+    ],
+    "optionsEn": [
+      "Integer ticks compare exactly, while binary floats often do not",
+      "Integers always use less memory than any Decimal type",
+      "The venues already send prices as integer ticks",
+      "pandas cannot resample columns that hold floats"
+    ],
+    "answer": 0,
+    "explanation": "Giá dạng số tick nguyên tránh lỗi làm tròn, dùng được làm key, và kiểm tra lưới tick còn bắt lỗi parse.",
+    "explanationEn": "Integer-tick prices avoid rounding errors, work as keys, and the tick-grid check also catches parse errors.",
+    "optionExplanations": [
+      "Đúng: 0.1 + 0.2 == 0.3 là False với float.",
+      "Sai: có thể đúng nhưng không phải lý do chính.",
+      "Sai: Binance và Coinbase gửi giá dạng chuỗi thập phân.",
+      "Sai: pandas xử lý float bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 0.1 + 0.2 == 0.3 is False for floats.",
+      "Wrong: possibly true, but not the main reason.",
+      "Wrong: Binance and Coinbase send decimal strings.",
+      "Wrong: pandas handles floats fine."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Bạn resample trade thành bar một phút và có một phút không có giao dịch. Cách xử lý hợp lý nhất?",
+    "questionEn": "You resample trades into one-minute bars and one minute has no trades. What is the most sensible handling?",
+    "options": [
+      "Xoá hàng đó để bảng không có giá trị NaN",
+      "Nội suy tuyến tính giữa giá đóng trước và giá mở sau",
+      "Mang giá đóng trước sang, khối lượng 0, ghi số trade = 0",
+      "Điền giá trung bình của cả ngày vào mọi cột giá"
+    ],
+    "optionsEn": [
+      "Drop that row so the table has no NaN values left",
+      "Interpolate linearly between the previous close and next open",
+      "Carry the last close forward, volume 0, trade count 0",
+      "Fill every price column with the whole day's average price"
+    ],
+    "answer": 2,
+    "explanation": "Bar rỗng không có giá mới; mang giá đóng trước sang với khối lượng 0 và cột trades = 0 để phân biệt \"đi ngang\" với \"rỗng\".",
+    "explanationEn": "An empty bar has no new price; carry the last close with zero volume, and trades = 0 tells \"flat\" from \"empty\".",
+    "optionExplanations": [
+      "Sai: mất bar làm lệch các phép tính theo số bar.",
+      "Sai: dùng giá mở của phút sau là nhìn trước tương lai.",
+      "Đúng: đúng như demo.",
+      "Sai: trung bình cả ngày chứa thông tin tương lai."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: missing bars distort calculations that count bars.",
+      "Wrong: using the next minute's open looks into the future.",
+      "Correct: exactly as in the demo.",
+      "Wrong: a full-day average contains future information."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Điểm yếu lớn nhất của việc chỉ tự thu thập dữ liệu là gì?",
+    "questionEn": "What is the biggest weakness of relying only on collecting data yourself?",
+    "options": [
+      "Bạn không bao giờ có được thời gian nhận của riêng mình",
+      "Lịch sử chỉ bắt đầu từ ngày bạn bật collector",
+      "Dữ liệu tự thu luôn có licence cấm dùng nội bộ",
+      "Không thể lưu dữ liệu tự thu dưới dạng file Parquet"
+    ],
+    "optionsEn": [
+      "You never get access to your own receive timestamps",
+      "History only starts the day you switch the collector on",
+      "Self-collected data always has a licence banning internal use",
+      "Self-collected data cannot be stored as Parquet files"
+    ],
+    "answer": 1,
+    "explanation": "Vì thế phần lớn đội mua dữ liệu lịch sử cho research và tự thu dữ liệu hiện tại.",
+    "explanationEn": "That is why most teams buy history for research and collect the present themselves.",
+    "optionExplanations": [
+      "Sai: tự thu thập chính là cách duy nhất có thời gian nhận của bạn.",
+      "Đúng: bạn không thể ghi lại quá khứ.",
+      "Sai: giới hạn thường là phân phối lại, không phải dùng nội bộ.",
+      "Sai: demo ghi chính xác ra Parquet."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: collecting yourself is the only way to get your own receive times.",
+      "Correct: you cannot record the past.",
+      "Wrong: limits usually concern redistribution, not internal use.",
+      "Wrong: the demo writes exactly that."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Trong collector, vì sao reader và writer được nối bằng một asyncio.Queue có maxsize?",
+    "questionEn": "In the collector, why are the reader and writer joined by an asyncio.Queue with a maxsize?",
+    "options": [
+      "Để sắp xếp lại message theo sequence number",
+      "Để loại bỏ các message trùng lặp sau khi kết nối lại",
+      "Vì Parquet yêu cầu dữ liệu đến từ một hàng đợi",
+      "Để ghi chậm không chặn socket mà vẫn giới hạn bộ nhớ"
+    ],
+    "optionsEn": [
+      "To reorder the messages by their sequence numbers",
+      "To remove duplicate messages after a reconnect",
+      "Because Parquet requires its data to come from a queue",
+      "So slow writes never block the socket, yet memory stays bounded"
+    ],
+    "answer": 3,
+    "explanation": "Nếu ghi đĩa hay S3 chặn socket, sàn có thể ngắt consumer chậm; queue có giới hạn giữ bộ nhớ trong tầm kiểm soát.",
+    "explanationEn": "If disk or S3 writes block the socket, the venue may drop a slow consumer; a bounded queue keeps memory under control.",
+    "optionExplanations": [
+      "Sai: Queue là FIFO, không sắp xếp.",
+      "Sai: Queue không lọc trùng.",
+      "Sai: Parquet không yêu cầu điều đó.",
+      "Đúng: tách đọc/ghi và biến writer chậm thành vấn đề nhìn thấy được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a Queue is FIFO; it does not sort.",
+      "Wrong: a Queue does not deduplicate.",
+      "Wrong: Parquet requires no such thing.",
+      "Correct: it decouples reading and writing and makes a slow writer visible."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vì sao backoff kết nối lại dùng jitter ngẫu nhiên thay vì chờ đúng base·2^attempt?",
+    "questionEn": "Why does the reconnect backoff use random jitter instead of waiting exactly base·2^attempt?",
+    "options": [
+      "Để nhiều client không kết nối lại cùng lúc",
+      "Để thời gian chờ trung bình luôn dài hơn bình thường",
+      "Vì sàn yêu cầu thời gian chờ là số ngẫu nhiên",
+      "Để mã hoá thời điểm kết nối khỏi bị theo dõi"
+    ],
+    "optionsEn": [
+      "So many clients do not reconnect at the same instant",
+      "To make the average wait always longer than without it",
+      "Because venues require reconnect waits to be random",
+      "To hide the timing of connections from monitoring"
+    ],
+    "answer": 0,
+    "explanation": "Sau sự cố, các client chờ cùng một khoảng sẽ dồn vào sàn cùng lúc; chờ ngẫu nhiên trải đều các lần thử.",
+    "explanationEn": "After an outage, clients waiting the same delay hit the venue together; random waits spread the attempts out.",
+    "optionExplanations": [
+      "Đúng: jitter phá vỡ \"thundering herd\".",
+      "Sai: full jitter thực ra rút ngắn thời gian chờ trung bình.",
+      "Sai: sàn đặt giới hạn tốc độ, không yêu cầu ngẫu nhiên.",
+      "Sai: jitter không liên quan đến bảo mật."
+    ],
+    "optionExplanationsEn": [
+      "Correct: jitter breaks up the thundering herd.",
+      "Wrong: full jitter actually shortens the average wait.",
+      "Wrong: venues set rate limits; they do not require randomness.",
+      "Wrong: jitter has nothing to do with security."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Vì sao chỉ upload file Parquet đã đóng lên S3?",
+    "questionEn": "Why upload only closed Parquet files to S3?",
+    "options": [
+      "Vì S3 tính phí cao hơn cho các file đang mở",
+      "Để tự động xoá các message trùng giữa hai collector",
+      "Để người đọc không bao giờ thấy file ghi dở",
+      "Vì S3 chỉ nhận file nhỏ hơn 1 MB"
+    ],
+    "optionsEn": [
+      "Because S3 charges more for files that are still open",
+      "To deduplicate messages between two collectors automatically",
+      "So readers never see a half-written file",
+      "Because S3 only accepts files smaller than 1 MB"
+    ],
+    "answer": 2,
+    "explanation": "Ghi cục bộ, đóng file (ghi footer), rồi mới upload — người đọc chỉ thấy file hoàn chỉnh.",
+    "explanationEn": "Write locally, close the file (footer written), then upload — readers only ever see complete files.",
+    "optionExplanations": [
+      "Sai: S3 không có khái niệm file đang mở.",
+      "Sai: gộp hai collector cần xử lý theo sequence number.",
+      "Đúng: file Parquet chỉ hợp lệ khi đã ghi footer.",
+      "Sai: S3 nhận object lớn hơn nhiều."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: S3 has no notion of an open file.",
+      "Wrong: merging collectors needs sequence-number logic.",
+      "Correct: a Parquet file is only valid once its footer is written.",
+      "Wrong: S3 accepts far larger objects."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Sổ lệnh có update ID 5000; sự kiện tiếp theo có U = 4998, u = 5003. Xử lý đúng là gì?",
+    "questionEn": "Your book's update ID is 5000; the next event has U = 4998, u = 5003. What is the correct handling?",
+    "options": [
+      "Bỏ qua vì U nhỏ hơn update ID hiện tại của sổ lệnh",
+      "Áp dụng nó, rồi đặt update ID thành 5003",
+      "Đồng bộ lại vì các update ID bị chồng lấn",
+      "Áp dụng nhưng giữ update ID ở mức 5000"
+    ],
+    "optionsEn": [
+      "Skip it, because U is below the book's current update ID",
+      "Apply it, then set the update ID to 5003",
+      "Resync, because the update IDs overlap",
+      "Apply it but keep the update ID at 5000"
+    ],
+    "answer": 1,
+    "explanation": "Đây là bài tập 1: sự kiện vắt qua ranh giới chứa cập nhật mới và không có khoảng trống, nên áp dụng và đặt ID = u.",
+    "explanationEn": "This is exercise 1: an event straddling the boundary has new updates and no gap, so apply it and set the ID to u.",
+    "optionExplanations": [
+      "Sai: chỉ bỏ qua khi u nhỏ hơn update ID; ở đây có cập nhật mới.",
+      "Đúng: u > 5000 và U ≤ 5001 nên không thiếu gì.",
+      "Sai: chồng lấn an toàn với khối lượng tuyệt đối.",
+      "Sai: phải đặt update ID bằng u sau mỗi sự kiện."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: skip only when u is below the ID; this one has new updates.",
+      "Correct: u > 5000 and U ≤ 5001, so nothing is missing.",
+      "Wrong: overlap is safe with absolute quantities.",
+      "Wrong: the ID must be set to u after each event."
+    ]
+  }
+]

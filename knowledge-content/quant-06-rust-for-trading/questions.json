@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Một công ty trading crypto mới thành lập, kết nối tới 10 sàn qua WebSocket, đang chọn ngôn ngữ cho hệ thống. Lý do nào giải thích tốt nhất vì sao họ hay chọn Rust?",
+    "questionEn": "A newly founded crypto trading firm, connecting to 10 exchanges over WebSocket, is choosing a language. Which reason best explains why such firms often pick Rust?",
+    "options": [
+      "Rust có garbage collector nhanh hơn của Java nên các lần pause ngắn hơn nhiều",
+      "An toàn bộ nhớ/thread lúc biên dịch, async mạnh, không có C++ cũ phải giữ",
+      "Rust là ngôn ngữ duy nhất các sàn crypto chấp nhận cho API giao dịch",
+      "Code Rust luôn chạy nhanh gấp đôi code C++ tương đương"
+    ],
+    "optionsEn": [
+      "Rust has a faster garbage collector than Java, so pauses are shorter",
+      "Compile-time memory and thread safety, strong async, no legacy C++ to keep",
+      "Rust is the only language crypto exchanges accept for their trading APIs",
+      "Rust code always runs twice as fast as the equivalent C++ code"
+    ],
+    "answer": 1,
+    "explanation": "Rust không có GC, cho hiệu năng cùng hạng C++, còn compiler chặn use-after-free và data race. Công ty mới không có codebase C++ cũ, và hệ sinh thái tokio hợp với nhiều kết nối WebSocket.",
+    "explanationEn": "Rust has no GC, gives C++-class performance, and its compiler blocks use-after-free and data races. A new firm has no legacy C++ codebase, and the tokio ecosystem suits many WebSocket connections.",
+    "optionExplanations": [
+      "Sai: Rust không có garbage collector.",
+      "Đúng: đó là các lý do chính trong bài.",
+      "Sai: API của sàn là WebSocket/REST/FIX, ngôn ngữ nào cũng gọi được.",
+      "Sai: hai ngôn ngữ cùng hạng hiệu năng, không có khoảng cách cố định như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has no garbage collector.",
+      "Correct: those are the main reasons given in the topic.",
+      "Wrong: exchange APIs are WebSocket/REST/FIX, callable from any language.",
+      "Wrong: the two are in the same performance class, with no fixed gap like that."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Bạn benchmark một parser market data viết bằng Rust sau khi chạy `cargo build`, và nó chậm hơn bản C++ tới 20 lần. Nguyên nhân khả dĩ nhất?",
+    "questionEn": "You benchmark a Rust market-data parser after running `cargo build`, and it is 20× slower than the C++ version. Most likely cause?",
+    "options": [
+      "Borrow checker chạy kiểm tra lúc chạy chương trình",
+      "Rust không inline được hàm qua ranh giới module",
+      "Iterator của Rust luôn cấp phát một `Vec` tạm",
+      "Đó là bản debug chưa tối ưu; hãy chạy lại với `--release`"
+    ],
+    "optionsEn": [
+      "The borrow checker runs its checks while the program executes",
+      "Rust cannot inline functions across module boundaries",
+      "Rust iterators always allocate a temporary `Vec`",
+      "That binary is unoptimised debug output; rerun with `--release`"
+    ],
+    "answer": 3,
+    "explanation": "`cargo build` mặc định là bản debug, không tối ưu và có kiểm tra tràn số. Giống C++ với `-O0`, con số đó không nói gì về hiệu năng thật.",
+    "explanationEn": "`cargo build` defaults to a debug build: unoptimised, with overflow checks. Like C++ at `-O0`, its numbers say nothing about real performance.",
+    "optionExplanations": [
+      "Sai: borrow checker chỉ chạy lúc biên dịch, không tốn gì lúc chạy.",
+      "Sai: LLVM inline được, và có cả LTO cho inline xuyên crate.",
+      "Sai: chuỗi iterator là lazy và không cấp phát.",
+      "Đúng: benchmark bản debug là lỗi kinh điển."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the borrow checker runs only at compile time, with no runtime cost.",
+      "Wrong: LLVM inlines fine, and LTO even inlines across crates.",
+      "Wrong: iterator chains are lazy and allocate nothing.",
+      "Correct: benchmarking a debug build is the classic mistake."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Điều gì xảy ra với đoạn này?\n`let a = String::from(\"BTC-PERP\");\nlet b = a;\nprintln!(\"{a} {b}\");`",
+    "questionEn": "What happens with this snippet?\n`let a = String::from(\"BTC-PERP\");\nlet b = a;\nprintln!(\"{a} {b}\");`",
+    "options": [
+      "In ra `BTC-PERP BTC-PERP` vì `b` chỉ là một bản copy của `a`",
+      "Biên dịch được nhưng panic lúc chạy vì `a` đã rỗng",
+      "Lỗi biên dịch E0382: dùng `a` sau khi nó đã bị move",
+      "In ra một chuỗi rỗng rồi `BTC-PERP`"
+    ],
+    "optionsEn": [
+      "Prints `BTC-PERP BTC-PERP` because `b` is a copy",
+      "Compiles, but panics at runtime because `a` is empty",
+      "Compile error E0382: `a` is used after being moved",
+      "Prints an empty string and then `BTC-PERP`"
+    ],
+    "answer": 2,
+    "explanation": "`String` không phải `Copy`, nên `let b = a` chuyển quyền sở hữu sang `b`. Compiler từ chối mọi lần dùng `a` sau đó. Muốn copy thì viết `a.clone()`.",
+    "explanationEn": "`String` is not `Copy`, so `let b = a` transfers ownership to `b`. The compiler rejects any later use of `a`. To copy, write `a.clone()`.",
+    "optionExplanations": [
+      "Sai: Rust chỉ copy ngầm các kiểu `Copy`; `String` bị move.",
+      "Sai: lỗi bị bắt lúc biên dịch, chương trình không bao giờ chạy.",
+      "Đúng: borrow of moved value.",
+      "Sai: đó gần với hành vi của C++ sau `std::move`, không phải Rust."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust only copies `Copy` types implicitly; a `String` is moved.",
+      "Wrong: the error is caught at compile time; the program never runs.",
+      "Correct: borrow of moved value.",
+      "Wrong: that resembles C++ after `std::move`, not Rust."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Sau `let y = x;`, với kiểu nào của `x` thì `x` vẫn dùng được?",
+    "questionEn": "After `let y = x;`, for which type of `x` can `x` still be used?",
+    "options": [
+      "`(i64, i64)` — cặp giá, khối lượng",
+      "`String` — mã lệnh của client",
+      "`Vec<i64>` — danh sách mức giá",
+      "`Box<Quote>` — một quote nằm trên heap"
+    ],
+    "optionsEn": [
+      "`(i64, i64)` — a price/quantity pair",
+      "`String` — a client order id",
+      "`Vec<i64>` — a list of price levels",
+      "`Box<Quote>` — a quote on the heap"
+    ],
+    "answer": 0,
+    "explanation": "Tuple gồm các kiểu `Copy` cũng là `Copy`, nên phép gán copy nó. `String`, `Vec` và `Box` sở hữu bộ nhớ heap nên bị move.",
+    "explanationEn": "A tuple of `Copy` types is itself `Copy`, so assignment copies it. `String`, `Vec` and `Box` own heap memory and are moved.",
+    "optionExplanations": [
+      "Đúng: hai `i64` được copy từng bit.",
+      "Sai: `String` sở hữu buffer heap nên bị move.",
+      "Sai: `Vec` bị move; muốn copy phải `.clone()`.",
+      "Sai: `Box` là con trỏ sở hữu duy nhất, giống `unique_ptr`, nên bị move."
+    ],
+    "optionExplanationsEn": [
+      "Correct: two `i64`s are copied bit for bit.",
+      "Wrong: a `String` owns a heap buffer, so it is moved.",
+      "Wrong: a `Vec` is moved; copying needs `.clone()`.",
+      "Wrong: a `Box` is a unique owning pointer, like `unique_ptr`, so it is moved."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Theo quy tắc mượn của Rust, tổ hợp reference nào tới cùng một `book` được phép cùng tồn tại?",
+    "questionEn": "Under Rust's borrowing rules, which combination of references to the same `book` may exist at the same time?",
+    "options": [
+      "Một `&mut book` và một `&book`",
+      "Hai `&mut book` trên hai thread",
+      "Ba `&book` dùng để đọc",
+      "Một `&mut book` và một `&book.bids`"
+    ],
+    "optionsEn": [
+      "One `&mut book` and one `&book`",
+      "Two `&mut book` on two threads",
+      "Three `&book` used for reading",
+      "One `&mut book` and one `&book.bids`"
+    ],
+    "answer": 2,
+    "explanation": "Nhiều người đọc hoặc một người ghi, không bao giờ cả hai. Bao nhiêu shared borrow cũng được; một mutable borrow thì phải độc quyền, kể cả với các trường bên trong.",
+    "explanationEn": "Many readers or one writer, never both. Any number of shared borrows is fine; a mutable borrow must be exclusive, including over the fields inside.",
+    "optionExplanations": [
+      "Sai: người ghi không được tồn tại cùng người đọc.",
+      "Sai: hai người ghi chính là một data race.",
+      "Đúng: nhiều shared borrow luôn được phép.",
+      "Sai: mượn một trường cũng là mượn một phần của `book` đang bị mượn mutable."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a writer cannot coexist with a reader.",
+      "Wrong: two writers is exactly a data race.",
+      "Correct: many shared borrows are always allowed.",
+      "Wrong: borrowing a field borrows part of the mutably borrowed `book`."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Rust từ chối code giữ `let best = &levels[0];` rồi gọi `levels.push(..)` trước khi dùng `best`. Vấn đề thật sự mà compiler đang chặn là gì?",
+    "questionEn": "Rust rejects code that holds `let best = &levels[0];` and then calls `levels.push(..)` before using `best`. What real problem is the compiler preventing?",
+    "options": [
+      "`push` có thể sắp xếp lại vector làm `best` trỏ sai phần tử",
+      "`push` có thể cấp phát lại, để `best` trỏ vào buffer đã giải phóng",
+      "`best` sẽ bị copy sang buffer mới, tốn thêm một lần cấp phát",
+      "`levels[0]` có thể panic nếu vector còn rỗng lúc tạo `best`"
+    ],
+    "optionsEn": [
+      "`push` may re-sort the vector so `best` points at the wrong element",
+      "`push` may reallocate, leaving `best` pointing into a freed buffer",
+      "`best` would be copied into the new buffer, costing an extra allocation",
+      "`levels[0]` may panic if the vector was empty when `best` was made"
+    ],
+    "answer": 1,
+    "explanation": "`push` cần `&mut levels` vì nó có thể cấp phát lại và chuyển phần tử. Một reference còn sống vào buffer cũ sẽ trở thành dangling — đúng bug C++ ở bài 05, ở đây thành lỗi biên dịch E0502.",
+    "explanationEn": "`push` needs `&mut levels` because it may reallocate and move the elements. A live reference into the old buffer would dangle — the exact C++ bug from topic 05, here a compile error E0502.",
+    "optionExplanations": [
+      "Sai: `push` không bao giờ sắp xếp lại; nó thêm vào cuối.",
+      "Đúng: đó là lỗi use-after-free mà borrow checker chặn.",
+      "Sai: reference không bị copy theo; nó sẽ trỏ vào bộ nhớ cũ.",
+      "Sai: đó là lỗi lúc chạy khác, không phải lý do của E0502."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `push` never re-sorts; it appends at the end.",
+      "Correct: that use-after-free is what the borrow checker blocks.",
+      "Wrong: the reference is not carried over; it would point at old memory.",
+      "Wrong: that is a different runtime issue, not the reason for E0502."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Chữ ký `fn best_bid<'a>(book: &'a Book) -> Option<&'a Level>` hứa hẹn điều gì?",
+    "questionEn": "What does the signature `fn best_bid<'a>(book: &'a Book) -> Option<&'a Level>` promise?",
+    "options": [
+      "`Level` trả về được copy ra khỏi book nên sống độc lập",
+      "Book bị khoá bằng mutex trong thời gian `'a`",
+      "`'a` là số mili giây reference được phép tồn tại",
+      "Reference trả về chỉ hợp lệ chừng nào book còn được mượn"
+    ],
+    "optionsEn": [
+      "The returned `Level` is copied out of the book and lives on its own",
+      "The book is locked with a mutex for the duration `'a`",
+      "`'a` is the number of milliseconds the reference may live",
+      "The returned reference is valid only while the book stays borrowed"
+    ],
+    "answer": 3,
+    "explanation": "Lifetime `'a` nối đầu ra với đầu vào: `Level` nằm bên trong `Book`, nên compiler không cho dùng nó sau khi book bị drop hoặc bị sửa.",
+    "explanationEn": "The lifetime `'a` ties the output to the input: the `Level` lives inside the `Book`, so the compiler forbids using it after the book is dropped or mutated.",
+    "optionExplanations": [
+      "Sai: kiểu trả về là reference `&'a Level`, không phải bản copy.",
+      "Sai: lifetime là khái niệm lúc biên dịch, không có mutex nào.",
+      "Sai: lifetime là vùng code, không phải khoảng thời gian đồng hồ.",
+      "Đúng: đó chính là ý nghĩa của `'a`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the return type is a reference `&'a Level`, not a copy.",
+      "Wrong: lifetimes are a compile-time concept; there is no mutex.",
+      "Wrong: a lifetime is a region of code, not a wall-clock duration.",
+      "Correct: that is exactly what `'a` expresses."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Trong một hàm trả về `Result<i64, ParseError>`, dòng `let px: f64 = s.parse().map_err(to_err)?;` làm gì khi `parse` thất bại?",
+    "questionEn": "Inside a function returning `Result<i64, ParseError>`, what does `let px: f64 = s.parse().map_err(to_err)?;` do when `parse` fails?",
+    "options": [
+      "Ném exception lên tới khối `catch` gần nhất phía trên",
+      "Gán `px = 0.0` rồi chạy tiếp",
+      "Đưa ngay lỗi đã chuyển đổi về cho bên gọi",
+      "Panic và dừng thread hiện tại"
+    ],
+    "optionsEn": [
+      "Throws an exception up to the nearest enclosing `catch` block",
+      "Sets `px = 0.0` and carries on",
+      "Hands the converted error straight back to the caller",
+      "Panics and stops the current thread"
+    ],
+    "answer": 2,
+    "explanation": "`?` mở `Ok` ra lấy giá trị, hoặc trả sớm `Err` cho bên gọi. Rust không có exception; lỗi đi theo giá trị trả về và hiện rõ trong mã nguồn.",
+    "explanationEn": "`?` unwraps an `Ok` value or returns the `Err` early to the caller. Rust has no exceptions; errors travel in return values and are visible in the source.",
+    "optionExplanations": [
+      "Sai: Rust không có exception hay `catch`.",
+      "Sai: không có giá trị mặc định ngầm nào.",
+      "Đúng: đó là ngữ nghĩa của toán tử `?`.",
+      "Sai: panic là hành vi của `.unwrap()`, không phải `?`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has no exceptions or `catch`.",
+      "Wrong: there is no silent default value.",
+      "Correct: those are the semantics of the `?` operator.",
+      "Wrong: panicking is what `.unwrap()` does, not `?`."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Với `parse_price` trong bài và tick 0,10, lời gọi `parse_price(\"65000.30\", 0.10)` trả về gì?",
+    "questionEn": "With the topic's `parse_price` and a 0.10 tick, what does `parse_price(\"65000.30\", 0.10)` return?",
+    "options": [
+      "`Ok(650003)`",
+      "`Ok(6500030)`",
+      "`Err(OffTick { .. })`",
+      "`Ok(65000)`"
+    ],
+    "optionsEn": [
+      "`Ok(650003)`",
+      "`Ok(6500030)`",
+      "`Err(OffTick { .. })`",
+      "`Ok(65000)`"
+    ],
+    "answer": 0,
+    "explanation": "65000,30 / 0,10 = 650.003 tick; 650.003 × 0,10 = 65000,30 nên nằm trên lưới tick và vượt qua kiểm tra dung sai.",
+    "explanationEn": "65000.30 / 0.10 = 650,003 ticks; 650,003 × 0.10 = 65000.30, so the price is on the tick grid and passes the tolerance check.",
+    "optionExplanations": [
+      "Đúng: 650.003 tick.",
+      "Sai: lệch một bậc mười — đó là chia cho 0,01.",
+      "Sai: 65000,30 là bội số của 0,10 nên nằm trên lưới.",
+      "Sai: đó là phần nguyên của giá, chưa đổi sang tick."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 650,003 ticks.",
+      "Wrong: off by a factor of ten — that divides by 0.01.",
+      "Wrong: 65000.30 is a multiple of 0.10, so it is on the grid.",
+      "Wrong: that is the integer part of the price, not ticks."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Dùng `Position::on_event` trong bài, bắt đầu từ qty 0, cash 0: Fill Buy 4 @ 200, Ack, Fill Sell 1 @ 210. Kết quả `qty` và `cash_ticks`?",
+    "questionEn": "Using the topic's `Position::on_event`, starting from qty 0, cash 0: Fill Buy 4 @ 200, Ack, Fill Sell 1 @ 210. What are `qty` and `cash_ticks`?",
+    "options": [
+      "qty 3, cash −590",
+      "qty 3, cash −1010",
+      "qty 5, cash −590",
+      "qty 3, cash +10"
+    ],
+    "optionsEn": [
+      "qty 3, cash −590",
+      "qty 3, cash −1010",
+      "qty 5, cash −590",
+      "qty 3, cash +10"
+    ],
+    "answer": 0,
+    "explanation": "Mua 4 @ 200: qty 4, cash −800. Ack không đổi gì. Bán 1 @ 210: qty 3, cash −800 + 210 = −590.",
+    "explanationEn": "Buy 4 @ 200: qty 4, cash −800. The Ack changes nothing. Sell 1 @ 210: qty 3, cash −800 + 210 = −590.",
+    "optionExplanations": [
+      "Đúng: −800 + 210 = −590.",
+      "Sai: lệnh bán cộng tiền vào cash chứ không trừ.",
+      "Sai: lệnh bán làm giảm qty.",
+      "Sai: +10 là lãi trên một đơn vị, không phải số dư cash."
+    ],
+    "optionExplanationsEn": [
+      "Correct: −800 + 210 = −590.",
+      "Wrong: a sell adds to cash rather than subtracting.",
+      "Wrong: a sell reduces qty.",
+      "Wrong: +10 is the gain per unit, not the cash balance."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Handler của bạn có `match ev { OrderEvent::Fill { .. } => .., _ => {} }`. Sàn thêm biến thể `Expired` và bạn thêm nó vào enum. Chuyện gì xảy ra?",
+    "questionEn": "Your handler has `match ev { OrderEvent::Fill { .. } => .., _ => {} }`. The exchange adds an `Expired` variant and you add it to the enum. What happens?",
+    "options": [
+      "Lỗi biên dịch E0004 chỉ ra handler này",
+      "Chương trình panic khi nhận sự kiện `Expired` đầu tiên",
+      "Biên dịch được; `Expired` âm thầm rơi vào nhánh `_`",
+      "Compiler tự sinh một nhánh rỗng cho `Expired`"
+    ],
+    "optionsEn": [
+      "Compile error E0004 pointing at this handler",
+      "The program panics on the first `Expired` event",
+      "It compiles; `Expired` silently falls into the `_` arm",
+      "The compiler generates an empty arm for `Expired`"
+    ],
+    "answer": 2,
+    "explanation": "Nhánh wildcard `_` khiến `match` vẫn vét hết, nên compiler không cảnh báo gì. Đó là lý do nên liệt kê biến thể tường minh trên enum message.",
+    "explanationEn": "The `_` wildcard keeps the `match` exhaustive, so the compiler says nothing. That is why message enums should list their variants explicitly.",
+    "optionExplanations": [
+      "Sai: E0004 chỉ xuất hiện khi không có nhánh nào phủ biến thể mới.",
+      "Sai: nhánh `_ => {}` xử lý nó bằng cách không làm gì.",
+      "Đúng: wildcard nuốt mất biến thể mới.",
+      "Sai: không có nhánh tự sinh; chính `_` đã phủ nó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: E0004 only appears when no arm covers the new variant.",
+      "Wrong: the `_ => {}` arm handles it by doing nothing.",
+      "Correct: the wildcard swallows the new variant.",
+      "Wrong: nothing is generated; `_` already covers it."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Strategy được chọn lúc khởi động và `on_tick` được gọi trên 50 triệu tick mỗi ngày. Chữ ký nào cho phép compiler inline lời gọi?",
+    "questionEn": "The strategy is chosen at start-up and `on_tick` runs on 50 million ticks a day. Which signature lets the compiler inline the call?",
+    "options": [
+      "`fn run(s: &mut dyn Strategy, ticks: &[Tick])`",
+      "`fn run(s: Box<dyn Strategy>, ticks: &[Tick])`",
+      "`fn run(s: Arc<Mutex<dyn Strategy>>, ticks: &[Tick])`",
+      "`fn run<S: Strategy>(s: &mut S, ticks: &[Tick])`"
+    ],
+    "optionsEn": [
+      "`fn run(s: &mut dyn Strategy, ticks: &[Tick])`",
+      "`fn run(s: Box<dyn Strategy>, ticks: &[Tick])`",
+      "`fn run(s: Arc<Mutex<dyn Strategy>>, ticks: &[Tick])`",
+      "`fn run<S: Strategy>(s: &mut S, ticks: &[Tick])`"
+    ],
+    "answer": 3,
+    "explanation": "Generic được monomorphise — một bản cho mỗi kiểu cụ thể — nên lời gọi tĩnh và inline được, như template C++. Mọi dạng `dyn` đều đi qua vtable.",
+    "explanationEn": "Generics are monomorphised — one copy per concrete type — so the call is static and inlinable, like a C++ template. Every `dyn` form goes through a vtable.",
+    "optionExplanations": [
+      "Sai: `dyn Strategy` dispatch động qua vtable.",
+      "Sai: vẫn là `dyn`, chỉ thêm một lần cấp phát heap.",
+      "Sai: thêm cả refcount atomic lẫn khoá mutex cho mỗi lần dùng.",
+      "Đúng: dispatch tĩnh qua monomorphisation."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `dyn Strategy` dispatches dynamically through a vtable.",
+      "Wrong: still `dyn`, plus a heap allocation.",
+      "Wrong: adds an atomic refcount and a mutex lock on top.",
+      "Correct: static dispatch through monomorphisation."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Bạn bọc giá trong `struct PriceTicks(i64);` và khối lượng trong `struct Qty(i64);`. Phát biểu nào đúng?",
+    "questionEn": "You wrap prices in `struct PriceTicks(i64);` and quantities in `struct Qty(i64);`. Which statement is true?",
+    "options": [
+      "Mỗi giá trị bọc bị cấp phát trên heap, nên chậm hơn `i64`",
+      "Đảo giá và khối lượng thành lỗi biên dịch, không tốn gì lúc chạy",
+      "Compiler tự đổi `Qty` sang `PriceTicks` khi cần, nên vẫn dễ đảo nhầm",
+      "Newtype chỉ có tác dụng ở bản debug và bị xoá ở bản release"
+    ],
+    "optionsEn": [
+      "Each wrapped value is heap-allocated, so it is slower than `i64`",
+      "Swapping price and quantity in a call becomes a compile error, at no runtime cost",
+      "The compiler converts `Qty` to `PriceTicks` when needed, so swaps still slip through",
+      "Newtypes only work in debug builds and are removed in release builds"
+    ],
+    "answer": 1,
+    "explanation": "Newtype có cùng kích thước và biểu diễn với `i64`, nhưng là một kiểu khác, nên `send_order(Qty(5), PriceTicks(650_000))` báo E0308.",
+    "explanationEn": "A newtype has the same size and representation as an `i64` but is a distinct type, so `send_order(Qty(5), PriceTicks(650_000))` fails with E0308.",
+    "optionExplanations": [
+      "Sai: struct một trường nằm trên stack/thanh ghi như `i64`.",
+      "Đúng: an toàn kiểu với chi phí bằng 0.",
+      "Sai: Rust không chuyển đổi ngầm giữa các kiểu khác nhau.",
+      "Sai: kiểm tra kiểu xảy ra lúc biên dịch cho mọi chế độ build."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a one-field struct lives on the stack or in registers like an `i64`.",
+      "Correct: type safety at zero cost.",
+      "Wrong: Rust has no implicit conversion between distinct types.",
+      "Wrong: type checking happens at compile time in every build mode."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Một đồng nghiệp chia sẻ `Rc<RefCell<Vec<i64>>>` cho một thread mới tạo bằng `std::thread::spawn`. Chuyện gì xảy ra?",
+    "questionEn": "A colleague shares an `Rc<RefCell<Vec<i64>>>` with a new thread created by `std::thread::spawn`. What happens?",
+    "options": [
+      "Lỗi biên dịch E0277: `Rc` không phải `Send` vì refcount không atomic",
+      "Chạy được nhưng thỉnh thoảng có data race trên refcount",
+      "Chạy được vì `RefCell` kiểm tra mượn lúc chạy",
+      "Panic lúc chạy khi thread thứ hai gọi `borrow_mut`"
+    ],
+    "optionsEn": [
+      "Compile error E0277: `Rc` is not `Send` because its refcount is not atomic",
+      "It runs, but there is an occasional data race on the refcount",
+      "It works, because `RefCell` checks borrows at runtime",
+      "It panics at runtime when the second thread calls `borrow_mut`"
+    ],
+    "answer": 0,
+    "explanation": "`spawn` yêu cầu closure là `Send`. `Rc` (và `RefCell` với `Sync`) không thoả nên chương trình bị từ chối. Bản thread-safe là `Arc<Mutex<..>>`.",
+    "explanationEn": "`spawn` requires the closure to be `Send`. `Rc` (and `RefCell` for `Sync`) does not qualify, so the program is rejected. The thread-safe version is `Arc<Mutex<..>>`.",
+    "optionExplanations": [
+      "Đúng: compiler chặn ngay lúc biên dịch.",
+      "Sai: đó là điều sẽ xảy ra trong C++; Rust không cho biên dịch.",
+      "Sai: `RefCell` chỉ an toàn trong một thread, nên không phải `Sync`.",
+      "Sai: chương trình không bao giờ tới được lúc chạy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the compiler stops it at compile time.",
+      "Wrong: that is what would happen in C++; Rust refuses to compile it.",
+      "Wrong: `RefCell` is only safe within one thread, so it is not `Sync`.",
+      "Wrong: the program never gets to run."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Biến thể của ví dụ channel trong bài: thread feed gửi 3 message với `seq` = 0, 1, 2, bid = 100 + seq, ask = 102 + seq. Strategy in ra `last mid` bằng bao nhiêu?",
+    "questionEn": "A variant of the topic's channel example: the feed thread sends 3 messages with `seq` = 0, 1, 2, bid = 100 + seq, ask = 102 + seq. What `last mid` does the strategy print?",
+    "options": [
+      "101",
+      "102",
+      "104",
+      "103"
+    ],
+    "optionsEn": [
+      "101",
+      "102",
+      "104",
+      "103"
+    ],
+    "answer": 3,
+    "explanation": "Message cuối có seq = 2: bid 102, ask 104, mid (102 + 104) / 2 = 103. Vòng `for top in rx` kết thúc khi `tx` bị drop.",
+    "explanationEn": "The last message has seq = 2: bid 102, ask 104, mid (102 + 104) / 2 = 103. The `for top in rx` loop ends when `tx` is dropped.",
+    "optionExplanations": [
+      "Sai: 101 là mid của message đầu tiên.",
+      "Sai: 102 là bid cuối hoặc mid của message giữa.",
+      "Sai: 104 là ask cuối, không phải mid.",
+      "Đúng: mid của message cuối."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 101 is the mid of the first message.",
+      "Wrong: 102 is the last bid, or the middle message's mid.",
+      "Wrong: 104 is the last ask, not the mid.",
+      "Correct: the mid of the last message."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một service Rust chỉ dùng safe code, có hai `Mutex` được khoá theo thứ tự ngược nhau ở hai thread. Rust đảm bảo điều gì?",
+    "questionEn": "A Rust service uses only safe code and has two `Mutex`es locked in opposite orders on two threads. What does Rust guarantee?",
+    "options": [
+      "Không deadlock, vì compiler kiểm tra thứ tự lấy khoá",
+      "Không data race, nhưng deadlock vẫn có thể xảy ra",
+      "Không data race và không deadlock lúc chạy",
+      "Không có gì, vì `Mutex` là một kiểu `unsafe`"
+    ],
+    "optionsEn": [
+      "No deadlock, because the compiler checks lock ordering",
+      "No data races, but a deadlock can still happen",
+      "No data races and no deadlocks at runtime",
+      "Nothing, because `Mutex` is an `unsafe` type"
+    ],
+    "answer": 1,
+    "explanation": "Safe Rust loại bỏ data race nhờ ownership và `Send`/`Sync`, nhưng thứ tự khoá là logic của chương trình; compiler không kiểm tra nó.",
+    "explanationEn": "Safe Rust removes data races through ownership and `Send`/`Sync`, but lock ordering is program logic; the compiler does not check it.",
+    "optionExplanations": [
+      "Sai: compiler không phân tích thứ tự khoá.",
+      "Đúng: đó là ranh giới của đảm bảo.",
+      "Sai: deadlock nằm ngoài những gì Rust đảm bảo.",
+      "Sai: `std::sync::Mutex` là một API an toàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the compiler does not analyse lock ordering.",
+      "Correct: that is where the guarantee ends.",
+      "Wrong: deadlocks are outside what Rust guarantees.",
+      "Wrong: `std::sync::Mutex` is a safe API."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Trong một task tokio, ai đó gọi `std::thread::sleep(Duration::from_secs(1))` để chờ giữa hai lần retry. Hậu quả là gì?",
+    "questionEn": "Inside a tokio task, someone calls `std::thread::sleep(Duration::from_secs(1))` to wait between retries. What is the consequence?",
+    "options": [
+      "Không sao, tokio tự chuyển nó thành sleep async",
+      "Chỉ riêng task đó chậm lại, các task khác vẫn chạy bình thường",
+      "Worker thread bị block 1 giây, làm đứng các task khác trên nó",
+      "Compiler từ chối vì không được gọi `sleep` trong `async fn`"
+    ],
+    "optionsEn": [
+      "No problem; tokio turns it into an async sleep",
+      "Only that task slows down; other tasks keep running normally",
+      "The worker thread blocks for 1 s, stalling other tasks on it",
+      "The compiler rejects it, since `sleep` is banned in an `async fn`"
+    ],
+    "answer": 2,
+    "explanation": "Sleep đồng bộ chặn cả thread hệ điều hành, nên mọi task đang chờ được poll trên thread đó cũng đứng — kể cả heartbeat của các kết nối khác. Hãy dùng `tokio::time::sleep(..).await`.",
+    "explanationEn": "A blocking sleep blocks the whole OS thread, so every task waiting to be polled on that thread stalls too — including other connections' heartbeats. Use `tokio::time::sleep(..).await`.",
+    "optionExplanations": [
+      "Sai: tokio không thể chuyển đổi một lời gọi chặn.",
+      "Sai: các task dùng chung worker thread bị kéo theo.",
+      "Đúng: đó là lý do không được block trong task async.",
+      "Sai: nó biên dịch bình thường; lỗi chỉ lộ ra lúc chạy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: tokio cannot convert a blocking call.",
+      "Wrong: tasks sharing the worker thread are dragged down with it.",
+      "Correct: that is why you must not block inside async tasks.",
+      "Wrong: it compiles fine; the damage only shows at runtime."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vòng reconnect trong bài bắt đầu với backoff 100 ms, nhân đôi sau mỗi lần thất bại, tối đa 30 s. Nếu kết nối thất bại 5 lần liên tiếp, lần ngủ sau thất bại thứ năm dài bao lâu?",
+    "questionEn": "The topic's reconnect loop starts with a 100 ms backoff, doubles after each failure, capped at 30 s. If the connection fails 5 times in a row, how long is the sleep after the fifth failure?",
+    "options": [
+      "500 ms",
+      "1600 ms",
+      "3200 ms",
+      "800 ms"
+    ],
+    "optionsEn": [
+      "500 ms",
+      "1600 ms",
+      "3200 ms",
+      "800 ms"
+    ],
+    "answer": 1,
+    "explanation": "Các lần ngủ là 100, 200, 400, 800, 1600 ms — mỗi lần ngủ dùng giá trị hiện tại rồi mới nhân đôi. Còn xa mới chạm mức trần 30 s.",
+    "explanationEn": "The sleeps are 100, 200, 400, 800, 1600 ms — each sleep uses the current value and then doubles it. Far below the 30 s cap.",
+    "optionExplanations": [
+      "Sai: đó là cộng thêm 100 ms mỗi lần, không phải nhân đôi.",
+      "Đúng: 100 × 2⁴ = 1600 ms.",
+      "Sai: 3200 ms là lần ngủ sau thất bại thứ sáu.",
+      "Sai: 800 ms là lần ngủ sau thất bại thứ tư."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that adds 100 ms each time instead of doubling.",
+      "Correct: 100 × 2⁴ = 1600 ms.",
+      "Wrong: 3200 ms is the sleep after the sixth failure.",
+      "Wrong: 800 ms is the sleep after the fourth failure."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Code PnL cộng dồn notional bằng `i64` và được build ở chế độ release mặc định. Nếu tổng vượt `i64::MAX` thì sao?",
+    "questionEn": "PnL code accumulates notional in an `i64` and is built in default release mode. What happens if the total exceeds `i64::MAX`?",
+    "options": [
+      "Chương trình panic với thông báo tràn số",
+      "Giá trị tự động chuyển sang `i128`",
+      "Compiler đã báo lỗi từ lúc biên dịch",
+      "Giá trị âm thầm quay vòng thành số âm"
+    ],
+    "optionsEn": [
+      "The program panics with an overflow message",
+      "The value is promoted to `i128` automatically",
+      "The compiler already reported it at build time",
+      "The value silently wraps around to a negative number"
+    ],
+    "answer": 3,
+    "explanation": "Mặc định Rust kiểm tra tràn ở bản debug (panic) nhưng quay vòng ở bản release. Ở chỗ có thể tràn, hãy dùng `checked_add`, `saturating_add` hoặc `i128`.",
+    "explanationEn": "By default Rust checks overflow in debug builds (panic) but wraps in release builds. Where overflow is possible, use `checked_add`, `saturating_add` or `i128`.",
+    "optionExplanations": [
+      "Sai: đó là hành vi của bản debug.",
+      "Sai: Rust không bao giờ tự đổi kiểu số nguyên.",
+      "Sai: tràn phụ thuộc dữ liệu lúc chạy, compiler không biết trước.",
+      "Đúng: wrapping là mặc định ở release."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the debug-build behaviour.",
+      "Wrong: Rust never changes integer types on its own.",
+      "Wrong: overflow depends on runtime data the compiler cannot see.",
+      "Correct: wrapping is the release default."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Một market maker lâu năm có lõi matching và strategy C++ trưởng thành, team giàu kinh nghiệm C++. Họ cần thêm một service ghi dữ liệu market độc lập. Quyết định hợp lý nhất?",
+    "questionEn": "An established market maker has a mature C++ matching and strategy core and a team deep in C++. They need a new standalone market-data recorder service. Most sensible decision?",
+    "options": [
+      "Giữ nguyên engine hiện có; thử Rust riêng cho thành phần đó",
+      "Viết lại toàn bộ lõi C++ sang Rust trước khi làm service mới",
+      "Viết recorder bằng Python để đồng nhất với team research",
+      "Cấm Rust vì nó chậm hơn C++ ở mọi workload trading"
+    ],
+    "optionsEn": [
+      "Leave the existing engine alone; pilot Rust on that one component",
+      "Rewrite the whole C++ core in Rust before building the new service",
+      "Write the recorder in Python to match the research team",
+      "Ban Rust because it is slower than C++ for every trading workload"
+    ],
+    "answer": 0,
+    "explanation": "Viết lại một lõi đang chạy tốt là rủi ro lớn mà lợi ích thấp. Một service độc lập mới là chỗ an toàn để thử Rust, trong khi lõi C++ giữ nguyên.",
+    "explanationEn": "Rewriting a working core is high risk for little gain. A new standalone service is a safe place to try Rust while the C++ core stays as it is.",
+    "optionExplanations": [
+      "Đúng: lựa chọn điển hình được nêu trong bài.",
+      "Sai: viết lại toàn bộ hiếm khi đáng với một lõi đang chạy tốt.",
+      "Sai: bộ ghi market data cần throughput cao và chạy ổn định lâu dài.",
+      "Sai: hai ngôn ngữ cùng hạng hiệu năng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the typical choice described in the topic.",
+      "Wrong: a full rewrite is rarely worth it for a working core.",
+      "Wrong: a market-data recorder needs high throughput and long-running stability.",
+      "Wrong: the two languages are in the same performance class."
+    ]
+  }
+]

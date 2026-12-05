@@ -1,0 +1,674 @@
+[
+  {
+    "id": "q1",
+    "question": "Điểm cốt lõi nào làm dự án này khác một notebook backtest thông thường?",
+    "questionEn": "What core point makes this project different from an ordinary backtest notebook?",
+    "options": [
+      "Nó dùng nhiều chỉ báo kỹ thuật hơn",
+      "Một đường code cho cả backtest lẫn paper",
+      "Nó chạy hoàn toàn trên GPU",
+      "Nó giao dịch tiền thật ngay từ ngày đầu tiên"
+    ],
+    "optionsEn": [
+      "It uses more technical indicators",
+      "One code path for backtest and paper",
+      "It runs entirely on a GPU",
+      "It trades real money from the very first day"
+    ],
+    "answer": 1,
+    "explanation": "Chiến lược, rủi ro và danh mục được viết một lần và chạy không đổi trong backtest lẫn paper trading; đó là thứ người phỏng vấn muốn nghe.",
+    "explanationEn": "Strategy, risk and portfolio are written once and run unchanged in backtest and paper trading; that is what interviewers want to hear.",
+    "optionExplanations": [
+      "Sai: số chỉ báo không phải điểm chính; điểm chính là kiến trúc.",
+      "Đúng: một đường code duy nhất là ý tưởng trung tâm của dự án.",
+      "Sai: dự án không cần GPU; một laptop đủ cho phần lớn backtest.",
+      "Sai: dự án cố ý chỉ dùng testnet hoặc tài khoản paper."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the indicator count is not the point; the architecture is.",
+      "Correct: a single code path is the central idea of the project.",
+      "Wrong: no GPU is needed; a laptop covers most backtests.",
+      "Wrong: the project deliberately uses only a testnet or paper account."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao khớp lệnh trên testnet chỉ nên coi là kiểm tra 'đường ống', không phải khả năng sinh lời?",
+    "questionEn": "Why should testnet fills be treated as a check of the 'plumbing', not of profitability?",
+    "options": [
+      "Vì testnet tính phí cao hơn nhiều so với sàn thật",
+      "Vì testnet không cho đặt lệnh limit",
+      "Vì testnet chỉ mở cửa vào cuối tuần",
+      "Sổ lệnh mỏng, giá có thể khác thị trường thật"
+    ],
+    "optionsEn": [
+      "Because testnets charge much higher fees than the live venue",
+      "Because testnets do not allow limit orders",
+      "Because testnets only open at weekends",
+      "Books are thin and prices can differ from the real market"
+    ],
+    "answer": 3,
+    "explanation": "Testnet chứng minh code gửi lệnh, nhận lệnh khớp và đối soát chạy đúng; còn giá và thanh khoản ở đó không nói gì về lợi nhuận thật.",
+    "explanationEn": "A testnet proves that sending orders, receiving fills and reconciliation work; its prices and liquidity say nothing about real profit.",
+    "optionExplanations": [
+      "Sai: vấn đề không phải phí mà là chất lượng sổ lệnh và giá.",
+      "Sai: testnet hỗ trợ các loại lệnh thông thường.",
+      "Sai: testnet chạy liên tục, chỉ thỉnh thoảng bảo trì hoặc reset.",
+      "Đúng: thanh khoản và giá testnet không đại diện cho sàn thật."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the issue is book quality and prices, not fees.",
+      "Wrong: testnets support the usual order types.",
+      "Wrong: testnets run continuously, with occasional maintenance or resets.",
+      "Correct: testnet liquidity and prices do not represent the live venue."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Trong kiến trúc, thành phần nào ghi dữ liệu từ WebSocket của sàn vào S3?",
+    "questionEn": "In the architecture, which component writes data from the venue WebSocket into S3?",
+    "options": [
+      "Collector chạy trên ECS của AWS",
+      "Bộ quản lý rủi ro",
+      "Dashboard Grafana",
+      "Paper broker trên testnet"
+    ],
+    "optionsEn": [
+      "The collector, an ECS service",
+      "The risk manager",
+      "The Grafana dashboard",
+      "The testnet paper broker"
+    ],
+    "answer": 0,
+    "explanation": "Collector là một dịch vụ ECS nhỏ: đăng ký WebSocket, kết nối lại có backoff, ghi bar và trade vào lake Parquet trên S3.",
+    "explanationEn": "The collector is a small ECS service: it subscribes to the WebSocket, reconnects with backoff, and writes bars and trades to the Parquet lake in S3.",
+    "optionExplanations": [
+      "Đúng: collector đăng ký WebSocket và ghi Parquet theo partition.",
+      "Sai: risk chỉ kiểm tra lệnh trước khi gửi tới broker.",
+      "Sai: Grafana chỉ hiển thị metric, không ghi dữ liệu thị trường.",
+      "Sai: paper broker gửi lệnh, không thu thập dữ liệu thị trường."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the collector subscribes to the WebSocket and writes partitioned Parquet.",
+      "Wrong: risk only checks orders before they reach the broker.",
+      "Wrong: Grafana only displays metrics; it stores no market data.",
+      "Wrong: the paper broker sends orders; it does not collect market data."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Theo bảng các mốc, M1 (lõi sự kiện) hoàn thành khi nào?",
+    "questionEn": "According to the milestone table, when is M1 (event core) done?",
+    "options": [
+      "Khi chiến lược có Sharpe dương",
+      "Khi đã deploy thành công lên ECS",
+      "Unit test qua và replay là tất định",
+      "Khi dashboard Grafana đã hiển thị đầy đủ equity"
+    ],
+    "optionsEn": [
+      "When the strategy has a positive Sharpe",
+      "When it has been deployed successfully to ECS",
+      "Unit tests pass and a replay is deterministic",
+      "When the Grafana dashboard fully shows equity curves"
+    ],
+    "answer": 2,
+    "explanation": "M1 xong khi các sự kiện và bus có unit test và một lần replay là tất định: cùng đầu vào luôn cho cùng đầu ra.",
+    "explanationEn": "M1 is done when events and bus have unit tests and a replay is deterministic: the same input always gives the same output.",
+    "optionExplanations": [
+      "Sai: lợi nhuận không phải tiêu chí của lõi sự kiện.",
+      "Sai: deploy thuộc M6, không phải M1.",
+      "Đúng: đúng tiêu chí trong bảng: test qua, cùng đầu vào cho cùng đầu ra.",
+      "Sai: dashboard thuộc mốc vận hành M6."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: profit is not a criterion for the event core.",
+      "Wrong: deployment belongs to M6, not M1.",
+      "Correct: that is the table's criterion: tests pass, same input gives same output.",
+      "Wrong: dashboards belong to the ops milestone M6."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao các lớp sự kiện được khai báo là dataclass frozen?",
+    "questionEn": "Why are the event classes declared as frozen dataclasses?",
+    "options": [
+      "Để chạy nhanh hơn trên nhiều luồng",
+      "Để có thể ghi chúng trực tiếp vào Parquet",
+      "Để Python tự kiểm tra kiểu của từng trường lúc chạy",
+      "Handler sau luôn thấy đúng dữ liệu gốc"
+    ],
+    "optionsEn": [
+      "So they run faster on many threads",
+      "So they can be written straight to Parquet",
+      "So Python checks the type of every field at run time",
+      "Later handlers always see the original data"
+    ],
+    "answer": 3,
+    "explanation": "Sự kiện bất biến: một handler không thể làm hỏng dữ liệu mà handler tiếp theo nhận được.",
+    "explanationEn": "Immutable events: one handler cannot corrupt the data the next handler receives.",
+    "optionExplanations": [
+      "Sai: bus ở đây cố ý chỉ dùng một luồng.",
+      "Sai: frozen không liên quan tới định dạng lưu trữ.",
+      "Sai: dataclass không kiểm tra kiểu khi chạy, frozen hay không.",
+      "Đúng: sự kiện bất biến giữ cho mọi handler thấy cùng một dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the bus here is deliberately single-threaded.",
+      "Wrong: frozen has nothing to do with the storage format.",
+      "Wrong: dataclasses do not check types at run time, frozen or not.",
+      "Correct: immutable events keep every handler seeing the same data."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bus một hàng đợi, một luồng mang lại lợi ích chính nào cho backtest?",
+    "questionEn": "What main benefit does a single-queue, single-thread bus give a backtest?",
+    "options": [
+      "Tính tất định: cùng đầu vào, cùng đầu ra",
+      "Tự động song song hoá trên mọi core của máy",
+      "Không cần viết test",
+      "Giảm phí giao dịch trên sàn"
+    ],
+    "optionsEn": [
+      "Determinism: same input, same output",
+      "Automatic parallelism across all cores",
+      "No need to write tests",
+      "Lower trading fees on the venue"
+    ],
+    "answer": 0,
+    "explanation": "Handler chạy theo đúng thứ tự publish, nên một lần replay luôn cho cùng kết quả: dễ debug và so sánh được với paper trading.",
+    "explanationEn": "Handlers run in publish order, so a replay always gives the same result: easy to debug and comparable with paper trading.",
+    "optionExplanations": [
+      "Đúng: handler chạy theo thứ tự publish, nên kết quả lặp lại được.",
+      "Sai: một luồng thì không song song.",
+      "Sai: tất định làm test dễ viết hơn, không thay thế test.",
+      "Sai: kiến trúc nội bộ không đổi biểu phí của sàn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: handlers run in publish order, so results are repeatable.",
+      "Wrong: a single thread is not parallel.",
+      "Wrong: determinism makes tests easier, it does not replace them.",
+      "Wrong: internal architecture does not change the venue's fee schedule."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Đoạn code dữ liệu ghi bao nhiêu file Parquet, và vì sao?",
+    "questionEn": "How many Parquet files does the data snippet write, and why?",
+    "options": [
+      "1 file, vì DuckDB chỉ đọc được một file",
+      "20 file: 10 ngày × 2 mã, mỗi cặp một file",
+      "14,400 file, mỗi phút một file",
+      "2 file, mỗi mã một file"
+    ],
+    "optionsEn": [
+      "1 file, because DuckDB reads only one file",
+      "20 files: 10 days × 2 symbols, one file each",
+      "14,400 files, one per minute",
+      "2 files, one for each symbol"
+    ],
+    "answer": 1,
+    "explanation": "Dataset chia partition kiểu hive theo date và symbol: 10 ngày × 2 mã = 20 file.",
+    "explanationEn": "The dataset is hive-partitioned by date and symbol: 10 days × 2 symbols = 20 files.",
+    "optionExplanations": [
+      "Sai: DuckDB đọc được nhiều file bằng glob.",
+      "Đúng: mỗi cặp partition date/symbol là một file.",
+      "Sai: đó là số bar mỗi mã, không phải số file.",
+      "Sai: dữ liệu còn được chia theo ngày."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: DuckDB reads many files with a glob.",
+      "Correct: each date/symbol partition pair holds one file.",
+      "Wrong: that is the bar count per symbol, not the file count.",
+      "Wrong: the data is also partitioned by date."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Collector vừa kết nối lại sau 3 phút mất kết nối. Nên xử lý các phút bị thiếu thế nào?",
+    "questionEn": "The collector has just reconnected after a 3-minute outage. How should the missing minutes be handled?",
+    "options": [
+      "Điền giá trước vào một cách lặng lẽ",
+      "Xoá toàn bộ dữ liệu của ngày hôm đó",
+      "Bịa giá bằng nội suy tuyến tính",
+      "Ghi log khoảng trống vào bảng riêng"
+    ],
+    "optionsEn": [
+      "Silently forward-fill the previous price",
+      "Delete the whole day's data",
+      "Invent prices by linear interpolation",
+      "Log the gap to its own table"
+    ],
+    "answer": 3,
+    "explanation": "Ghi lại khoảng trống để backtester và người phân tích biết; điền lặng lẽ hay nội suy đều tạo ra dữ liệu không có thật.",
+    "explanationEn": "Record the gap so the backtester and analysts know; silent filling or interpolation both create data that never existed.",
+    "optionExplanations": [
+      "Sai: điền lặng lẽ giấu đi một lỗ hổng mà backtest cần biết.",
+      "Sai: mất cả ngày vì 3 phút là lãng phí.",
+      "Sai: nội suy dùng giá tương lai, một dạng look-ahead.",
+      "Đúng: backtester cần biết khoảng trống thay vì thấy dữ liệu giả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: silent filling hides a hole the backtest needs to know about.",
+      "Wrong: losing a day for 3 minutes is wasteful.",
+      "Wrong: interpolation uses future prices, a form of look-ahead.",
+      "Correct: the backtester needs to know about gaps instead of seeing fake data."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong PairsStrategy, `beta` từ `np.polyfit(wx, wy, 1)` đóng vai trò gì?",
+    "questionEn": "In PairsStrategy, what role does `beta` from `np.polyfit(wx, wy, 1)` play?",
+    "options": [
+      "Tỉ lệ phòng hộ giữa hai chân lệnh",
+      "Ngưỡng z-score để vào lệnh",
+      "Mức phí giao dịch tính bằng bp",
+      "Số phút lịch sử dùng"
+    ],
+    "optionsEn": [
+      "The hedge ratio between the two legs",
+      "The z-score threshold for entering",
+      "The trading fee in basis points",
+      "Minutes of history used"
+    ],
+    "answer": 0,
+    "explanation": "OLS của log(y) theo log(x) cho beta, tỉ lệ phòng hộ: chân x có giá trị beta × notional ở phía ngược lại.",
+    "explanationEn": "OLS of log(y) on log(x) gives beta, the hedge ratio: the x leg is beta × notional on the opposite side.",
+    "optionExplanations": [
+      "Đúng: beta cho biết cần bao nhiêu x để bù một đơn vị y.",
+      "Sai: ngưỡng vào lệnh là entry_z, không phải beta.",
+      "Sai: phí do broker mô phỏng xử lý.",
+      "Sai: đó là lookback."
+    ],
+    "optionExplanationsEn": [
+      "Correct: beta says how much x offsets one unit of y.",
+      "Wrong: the entry threshold is entry_z, not beta.",
+      "Wrong: fees are handled by the simulated broker.",
+      "Wrong: that is the lookback."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Chiến lược đang phẳng và z-score là +2.4 với entry_z = 2.0. Nó làm gì?",
+    "questionEn": "The strategy is flat and the z-score is +2.4 with entry_z = 2.0. What does it do?",
+    "options": [
+      "Mua spread: mua y, bán x",
+      "Không làm gì cho tới khi z vượt 3.0",
+      "Bán spread: bán y, mua x theo beta",
+      "Đóng mọi vị thế đang có rồi dừng hẳn"
+    ],
+    "optionsEn": [
+      "Buy the spread: buy y, sell x",
+      "Nothing until z goes beyond 3.0",
+      "Sell the spread: sell y, buy x by beta",
+      "Close every open position and stop for good"
+    ],
+    "answer": 2,
+    "explanation": "Khi phẳng và |z| > entry_z, target = −1 nếu z > 0: bán y với notional đô la và mua beta × notional của x.",
+    "explanationEn": "When flat and |z| > entry_z, target = −1 if z > 0: sell notional dollars of y and buy beta × notional of x.",
+    "optionExplanations": [
+      "Sai: z dương nghĩa là spread đang cao, nên phải bán nó.",
+      "Sai: 2.4 đã vượt ngưỡng 2.0.",
+      "Đúng: z > 0 nên target = −1: bán chân đắt, mua chân kia.",
+      "Sai: chiến lược đang phẳng, không có gì để đóng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a positive z means the spread is high, so it sells it.",
+      "Wrong: 2.4 is already beyond the 2.0 threshold.",
+      "Correct: z > 0 so target = −1: sell the rich leg, buy the other.",
+      "Wrong: the strategy is flat; there is nothing to close."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Kill switch đã bật. Lệnh nào RiskManager vẫn cho qua?",
+    "questionEn": "The kill switch has tripped. Which order does RiskManager still let through?",
+    "options": [
+      "Lệnh mở thêm vị thế nhỏ dưới $1,000",
+      "Lệnh làm giảm vị thế hiện có",
+      "Mọi lệnh có client id hợp lệ",
+      "Không lệnh nào, kể cả lệnh đóng vị thế"
+    ],
+    "optionsEn": [
+      "A small new position under $1,000",
+      "An order that reduces the current position",
+      "Any order with a valid client id",
+      "No order at all, not even one that closes a position"
+    ],
+    "answer": 1,
+    "explanation": "Sau khi kill, chỉ lệnh làm giảm |vị thế| được gửi đi; trong test, lệnh t3 đóng vị thế là lệnh duy nhất được gửi.",
+    "explanationEn": "After the kill, only orders that shrink |position| go out; in the test, the closing order t3 is the only one sent.",
+    "optionExplanations": [
+      "Sai: lệnh tăng rủi ro bị chặn dù nhỏ.",
+      "Đúng: reduce-only được phép để có thể thoát khỏi vị thế.",
+      "Sai: client id không liên quan tới kill switch.",
+      "Sai: chặn cả lệnh đóng có thể nhốt bạn trong vị thế lỗ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: orders that add risk are blocked, however small.",
+      "Correct: reduce-only is allowed so you can get out of a position.",
+      "Wrong: the client id is unrelated to the kill switch.",
+      "Wrong: blocking closing orders can trap you in a losing position."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Trong test của mục 7, vì sao lệnh t1 (600 BBB ở $50) bị từ chối?",
+    "questionEn": "In section 7's test, why is order t1 (600 BBB at $50) rejected?",
+    "options": [
+      "Kill switch đã bật trước lệnh đó",
+      "Mã BBB không nằm trong danh sách mã được phép",
+      "Client id t1 bị trùng với lệnh trước",
+      "Giá trị $30,000 vượt max_order"
+    ],
+    "optionsEn": [
+      "The kill switch had already tripped",
+      "BBB is not on the allowed list",
+      "Client id t1 duplicates an earlier order",
+      "Its $30,000 value breaks max_order"
+    ],
+    "answer": 3,
+    "explanation": "600 × $50 = $30,000, lớn hơn max_order = 25,000, nên lệnh bị từ chối với lý do 'limit'.",
+    "explanationEn": "600 × $50 = $30,000, more than max_order = 25,000, so it is rejected with reason 'limit'.",
+    "optionExplanations": [
+      "Sai: t1 được gửi trước khi drawdown kích hoạt kill switch.",
+      "Sai: code không có danh sách cho phép.",
+      "Sai: không có kiểm tra trùng id trong RiskManager.",
+      "Đúng: 600 × 50 = 30,000 > 25,000."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: t1 is sent before the drawdown trips the switch.",
+      "Wrong: the code has no allow list.",
+      "Wrong: RiskManager has no duplicate-id check.",
+      "Correct: 600 × 50 = 30,000 > 25,000."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Với phí 2 bp và trượt giá 1 bp, backtest cho PnL −13 so với 765 khi không có chi phí. Kết luận đúng là gì?",
+    "questionEn": "With 2 bp fees and 1 bp slippage the backtest gives PnL −13 versus 765 with no costs. What is the right conclusion?",
+    "options": [
+      "Có lợi thế, nhưng nhỏ hơn chi phí",
+      "Code broker có lỗi, nên bỏ phí đi",
+      "Chiến lược hoàn toàn không có lợi thế",
+      "Cần tăng notional để bù phí"
+    ],
+    "optionsEn": [
+      "There is an edge, but it is smaller than costs",
+      "The broker code is buggy, so drop the fees",
+      "The strategy has no edge at all",
+      "Raise the notional so the profit makes up for the fees"
+    ],
+    "answer": 0,
+    "explanation": "Dữ liệu có spread hồi quy thật, nên có lợi thế gộp; nhưng vòng quay cao khiến phí và trượt giá lớn hơn lợi thế đó.",
+    "explanationEn": "The data has a real mean-reverting spread, so there is a gross edge; high turnover makes fees and slippage larger than it.",
+    "optionExplanations": [
+      "Đúng: lợi nhuận gộp bị phí và trượt giá ăn hết.",
+      "Sai: chi phí là thật; bỏ chúng đi là tự lừa mình.",
+      "Sai: 765 khi không chi phí cho thấy có lợi thế gộp.",
+      "Sai: phí tỉ lệ với notional, nên tăng cỡ lệnh không bù được."
+    ],
+    "optionExplanationsEn": [
+      "Correct: fees and slippage eat the gross profit.",
+      "Wrong: costs are real; dropping them is fooling yourself.",
+      "Wrong: 765 without costs shows a gross edge.",
+      "Wrong: fees scale with notional, so bigger size does not help."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao SimBroker được tạo (và đăng ký nhận Bar) TRƯỚC chiến lược?",
+    "questionEn": "Why is SimBroker created (and subscribed to Bar) BEFORE the strategy?",
+    "options": [
+      "Để broker có thể đọc trước tín hiệu của chiến lược",
+      "Vì Python yêu cầu tạo đối tượng theo thứ tự abc",
+      "Để lệnh cũ khớp trước tín hiệu mới",
+      "Để giảm phí giao dịch"
+    ],
+    "optionsEn": [
+      "So the broker can read the strategy's signal early",
+      "Because Python requires alphabetical creation",
+      "So old orders fill before new signals",
+      "To reduce trading fees"
+    ],
+    "answer": 2,
+    "explanation": "Handler chạy theo thứ tự đăng ký: broker khớp các lệnh đang chờ bằng bar mới, rồi chiến lược mới sinh tín hiệu.",
+    "explanationEn": "Handlers run in subscription order: the broker fills pending orders on the new bar, then the strategy produces signals.",
+    "optionExplanations": [
+      "Sai: đó sẽ là look-ahead, không phải mục đích.",
+      "Sai: Python không có quy tắc như vậy.",
+      "Đúng: thứ tự handler là một phần ngữ nghĩa của backtest.",
+      "Sai: thứ tự tạo không đổi mức phí."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that would be look-ahead, not the goal.",
+      "Wrong: Python has no such rule.",
+      "Correct: handler order is part of the backtest's semantics.",
+      "Wrong: creation order does not change fees."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao Sharpe 14.66 trên dữ liệu 1 phút không tính chi phí không nên gây ấn tượng?",
+    "questionEn": "Why should a cost-free Sharpe of 14.66 on 1-minute data not impress you?",
+    "options": [
+      "Sharpe chỉ áp dụng cho cổ phiếu",
+      "Năm hoá theo phút thổi phồng lãi nhỏ, đều",
+      "Sharpe trên 3 là không thể về mặt toán học",
+      "Vì backtest chạy chưa tới 1 giây"
+    ],
+    "optionsEn": [
+      "Sharpe only applies to stocks",
+      "Minute annualisation inflates steady gains",
+      "A Sharpe above 3 is mathematically impossible",
+      "Because the backtest ran in under a second"
+    ],
+    "answer": 1,
+    "explanation": "Nhân với sqrt(525,600) biến lợi nhuận phút nhỏ và đều thành tỉ số rất lớn; luôn trình bày số đã trừ chi phí cạnh đó.",
+    "explanationEn": "Multiplying by sqrt(525,600) turns small, steady minute returns into a huge ratio; always show the cost-adjusted number beside it.",
+    "optionExplanations": [
+      "Sai: Sharpe dùng được cho mọi chuỗi lợi nhuận.",
+      "Đúng: và không tính chi phí, những khoản lãi ấy không có thật.",
+      "Sai: không có giới hạn toán học như vậy.",
+      "Sai: thời gian chạy không liên quan tới chất lượng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Sharpe works for any return series.",
+      "Correct: and without costs those gains are not real.",
+      "Wrong: there is no such mathematical limit.",
+      "Wrong: run time says nothing about quality."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Hai dòng 'live path' và 'backtest' in ra equity 70.9289 giống hệt nhau. Điều đó chứng minh gì?",
+    "questionEn": "The 'live path' and 'backtest' lines both print equity 70.9289. What does that prove?",
+    "options": [
+      "Chiến lược sẽ có lãi khi chạy thật",
+      "Testnet khớp giống hệt sàn thật",
+      "Asyncio nhanh hơn vòng lặp thường",
+      "Phần nối dây live không thêm logic nào"
+    ],
+    "optionsEn": [
+      "The strategy will be profitable live",
+      "The testnet fills like the live market",
+      "Asyncio is faster than a plain loop",
+      "The live wiring adds no logic of its own"
+    ],
+    "answer": 3,
+    "explanation": "Cùng 3,000 phút, cùng build_system, cùng kết quả: đường chạy live không thêm logic riêng. Giữ nó làm test hồi quy trong CI.",
+    "explanationEn": "Same 3,000 minutes, same build_system, same result: the live path adds no logic. Keep it as a CI regression test.",
+    "optionExplanations": [
+      "Sai: nó không nói gì về lợi nhuận tương lai.",
+      "Sai: ở đây PaperBroker vẫn dùng quy tắc mô phỏng.",
+      "Sai: phép so sánh là về kết quả, không phải tốc độ.",
+      "Đúng: cùng dữ liệu, cùng build_system, cùng kết quả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it says nothing about future profit.",
+      "Wrong: here PaperBroker still uses the simulator's rules.",
+      "Wrong: the comparison is about results, not speed.",
+      "Correct: same data, same build_system, same result."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Vì sao service paper trader trên ECS dùng minimumHealthyPercent 0 và maximumPercent 100?",
+    "questionEn": "Why does the paper trader's ECS service use minimumHealthyPercent 0 and maximumPercent 100?",
+    "options": [
+      "Để deploy không bao giờ chạy hai trader",
+      "Để giảm hoá đơn AWS hằng tháng",
+      "Để ECS tự scale theo tải CPU",
+      "Vì Fargate bắt buộc phải dùng các giá trị này"
+    ],
+    "optionsEn": [
+      "So a deploy never runs two traders at once",
+      "To lower the monthly AWS bill",
+      "So ECS scales with CPU load",
+      "Because Fargate requires these exact values for services"
+    ],
+    "answer": 0,
+    "explanation": "Task cũ dừng trước khi task mới khởi động, nên không bao giờ có hai trader cùng gửi lệnh (quy tắc singleton của chủ đề 37).",
+    "explanationEn": "The old task stops before the new one starts, so two traders never send orders together (topic 37's singleton rule).",
+    "optionExplanations": [
+      "Đúng: hai trader cùng chạy sẽ gửi lệnh trùng.",
+      "Sai: mục đích là an toàn, không phải chi phí.",
+      "Sai: trader cố ý chỉ có đúng một task.",
+      "Sai: Fargate không bắt buộc; đây là lựa chọn thiết kế."
+    ],
+    "optionExplanationsEn": [
+      "Correct: two traders at once would send duplicate orders.",
+      "Wrong: the purpose is safety, not cost.",
+      "Wrong: the trader deliberately has exactly one task.",
+      "Wrong: Fargate does not require them; it is a design choice."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Vì sao ghi log tham số chiến lược kèm git commit hash lúc khởi động?",
+    "questionEn": "Why log the strategy parameters with the git commit hash at start-up?",
+    "options": [
+      "Để Grafana vẽ được biểu đồ đẹp hơn",
+      "Vì sàn yêu cầu hash khi đăng nhập",
+      "Để truy mỗi lệnh khớp về đúng code",
+      "Để tăng tốc khởi động container"
+    ],
+    "optionsEn": [
+      "So Grafana can draw nicer charts",
+      "Because the venue asks for the hash at login",
+      "So each fill traces back to exact code",
+      "To speed up container start-up"
+    ],
+    "answer": 2,
+    "explanation": "Truy vết: mọi lệnh khớp gắn với một phiên bản code và một bộ tham số, để so sánh backtest với paper cho đúng.",
+    "explanationEn": "Traceability: every fill is tied to one code version and one parameter set, so backtest-vs-paper comparisons are exact.",
+    "optionExplanations": [
+      "Sai: Grafana không cần hash commit.",
+      "Sai: sàn không biết tới git của bạn.",
+      "Đúng: khi kết quả lệch, bạn biết chính xác phiên bản nào đang chạy.",
+      "Sai: ghi log không làm khởi động nhanh hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Grafana does not need a commit hash.",
+      "Wrong: the venue knows nothing about your git.",
+      "Correct: when results diverge you know exactly which version ran.",
+      "Wrong: logging does not speed up start-up."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Bạn chạy 9 bộ tham số và bộ tốt nhất có Sharpe 8.46. Nên báo cáo thế nào?",
+    "questionEn": "You ran 9 parameter sets and the best has Sharpe 8.46. How should you report it?",
+    "options": [
+      "Báo cáo 8.46 là Sharpe kỳ vọng",
+      "Nêu số lần thử, test trên giai đoạn sau",
+      "Lấy trung bình 9 Sharpe và báo cáo con số đó",
+      "Chạy thêm 100 bộ để tìm Sharpe cao hơn"
+    ],
+    "optionsEn": [
+      "Report 8.46 as the expected Sharpe",
+      "State the trial count, test on a later period",
+      "Average all 9 Sharpe ratios and report that number",
+      "Run 100 more sets to find a higher Sharpe"
+    ],
+    "answer": 1,
+    "explanation": "Đây là selection bias. Báo cáo số lần thử, chọn tham số trên một giai đoạn và đánh giá trên giai đoạn sau (walk-forward).",
+    "explanationEn": "This is selection bias. Report the number of trials, choose parameters on one period and evaluate on a later one (walk-forward).",
+    "optionExplanations": [
+      "Sai: giá trị lớn nhất của 9 ước lượng nhiễu bị lệch lên.",
+      "Đúng: walk-forward cho một ước lượng ngoài mẫu trung thực hơn.",
+      "Sai: trung bình vẫn là số trong mẫu, chưa kiểm tra ngoài mẫu.",
+      "Sai: càng thử nhiều, selection bias càng lớn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the maximum of 9 noisy estimates is biased upwards.",
+      "Correct: walk-forward gives a more honest out-of-sample estimate.",
+      "Wrong: the average is still in-sample, never tested out of sample.",
+      "Wrong: more trials mean more selection bias."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Risk chấp nhận lệnh BBB nhưng từ chối lệnh AAA của cùng một tín hiệu pairs. Rủi ro còn lại gọi là gì?",
+    "questionEn": "Risk accepts the BBB order but rejects the AAA order of the same pairs signal. What is the remaining risk called?",
+    "options": [
+      "Rủi ro thanh khoản của sàn",
+      "Rủi ro lãi suất qua đêm",
+      "Rủi ro đối tác của testnet",
+      "Leg risk: một chân lẻ"
+    ],
+    "optionsEn": [
+      "Venue liquidity risk on the exchange",
+      "Overnight interest-rate risk",
+      "Testnet counterparty risk",
+      "Leg risk: one lone leg"
+    ],
+    "answer": 3,
+    "explanation": "Một chân đã khớp, chân kia bị từ chối: vị thế không còn trung tính. Kiểm tra hai chân cùng lúc hoặc gỡ chân đã khớp.",
+    "explanationEn": "One leg filled, the other rejected: the position is no longer neutral. Check both legs together or unwind the filled leg.",
+    "optionExplanations": [
+      "Sai: vấn đề ở đây là thiếu một chân, không phải thanh khoản.",
+      "Sai: không liên quan tới cặp lệnh bị lệch.",
+      "Sai: testnet không có tiền thật để mất.",
+      "Đúng: vị thế BBB đơn lẻ là rủi ro theo hướng giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the issue is a missing leg, not liquidity.",
+      "Wrong: unrelated to an unbalanced pair.",
+      "Wrong: a testnet has no real money to lose.",
+      "Correct: a lone BBB position is directional risk."
+    ]
+  },
+  {
+    "id": "q21",
+    "question": "Với 14,400 lợi nhuận 1 phút, sai số chuẩn của Sharpe năm hoá vào khoảng bao nhiêu?",
+    "questionEn": "With 14,400 one-minute returns, roughly what is the standard error of the annualised Sharpe?",
+    "options": [
+      "Khoảng 0.1",
+      "Khoảng 36.5",
+      "Khoảng 6 (căn của 36.5)",
+      "Bằng 0 vì dữ liệu là mô phỏng"
+    ],
+    "optionsEn": [
+      "About 0.1",
+      "About 36.5",
+      "About 6 (root of 36.5)",
+      "Zero, because the data is simulated"
+    ],
+    "answer": 2,
+    "explanation": "Sai số chuẩn ≈ sqrt(periods_per_year / N) = sqrt(36.5) ≈ 6. Mười ngày không đủ để tách kỹ năng khỏi may mắn.",
+    "explanationEn": "Standard error ≈ sqrt(periods_per_year / N) = sqrt(36.5) ≈ 6. Ten days cannot separate skill from luck.",
+    "optionExplanations": [
+      "Sai: quá nhỏ; 10 ngày dữ liệu không chính xác tới vậy.",
+      "Sai: đó là tỉ số 525,600 / 14,400, chưa lấy căn.",
+      "Đúng: sqrt(36.5) ≈ 6, nên Sharpe 3.85 chưa tới một sai số chuẩn.",
+      "Sai: dữ liệu mô phỏng vẫn có nhiễu ngẫu nhiên."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: far too small; 10 days of data are not that precise.",
+      "Wrong: that is the ratio 525,600 / 14,400 before the square root.",
+      "Correct: sqrt(36.5) ≈ 6, so a Sharpe of 3.85 is under one standard error.",
+      "Wrong: simulated data still has random noise."
+    ]
+  }
+]

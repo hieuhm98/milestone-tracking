@@ -24,7 +24,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const CONTENT_DIR = path.join(process.cwd(), "knowledge-content");
-const KNOWN_GROUPS = new Set(["it-fundamentals", "ba", "po", "pm", "req", "dev", "dsa", "sa"]);
+const KNOWN_GROUPS = new Set(["it-fundamentals", "ba", "po", "pm", "req", "dev", "dsa", "sa", "quant"]);
 const prefix = process.argv[2] ?? "";
 const DRILL_TYPES = new Set(["multi", "recall", "match", "order", "truefalse", "fill", "spot"]);
 /** `[[1]]`, `[[2]]`… mark the blanks of a fill drill. Mirrors BLANK_RE in lib/drills.ts. */

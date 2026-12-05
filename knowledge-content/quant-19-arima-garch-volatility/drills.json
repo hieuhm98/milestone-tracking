@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI tính chất đúng của volatility EWMA với `λ = 0.94`.",
+      "promptEn": "Pick TWO true properties of EWMA volatility with `λ = 0.94`.",
+      "options": [
+        "Không cần fit tham số, chỉ cần lưu một phương sai làm trạng thái",
+        "Dự báo cho mọi horizon tương lai đều bằng ước lượng hôm nay",
+        "Dự báo hồi quy dần về một mức volatility dài hạn",
+        "Cần ω > 0 để phương sai không về 0",
+        "Bỏ hẳn một quan sát cũ khi nó ra khỏi cửa sổ 60 ngày"
+      ],
+      "optionsEn": [
+        "No parameters to fit; one stored variance is the whole state",
+        "Its forecast for every future horizon equals today's estimate",
+        "Its forecast reverts gradually to a long-run volatility level",
+        "It needs ω > 0 to keep the variance away from zero",
+        "It drops an old observation abruptly when it leaves a 60-day window"
+      ],
+      "answers": [0, 1],
+      "explanation": "EWMA là GARCH với `ω = 0` và `α + β = 1`, nên không có mức dài hạn và dự báo phẳng. Trọng số của quan sát cũ phai theo hàm mũ chứ không rơi đột ngột như cửa sổ rolling.",
+      "explanationEn": "EWMA is GARCH with `ω = 0` and `α + β = 1`, so it has no long-run level and a flat forecast. Old observations fade exponentially rather than dropping out abruptly as in a rolling window."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI dấu hiệu cho thấy một fit GARCH(1,1) nên bị loại.",
+      "promptEn": "Pick TWO signs that a GARCH(1,1) fit should be rejected.",
+      "options": [
+        "`α + β = 1.003`",
+        "`α = 0.07`, `β = 0.91`",
+        "Có `DataScaleWarning` và tham số trùng điểm xuất phát của optimiser",
+        "Vol dài hạn suy ra gần bằng độ lệch chuẩn mẫu",
+        "Dự báo giảm dần về mức dài hạn sau một cú sốc"
+      ],
+      "optionsEn": [
+        "`α + β = 1.003`",
+        "`α = 0.07`, `β = 0.91`",
+        "A `DataScaleWarning` and parameters equal to the optimiser's starting values",
+        "The implied long-run vol is close to the sample standard deviation",
+        "The forecast decays toward the long-run level after a shock"
+      ],
+      "answers": [0, 2],
+      "explanation": "Persistence ≥ 1 làm phương sai dài hạn không xác định; tham số kẹt ở điểm xuất phát kèm cảnh báo thang đo nghĩa là optimiser chưa thật sự chạy. Ba lựa chọn còn lại là dấu hiệu của một fit lành mạnh.",
+      "explanationEn": "Persistence ≥ 1 leaves the long-run variance undefined; parameters stuck at the starting values together with a scale warning mean the optimiser never really ran. The other three are signs of a healthy fit."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trong GARCH(1,1), tổng `α + β` — quyết định cú sốc volatility phai chậm đến mức nào — được gọi là gì? (một từ tiếng Anh)",
+      "promptEn": "In GARCH(1,1), what is the sum `α + β` — which sets how slowly a volatility shock fades — called? (one word)",
+      "answer": "persistence",
+      "answerEn": "persistence",
+      "accept": [
+        "persistence",
+        "volatility persistence",
+        "độ dai dẳng",
+        "persistence (α+β)"
+      ],
+      "explanation": "Persistence. Half-life của cú sốc là `ln(0.5) / ln(α + β)`: 0.98 cho khoảng 34 ngày, 0.99 cho khoảng 69 ngày.",
+      "explanationEn": "Persistence. A shock's half-life is `ln(0.5) / ln(α + β)`: 0.98 gives about 34 days, 0.99 about 69 days."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Dự báo của MA(1) cho hơn một bước tới bằng trung bình của chuỗi.",
+      "promptEn": "An MA(1) forecast more than one step ahead equals the series mean.",
+      "answer": true,
+      "explanation": "Đúng. MA(1) chỉ nhớ cú sốc gần nhất, mà cú sốc đó chỉ ảnh hưởng bước kế tiếp; từ bước 2, mọi cú sốc liên quan đều có kỳ vọng 0.",
+      "explanationEn": "True. An MA(1) remembers only the latest shock, which affects just the next step; from step 2 on, every relevant shock has expectation zero."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi n lớn, BIC phạt tham số thừa nhẹ hơn AIC, nên BIC thường chọn mô hình lớn hơn.",
+      "promptEn": "For large n, BIC penalises extra parameters less than AIC, so BIC usually picks bigger models.",
+      "answer": false,
+      "explanation": "Sai. BIC phạt `ln(n)` mỗi tham số, AIC phạt 2; với n > 7, `ln(n) > 2`. Vì vậy BIC chọn mô hình nhỏ hơn — như ARMA(1,1) so với ARMA(2,2) trong ví dụ của bài.",
+      "explanationEn": "False. BIC charges `ln(n)` per parameter, AIC charges 2; for n > 7, `ln(n) > 2`. So BIC picks smaller models — as with ARMA(1,1) vs ARMA(2,2) in the article."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Với chỉ số cổ phiếu, tính trung bình implied volatility đã cao hơn realised volatility diễn ra sau đó.",
+      "promptEn": "For equity indices, implied volatility has on average been higher than the realised volatility that followed.",
+      "answer": true,
+      "explanation": "Đúng — đó là variance risk premium, khoản bù cho người bán quyền chọn gánh rủi ro sập. Nhưng đó là trung bình: trong các cú sập đột ngột, realised vượt implied.",
+      "explanationEn": "True — that is the variance risk premium, compensation for option sellers bearing crash risk. But it is an average: in sudden crashes realised exceeds implied."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Một GARCH(1,1) có `α + β = 0.98`. Điền hai con số.",
+      "promptEn": "A GARCH(1,1) has `α + β = 0.98`. Fill in the two numbers.",
+      "text": "Phương sai dài hạn bằng ω chia cho [[1]], và half-life của một cú sốc khoảng [[2]] ngày.",
+      "textEn": "The long-run variance equals ω divided by [[1]], and a shock's half-life is about [[2]] days.",
+      "options": [
+        "0.98",
+        "69",
+        "0.02",
+        "14",
+        "34"
+      ],
+      "optionsEn": [
+        "0.98",
+        "69",
+        "0.02",
+        "14",
+        "34"
+      ],
+      "answers": [2, 4],
+      "explanation": "`V_L = ω / (1 − 0.98) = ω / 0.02`, và `ln(0.5) / ln(0.98) ≈ 34.3` ngày. 69 ngày ứng với persistence 0.99; 14 ngày ứng với 0.95.",
+      "explanationEn": "`V_L = ω / (1 − 0.98) = ω / 0.02`, and `ln(0.5) / ln(0.98) ≈ 34.3` days. 69 days corresponds to persistence 0.99; 14 days to 0.95."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền volatility năm tương ứng với vol ngày 1%.",
+      "promptEn": "Fill in the annual volatility that matches 1% daily vol.",
+      "text": "Vol ngày 1% tương ứng khoảng [[1]] mỗi năm với cổ phiếu, và khoảng [[2]] với thị trường crypto 24/7.",
+      "textEn": "Daily vol of 1% is about [[1]] a year for equities, and about [[2]] for a 24/7 crypto market.",
+      "options": [
+        "252%",
+        "19.1%",
+        "12%",
+        "15.9%",
+        "365%"
+      ],
+      "optionsEn": [
+        "252%",
+        "19.1%",
+        "12%",
+        "15.9%",
+        "365%"
+      ],
+      "answers": [3, 1],
+      "explanation": "`1% × sqrt(252) ≈ 15.9%` và `1% × sqrt(365) ≈ 19.1%`. Nhân thẳng với số ngày (252%, 365%) là quy đổi phương sai mà quên lấy căn.",
+      "explanationEn": "`1% × sqrt(252) ≈ 15.9%` and `1% × sqrt(365) ≈ 19.1%`. Multiplying by the day count (252%, 365%) scales like variance and forgets the square root."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi mô hình với mô tả của nó.",
+      "promptEn": "Match each model to its description.",
+      "pairs": [
+        {
+          "left": "AR(1)",
+          "leftEn": "AR(1)",
+          "right": "Hôm nay = hằng số + một phần giá trị hôm qua + cú sốc",
+          "rightEn": "Today = constant + a fraction of yesterday's value + a shock"
+        },
+        {
+          "left": "MA(1)",
+          "leftEn": "MA(1)",
+          "right": "Hôm nay = trung bình + cú sốc hôm nay + một phần cú sốc hôm qua",
+          "rightEn": "Today = mean + today's shock + a fraction of yesterday's shock"
+        },
+        {
+          "left": "ARIMA(p,1,q)",
+          "leftEn": "ARIMA(p,1,q)",
+          "right": "Lấy sai phân một lần rồi fit ARMA(p,q)",
+          "rightEn": "Difference once, then fit ARMA(p,q)"
+        },
+        {
+          "left": "GARCH(1,1)",
+          "leftEn": "GARCH(1,1)",
+          "right": "Phương sai = ω + α·(cú sốc hôm qua)² + β·(phương sai hôm qua)",
+          "rightEn": "Variance = ω + α·(yesterday's shock)² + β·(yesterday's variance)"
+        }
+      ],
+      "explanation": "Ba mô hình đầu mô hình hoá trung bình của chuỗi; GARCH mô hình hoá phương sai có điều kiện, nên thường được ghép với một mô hình trung bình đơn giản.",
+      "explanationEn": "The first three model the mean of the series; GARCH models the conditional variance, so it is usually paired with a simple mean model."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước dùng GARCH để định cỡ vị thế trong một backtest không look-ahead.",
+      "promptEn": "Put in order the steps for using GARCH to size positions in a look-ahead-free backtest.",
+      "items": [
+        {
+          "text": "Đổi lợi suất sang đơn vị phần trăm",
+          "textEn": "Convert returns to percent"
+        },
+        {
+          "text": "Fit GARCH chỉ trên dữ liệu tới ngày rebalance",
+          "textEn": "Fit GARCH only on data up to the rebalance date"
+        },
+        {
+          "text": "Kiểm tra hội tụ và `α + β < 1`, nếu không thì dùng EWMA",
+          "textEn": "Check convergence and `α + β < 1`, else fall back to EWMA"
+        },
+        {
+          "text": "Dự báo phương sai ngày kế tiếp và quy đổi theo năm",
+          "textEn": "Forecast next-day variance and annualise it"
+        },
+        {
+          "text": "Định cỡ vị thế bằng `target vol / forecast vol`, có trần đòn bẩy",
+          "textEn": "Size the position as `target vol / forecast vol`, with a leverage cap"
+        }
+      ],
+      "explanation": "Thang đo trước để optimiser chạy ổn, fit chỉ trên quá khứ, kiểm tra trước khi tin kết quả, rồi mới dự báo và định cỡ.",
+      "explanationEn": "Scale first so the optimiser behaves, fit on the past only, validate before trusting the result, then forecast and size."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một ghi chú thiết kế cho job dự báo volatility. Chọn HAI câu sai.",
+      "promptEn": "A design note for the volatility-forecast job. Pick the TWO statements that are wrong.",
+      "context": "Job chạy 06:00 mỗi ngày cho 300 mã cổ phiếu và 40 cặp crypto:",
+      "contextEn": "The job runs at 06:00 daily for 300 stocks and 40 crypto pairs:",
+      "statements": [
+        "Mọi mã, kể cả crypto, được quy đổi theo năm bằng `sqrt(252)` cho thống nhất.",
+        "GARCH được fit lại hằng tuần trên cửa sổ rolling 4 năm, chỉ dùng dữ liệu tới hôm qua.",
+        "Lợi suất được đưa vào `arch` ở đơn vị phần trăm.",
+        "Vì EWMA có mean reversion, ta dùng nó cho dự báo 3 tháng thay cho GARCH.",
+        "Nếu fit lỗi hoặc `α + β ≥ 1`, job dùng EWMA(0.94) và gắn cờ mã đó."
+      ],
+      "statementsEn": [
+        "Every instrument, crypto included, is annualised with `sqrt(252)` for consistency.",
+        "GARCH is refitted weekly on a rolling 4-year window using data up to yesterday only.",
+        "Returns are passed to `arch` in percent.",
+        "Since EWMA mean-reverts, we use it for 3-month forecasts instead of GARCH.",
+        "If a fit fails or `α + β ≥ 1`, the job uses EWMA(0.94) and flags the instrument."
+      ],
+      "answers": [0, 3],
+      "explanation": "Crypto giao dịch 24/7 nên phải dùng `sqrt(365)`; dùng `sqrt(252)` đánh giá thấp vol năm khoảng 17%. Và EWMA KHÔNG có mean reversion — dự báo của nó phẳng ở mọi horizon; chính GARCH mới hồi quy về mức dài hạn.",
+      "explanationEn": "Crypto trades 24/7, so it needs `sqrt(365)`; `sqrt(252)` understates annual vol by about 17%. And EWMA does NOT mean-revert — its forecast is flat at every horizon; it is GARCH that reverts to a long-run level."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một memo của team risk về volatility của chỉ số. Chọn MỘT câu sai.",
+      "promptEn": "A risk-team memo on index volatility. Pick the ONE statement that is wrong.",
+      "context": "Tóm tắt tuần:",
+      "contextEn": "Weekly summary:",
+      "statements": [
+        "Realised vol 20 ngày của chỉ số là 14%, tính từ lợi suất đóng cửa hằng ngày.",
+        "Implied vol 1 tháng là 19%, suy ra từ giá quyền chọn qua mô hình định giá.",
+        "Khoảng chênh 5 điểm chứng tỏ bán quyền chọn là lợi nhuận không rủi ro.",
+        "Implied vol thường tăng trước cuộc họp ngân hàng trung ương và giảm sau đó."
+      ],
+      "statementsEn": [
+        "The index's 20-day realised vol is 14%, from daily closing returns.",
+        "One-month implied vol is 19%, backed out of option prices through a pricing model.",
+        "The 5-point gap proves that selling options is a risk-free profit.",
+        "Implied vol often rises before a central-bank meeting and falls after it."
+      ],
+      "answers": [2],
+      "explanation": "Khoảng chênh implied–realised một phần là khoản bù cho rủi ro sập (variance risk premium). Bán quyền chọn kiếm khoản nhỏ thường xuyên nhưng có thể mất lớn khi realised vượt implied — không bao giờ là “không rủi ro”.",
+      "explanationEn": "The implied–realised gap is partly compensation for crash risk (the variance risk premium). Selling options earns small amounts often but can lose big when realised exceeds implied — never “risk-free”."
+    }
+  ]
+}

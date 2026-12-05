@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cách sửa khi hồi quy trên dữ liệu lợi suất chồng lấn cho t-stat cao đáng ngờ.",
+      "promptEn": "Pick TWO fixes when a regression on overlapping returns gives a suspiciously high t-stat.",
+      "options": [
+        "Dùng sai số chuẩn dạng HAC (Newey–West)",
+        "Thêm nhiều feature hơn",
+        "Lấy mẫu không chồng lấn (mỗi 20 ngày một lần)",
+        "Hồi quy trên mức giá",
+        "Bỏ hệ số chặn"
+      ],
+      "optionsEn": [
+        "Use HAC (Newey–West) standard errors",
+        "Add more features",
+        "Sample non-overlapping windows (every 20 days)",
+        "Regress on price levels",
+        "Drop the intercept"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "HAC hiệu chỉnh SE cho tự tương quan; lấy mẫu không chồng lấn loại bỏ tự tương quan từ gốc (đổi lại ít quan sát hơn). Các lựa chọn khác không chạm tới vấn đề hoặc làm tệ hơn.",
+      "explanationEn": "HAC corrects the SE for autocorrelation; non-overlapping sampling removes it at the source (at the cost of fewer observations). The other choices miss the problem or make it worse.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI khác biệt đúng giữa Ridge và Lasso.",
+      "promptEn": "Pick the TWO true differences between Ridge and Lasso.",
+      "options": [
+        "Lasso có thể đưa hệ số về đúng 0, Ridge thì không",
+        "Ridge không cần chuẩn hoá feature",
+        "Với feature tương quan, Ridge chia trọng số còn Lasso hay chọn một",
+        "Lasso có nghiệm dạng đóng cho mọi số feature",
+        "Ridge chỉ dùng được khi có một feature"
+      ],
+      "optionsEn": [
+        "Lasso can set coefficients exactly to 0, Ridge cannot",
+        "Ridge does not need standardised features",
+        "With correlated features Ridge spreads weight while Lasso tends to pick one",
+        "Lasso has a closed form for any number of features",
+        "Ridge only works with a single feature"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Góc nhọn của L1 tạo ra số 0 đúng; L2 thì mượt. Với feature tương quan, Ridge chia đều còn Lasso chọn khá tuỳ ý. Cả hai đều cần chuẩn hoá; Lasso nhiều feature cần coordinate descent; Ridge có dạng đóng `(XᵀX + λI)⁻¹Xᵀy` cho mọi số feature.",
+      "explanationEn": "The L1 kink produces exact zeros; L2 is smooth. With correlated features Ridge shares weight and Lasso picks somewhat arbitrarily. Both need standardising; multi-feature Lasso needs coordinate descent; Ridge has the closed form `(XᵀX + λI)⁻¹Xᵀy` for any number of features.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Tên của toán tử dạng `sign(z)·max(|z| - λ, 0)` dùng trong nghiệm Lasso?",
+      "promptEn": "What is the operator `sign(z)·max(|z| - λ, 0)` used in the Lasso solution called?",
+      "answer": "soft-thresholding",
+      "answerEn": "soft-thresholding",
+      "accept": [
+        "soft-thresholding",
+        "soft thresholding",
+        "soft threshold",
+        "ngưỡng mềm"
+      ],
+      "explanation": "Soft-thresholding (ngưỡng mềm): co về 0 một lượng λ và cắt thành 0 nếu đi quá.",
+      "explanationEn": "Soft-thresholding: shrink towards 0 by λ and clip to 0 if it would cross.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Thêm một feature vào hồi quy OLS có hệ số chặn không bao giờ làm R² in-sample giảm.",
+      "promptEn": "Adding a feature to an OLS regression with an intercept never lowers in-sample R².",
+      "answer": true,
+      "explanation": "Đúng. OLS luôn có thể đặt hệ số mới bằng 0, nên tổng bình phương phần dư không thể tăng. Vì thế R² in-sample là thước đo tồi để chọn mô hình.",
+      "explanationEn": "True. OLS can always set the new coefficient to 0, so the residual sum of squares cannot rise. That is why in-sample R² is a poor model-selection metric.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Với hồi quy tuyến tính đơn, R² bằng bình phương hệ số tương quan giữa x và y.",
+      "promptEn": "For a simple linear regression, R² equals the squared correlation between x and y.",
+      "answer": true,
+      "explanation": "Đúng. `R² = Corr(x, y)²`; ví dụ tương quan 0.3 cho R² = 0.09.",
+      "explanationEn": "True. `R² = Corr(x, y)²`; a correlation of 0.3 gives R² = 0.09.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Với λ đủ lớn, Ridge đưa các hệ số về đúng bằng 0 và vì thế chọn feature.",
+      "promptEn": "With a large enough λ, Ridge sets coefficients exactly to 0 and so selects features.",
+      "answer": false,
+      "explanation": "Sai. `b = Sxy/(Sxx + λ)` chỉ tiến dần về 0; chọn feature là việc của Lasso.",
+      "explanationEn": "False. `b = Sxy/(Sxx + λ)` only approaches 0; feature selection is Lasso's job.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào công thức OLS cho một feature.",
+      "promptEn": "Complete the single-feature OLS formulas.",
+      "text": "Độ dốc là β = [[1]], còn hệ số chặn là α = [[2]].",
+      "textEn": "The slope is β = [[1]], and the intercept is α = [[2]].",
+      "options": [
+        "`Sxx / Sxy`",
+        "`ȳ - β·x̄`",
+        "`x̄ - β·ȳ`",
+        "`Sxy / Sxx`",
+        "`Sxy / (Sxx + λ)`"
+      ],
+      "optionsEn": [
+        "`Sxx / Sxy`",
+        "`ȳ - β·x̄`",
+        "`x̄ - β·ȳ`",
+        "`Sxy / Sxx`",
+        "`Sxy / (Sxx + λ)`"
+      ],
+      "answers": [
+        3,
+        1
+      ],
+      "explanation": "`β = Cov(x, y)/Var(x) = Sxy/Sxx` và đường thẳng đi qua điểm trung bình nên `α = ȳ - β·x̄`. `Sxy/(Sxx + λ)` là Ridge.",
+      "explanationEn": "`β = Cov(x, y)/Var(x) = Sxy/Sxx`, and the line passes through the means, so `α = ȳ - β·x̄`. `Sxy/(Sxx + λ)` is Ridge.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào quy tắc kiểm định chuỗi thời gian.",
+      "promptEn": "Complete the time-series validation rules.",
+      "text": "Huấn luyện trên quá khứ và kiểm tra trên tương lai bằng [[1]], với khoảng trống ít nhất bằng độ dài nhãn gọi là [[2]].",
+      "textEn": "Train on the past and test on the future with [[1]], with a gap at least the label length called [[2]].",
+      "options": [
+        "k-fold xáo trộn",
+        "bootstrap",
+        "purging",
+        "walk-forward",
+        "winsorising"
+      ],
+      "optionsEn": [
+        "shuffled k-fold",
+        "bootstrap",
+        "purging",
+        "walk-forward",
+        "winsorising"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Walk-forward giữ đúng thứ tự thời gian; purging bỏ các mẫu train có nhãn chồng lên giai đoạn test. k-fold xáo trộn chính là nguồn rò rỉ.",
+      "explanationEn": "Walk-forward keeps time order; purging drops training samples whose labels overlap the test period. Shuffled k-fold is the source of leakage.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi vấn đề với cách sửa.",
+      "promptEn": "Match each problem to its fix.",
+      "pairs": [
+        {
+          "left": "Hồi quy giả trên giá",
+          "leftEn": "Spurious regression on prices",
+          "right": "Hồi quy lợi suất",
+          "rightEn": "Regress returns"
+        },
+        {
+          "left": "Lợi suất chồng lấn",
+          "leftEn": "Overlapping returns",
+          "right": "Sai số chuẩn HAC",
+          "rightEn": "HAC standard errors"
+        },
+        {
+          "left": "Đa cộng tuyến",
+          "leftEn": "Multicollinearity",
+          "right": "Ridge",
+          "rightEn": "Ridge"
+        },
+        {
+          "left": "Rò rỉ trong cross-validation",
+          "leftEn": "Cross-validation leakage",
+          "right": "Walk-forward có purge",
+          "rightEn": "Purged walk-forward"
+        }
+      ],
+      "explanation": "Mỗi cách sửa nhắm đúng nguyên nhân: tính không dừng, tự tương quan, `XᵀX` điều kiện kém, và nhãn chồng lấn qua ranh giới train/test.",
+      "explanationEn": "Each fix targets the cause: non-stationarity, autocorrelation, an ill-conditioned `XᵀX`, and labels overlapping the train/test boundary.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự quy trình xây một mô hình Ridge dự báo lợi suất.",
+      "promptEn": "Put the workflow for building a Ridge return-forecast model in order.",
+      "items": [
+        {
+          "text": "Tách riêng năm cuối làm holdout chưa đụng tới",
+          "textEn": "Set aside the final year as an untouched holdout"
+        },
+        {
+          "text": "Chia phần còn lại thành các fold walk-forward có purge",
+          "textEn": "Split the rest into purged walk-forward folds"
+        },
+        {
+          "text": "Trong mỗi fold, chuẩn hoá feature chỉ bằng dữ liệu train",
+          "textEn": "In each fold, standardise features using training data only"
+        },
+        {
+          "text": "Chọn λ theo điểm validation trung bình qua các fold",
+          "textEn": "Choose λ by the average validation score across folds"
+        },
+        {
+          "text": "Đánh giá mô hình cuối cùng trên holdout đúng một lần",
+          "textEn": "Evaluate the final model on the holdout exactly once"
+        }
+      ],
+      "explanation": "Holdout phải được khoá trước; tiền xử lý nằm trong fold; λ chọn trên validation; holdout chỉ dùng ở bước cuối.",
+      "explanationEn": "The holdout is locked away first; preprocessing lives inside folds; λ is chosen on validation; the holdout is used only at the end.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú nghiên cứu về một mô hình beta. Chọn HAI câu sai.",
+      "promptEn": "A research note on a beta model. Pick the TWO wrong statements.",
+      "context": "Hồi quy lợi suất ngày của cổ phiếu theo SPY trên 500 ngày.",
+      "contextEn": "Daily stock returns regressed on SPY over 500 days.",
+      "statements": [
+        "Beta có t = 22.6 nên được ước lượng chính xác.",
+        "Alpha có t = -0.61, chứng tỏ cổ phiếu có alpha âm.",
+        "R² = 0.51 nghĩa là hedge bằng SPY không loại được rủi ro riêng.",
+        "Beta tĩnh nên không cần ước lượng lại theo thời gian.",
+        "Hedge ratio bằng beta nhân notional."
+      ],
+      "statementsEn": [
+        "Beta has t = 22.6, so it is estimated precisely.",
+        "Alpha has t = -0.61, which proves the stock has negative alpha.",
+        "R² = 0.51 means an SPY hedge cannot remove the idiosyncratic risk.",
+        "Beta is static, so it never needs re-estimating.",
+        "The hedge ratio is beta times notional."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "t = -0.61 không có ý nghĩa thống kê: không chứng minh gì về dấu của alpha (alpha thật trong ví dụ là dương). Beta trôi theo thời gian, cần cửa sổ cuộn hoặc EWMA.",
+      "explanationEn": "t = -0.61 is insignificant and proves nothing about alpha's sign (the true alpha in the example is positive). Betas drift over time and need rolling or EWMA estimates.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một code review cho pipeline Lasso. Chọn MỘT nhận xét sai.",
+      "promptEn": "A code review of a Lasso pipeline. Pick the ONE wrong comment.",
+      "statements": [
+        "Scaler phải được fit chỉ trên dữ liệu train của từng fold.",
+        "Không nên phạt hệ số chặn; hãy trừ trung bình X và y trước.",
+        "Dùng `KFold(shuffle=True)` để fold cân bằng hơn trên dữ liệu ngày.",
+        "Sau khi Lasso chọn feature, nên fit lại OLS hoặc Ridge để bớt co."
+      ],
+      "statementsEn": [
+        "The scaler must be fit on each fold's training data only.",
+        "Do not penalise the intercept; demean X and y first.",
+        "Use `KFold(shuffle=True)` so the folds are better balanced on daily data.",
+        "After Lasso selects features, refit OLS or Ridge to undo the shrinkage."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Xáo trộn chuỗi thời gian gây rò rỉ (bài: +0.16 so với -1.27 walk-forward). Dùng walk-forward có purge.",
+      "explanationEn": "Shuffling a time series leaks (article: +0.16 versus -1.27 walk-forward). Use purged walk-forward.",
+      "id": "d12"
+    }
+  ]
+}

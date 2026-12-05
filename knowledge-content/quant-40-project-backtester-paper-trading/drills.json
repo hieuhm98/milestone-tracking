@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thứ mà paper trader thay đổi so với backtest.",
+      "promptEn": "Pick the TWO things the paper trader swaps out compared with the backtest.",
+      "options": [
+        "Logic của chiến lược pairs",
+        "Nguồn dữ liệu: WebSocket thay cho Parquet",
+        "Các giới hạn của bộ quản lý rủi ro",
+        "Broker: client testnet thay cho bộ mô phỏng",
+        "Cách danh mục tính equity"
+      ],
+      "optionsEn": [
+        "The pairs strategy logic",
+        "The data source: WebSocket instead of Parquet",
+        "The risk manager's limits",
+        "The broker: testnet client instead of simulator",
+        "How the portfolio computes equity"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Chỉ nguồn dữ liệu và broker thay đổi. Chiến lược, rủi ro và danh mục đến từ cùng `build_system`, nên chỉ có một bản logic giao dịch.",
+      "explanationEn": "Only the data source and the broker change. Strategy, risk and portfolio come from the same `build_system`, so the trading logic exists once."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA quy tắc của broker mô phỏng giúp backtest trung thực hơn.",
+      "promptEn": "Pick THREE simulated-broker rules that make the backtest more honest.",
+      "options": [
+        "Khớp ở giá đóng cửa của bar kế tiếp",
+        "Khớp ở giá đóng cửa của bar tạo tín hiệu",
+        "Cộng trượt giá theo hướng bất lợi",
+        "Tính phí trên giá trị mỗi lệnh khớp",
+        "Bỏ phí khi lệnh nhỏ hơn $50"
+      ],
+      "optionsEn": [
+        "Fill at the next bar's close",
+        "Fill at the close of the signal's bar",
+        "Add slippage in the unfavourable direction",
+        "Charge a fee on each fill's value",
+        "Waive fees on orders below $50"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Khớp ở bar sau tránh look-ahead; trượt giá và phí phản ánh chi phí thật. Khớp ở bar tín hiệu là look-ahead, và không có sàn nào miễn phí cho lệnh nhỏ.",
+      "explanationEn": "Next-bar fills avoid look-ahead; slippage and fees reflect real costs. Filling on the signal's bar is look-ahead, and no venue waives fees for small orders."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Một chân của cặp pairs đã khớp còn chân kia bị từ chối, để lại vị thế không được phòng hộ. Rủi ro này gọi là gì (tiếng Anh)?",
+      "promptEn": "One leg of a pairs trade has filled and the other was rejected, leaving an unhedged position. What is this risk called?",
+      "answer": "leg risk",
+      "answerEn": "leg risk",
+      "accept": [
+        "leg risk",
+        "legging risk",
+        "rủi ro một chân",
+        "rui ro mot chan"
+      ],
+      "explanation": "Leg risk: giữ một chân mà thiếu chân kia là rủi ro theo hướng giá. Hãy kiểm tra cả hai chân cùng lúc hoặc gỡ chân đã khớp.",
+      "explanationEn": "Leg risk: holding one side without the other is directional risk. Check both legs together or unwind the filled leg."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong dự án này, sau khi kill switch bật, lệnh làm giảm vị thế vẫn được gửi đi.",
+      "promptEn": "In this project, after the kill switch trips, an order that reduces the position is still sent.",
+      "answer": true,
+      "explanation": "Đúng. RiskManager chỉ chặn lệnh làm tăng rủi ro; lệnh chỉ giảm vị thế vẫn đi qua để bạn thoát được khỏi vị thế.",
+      "explanationEn": "True. RiskManager only blocks orders that add risk; reduce-only orders still pass so you can get out of a position."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Lợi nhuận tốt trên testnet chứng minh chiến lược sẽ có lãi trên sàn thật.",
+      "promptEn": "Good profits on a testnet prove the strategy will be profitable on the live venue.",
+      "answer": false,
+      "explanation": "Sai. Sổ lệnh testnet mỏng và giá có thể khác thị trường thật; testnet kiểm tra đường ống, không kiểm tra lợi nhuận.",
+      "explanationEn": "False. Testnet books are thin and prices can differ from the real market; a testnet checks the plumbing, not profitability."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Trong bài, đặt `exit_z=0.0` khiến chiến lược không bao giờ thoát vị thế.",
+      "promptEn": "In the article, setting `exit_z=0.0` means the strategy never exits a position.",
+      "answer": true,
+      "explanation": "Đúng. Điều kiện thoát là `abs(z) < exit_z`, và giá trị tuyệt đối không bao giờ nhỏ hơn 0.",
+      "explanationEn": "True. The exit test is `abs(z) < exit_z`, and an absolute value is never below 0."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào các con số từ kết quả backtest.",
+      "promptEn": "Fill in the numbers from the backtest results.",
+      "text": "Không tính chi phí, Sharpe là [[1]]; với phí 2 bp và trượt giá 1 bp, PnL là [[2]]; khi đó phí cộng lại là [[3]].",
+      "textEn": "Without costs the Sharpe is [[1]]; with 2 bp fees and 1 bp slippage the PnL is [[2]]; the fees then add up to [[3]].",
+      "options": [
+        "765",
+        "1,310",
+        "14.66",
+        "8.46",
+        "−13",
+        "519"
+      ],
+      "optionsEn": [
+        "765",
+        "1,310",
+        "14.66",
+        "8.46",
+        "−13",
+        "519"
+      ],
+      "answers": [
+        2,
+        4,
+        5
+      ],
+      "explanation": "Sharpe 14.66 khi không có chi phí; 2 bp + 1 bp cho PnL −13 với 519 tiền phí. 765 là PnL khi không chi phí, 1,310 là khoản lỗ ở mức 5 + 3 bp.",
+      "explanationEn": "Sharpe 14.66 without costs; 2 bp + 1 bp gives PnL −13 with 519 in fees. 765 is the cost-free PnL and 1,310 the loss at 5 + 3 bp."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào cách lưu dữ liệu của dự án.",
+      "promptEn": "Fill in how the project stores its data.",
+      "text": "Collector ghi file [[1]] lên S3, chia partition kiểu [[2]] theo ngày và mã, rồi truy vấn bằng [[3]].",
+      "textEn": "The collector writes [[1]] files to S3, partitioned [[2]]-style by date and symbol, then queries them with [[3]].",
+      "options": [
+        "CSV",
+        "Parquet",
+        "range",
+        "hive",
+        "Excel",
+        "DuckDB"
+      ],
+      "optionsEn": [
+        "CSV",
+        "Parquet",
+        "range",
+        "hive",
+        "Excel",
+        "DuckDB"
+      ],
+      "answers": [
+        1,
+        3,
+        5
+      ],
+      "explanation": "Parquet dạng cột, partition kiểu hive (`date=.../symbol=...`), và DuckDB chỉ đọc những partition mà truy vấn cần.",
+      "explanationEn": "Columnar Parquet, hive partitions (`date=.../symbol=...`), and DuckDB reads only the partitions a query needs."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi thành phần với nhiệm vụ của nó.",
+      "promptEn": "Match each component to its job.",
+      "pairs": [
+        {
+          "left": "`EventBus`",
+          "leftEn": "`EventBus`",
+          "right": "Chuyển sự kiện tới handler theo thứ tự publish",
+          "rightEn": "Delivers events to handlers in publish order"
+        },
+        {
+          "left": "`RiskManager`",
+          "leftEn": "`RiskManager`",
+          "right": "Con đường duy nhất tới `broker.submit`",
+          "rightEn": "The only path to `broker.submit`"
+        },
+        {
+          "left": "`SimBroker`",
+          "leftEn": "`SimBroker`",
+          "right": "Khớp lệnh ở bar sau, cộng trượt giá và phí",
+          "rightEn": "Fills at the next bar, plus slippage and fees"
+        },
+        {
+          "left": "`Portfolio`",
+          "leftEn": "`Portfolio`",
+          "right": "Biến lệnh khớp thành vị thế, tiền mặt, phí",
+          "rightEn": "Turns fills into positions, cash and fees"
+        }
+      ],
+      "explanation": "Bus điều phối, risk gác cổng, broker quyết định giá, danh mục giữ vị thế thật.",
+      "explanationEn": "The bus dispatches, risk guards the gate, the broker decides prices, the portfolio holds the true position."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp các mốc của dự án theo thứ tự.",
+      "promptEn": "Put the project milestones in order.",
+      "items": [
+        {
+          "text": "Repo, CI và README ghi mục tiêu",
+          "textEn": "Repo, CI and a README with goals"
+        },
+        {
+          "text": "Lõi sự kiện tất định có unit test",
+          "textEn": "Deterministic event core with unit tests"
+        },
+        {
+          "text": "Collector ghi dữ liệu Parquet",
+          "textEn": "Collector writing Parquet data"
+        },
+        {
+          "text": "Backtest có phí và trượt giá",
+          "textEn": "Backtest with fees and slippage"
+        },
+        {
+          "text": "Giới hạn rủi ro và kill switch",
+          "textEn": "Risk limits and kill switch"
+        },
+        {
+          "text": "Paper trading trên testnet",
+          "textEn": "Paper trading on a testnet"
+        }
+      ],
+      "explanation": "M0 → M5: công cụ, lõi, dữ liệu, backtest, rủi ro, rồi paper trading. Mốc M6 (vận hành) đến sau cùng.",
+      "explanationEn": "M0 → M5: tooling, core, data, backtest, risk, then paper trading. M6 (ops) comes last."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Trích README của một dự án backtester. Chọn HAI câu sai hoặc gây hiểu lầm.",
+      "promptEn": "Excerpt from a backtester project's README. Pick the TWO statements that are wrong or misleading.",
+      "context": "README — `pairs-bot`",
+      "contextEn": "README — `pairs-bot`",
+      "statements": [
+        "Lệnh khớp ở giá đóng cửa của bar kế tiếp, cộng 1 bp trượt giá và 2 bp phí.",
+        "Bộ tham số tốt nhất trong 9 lần thử đạt Sharpe 8.46, đó là kỳ vọng khi chạy thật.",
+        "Một test CI chứng minh backtest và đường live cho equity giống hệt trên cùng dữ liệu.",
+        "Sharpe 3.85 trên 10 ngày dữ liệu 1 phút đã chứng minh chiến lược có kỹ năng.",
+        "Kill switch theo drawdown vẫn cho lệnh chỉ giảm vị thế đi qua."
+      ],
+      "statementsEn": [
+        "Orders fill at the next bar's close, plus 1 bp slippage and 2 bp fees.",
+        "The best of 9 parameter sets reached Sharpe 8.46, which is what to expect live.",
+        "A CI test proves the backtest and live paths give identical equity on the same data.",
+        "A Sharpe of 3.85 on 10 days of 1-minute data proves the strategy has skill.",
+        "The drawdown kill switch still lets reduce-only orders through."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Giá trị tốt nhất trong 9 lần thử bị lệch lên (selection bias). Và với 14,400 lợi nhuận phút, sai số chuẩn của Sharpe năm hoá khoảng 6, nên 3.85 chưa chứng minh gì.",
+      "explanationEn": "The best of 9 trials is biased upwards (selection bias). And with 14,400 minute returns the annualised Sharpe's standard error is about 6, so 3.85 proves nothing."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Nhận xét code review cho PR triển khai paper trader. Chọn MỘT nhận xét sai.",
+      "promptEn": "Code-review comments on a PR deploying the paper trader. Pick the ONE wrong comment.",
+      "context": "Review PR #17",
+      "contextEn": "Review of PR #17",
+      "statements": [
+        "Đặt `minimumHealthyPercent` 0 và `maximumPercent` 100 để deploy không chạy hai trader.",
+        "Ghi log tham số kèm git commit hash lúc khởi động.",
+        "Để tiện, hãy lưu khoá API live trong biến môi trường của task definition.",
+        "Khi nhận `SIGTERM`, huỷ lệnh đang mở và lưu trạng thái trước khi thoát.",
+        "Thêm cảnh báo heartbeat với dữ liệu thiếu được coi là vi phạm."
+      ],
+      "statementsEn": [
+        "Set `minimumHealthyPercent` 0 and `maximumPercent` 100 so a deploy never runs two traders.",
+        "Log the parameters with the git commit hash at start-up.",
+        "For convenience, store the live API key in the task definition's environment variables.",
+        "On `SIGTERM`, cancel open orders and save state before exiting.",
+        "Add a heartbeat alarm that treats missing data as breaching."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Dự án này không nên có khoá live nào; khoá paper nằm trong Secrets Manager, đọc qua task role, không để dạng rõ trong task definition.",
+      "explanationEn": "This project should have no live key at all; paper keys live in Secrets Manager, read through the task role, never in plain text in the task definition."
+    }
+  ]
+}

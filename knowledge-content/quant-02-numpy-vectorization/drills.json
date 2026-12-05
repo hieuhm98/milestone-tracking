@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Với `a = np.arange(10.0)`, chọn HAI biểu thức trả về view (dùng chung bộ nhớ với `a`).",
+      "promptEn": "With `a = np.arange(10.0)`, pick TWO expressions that return a view (sharing memory with `a`).",
+      "options": [
+        "`a[2:8]`",
+        "`a[[0, 1, 2]]`",
+        "`a[a > 3]`",
+        "`a.reshape(2, 5)`",
+        "`a.copy()`"
+      ],
+      "optionsEn": [
+        "`a[2:8]`",
+        "`a[[0, 1, 2]]`",
+        "`a[a > 3]`",
+        "`a.reshape(2, 5)`",
+        "`a.copy()`"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Slice cơ bản và reshape dữ liệu liền mạch là view. Fancy indexing, boolean mask và `.copy()` tạo bản sao.",
+      "explanationEn": "Basic slices and reshapes of contiguous data are views. Fancy indexing, boolean masks and `.copy()` make copies.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về simple return và log return.",
+      "promptEn": "Pick TWO true statements about simple and log returns.",
+      "options": [
+        "Log return cộng được theo thời gian",
+        "Simple return cộng có trọng số theo tài sản trong một kỳ",
+        "+10% rồi −10% đưa giá về đúng mức ban đầu",
+        "Trung bình log return của các tài sản là log return của danh mục",
+        "Cộng simple return theo ngày cho ra đúng lợi nhuận tổng"
+      ],
+      "optionsEn": [
+        "Log returns add up over time",
+        "Simple returns add across assets with weights within one period",
+        "+10% then −10% brings the price back to where it started",
+        "The average of the assets' log returns is the portfolio's log return",
+        "Adding daily simple returns gives the exact total return"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Log return cộng theo thời gian, simple return cộng theo tài sản. +10% rồi −10% là −1%; trung bình log return không phải log return danh mục; simple return phải nhân gộp.",
+      "explanationEn": "Log returns add over time, simple returns add across assets. +10% then −10% is −1%; averaging log returns is not the portfolio's log return; simple returns compound.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Thuộc tính nào của ndarray cho biết số byte phải bước để tới phần tử kế tiếp theo mỗi trục?",
+      "promptEn": "Which ndarray attribute gives the number of bytes to step to reach the next element along each axis?",
+      "answer": "strides",
+      "answerEn": "strides",
+      "accept": [
+        "strides",
+        "a.strides",
+        ".strides",
+        "stride"
+      ],
+      "explanation": "`strides`. Ví dụ mảng float64 shape (3, 4) C order có strides (32, 8); transpose chỉ đảo strides nên không sao chép.",
+      "explanationEn": "`strides`. A float64 (3, 4) array in C order has strides (32, 8); a transpose just swaps them, so nothing is copied.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Sau `b = a[1:]`, lệnh `b[0] = 5` cũng đổi `a[1]` thành 5.",
+      "promptEn": "After `b = a[1:]`, the statement `b[0] = 5` also sets `a[1]` to 5.",
+      "answer": true,
+      "explanation": "Đúng. Slice cơ bản là view trỏ vào cùng vùng nhớ, nên `b[0]` chính là `a[1]`.",
+      "explanationEn": "True. A basic slice is a view of the same memory, so `b[0]` is `a[1]`.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Các ufunc từng phần tử của NumPy như `np.log` tự động chạy song song trên mọi core CPU.",
+      "promptEn": "NumPy element-wise ufuncs such as `np.log` automatically run in parallel on all CPU cores.",
+      "answer": false,
+      "explanation": "Sai. Chúng chạy trên một core; tốc độ đến từ vòng lặp biên dịch và bộ nhớ liền mạch. Chỉ một số phép đại số tuyến tính qua BLAS mới đa luồng.",
+      "explanationEn": "False. They run on one core; the speed comes from compiled loops and contiguous memory. Only some BLAS-backed linear algebra is multi-threaded.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`int(64.13 / 0.01)` trả về 6413, nên đổi giá sang tick bằng `int()` là an toàn.",
+      "promptEn": "`int(64.13 / 0.01)` returns 6413, so converting prices to ticks with `int()` is safe.",
+      "answer": false,
+      "explanation": "Sai. 64.13 / 0.01 = 6412.999999999999 và `int()` cắt về 6412 — lệch một tick. Hãy `round()` trước.",
+      "explanationEn": "False. 64.13 / 0.01 = 6412.999999999999 and `int()` truncates to 6412 — one tick off. `round()` first.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào quy tắc broadcasting.",
+      "promptEn": "Fill in the broadcasting rule.",
+      "text": "NumPy so shape bắt đầu từ trục [[1]]; hai chiều khớp nếu bằng nhau hoặc một chiều bằng [[2]]; để giữ trục đã reduce, dùng [[3]].",
+      "textEn": "NumPy compares shapes starting from the [[1]] axis; two dimensions match if equal or if one of them is [[2]]; to keep a reduced axis, use [[3]].",
+      "options": [
+        "đầu tiên",
+        "`keepdims=True`",
+        "1",
+        "cuối cùng",
+        "0",
+        "`ddof=1`"
+      ],
+      "optionsEn": [
+        "first",
+        "`keepdims=True`",
+        "1",
+        "last",
+        "0",
+        "`ddof=1`"
+      ],
+      "answers": [
+        3,
+        2,
+        1
+      ],
+      "explanation": "So từ trục cuối; chiều kích thước 1 được kéo giãn. `keepdims=True` giữ kết quả reduce ở dạng `(n, 1)` để broadcast đúng trục.",
+      "explanationEn": "Compare from the last axis; size-1 dimensions stretch. `keepdims=True` keeps a reduction as `(n, 1)` so it broadcasts along the right axis.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào phần nói về thống kê trượt.",
+      "promptEn": "Fill in the part about rolling statistics.",
+      "text": "Để có tổng trượt O(n), lấy [[1]] rồi trừ cho chính nó dịch đi k phần tử; làm vậy với `x²` trên giá thô khiến phương sai bị [[2]].",
+      "textEn": "For O(n) rolling sums, take the [[1]] and subtract it shifted by k elements; doing this with `x²` on raw prices makes the variance suffer from [[2]].",
+      "options": [
+        "look-ahead bias",
+        "`np.cumprod`",
+        "catastrophic cancellation",
+        "`np.cumsum`",
+        "tràn số int64"
+      ],
+      "optionsEn": [
+        "look-ahead bias",
+        "`np.cumprod`",
+        "catastrophic cancellation",
+        "`np.cumsum`",
+        "int64 overflow"
+      ],
+      "answers": [
+        3,
+        2
+      ],
+      "explanation": "Hiệu của cumsum cho tổng từng cửa sổ. Với giá lớn, tổng x² khổng lồ; trừ hai số gần bằng nhau làm mất độ chính xác — hãy dịch dữ liệu về gần 0 trước.",
+      "explanationEn": "Differences of the cumsum give each window's sum. With large prices the sums of x² are huge; subtracting nearly equal numbers loses precision — centre the data first.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi công cụ NumPy với công dụng.",
+      "promptEn": "Match each NumPy tool to its use.",
+      "pairs": [
+        {
+          "left": "`np.maximum.accumulate`",
+          "leftEn": "`np.maximum.accumulate`",
+          "right": "Đỉnh chạy để tính drawdown",
+          "rightEn": "Running peak for drawdowns"
+        },
+        {
+          "left": "`np.where`",
+          "leftEn": "`np.where`",
+          "right": "if/else dạng vector",
+          "rightEn": "Vectorized if/else"
+        },
+        {
+          "left": "`sliding_window_view`",
+          "leftEn": "`sliding_window_view`",
+          "right": "Mọi cửa sổ trượt dưới dạng view, không sao chép",
+          "rightEn": "Every rolling window as a no-copy view"
+        },
+        {
+          "left": "`np.log1p`",
+          "leftEn": "`np.log1p`",
+          "right": "log(1 + x) chính xác khi x rất nhỏ",
+          "rightEn": "Accurate log(1 + x) for tiny x"
+        }
+      ],
+      "explanation": "Mỗi công cụ thay một vòng lặp quen thuộc: đỉnh chạy, rẽ nhánh, cửa sổ trượt, và log của lợi nhuận nhỏ.",
+      "explanationEn": "Each tool replaces a familiar loop: running peak, branching, rolling windows, and logs of small returns.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước tăng tốc một notebook nghiên cứu chậm theo đúng thứ tự.",
+      "promptEn": "Put the steps for speeding up a slow research notebook in order.",
+      "items": [
+        {
+          "text": "Đo thời gian gốc bằng `timeit` ở kích thước dữ liệu thực tế",
+          "textEn": "Measure a baseline with `timeit` at realistic data size"
+        },
+        {
+          "text": "Tìm vòng lặp nóng chiếm phần lớn thời gian",
+          "textEn": "Find the hot loop that takes most of the time"
+        },
+        {
+          "text": "Viết lại bằng phép toán trên cả mảng",
+          "textEn": "Rewrite it with whole-array operations"
+        },
+        {
+          "text": "Kiểm tra kết quả mới khớp kết quả cũ bằng `np.allclose`",
+          "textEn": "Check the new output matches the old with `np.allclose`"
+        },
+        {
+          "text": "Đo lại và so sánh với thời gian gốc",
+          "textEn": "Re-measure and compare with the baseline"
+        }
+      ],
+      "explanation": "Đo trước, tối ưu đúng chỗ, xác nhận tính đúng rồi mới so tốc độ — nhanh mà sai thì vô giá trị.",
+      "explanationEn": "Measure first, optimise the right spot, confirm correctness, then compare speed — fast but wrong is worthless.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Review một module tính lợi nhuận cho danh mục. Chọn HAI câu sai.",
+      "promptEn": "Reviewing a portfolio returns module. Pick the TWO wrong statements.",
+      "context": "Ghi chú trong pull request `returns.py`:",
+      "contextEn": "Notes in the `returns.py` pull request:",
+      "statements": [
+        "Giá được lưu dạng float64, không dùng float32.",
+        "Lợi nhuận danh mục mỗi ngày = tổng có trọng số của log return từng tài sản.",
+        "Giá lệnh được đổi sang tick bằng `np.round(px / tick).astype(np.int64)`.",
+        "Rolling std dùng cumsum của `x` và `x²` trực tiếp trên giá BTC thô cho nhanh.",
+        "Mảng giá gốc được đặt `flags.writeable = False` sau khi nạp."
+      ],
+      "statementsEn": [
+        "Prices are stored as float64, never float32.",
+        "The daily portfolio return is the weighted sum of each asset's log return.",
+        "Order prices are converted to ticks with `np.round(px / tick).astype(np.int64)`.",
+        "Rolling std uses cumsums of `x` and `x²` directly on raw BTC prices for speed.",
+        "The raw price array is set to `flags.writeable = False` after loading."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Lợi nhuận danh mục phải là tổng có trọng số của simple return, không phải log return. Và cumsum của x² trên giá thô ~60.000 bị catastrophic cancellation — phải dịch dữ liệu về gần 0 hoặc dùng pandas rolling.",
+      "explanationEn": "A portfolio return is the weighted sum of simple returns, not log returns. And cumsums of x² on raw ~60,000 prices suffer catastrophic cancellation — centre the data or use pandas rolling.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một báo cáo benchmark gửi cho đội. Chọn MỘT câu sai.",
+      "promptEn": "A benchmark report sent to the team. Pick the ONE wrong statement.",
+      "statements": [
+        "Đầu ra của hai phiên bản được kiểm tra bằng `np.allclose` trước khi đo.",
+        "Số liệu đo trên một laptop và sẽ khác trên máy khác.",
+        "Mức tăng tốc 330 lần chứng tỏ NumPy đã dùng cả 8 core của máy.",
+        "Với n = 10, chi phí gọi NumPy lấn át phần việc nên không nhanh hơn.",
+        "Log return tăng tốc ít hơn vì `log` tự nó là phép tính tốn kém."
+      ],
+      "statementsEn": [
+        "Both versions' outputs were checked with `np.allclose` before timing.",
+        "Timings come from one laptop and will differ on other machines.",
+        "The 330x speed-up proves NumPy used all 8 cores of the machine.",
+        "At n = 10 NumPy's call overhead dominates, so it is no faster.",
+        "Log returns speed up less because `log` itself is expensive work."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Phép chia từng phần tử của NumPy chạy trên một core; mức tăng tốc đến từ việc bỏ chi phí trình thông dịch và bộ nhớ liền mạch, không phải đa luồng.",
+      "explanationEn": "NumPy's element-wise division runs on one core; the speed-up comes from removing interpreter overhead and contiguous memory, not from threads.",
+      "id": "d12"
+    }
+  ]
+}

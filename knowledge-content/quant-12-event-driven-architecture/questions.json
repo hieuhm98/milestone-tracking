@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Logic chiến lược nên dùng mốc thời gian nào để quyết định giao dịch?",
+    "questionEn": "Which timestamp should strategy logic use when deciding to trade?",
+    "options": [
+      "Giờ đồng hồ thật lúc handler bắt đầu chạy",
+      "Giờ ghi file journal xuống đĩa sau mỗi phiên",
+      "Event time mang theo trong chính sự kiện",
+      "Giờ hệ thống lúc process được khởi động"
+    ],
+    "optionsEn": [
+      "The wall-clock time when the handler starts running",
+      "The time the journal file is written to disk after a session",
+      "Event time: when it happened, carried in the event",
+      "The system time when the process was started"
+    ],
+    "answer": 2,
+    "explanation": "Event time (giờ sàn hoặc lúc sự kiện tới rìa hệ thống) đi cùng sự kiện, nên replay thấy đúng các giá trị đó. Processing time thay đổi mỗi lần chạy.",
+    "explanationEn": "Event time (exchange time, or when the event reached the edge) travels with the event, so a replay sees the same values. Processing time changes on every run.",
+    "optionExplanations": [
+      "Sai: giờ thật khác nhau giữa lần chạy live và lần replay.",
+      "Sai: đó là chi tiết lưu trữ, không phải lúc việc xảy ra.",
+      "Đúng: replay sẽ ra đúng cùng quyết định.",
+      "Sai: một mốc cố định không nói gì về từng sự kiện."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: wall-clock time differs between the live run and a replay.",
+      "Wrong: that is a storage detail, not when the thing happened.",
+      "Correct: a replay then makes the same decisions.",
+      "Wrong: one fixed instant says nothing about each event."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Điều gì phân biệt một lệnh (order) với một tín hiệu (signal)?",
+    "questionEn": "What distinguishes an order from a signal?",
+    "options": [
+      "Lệnh đã qua kiểm tra khối lượng và rủi ro",
+      "Lệnh luôn có giá, còn tín hiệu thì không bao giờ",
+      "Lệnh do feed handler sinh ra từ market data",
+      "Tín hiệu bất biến, còn lệnh có thể sửa tại chỗ"
+    ],
+    "optionsEn": [
+      "An order has passed sizing and risk checks",
+      "An order always has a price and a signal never does",
+      "Orders come from the feed handler, built from market data",
+      "Signals are immutable while orders may be edited in place"
+    ],
+    "answer": 0,
+    "explanation": "Tín hiệu là ý kiến của chiến lược; lệnh là thứ đã qua risk. Tách hai thứ cho phép đổi luật rủi ro mà không đụng vào code alpha.",
+    "explanationEn": "A signal is the strategy's opinion; an order has passed risk. Keeping them apart lets you change risk rules without touching alpha code.",
+    "optionExplanations": [
+      "Đúng: tín hiệu chỉ là nhận định; lệnh là quyết định đã được duyệt.",
+      "Sai: tín hiệu có thể mang giá, và lệnh market thì không có giá.",
+      "Sai: feed handler sinh market data, không sinh lệnh.",
+      "Sai: mọi sự kiện đều bất biến; sửa lệnh là một sự kiện mới."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a signal is an opinion; an order is an approved decision.",
+      "Wrong: signals may carry prices, and market orders have none.",
+      "Wrong: the feed handler produces market data, not orders.",
+      "Wrong: every event is immutable; amending an order is a new event."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Trong engine của bài, một quote và một lệnh cùng có `ts = 5000`; quote có `seq = 6`, lệnh có `seq = 41`. Chuyện gì xảy ra?",
+    "questionEn": "In the topic's engine, a quote and an order both have `ts = 5000`; the quote has `seq = 6`, the order `seq = 41`. What happens?",
+    "options": [
+      "Lệnh chạy trước vì lệnh luôn được ưu tiên hơn quote",
+      "Thứ tự ngẫu nhiên, tuỳ heap của Python",
+      "Hai sự kiện chạy song song trên hai thread",
+      "Quote chạy trước vì heap sắp theo `(ts, seq)`"
+    ],
+    "optionsEn": [
+      "The order runs first because orders always have priority",
+      "The order is random, depending on Python's heap",
+      "Both events run in parallel on two threads",
+      "The quote runs first: the heap orders by `(ts, seq)`"
+    ],
+    "answer": 3,
+    "explanation": "`Event` so sánh theo `(ts, seq)`. Seq tăng theo thứ tự phát, nên khi trùng thời gian thì sự kiện phát trước chạy trước, và replay giữ đúng thứ tự đó.",
+    "explanationEn": "`Event` compares by `(ts, seq)`. Seq grows in publish order, so on a tie the event published first runs first, and a replay keeps that order.",
+    "optionExplanations": [
+      "Sai: engine không ưu tiên theo loại sự kiện.",
+      "Sai: heap luôn so sánh `(ts, seq)`, hoàn toàn tất định.",
+      "Sai: vòng lặp là đơn luồng; mỗi lúc chỉ một sự kiện.",
+      "Đúng: seq nhỏ hơn thắng khi trùng ts, và luôn như vậy ở mọi lần chạy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the engine has no priority by event kind.",
+      "Wrong: the heap always compares `(ts, seq)`, fully deterministic.",
+      "Wrong: the loop is single-threaded; one event at a time.",
+      "Correct: the lower seq wins a tie, the same way on every run."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`SimExchange` nhận một lệnh tại `ts = 9000`. Fill tương ứng được xử lý khi nào, xét các quote ở `ts = 10000, 11000, …`?",
+    "questionEn": "`SimExchange` receives an order at `ts = 9000`. When is its fill handled, given quotes at `ts = 10000, 11000, …`?",
+    "options": [
+      "Ngay lập tức, trước cả khi lệnh được ghi log",
+      "Tại `9050`, 50 µs sau, trước sự kiện kế tiếp",
+      "Sau khi mọi quote đã được xử lý xong",
+      "Sau 50 µs giờ thật, nhờ một lệnh sleep"
+    ],
+    "optionsEn": [
+      "Immediately, before the order is even logged",
+      "At `9050`, 50 µs later, ahead of the next one",
+      "Only after all of the quotes are processed",
+      "After 50 µs of real time, thanks to a sleep"
+    ],
+    "answer": 1,
+    "explanation": "Sàn mô phỏng phát fill tại `ts + 50 = 9050`. Heap đưa nó ra sau lệnh và trước quote kế tiếp ở 10000.",
+    "explanationEn": "The simulator publishes the fill at `ts + 50 = 9050`. The heap pops it after the order and before the next quote at 10000.",
+    "optionExplanations": [
+      "Sai: lệnh được log khi pop; fill là sự kiện sau đó.",
+      "Đúng: fill được phát với `ev.ts + 50`, nhỏ hơn 10000.",
+      "Sai: heap trộn sự kiện theo thời gian, không theo loại.",
+      "Sai: không có gì sleep; độ trễ chỉ là dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the order is logged when popped; the fill comes later.",
+      "Correct: the fill is published at `ev.ts + 50`, below 10000.",
+      "Wrong: the heap interleaves events by time, not by kind.",
+      "Wrong: nothing sleeps; the delay is just data."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao `Strategy` gọi thẳng `Risk.submit` thay vì phát một sự kiện `signal` qua bus?",
+    "questionEn": "Why does `Strategy` call `Risk.submit` directly instead of publishing a `signal` event on the bus?",
+    "options": [
+      "Vì bus của engine không hỗ trợ topic mới",
+      "Để risk duyệt đồng bộ trước khi có lệnh",
+      "Vì gọi hàm nhanh hơn nên kết quả chính xác hơn",
+      "Để risk chạy trên một thread riêng"
+    ],
+    "optionsEn": [
+      "Because the engine's bus cannot carry new topics",
+      "So risk approves before any order exists",
+      "Because a direct call is faster and so more accurate",
+      "So that risk runs on a thread of its own"
+    ],
+    "answer": 1,
+    "explanation": "Kiểm tra trước giao dịch phải chạy ngay, trong cùng lời gọi, trước khi sự kiện `order` tồn tại. Đó là lựa chọn cố ý.",
+    "explanationEn": "The pre-trade check must run immediately, in the same call, before any `order` event exists. It is a deliberate choice.",
+    "optionExplanations": [
+      "Sai: `subscribe` nhận bất kỳ loại sự kiện nào.",
+      "Đúng: không lệnh nào có thể lách qua bước kiểm tra.",
+      "Sai: tốc độ không làm thay đổi độ chính xác.",
+      "Sai: mọi thứ chạy trên cùng một thread của vòng lặp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `subscribe` accepts any event kind.",
+      "Correct: no order can slip past the check.",
+      "Wrong: speed does not change correctness.",
+      "Wrong: everything runs on the loop's single thread."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Đâu là một cái giá thật của pub-sub?",
+    "questionEn": "Which is a real cost of pub-sub?",
+    "options": [
+      "Không thể thêm consumer mới mà không sửa producer",
+      "Mỗi sự kiện chỉ đến được đúng một subscriber",
+      "Producer phải biết tên của từng consumer",
+      "Khó lần theo ai xử lý sự kiện nào"
+    ],
+    "optionsEn": [
+      "New consumers cannot be added without changing producers",
+      "Each event can only ever reach a single subscriber",
+      "Producers must know the name of every consumer",
+      "Control flow is harder to trace by reading code"
+    ],
+    "answer": 3,
+    "explanation": "Pub-sub cho fan-out và tách rời, đổi lại luồng điều khiển khó theo dõi, và một handler lỗi có thể ảnh hưởng tất cả.",
+    "explanationEn": "Pub-sub gives fan-out and decoupling, at the cost of harder-to-trace control flow, and one failing handler can affect everyone.",
+    "optionExplanations": [
+      "Sai: ngược lại, thêm consumer là miễn phí.",
+      "Sai: pub-sub fan-out tới mọi subscriber.",
+      "Sai: pub-sub tách hai bên khỏi nhau.",
+      "Đúng: đọc code không cho biết ai đã đăng ký."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the opposite: adding a consumer is free.",
+      "Wrong: pub-sub fans out to every subscriber.",
+      "Wrong: pub-sub decouples the two sides.",
+      "Correct: reading the code does not show who subscribed."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Hai lý do chính để lõi giao dịch chỉ dùng một thread là gì?",
+    "questionEn": "What are the two main reasons to run a trading core on one thread?",
+    "options": [
+      "Không cần lock, và hành vi tất định",
+      "Python không cho phép dùng nhiều thread",
+      "Một thread luôn nhanh hơn nhiều thread",
+      "Sàn chỉ chấp nhận lệnh từ một thread"
+    ],
+    "optionsEn": [
+      "No locks, and replays give identical outputs",
+      "Python does not allow programs to use threads",
+      "One thread is always faster than many threads",
+      "Venues only accept orders sent from one thread"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ một thread chạm trạng thái nên không có data race hay tranh chấp lock, và hành vi tái hiện được khi replay.",
+    "explanationEn": "One thread touching state means no data races or lock contention, and behaviour that replays exactly.",
+    "optionExplanations": [
+      "Đúng: một chủ sở hữu trạng thái và tính tất định.",
+      "Sai: Python có thread; lý do là thiết kế, không phải ngôn ngữ.",
+      "Sai: không luôn đúng; việc độc lập có thể chạy song song.",
+      "Sai: sàn không biết lệnh đến từ thread nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: one owner of state, and determinism.",
+      "Wrong: Python has threads; the reason is design, not language.",
+      "Wrong: not always; independent work can run in parallel.",
+      "Wrong: the venue cannot see which thread sent an order."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao duyệt `{\"BTCUSDT\", \"ETHUSDT\", \"SOLUSDT\"}` có thể ra thứ tự khác nhau giữa hai process Python?",
+    "questionEn": "Why can iterating `{\"BTCUSDT\", \"ETHUSDT\", \"SOLUSDT\"}` give a different order in two Python processes?",
+    "options": [
+      "Set luôn được sắp theo thứ tự bảng chữ cái",
+      "Set giữ thứ tự chèn giống như dict",
+      "Hash chuỗi ngẫu nhiên theo từng process",
+      "Thứ tự phụ thuộc vào số nhân của CPU"
+    ],
+    "optionsEn": [
+      "Sets are always kept in alphabetical order",
+      "Sets keep insertion order just like dicts",
+      "String hashes are randomised per process",
+      "The order depends on the number of CPU cores"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi process Python mặc định có seed hash ngẫu nhiên, nên thứ tự duyệt set các chuỗi có thể đổi. Dùng `sorted()` để giữ tất định.",
+    "explanationEn": "Each Python process gets a random hash seed by default, so a set of strings can iterate differently. Use `sorted()` to stay deterministic.",
+    "optionExplanations": [
+      "Sai: set không sắp xếp gì cả.",
+      "Sai: dict giữ thứ tự chèn, set thì không.",
+      "Đúng: thứ tự trong set phụ thuộc `PYTHONHASHSEED`.",
+      "Sai: số nhân không ảnh hưởng tới thứ tự của set."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: sets do not sort anything.",
+      "Wrong: dicts keep insertion order; sets do not.",
+      "Correct: set order depends on `PYTHONHASHSEED`.",
+      "Wrong: core count has no effect on set order."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Để replay một ngày live trong lõi tất định, thứ nào KHÔNG cần ghi vào journal?",
+    "questionEn": "To replay a live day in the deterministic core, which item does NOT need to go into the journal?",
+    "options": [
+      "Các fill do sàn gửi về",
+      "Thay đổi hạn mức do người vận hành làm",
+      "Các sự kiện timer theo từng giây",
+      "Các lệnh mà chính lõi đã gửi đi"
+    ],
+    "optionsEn": [
+      "The fills that the venue sent back",
+      "A limit change made by an operator",
+      "The timer events, one per second",
+      "The orders that the core sent out"
+    ],
+    "answer": 3,
+    "explanation": "Journal ghi mọi thứ đi VÀO lõi. Lệnh là đầu ra được sinh lại, dù vẫn nên lưu để kiểm toán và đối chiếu.",
+    "explanationEn": "The journal records everything going INTO the core. Orders are regenerated outputs, though you keep them for audit and comparison.",
+    "optionExplanations": [
+      "Sai: fill là đầu vào; không có sàn khi replay.",
+      "Sai: đó là đầu vào làm đổi quyết định.",
+      "Sai: timer là đầu vào, phải được tái hiện.",
+      "Đúng: lõi sinh lại chúng khi replay."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fills are inputs; there is no venue during replay.",
+      "Wrong: it is an input that changes decisions.",
+      "Wrong: timers are inputs and must be reproduced.",
+      "Correct: the core regenerates them on replay."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trong demo replay của bài, lõi replay lấy fill từ đâu?",
+    "questionEn": "In the topic's replay demo, where does the replay core get its fills?",
+    "options": [
+      "Từ một `SimExchange` mới chạy lại",
+      "Từ portfolio của lần chạy live",
+      "Từ journal, như sau một phiên thật",
+      "Lõi tự suy ra fill từ chính các lệnh"
+    ],
+    "optionsEn": [
+      "From a fresh `SimExchange` that runs again",
+      "From the portfolio object of the live run",
+      "From the journal, as after a real session",
+      "The core infers fills from its own orders"
+    ],
+    "answer": 2,
+    "explanation": "Fill được ghi vào journal khi chạy live và phát lại khi replay. Hash của hai lần chạy trùng nhau: `b48a4b801101fed1`.",
+    "explanationEn": "Fills are journaled during the live run and replayed later. Both runs hash to `b48a4b801101fed1`.",
+    "optionExplanations": [
+      "Sai: `build(with_exchange=False)` không tạo sàn.",
+      "Sai: replay dựng portfolio mới từ đầu.",
+      "Đúng: lõi replay được dựng không có sàn.",
+      "Sai: lõi không đoán fill; nó đọc chúng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `build(with_exchange=False)` creates no exchange.",
+      "Wrong: the replay builds a fresh portfolio.",
+      "Correct: the replay core is built without an exchange.",
+      "Wrong: the core does not guess fills; it reads them."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Snapshot định kỳ giúp gì cho một hệ thống event-sourced?",
+    "questionEn": "What do periodic snapshots give an event-sourced system?",
+    "options": [
+      "Cho phép xoá journal ngay sau mỗi giao dịch",
+      "Khởi động lại nhanh: replay ít hơn",
+      "Thay thế idempotency khi có fill bị trùng",
+      "Làm cho logic chiến lược trở nên tất định"
+    ],
+    "optionsEn": [
+      "Permission to delete the journal after every trade",
+      "Faster restarts, with a shorter replay",
+      "A replacement for idempotency on duplicate fills",
+      "They make the strategy logic deterministic"
+    ],
+    "answer": 1,
+    "explanation": "Nạp snapshot gần nhất rồi replay phần đuôi của journal ngắn hơn nhiều so với replay từ đầu ngày.",
+    "explanationEn": "Loading the latest snapshot and replaying the journal's tail is far shorter than replaying from the start of the day.",
+    "optionExplanations": [
+      "Sai: vẫn cần journal cho kiểm toán và debug.",
+      "Đúng: không cần chạy lại cả ngày.",
+      "Sai: snapshot không lọc được bản trùng.",
+      "Sai: tất định đến từ cách viết logic, không từ snapshot."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: you still need the journal for audit and debugging.",
+      "Correct: no need to replay the whole day.",
+      "Wrong: a snapshot does not filter duplicates.",
+      "Wrong: determinism comes from the logic, not snapshots."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Dùng chung code chiến lược cho backtest và live loại bỏ nguồn chênh lệch nào?",
+    "questionEn": "Sharing strategy code between backtest and live removes which source of gaps?",
+    "options": [
+      "Hai bản cài đặt cho cùng một ý tưởng",
+      "Fill model quá lạc quan của bộ mô phỏng khớp lệnh",
+      "Độ trễ thật của mạng tới sàn",
+      "Mọi khác biệt về phí và trượt giá"
+    ],
+    "optionsEn": [
+      "Two implementations of one idea",
+      "The simulator's optimistic fill model",
+      "The real network latency to the venue",
+      "Every difference in fees and slippage"
+    ],
+    "answer": 0,
+    "explanation": "Adapter đổi nguồn dữ liệu, đồng hồ và nơi thực thi; strategy, risk và portfolio là cùng class. Sai số mô hình vẫn còn nhưng đo được.",
+    "explanationEn": "Adapters swap data source, clock and execution; strategy, risk and portfolio are the same classes. Model error remains but can be measured.",
+    "optionExplanations": [
+      "Đúng: chỉ còn một bộ logic chạy ở cả hai nơi.",
+      "Sai: đó là sai số mô hình, vẫn còn đó.",
+      "Sai: độ trễ thật không biến mất nhờ dùng chung code.",
+      "Sai: phí và trượt giá thuộc về fill model."
+    ],
+    "optionExplanationsEn": [
+      "Correct: one body of logic runs in both places.",
+      "Wrong: that is model error, and it remains.",
+      "Wrong: real latency does not vanish with shared code.",
+      "Wrong: fees and slippage belong to the fill model."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "\"Hiệu ứng exactly-once\" đạt được thực tế bằng cách nào?",
+    "questionEn": "How are \"exactly-once effects\" achieved in practice?",
+    "options": [
+      "At-least-once cộng handler idempotent",
+      "Giao nhận at-most-once cộng với retry nhanh",
+      "Một giao thức truyền tải bảo đảm exactly-once",
+      "Tắt hết retry để tránh mọi bản trùng"
+    ],
+    "optionsEn": [
+      "At-least-once delivery plus idempotent handlers",
+      "At-most-once delivery with very fast retries",
+      "A transport protocol that guarantees exactly-once",
+      "Turning off every retry so nothing duplicates"
+    ],
+    "answer": 0,
+    "explanation": "Không mất message (at-least-once) và áp dụng mỗi sự kiện đúng một lần nhờ id (idempotent) cho kết quả như exactly-once.",
+    "explanationEn": "Never losing messages (at-least-once) and applying each event once by id (idempotent) gives exactly-once results.",
+    "optionExplanations": [
+      "Đúng: bản trùng có đến cũng không gây hậu quả.",
+      "Sai: at-most-once có thể làm mất message.",
+      "Sai: nói chung tầng truyền tải không làm được.",
+      "Sai: khi đó message có thể bị mất."
+    ],
+    "optionExplanationsEn": [
+      "Correct: duplicates arrive but have no effect.",
+      "Wrong: at-most-once can lose messages.",
+      "Wrong: transports generally cannot provide this.",
+      "Wrong: messages can then be lost."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Fill đến: E1 mua 100, E2 bán 40, rồi sàn gửi lại E1 và E2. Portfolio KHÔNG lọc trùng hiển thị vị thế bao nhiêu?",
+    "questionEn": "Fills arrive: E1 buy 100, E2 sell 40, then the venue redelivers E1 and E2. What position does a portfolio WITHOUT de-duplication show?",
+    "options": [
+      "60",
+      "120",
+      "160",
+      "200"
+    ],
+    "optionsEn": [
+      "60",
+      "120",
+      "160",
+      "200"
+    ],
+    "answer": 1,
+    "explanation": "Không lọc trùng thì mỗi fill được áp dụng hai lần: 2 × (100 − 40) = 120, trong khi vị thế đúng là 60.",
+    "explanationEn": "Without de-duplication each fill applies twice: 2 × (100 − 40) = 120, while the true position is 60.",
+    "optionExplanations": [
+      "Sai: đó là vị thế đúng, sau khi lọc trùng.",
+      "Đúng: 100 − 40 + 100 − 40.",
+      "Sai: đã cộng hai lần mua nhưng chỉ trừ một lần bán.",
+      "Sai: bỏ qua cả hai lần bán."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the true position, after de-duplication.",
+      "Correct: 100 − 40 + 100 − 40.",
+      "Wrong: counts both buys but only one sell.",
+      "Wrong: ignores both sells."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Loại dữ liệu nào có thể gộp (conflate) an toàn khi lõi bị quá tải?",
+    "questionEn": "Which data can safely be conflated when the core is overloaded?",
+    "options": [
+      "Fill: chỉ giữ lần khớp cuối cùng",
+      "Ack lệnh: chỉ giữ ack mới nhất",
+      "Quote top of book, chỉ cần giá mới nhất",
+      "Trade: chỉ giữ trade có khối lượng lớn nhất"
+    ],
+    "optionsEn": [
+      "Fills: keep only the last execution",
+      "Order acks: keep only the newest ack",
+      "Top-of-book quotes, latest one only",
+      "Trade prints: keep only the largest trade"
+    ],
+    "answer": 2,
+    "explanation": "Chỉ dữ liệu dạng snapshot mới gộp được. Fill, ack và trade phải đến đầy đủ; nếu chúng tràn thì dừng giao dịch.",
+    "explanationEn": "Only snapshot-like data can be conflated. Fills, acks and trades must arrive in full; if they overflow, stop trading.",
+    "optionExplanations": [
+      "Sai: mất fill là sai vị thế.",
+      "Sai: mỗi ack thay đổi trạng thái một lệnh khác nhau.",
+      "Đúng: quote mới thay thế hoàn toàn quote cũ.",
+      "Sai: mỗi trade là một sự kiện riêng có ý nghĩa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: losing fills corrupts the position.",
+      "Wrong: each ack changes a different order's state.",
+      "Correct: a new quote fully replaces the old one.",
+      "Wrong: each trade is a separate, meaningful event."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Trong mô phỏng back-pressure, hàng đợi không giới hạn có p99 age 645 tick và không mất message nào. Kết luận đúng là gì?",
+    "questionEn": "In the back-pressure simulation, the unbounded queue has a p99 age of 645 ticks and drops nothing. What is the right conclusion?",
+    "options": [
+      "Đây là chính sách tốt nhất vì không mất gì",
+      "Hàng đợi sẽ tự co lại sau vài tick",
+      "Lõi đang xử lý nhanh hơn tốc độ đến",
+      "Không mất gì nhưng dữ liệu đã quá cũ"
+    ],
+    "optionsEn": [
+      "It is the best policy because nothing is lost",
+      "The queue shrinks back on its own after a few ticks",
+      "The core is handling faster than events arrive",
+      "It loses nothing but trades on very stale data"
+    ],
+    "answer": 3,
+    "explanation": "Hàng đợi không giới hạn biến quá tải thành độ trễ: tới cuối mô phỏng hàng đợi dài 1.932, và lõi giao dịch trên bức tranh thị trường đã lỗi thời.",
+    "explanationEn": "An unbounded queue turns overload into delay: by the end it holds 1,932 events and the core trades on an outdated view of the market.",
+    "optionExplanations": [
+      "Sai: dữ liệu cũ hàng trăm tick là vô dụng.",
+      "Sai: đến 3 mỗi tick, xử lý 2: nó cứ phình ra.",
+      "Sai: ngược lại, lõi chậm hơn feed.",
+      "Đúng: không mất mát không có nghĩa là an toàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: data hundreds of ticks old is useless.",
+      "Wrong: 3 arrive per tick, 2 handled: it keeps growing.",
+      "Wrong: the opposite: the core is slower than the feed.",
+      "Correct: lossless does not mean safe."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Kafka bảo đảm thứ tự message ở phạm vi nào?",
+    "questionEn": "Within what scope does Kafka guarantee message order?",
+    "options": [
+      "Trên toàn bộ cluster, mọi topic",
+      "Trên toàn topic, bất kể partition",
+      "Chỉ khi chỉ có đúng một consumer",
+      "Trong mỗi partition của topic"
+    ],
+    "optionsEn": [
+      "Across the whole cluster, every topic",
+      "Across a whole topic, whatever the partition",
+      "Only when there is exactly one consumer",
+      "Within each single partition of a topic"
+    ],
+    "answer": 3,
+    "explanation": "Kafka giữ thứ tự trong một partition. Chọn key như account id để mọi sự kiện của tài khoản đó đi theo đúng thứ tự.",
+    "explanationEn": "Kafka keeps order within a partition. Choose a key such as account id so all of that account's events stay in order.",
+    "optionExplanations": [
+      "Sai: không có thứ tự toàn cục.",
+      "Sai: các partition khác nhau không có thứ tự chung.",
+      "Sai: thứ tự gắn với partition, không với số consumer.",
+      "Đúng: dùng key để đưa sự kiện liên quan vào cùng partition."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no global order.",
+      "Wrong: different partitions share no order.",
+      "Wrong: order belongs to partitions, not consumer count.",
+      "Correct: use a key to put related events in one partition."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một service đọc fill từ Kafka bằng transaction exactly-once rồi gửi lệnh hedge tới sàn. Phát biểu nào đúng?",
+    "questionEn": "A service reads fills from Kafka with exactly-once transactions and sends hedge orders to a venue. Which is true?",
+    "options": [
+      "Không thể có lệnh trùng nhờ transaction",
+      "Kafka sẽ tự huỷ lệnh trùng ở sàn",
+      "Lệnh tới sàn vẫn có thể bị gửi trùng",
+      "Chỉ cần idempotent producer là đủ"
+    ],
+    "optionsEn": [
+      "Duplicate orders are impossible thanks to transactions",
+      "Kafka cancels duplicate orders at the venue",
+      "Orders to the venue can still be sent twice",
+      "An idempotent producer is all that is needed"
+    ],
+    "answer": 2,
+    "explanation": "Exactly-once của Kafka dừng ở biên của Kafka. Gửi lệnh là hiệu ứng bên ngoài, nên handler phải idempotent.",
+    "explanationEn": "Kafka's exactly-once stops at Kafka's boundary. Sending an order is an outside effect, so that handler must be idempotent.",
+    "optionExplanations": [
+      "Sai: transaction chỉ phủ đọc/ghi vào Kafka.",
+      "Sai: Kafka không nói chuyện với sàn.",
+      "Đúng: hiệu ứng ngoài Kafka vẫn là at-least-once; cần client order id ổn định.",
+      "Sai: nó chỉ chống trùng khi ghi vào Kafka."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: transactions only cover Kafka reads and writes.",
+      "Wrong: Kafka never talks to the venue.",
+      "Correct: effects outside Kafka are still at-least-once; use stable client order ids.",
+      "Wrong: it only prevents duplicates written to Kafka."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Journal có 50 triệu sự kiện trong 6,5 giờ; replay đạt 2 triệu sự kiện/giây; snapshot mỗi giờ. Thời gian replay tệ nhất khoảng bao nhiêu?",
+    "questionEn": "A journal has 50 million events over 6.5 hours; replay runs at 2 million events/s; snapshots are hourly. Roughly what is the worst-case replay time?",
+    "options": [
+      "Khoảng 3,8 giây",
+      "Khoảng 25 giây",
+      "Khoảng 0,5 giây",
+      "Khoảng 7,7 giây"
+    ],
+    "optionsEn": [
+      "About 3.8 seconds",
+      "About 25 seconds",
+      "About 0.5 seconds",
+      "About 7.7 seconds"
+    ],
+    "answer": 0,
+    "explanation": "Tệ nhất là gần một giờ sự kiện kể từ snapshot: 50M / 6,5 ≈ 7,7M, chia 2M/giây ≈ 3,8 giây, cộng thời gian nạp snapshot.",
+    "explanationEn": "The worst case is nearly an hour of events since the snapshot: 50M / 6.5 ≈ 7.7M, at 2M/s ≈ 3.8 s, plus loading the snapshot.",
+    "optionExplanations": [
+      "Đúng: 50M / 6,5 ≈ 7,7M sự kiện, chia 2M/giây.",
+      "Sai: đó là khi không có snapshot.",
+      "Sai: quá thấp so với 7,7M sự kiện.",
+      "Sai: nhầm triệu sự kiện thành giây."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 50M / 6.5 ≈ 7.7M events, at 2M/s.",
+      "Wrong: that is with no snapshots.",
+      "Wrong: far too low for 7.7M events.",
+      "Wrong: mistakes millions of events for seconds."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Bạn cần đưa fill tới dashboard PnL, kho dữ liệu và bộ phận tuân thủ. Chọn gì?",
+    "questionEn": "You need to send fills to the PnL dashboard, the data warehouse and compliance. What do you pick?",
+    "options": [
+      "Ring buffer trong process của lõi",
+      "Kafka: bền và đọc lại được",
+      "Multicast UDP thô không có lưu trữ",
+      "Gọi REST tới từng hệ thống trong lõi"
+    ],
+    "optionsEn": [
+      "A ring buffer inside the core's process",
+      "Kafka: a durable log you can replay",
+      "Raw UDP multicast with no storage",
+      "REST calls to each system from the core"
+    ],
+    "answer": 1,
+    "explanation": "Phát ra toàn công ty cần độ bền, replay và nhiều consumer độc lập; Kafka hợp. Một publisher riêng chuyển đầu ra của lõi sang Kafka.",
+    "explanationEn": "Firm-wide fan-out needs durability, replay and many independent consumers: a fit for Kafka. A separate publisher forwards the core's outputs.",
+    "optionExplanations": [
+      "Sai: các hệ thống này nằm ở process và máy khác.",
+      "Đúng: mili-giây không quan trọng với các consumer này.",
+      "Sai: mất gói là mất fill với kiểm toán.",
+      "Sai: gọi I/O chặn trong lõi làm hỏng hot path."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: these systems live in other processes and machines.",
+      "Correct: milliseconds do not matter to these consumers.",
+      "Wrong: a lost packet is a lost fill for audit.",
+      "Wrong: blocking I/O in the core ruins the hot path."
+    ]
+  }
+]

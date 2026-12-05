@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Một ván cược thắng +3 với xác suất 0.3 và thua -1 với xác suất 0.7. Giá trị kỳ vọng mỗi ván là bao nhiêu?",
+    "questionEn": "A bet wins +3 with probability 0.3 and loses -1 with probability 0.7. What is its expected value per bet?",
+    "options": [
+      "0.9",
+      "-0.4",
+      "0.2",
+      "1.0"
+    ],
+    "optionsEn": [
+      "0.9",
+      "-0.4",
+      "0.2",
+      "1.0"
+    ],
+    "answer": 2,
+    "explanation": "`E = 0.3 × 3 + 0.7 × (-1) = 0.9 - 0.7 = 0.2`. Thắng ít hơn một nửa số lần vẫn có edge dương nếu khoản thắng đủ lớn.",
+    "explanationEn": "`E = 0.3 × 3 + 0.7 × (-1) = 0.9 - 0.7 = 0.2`. Winning less than half the time still gives a positive edge if the wins are big enough.",
+    "optionExplanations": [
+      "Sai: 0.9 chỉ là phần thắng, quên trừ phần thua.",
+      "Sai: -0.4 là `0.3 - 0.7`, bỏ qua độ lớn khoản thắng.",
+      "Đúng: `0.9 - 0.7 = 0.2`.",
+      "Sai: 1.0 là trung bình đơn giản của +3 và -1, bỏ qua xác suất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 0.9 is only the winning part; it forgets the losses.",
+      "Wrong: -0.4 is `0.3 - 0.7`, ignoring the size of the win.",
+      "Correct: `0.9 - 0.7 = 0.2`.",
+      "Wrong: 1.0 is the plain average of +3 and -1, ignoring probabilities."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Hai vị thế mỗi cái có std PnL ngày là $10k, tương quan 0.5. Std PnL ngày của cả hai cộng lại xấp xỉ bao nhiêu?",
+    "questionEn": "Two positions each have a daily PnL std of $10k, with correlation 0.5. Roughly what is the daily PnL std of the two combined?",
+    "options": [
+      "$17.3k",
+      "$20.0k",
+      "$14.1k",
+      "$10.0k"
+    ],
+    "optionsEn": [
+      "$17.3k",
+      "$20.0k",
+      "$14.1k",
+      "$10.0k"
+    ],
+    "answer": 0,
+    "explanation": "`Var = 10² + 10² + 2 × 0.5 × 10 × 10 = 300`, std `= sqrt(300) = 17.3`. Phương sai không cộng thẳng khi có hiệp phương sai.",
+    "explanationEn": "`Var = 10² + 10² + 2 × 0.5 × 10 × 10 = 300`, std `= sqrt(300) = 17.3`. Variances do not simply add when there is covariance.",
+    "optionExplanations": [
+      "Đúng: `sqrt(300) ≈ 17.3`.",
+      "Sai: $20k chỉ đúng khi tương quan bằng 1.",
+      "Sai: $14.1k (`sqrt(200)`) là trường hợp độc lập.",
+      "Sai: kết hợp hai vị thế cùng chiều không làm rủi ro giữ nguyên."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `sqrt(300) ≈ 17.3`.",
+      "Wrong: $20k only holds for correlation 1.",
+      "Wrong: $14.1k (`sqrt(200)`) is the independent case.",
+      "Wrong: adding a second positively correlated position does not leave risk unchanged."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Một quy tắc có EV 0.1R và std 1R mỗi lệnh, các lệnh độc lập. Sau 100 lệnh, kỳ vọng và std của tổng PnL là bao nhiêu?",
+    "questionEn": "A rule has EV 0.1R and std 1R per trade, with independent trades. After 100 trades, what are the expected total PnL and its std?",
+    "options": [
+      "10R và 100R",
+      "1R và 10R",
+      "10R và 1R",
+      "10R và 10R"
+    ],
+    "optionsEn": [
+      "10R and 100R",
+      "1R and 10R",
+      "10R and 1R",
+      "10R and 10R"
+    ],
+    "answer": 3,
+    "explanation": "Kỳ vọng cộng dồn: `100 × 0.1 = 10R`. Phương sai cộng dồn nên std tăng theo căn: `sqrt(100) × 1 = 10R`. Edge vẫn chưa vượt nổi nhiễu.",
+    "explanationEn": "Means add: `100 × 0.1 = 10R`. Variances add, so the std grows with the square root: `sqrt(100) × 1 = 10R`. The edge still has not outgrown the noise.",
+    "optionExplanations": [
+      "Sai: std không nhân với n; phương sai mới nhân với n.",
+      "Sai: kỳ vọng phải nhân với 100, không phải với 10.",
+      "Sai: std của tổng không nhỏ hơn std của một lệnh.",
+      "Đúng: `10R` và `sqrt(100) × 1R = 10R`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the std does not scale with n; the variance does.",
+      "Wrong: the mean scales by 100, not by 10.",
+      "Wrong: the std of a sum is not smaller than that of one trade.",
+      "Correct: `10R` and `sqrt(100) × 1R = 10R`."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Lợi suất ngày của hai tài sản có hiệp phương sai `0.0002`, std lần lượt 2% và 1.5%. Tương quan bằng bao nhiêu?",
+    "questionEn": "Two assets' daily returns have covariance `0.0002` and stds of 2% and 1.5%. What is their correlation?",
+    "options": [
+      "0.0002",
+      "0.67",
+      "0.33",
+      "1.50"
+    ],
+    "optionsEn": [
+      "0.0002",
+      "0.67",
+      "0.33",
+      "1.50"
+    ],
+    "answer": 1,
+    "explanation": "`Corr = 0.0002 / (0.02 × 0.015) = 0.0002 / 0.0003 = 0.67`.",
+    "explanationEn": "`Corr = 0.0002 / (0.02 × 0.015) = 0.0002 / 0.0003 = 0.67`.",
+    "optionExplanations": [
+      "Sai: đó là hiệp phương sai, chưa chia cho tích hai std.",
+      "Đúng: `0.0002 / 0.0003 = 0.67`.",
+      "Sai: 0.33 là `1 - 0.67`, không có ý nghĩa ở đây.",
+      "Sai: tương quan luôn nằm trong [-1, 1]."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the covariance, not yet divided by the product of the stds.",
+      "Correct: `0.0002 / 0.0003 = 0.67`.",
+      "Wrong: 0.33 is `1 - 0.67`, which means nothing here.",
+      "Wrong: a correlation always lies in [-1, 1]."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Hai năm yên ả có tương quan 0.28, ba tháng khủng hoảng có tương quan 0.80, nhưng tương quan toàn mẫu là 0.52. Vì sao toàn mẫu lại gần khủng hoảng đến vậy dù chỉ có 60 ngày?",
+    "questionEn": "Two calm years show correlation 0.28 and a three-month crisis shows 0.80, yet the full-sample correlation is 0.52. Why is it so close to the crisis value with only 60 crisis days?",
+    "options": [
+      "Pandas đánh trọng số các ngày gần đây cao hơn khi tính `corr()`",
+      "Biến động khủng hoảng gấp ba nên lấn át các tích",
+      "Tương quan toàn mẫu luôn là trung bình cộng của từng giai đoạn",
+      "Ngày khủng hoảng có nhiều giao dịch hơn nên được đếm nhiều lần"
+    ],
+    "optionsEn": [
+      "Pandas weights recent days more heavily when computing `corr()`",
+      "Crisis moves are 3x bigger, so their products dominate",
+      "A full-sample correlation is always the average of the periods",
+      "Crisis days have more trades, so they are counted several times"
+    ],
+    "answer": 1,
+    "explanation": "Hiệp phương sai cộng các tích `(x - x̄)(y - ȳ)`; ngày có biến động gấp ba đóng góp tích gấp khoảng chín lần. 60 ngày khủng hoảng vì thế kéo mạnh con số chung.",
+    "explanationEn": "Covariance sums the products `(x - x̄)(y - ȳ)`; a day with moves three times bigger contributes a product about nine times bigger. The 60 crisis days therefore pull the overall number hard.",
+    "optionExplanations": [
+      "Sai: `corr()` đánh trọng số đều mọi ngày.",
+      "Đúng: các tích lớn của ngày khủng hoảng chiếm ưu thế.",
+      "Sai: trung bình cộng của 0.28 và 0.80 là 0.54 chỉ là trùng hợp; tương quan không cộng như vậy.",
+      "Sai: mỗi ngày là một quan sát, bất kể số giao dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `corr()` weights every day equally.",
+      "Correct: the large crisis-day products dominate.",
+      "Wrong: averaging 0.28 and 0.80 to get 0.54 is a coincidence; correlations do not combine that way.",
+      "Wrong: each day is one observation, regardless of the number of trades."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Tương quan thật giữa hai tài sản không đổi ở 0.3, nhưng tương quan cuộn 60 ngày dao động từ 0.08 đến 0.47. Giải thích hợp lý nhất là gì?",
+    "questionEn": "The true correlation between two assets is a constant 0.3, yet the 60-day rolling correlation ranges from 0.08 to 0.47. What is the best explanation?",
+    "options": [
+      "Dữ liệu chắc chắn có lỗi timestamp giữa hai sàn",
+      "Regime thị trường đã thay đổi vài lần trong giai đoạn đó",
+      "Phải dùng `ddof=0` thì tương quan cuộn mới ổn định",
+      "Nhiễu lấy mẫu: 60 quan sát quá ít để ước lượng chính xác"
+    ],
+    "optionsEn": [
+      "The data must have timestamp errors between the two venues",
+      "The market regime must have changed several times in that period",
+      "Using `ddof=0` would make the rolling correlation stable",
+      "Sampling noise: 60 points are too few for a precise estimate"
+    ],
+    "answer": 3,
+    "explanation": "Tương quan thật không đổi theo giả thiết, nên dao động chỉ có thể đến từ nhiễu của ước lượng trên cửa sổ ngắn. Đừng đọc mọi thay đổi của tương quan cuộn thành tín hiệu.",
+    "explanationEn": "The true correlation is constant by construction, so the swings can only come from estimation noise in a short window. Do not read every move of a rolling correlation as a signal.",
+    "optionExplanations": [
+      "Sai: dữ liệu mô phỏng không có lỗi timestamp nào.",
+      "Sai: theo giả thiết, regime không đổi trong hai năm yên ả.",
+      "Sai: `ddof` triệt tiêu trong công thức tương quan.",
+      "Đúng: ước lượng trên 60 điểm có sai số lớn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the simulated data has no timestamp errors.",
+      "Wrong: by construction the regime did not change during the calm years.",
+      "Wrong: `ddof` cancels out in the correlation formula.",
+      "Correct: an estimate from 60 points has a large error."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "10% số ngày có một đợt tăng mạnh. Một tín hiệu bật vào 60% các ngày đó và 20% các ngày còn lại. Tín hiệu vừa bật. Xác suất hôm nay là ngày tăng mạnh là bao nhiêu?",
+    "questionEn": "On 10% of days there is a big rally. A signal fires on 60% of those days and on 20% of the other days. The signal just fired. What is the probability that today is a rally day?",
+    "options": [
+      "25%",
+      "60%",
+      "33%",
+      "10%"
+    ],
+    "optionsEn": [
+      "25%",
+      "60%",
+      "33%",
+      "10%"
+    ],
+    "answer": 0,
+    "explanation": "`P(signal) = 0.1 × 0.6 + 0.9 × 0.2 = 0.06 + 0.18 = 0.24`. `P(rally | signal) = 0.06 / 0.24 = 0.25`.",
+    "explanationEn": "`P(signal) = 0.1 × 0.6 + 0.9 × 0.2 = 0.06 + 0.18 = 0.24`. `P(rally | signal) = 0.06 / 0.24 = 0.25`.",
+    "optionExplanations": [
+      "Đúng: `0.06 / 0.24 = 25%`.",
+      "Sai: 60% là `P(signal | rally)`, nhầm chiều điều kiện.",
+      "Sai: 33% là `0.06 / 0.18`, quên cộng báo động thật vào mẫu số.",
+      "Sai: 10% là prior; tín hiệu có làm thay đổi xác suất."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `0.06 / 0.24 = 25%`.",
+      "Wrong: 60% is `P(signal | rally)`, the condition the wrong way round.",
+      "Wrong: 33% is `0.06 / 0.18`, forgetting the true signals in the denominator.",
+      "Wrong: 10% is the prior; the signal does change the probability."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Bộ phát hiện bất thường bắt 99% sự cố feed thật và báo nhầm 1% số phút bình thường. Sự cố thật xảy ra 1 trong 10.000 phút. Khi nó báo, xác suất có sự cố thật xấp xỉ bao nhiêu?",
+    "questionEn": "An anomaly detector catches 99% of real feed failures and false-alarms on 1% of normal minutes. Real failures happen in 1 of every 10,000 minutes. When it alerts, roughly how likely is a real failure?",
+    "options": [
+      "99%",
+      "50%",
+      "Khoảng 1%",
+      "Khoảng 9%"
+    ],
+    "optionsEn": [
+      "99%",
+      "50%",
+      "About 1%",
+      "About 9%"
+    ],
+    "answer": 2,
+    "explanation": "Trong 1.000.000 phút: 100 sự cố, bắt 99; 999.900 phút bình thường, báo nhầm khoảng 9.999. `99 / (99 + 9.999) ≈ 0.98%`. Sự kiện hiếm cộng tỉ lệ báo nhầm 1% nghĩa là gần như mọi cảnh báo đều giả.",
+    "explanationEn": "Over 1,000,000 minutes: 100 failures, 99 caught; 999,900 normal minutes, about 9,999 false alarms. `99 / (99 + 9,999) ≈ 0.98%`. A rare event plus a 1% false-alarm rate means almost every alert is false.",
+    "optionExplanations": [
+      "Sai: 99% là `P(alert | failure)`, nhầm chiều điều kiện.",
+      "Sai: không có lý do đối xứng nào cho 50%.",
+      "Đúng: khoảng 1% — ngụy biện tỉ lệ nền kinh điển.",
+      "Sai: 9% sẽ cần sự cố thường gấp khoảng mười lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 99% is `P(alert | failure)`, the condition the wrong way round.",
+      "Wrong: there is no symmetry argument for 50%.",
+      "Correct: about 1% — the classic base-rate fallacy.",
+      "Wrong: 9% would need failures to be about ten times more common."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Lợi suất ngày có std mẫu 2%, n = 400 ngày. Sai số chuẩn của lợi suất trung bình là bao nhiêu?",
+    "questionEn": "Daily returns have a sample std of 2%, n = 400 days. What is the standard error of the mean return?",
+    "options": [
+      "0.005%",
+      "2%",
+      "0.5%",
+      "0.1%"
+    ],
+    "optionsEn": [
+      "0.005%",
+      "2%",
+      "0.5%",
+      "0.1%"
+    ],
+    "answer": 3,
+    "explanation": "`SE = 2% / sqrt(400) = 2% / 20 = 0.1%`.",
+    "explanationEn": "`SE = 2% / sqrt(400) = 2% / 20 = 0.1%`.",
+    "optionExplanations": [
+      "Sai: 0.005% là chia cho n = 400 thay vì sqrt(n).",
+      "Sai: 2% là std của một ngày, không phải của trung bình.",
+      "Sai: 0.5% là chia cho 4.",
+      "Đúng: `2% / 20 = 0.1%`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 0.005% divides by n = 400 instead of sqrt(n).",
+      "Wrong: 2% is the std of one day, not of the mean.",
+      "Wrong: 0.5% divides by 4.",
+      "Correct: `2% / 20 = 0.1%`."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Bạn muốn giảm một nửa sai số chuẩn của ước lượng lợi suất trung bình. Cần thêm bao nhiêu dữ liệu?",
+    "questionEn": "You want to halve the standard error of your mean-return estimate. How much more data do you need?",
+    "options": [
+      "Gấp 4 lần dữ liệu",
+      "Gấp 2 lần dữ liệu",
+      "Gấp `sqrt(2)` lần",
+      "Gấp 8 lần dữ liệu"
+    ],
+    "optionsEn": [
+      "Four times the data",
+      "Twice the data",
+      "`sqrt(2)` times the data",
+      "Eight times the data"
+    ],
+    "answer": 0,
+    "explanation": "`SE = s / sqrt(n)`. Muốn SE còn một nửa thì `sqrt(n)` phải gấp đôi, tức n gấp bốn.",
+    "explanationEn": "`SE = s / sqrt(n)`. To halve SE, `sqrt(n)` must double, so n must quadruple.",
+    "optionExplanations": [
+      "Đúng: `sqrt(4n) = 2·sqrt(n)`.",
+      "Sai: gấp đôi n chỉ giảm SE khoảng 29%.",
+      "Sai: `sqrt(2)` lần dữ liệu chỉ giảm SE khoảng 16%.",
+      "Sai: gấp 8 lần là thừa; SE giảm còn khoảng 35%."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `sqrt(4n) = 2·sqrt(n)`.",
+      "Wrong: doubling n only cuts SE by about 29%.",
+      "Wrong: `sqrt(2)` times the data cuts SE by only about 16%.",
+      "Wrong: eight times is more than needed; SE drops to about 35%."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Trên vài nghìn ngày, lợi suất ngày trung bình là 0.10% với sai số chuẩn 0.05%. Khoảng tin cậy 95% xấp xỉ là gì?",
+    "questionEn": "Over several thousand days, the mean daily return is 0.10% with a standard error of 0.05%. What is the approximate 95% confidence interval?",
+    "options": [
+      "[0.05%, 0.15%]",
+      "[-0.1%, 0.3%]",
+      "[0.002%, 0.198%]",
+      "[0.09%, 0.11%]"
+    ],
+    "optionsEn": [
+      "[0.05%, 0.15%]",
+      "[-0.1%, 0.3%]",
+      "[0.002%, 0.198%]",
+      "[0.09%, 0.11%]"
+    ],
+    "answer": 2,
+    "explanation": "Với n lớn, `t_crit ≈ 1.96`: `0.10% ± 1.96 × 0.05% = 0.10% ± 0.098%`, tức `[0.002%, 0.198%]`. Khoảng này vừa đủ không chứa 0.",
+    "explanationEn": "For large n, `t_crit ≈ 1.96`: `0.10% ± 1.96 × 0.05% = 0.10% ± 0.098%`, i.e. `[0.002%, 0.198%]`. It only just excludes 0.",
+    "optionExplanations": [
+      "Sai: đó là ±1 SE, chỉ khoảng 68%.",
+      "Sai: đó là ±4 SE, rộng quá mức.",
+      "Đúng: ±1.96 SE.",
+      "Sai: ±0.2 SE, hẹp quá mức."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is ±1 SE, only about 68%.",
+      "Wrong: that is ±4 SE, far too wide.",
+      "Correct: ±1.96 SE.",
+      "Wrong: ±0.2 SE, far too narrow."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "t-test trên lợi suất backtest cho p = 0.03 (một phía, H0: trung bình = 0). Phát biểu nào đúng?",
+    "questionEn": "A t-test on backtest returns gives p = 0.03 (one-sided, H0: mean = 0). Which statement is correct?",
+    "options": [
+      "Có 97% khả năng chiến lược này thật sự có edge",
+      "Không có edge thì kết quả này hiện ra khoảng 3% số lần",
+      "Chỉ có 3% khả năng chiến lược này không có edge",
+      "Chiến lược sẽ lỗ vào khoảng 3% số ngày giao dịch"
+    ],
+    "optionsEn": [
+      "There is a 97% chance that the strategy has a real edge",
+      "With no edge, results this strong appear ~3% of the time",
+      "There is only a 3% chance that the strategy has no edge",
+      "The strategy loses money on only about 3% of trading days"
+    ],
+    "answer": 1,
+    "explanation": "p-value là xác suất có dữ liệu cực đoan như vậy *nếu H0 đúng*. Muốn có xác suất H0 đúng phải có prior (Bayes) — và nếu đã thử nhiều biến thể, p = 0.03 còn yếu hơn nữa.",
+    "explanationEn": "A p-value is the probability of data this extreme *if H0 is true*. A probability that H0 is true needs a prior (Bayes) — and if many variants were tried, p = 0.03 is weaker still.",
+    "optionExplanations": [
+      "Sai: p-value không phải xác suất giả thuyết đối đúng.",
+      "Đúng: đây là định nghĩa của p-value.",
+      "Sai: p-value không phải xác suất H0 đúng.",
+      "Sai: p-value không nói gì về tỉ lệ ngày lỗ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a p-value is not the probability that the alternative is true.",
+      "Correct: that is the definition of a p-value.",
+      "Wrong: a p-value is not the probability that H0 is true.",
+      "Wrong: a p-value says nothing about the share of losing days."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "100 ngày, lợi suất trung bình 0.2%, std 1%. t-statistic là bao nhiêu?",
+    "questionEn": "100 days, mean return 0.2%, std 1%. What is the t-statistic?",
+    "options": [
+      "2.0",
+      "0.2",
+      "20",
+      "0.02"
+    ],
+    "optionsEn": [
+      "2.0",
+      "0.2",
+      "20",
+      "0.02"
+    ],
+    "answer": 0,
+    "explanation": "`SE = 1% / sqrt(100) = 0.1%`, `t = 0.2% / 0.1% = 2.0`.",
+    "explanationEn": "`SE = 1% / sqrt(100) = 0.1%`, `t = 0.2% / 0.1% = 2.0`.",
+    "optionExplanations": [
+      "Đúng: `0.2 / 0.1 = 2`.",
+      "Sai: 0.2 là Sharpe theo ngày `x̄ / s`, chưa nhân `sqrt(n)`.",
+      "Sai: 20 là nhân với n thay vì sqrt(n).",
+      "Sai: 0.02 là chia cho sqrt(n) thay vì nhân."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `0.2 / 0.1 = 2`.",
+      "Wrong: 0.2 is the daily Sharpe `x̄ / s`, not yet times `sqrt(n)`.",
+      "Wrong: 20 multiplies by n instead of sqrt(n).",
+      "Wrong: 0.02 divides by sqrt(n) instead of multiplying."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Một chiến lược có Sharpe năm thật bằng 1.0. Cần khoảng bao nhiêu năm dữ liệu ngày để kỳ vọng t-statistic đạt 3?",
+    "questionEn": "A strategy's true annualised Sharpe is 1.0. About how many years of daily data until you expect a t-statistic of 3?",
+    "options": [
+      "3",
+      "6",
+      "4",
+      "9"
+    ],
+    "optionsEn": [
+      "3",
+      "6",
+      "4",
+      "9"
+    ],
+    "answer": 3,
+    "explanation": "`t ≈ Sharpe × sqrt(years)`, nên `years = (3 / 1)² = 9`.",
+    "explanationEn": "`t ≈ Sharpe × sqrt(years)`, so `years = (3 / 1)² = 9`.",
+    "optionExplanations": [
+      "Sai: 3 năm cho `t ≈ sqrt(3) ≈ 1.7`.",
+      "Sai: 6 năm cho `t ≈ 2.45`.",
+      "Sai: 4 năm là cho t = 2.",
+      "Đúng: `3² = 9` năm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 3 years give `t ≈ sqrt(3) ≈ 1.7`.",
+      "Wrong: 6 years give `t ≈ 2.45`.",
+      "Wrong: 4 years is what t = 2 needs.",
+      "Correct: `3² = 9` years."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Bạn kiểm định 50 chiến lược độc lập, tất cả đều không có edge, ở α = 0.05. Kỳ vọng có bao nhiêu chiến lược \"có ý nghĩa\"?",
+    "questionEn": "You test 50 independent strategies, none with any edge, at α = 0.05. How many do you expect to look \"significant\"?",
+    "options": [
+      "0",
+      "0.05",
+      "2.5",
+      "50"
+    ],
+    "optionsEn": [
+      "0",
+      "0.05",
+      "2.5",
+      "50"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi kiểm định có 5% dương tính giả: `50 × 0.05 = 2.5`. Xác suất có ít nhất một là `1 - 0.95^50 ≈ 92%`.",
+    "explanationEn": "Each test has a 5% false-positive rate: `50 × 0.05 = 2.5`. The chance of at least one is `1 - 0.95^50 ≈ 92%`.",
+    "optionExplanations": [
+      "Sai: không có edge không có nghĩa là không có dương tính giả.",
+      "Sai: 0.05 là tỉ lệ cho một kiểm định, không phải số lượng.",
+      "Đúng: `50 × 0.05 = 2.5`.",
+      "Sai: chỉ khoảng 5% số kiểm định cho kết quả giả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: no edge does not mean no false positives.",
+      "Wrong: 0.05 is the rate for one test, not a count.",
+      "Correct: `50 × 0.05 = 2.5`.",
+      "Wrong: only about 5% of the tests give false results."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một sweep thử 200 bộ tham số. Theo Bonferroni với α tổng 0.05, mỗi kiểm định cần ngưỡng p nào?",
+    "questionEn": "A sweep tries 200 parameter sets. Under Bonferroni with an overall α of 0.05, what p threshold does each test need?",
+    "options": [
+      "0.05",
+      "0.00025",
+      "0.01",
+      "0.0025"
+    ],
+    "optionsEn": [
+      "0.05",
+      "0.00025",
+      "0.01",
+      "0.0025"
+    ],
+    "answer": 1,
+    "explanation": "`0.05 / 200 = 0.00025`. Rất chặt — đó là cái giá của việc thử nhiều.",
+    "explanationEn": "`0.05 / 200 = 0.00025`. Very strict — that is the price of trying many things.",
+    "optionExplanations": [
+      "Sai: đó là không hiệu chỉnh gì.",
+      "Đúng: `0.05 / 200`.",
+      "Sai: 0.01 không ứng với phép chia nào cho 200.",
+      "Sai: 0.0025 là cho 20 kiểm định."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that applies no correction at all.",
+      "Correct: `0.05 / 200`.",
+      "Wrong: 0.01 does not come from dividing by 200.",
+      "Wrong: 0.0025 is for 20 tests."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Vì sao nên dùng block bootstrap thay vì bootstrap từng ngày cho lợi suất ngày của một chiến lược?",
+    "questionEn": "Why use a block bootstrap instead of a day-by-day bootstrap for a strategy's daily returns?",
+    "options": [
+      "Block bootstrap chạy nhanh hơn vì cần ít lần lặp hơn",
+      "Bootstrap từng ngày luôn cho khoảng tin cậy quá rộng",
+      "Block bootstrap loại bỏ đuôi dày khỏi dữ liệu",
+      "Giữ được tự tương quan và vol co cụm trong mỗi khối"
+    ],
+    "optionsEn": [
+      "The block version runs faster because it needs fewer resamples",
+      "A day-by-day bootstrap always gives intervals that are too wide",
+      "The block version removes fat tails from the data",
+      "It keeps autocorrelation and vol clustering inside each block"
+    ],
+    "answer": 3,
+    "explanation": "Lấy mẫu lại từng ngày coi các ngày là độc lập, phá huỷ cấu trúc thời gian. Lấy mẫu theo khối các ngày liên tiếp giữ lại phụ thuộc cục bộ.",
+    "explanationEn": "Resampling single days treats days as independent and destroys the time structure. Resampling blocks of consecutive days keeps local dependence.",
+    "optionExplanations": [
+      "Sai: số lần lặp do bạn chọn, không phụ thuộc kiểu bootstrap.",
+      "Sai: với dữ liệu tự tương quan dương, nó thường cho khoảng quá *hẹp*.",
+      "Sai: bootstrap không loại bỏ đuôi nào; nó tái sử dụng dữ liệu thật.",
+      "Đúng: giữ được phụ thuộc trong từng khối."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the number of resamples is your choice, not the method's.",
+      "Wrong: with positive autocorrelation it usually gives intervals that are too *narrow*.",
+      "Wrong: bootstrapping removes no tails; it reuses the real data.",
+      "Correct: dependence inside each block is preserved."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Trong bootstrap thường (không theo khối), mỗi mẫu lặp gồm những gì?",
+    "questionEn": "In a plain (non-block) bootstrap, what does each resample contain?",
+    "options": [
+      "n ngày rút có hoàn lại từ n ngày gốc",
+      "n ngày mới sinh từ phân phối chuẩn fit trên dữ liệu",
+      "Một nửa số ngày, rút không hoàn lại",
+      "Đúng n ngày gốc nhưng xáo trộn thứ tự"
+    ],
+    "optionsEn": [
+      "n days drawn with replacement from the original n",
+      "n new days simulated from a normal fitted to the data",
+      "Half of the days, drawn without replacement",
+      "Exactly the original n days, in shuffled order"
+    ],
+    "answer": 0,
+    "explanation": "Rút có hoàn lại nên một số ngày xuất hiện nhiều lần, một số không xuất hiện; nhờ vậy mỗi mẫu lặp khác nhau và thống kê dao động. Xáo trộn thứ tự giữ nguyên trung bình và std, nên Sharpe không đổi.",
+    "explanationEn": "Drawing with replacement means some days appear several times and some not at all, so each resample differs and the statistic varies. Shuffling keeps the mean and std, so the Sharpe would never change.",
+    "optionExplanations": [
+      "Đúng: định nghĩa của bootstrap không tham số.",
+      "Sai: đó là parametric bootstrap/Monte Carlo, áp đặt giả định chuẩn.",
+      "Sai: đó gần với subsampling, không phải bootstrap.",
+      "Sai: hoán vị không làm thay đổi trung bình hay std."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the non-parametric bootstrap.",
+      "Wrong: that is a parametric bootstrap/Monte Carlo that imposes normality.",
+      "Wrong: that is closer to subsampling, not the bootstrap.",
+      "Wrong: a permutation does not change the mean or std."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Một chiến lược có lợi suất trung bình +0.002% mỗi ngày với t = 3.5 trên 10 năm, nhưng chi phí giao dịch khoảng 0.01% mỗi ngày. Kết luận đúng là gì?",
+    "questionEn": "A strategy earns a mean of +0.002% per day with t = 3.5 over 10 years, but trading costs are about 0.01% per day. What is the right conclusion?",
+    "options": [
+      "Triển khai ngay, vì t = 3.5 vượt mọi ngưỡng thông dụng",
+      "Có ý nghĩa thống kê nhưng lỗ sau khi trừ chi phí",
+      "Không có ý nghĩa thống kê vì edge quá nhỏ",
+      "Cần thêm dữ liệu để biết chi phí có quan trọng không"
+    ],
+    "optionsEn": [
+      "Deploy now, since t = 3.5 beats every usual threshold",
+      "Significant, yet it loses money after costs",
+      "Not statistically significant, because the edge is tiny",
+      "More data is needed to know whether costs matter"
+    ],
+    "answer": 1,
+    "explanation": "Ý nghĩa thống kê khác ý nghĩa kinh tế. Lợi suất ròng ≈ `0.002% - 0.01% = -0.008%` mỗi ngày. Luôn kiểm định lợi suất *sau* chi phí.",
+    "explanationEn": "Statistical and economic significance differ. The net return is about `0.002% - 0.01% = -0.008%` per day. Always test returns *after* costs.",
+    "optionExplanations": [
+      "Sai: t cao không bù được chi phí lớn hơn edge.",
+      "Đúng: edge thật nhưng nhỏ hơn chi phí.",
+      "Sai: t = 3.5 là có ý nghĩa; edge nhỏ vẫn có thể có ý nghĩa với đủ dữ liệu.",
+      "Sai: chi phí lớn gấp năm lần edge; không cần thêm dữ liệu để thấy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a high t cannot make up for costs larger than the edge.",
+      "Correct: the edge is real but smaller than the costs.",
+      "Wrong: t = 3.5 is significant; tiny edges can be significant with enough data.",
+      "Wrong: costs are five times the edge; no extra data is needed to see it."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Một báo cáo tính lợi suất 20 ngày *mỗi ngày* trong 1.000 ngày rồi chạy t-test thông thường trên 1.000 giá trị đó. Vấn đề chính là gì?",
+    "questionEn": "A report computes 20-day returns *every day* over 1,000 days, then runs a plain t-test on those 1,000 values. What is the main problem?",
+    "options": [
+      "1.000 quan sát là quá ít cho một t-test",
+      "Lợi suất 20 ngày không thể có phân phối gần chuẩn",
+      "Các quan sát chồng lấn nên SE ngây thơ quá nhỏ",
+      "Phải dùng `ddof=0` cho lợi suất nhiều ngày"
+    ],
+    "optionsEn": [
+      "1,000 observations are too few for a t-test",
+      "20-day returns can never be close to normal",
+      "Overlapping values make the naive SE too small",
+      "Multi-day returns must use `ddof=0`"
+    ],
+    "answer": 2,
+    "explanation": "Hai lợi suất 20 ngày liền kề chung 19 ngày, nên 1.000 giá trị chỉ chứa khoảng 50 khối thông tin độc lập. t-test thông thường coi chúng độc lập nên thổi phồng t-statistic. Dùng dữ liệu không chồng lấn hoặc SE dạng HAC.",
+    "explanationEn": "Two consecutive 20-day returns share 19 days, so the 1,000 values hold only about 50 independent chunks of information. A plain t-test treats them as independent and inflates t. Use non-overlapping data or HAC standard errors.",
+    "optionExplanations": [
+      "Sai: 1.000 quan sát là quá đủ nếu chúng độc lập.",
+      "Sai: cộng 20 ngày thường làm phân phối *gần chuẩn hơn* (CLT).",
+      "Đúng: chồng lấn tạo tự tương quan mạnh.",
+      "Sai: `ddof` không liên quan đến chồng lấn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 1,000 observations would be plenty if they were independent.",
+      "Wrong: summing 20 days usually makes it *closer* to normal (CLT).",
+      "Correct: overlap creates strong autocorrelation.",
+      "Wrong: `ddof` has nothing to do with overlap."
+    ]
+  }
+]

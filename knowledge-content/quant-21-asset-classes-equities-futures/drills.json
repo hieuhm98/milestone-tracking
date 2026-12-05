@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI sự kiện làm thay đổi giá quá khứ trong một chuỗi giá cổ phiếu được điều chỉnh lùi.",
+      "promptEn": "Pick TWO events that change past prices in a backward-adjusted stock price series.",
+      "options": [
+        "Công ty công bố lợi nhuận quý tốt hơn kỳ vọng",
+        "Split 2-cho-1",
+        "Cổ phiếu được thêm vào chỉ số S&P 500",
+        "Một lệnh khối lớn khớp ở giá thấp hơn thị trường",
+        "Cổ tức tiền mặt bước vào ex-date"
+      ],
+      "optionsEn": [
+        "The company reports better-than-expected quarterly earnings",
+        "A 2-for-1 split",
+        "The stock is added to the S&P 500",
+        "A large block trade prints below the market",
+        "A cash dividend reaching its ex-date"
+      ],
+      "answers": [1, 4],
+      "explanation": "Split và cổ tức là corporate action làm giá thô nhảy mà không phải lợi nhuận, nên toàn bộ giá trước đó được nhân hệ số. Tin lợi nhuận, việc vào chỉ số hay lệnh khối là biến động giá thật, không cần điều chỉnh.",
+      "explanationEn": "Splits and dividends are corporate actions that make the raw price jump without being a return, so every earlier price is rescaled. Earnings news, index inclusion and block trades are real price moves and need no adjustment."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI chi phí mà người bán khống cổ phiếu phải trả nhưng người long thì không.",
+      "promptEn": "Pick TWO costs that a stock short seller pays but a long holder does not.",
+      "options": [
+        "Spread bid/ask khi vào lệnh",
+        "Phí giao dịch của sàn",
+        "Phí mượn cổ phiếu",
+        "Cổ tức trả cho bên cho mượn",
+        "Thuế trên lãi vốn khi có lãi"
+      ],
+      "optionsEn": [
+        "The bid/ask spread on entry",
+        "Exchange trading fees",
+        "The stock borrow fee",
+        "Dividends paid to the lender",
+        "Tax on capital gains when profitable"
+      ],
+      "answers": [2, 3],
+      "explanation": "Người short phải mượn cổ phiếu (trả phí mượn) và phải bù cổ tức cho bên cho mượn. Spread, phí sàn và thuế thì cả hai chiều đều có thể phải trả.",
+      "explanationEn": "The short must borrow the shares (paying a borrow fee) and must make the lender whole for dividends. Spread, exchange fees and taxes apply to both sides."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trong ký hiệu futures, chữ cái mã tháng nào nghĩa là tháng 12 (như trong `ESZ6`)?",
+      "promptEn": "In futures symbols, which month-code letter means December (as in `ESZ6`)?",
+      "answer": "Z",
+      "answerEn": "Z",
+      "accept": ["Z", "z"],
+      "explanation": "Z. Bốn tháng của chu kỳ quý là H (3), M (6), U (9), Z (12). Hãy lưu đầy đủ ngày đáo hạn vì `Z6` mơ hồ giữa 2016, 2026 và 2036.",
+      "explanationEn": "Z. The quarterly cycle is H (Mar), M (Jun), U (Sep), Z (Dec). Store the full expiry date, because `Z6` is ambiguous between 2016, 2026 and 2036."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Khi đáo hạn, giá của futures chỉ số thanh toán bằng tiền hội tụ về giá spot của chỉ số.",
+      "promptEn": "At expiry, the price of a cash-settled index future converges to the index's spot level.",
+      "answer": true,
+      "explanation": "Đúng. Khi T → 0, chi phí nắm giữ về 0 nên basis co về 0; lần thanh toán cuối dựa trên giá thanh toán của chính chỉ số.",
+      "explanationEn": "True. As T → 0 the carry goes to zero, so the basis shrinks to zero; the final settlement is based on the index's own settlement value."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Đường cong futures contango nghĩa là thị trường dự đoán giá spot sẽ tăng.",
+      "promptEn": "A futures curve in contango means the market predicts the spot price will rise.",
+      "answer": false,
+      "explanation": "Sai. Contango chủ yếu phản ánh chi phí nắm giữ (lãi suất, lưu kho trừ thu nhập). Long futures trong contango còn mất basis khi nó hội tụ, kể cả khi spot đứng yên.",
+      "explanationEn": "False. Contango mostly reflects carry (interest plus storage minus income). A long future in contango even loses the basis as it converges, with spot unchanged."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Mark-to-market hằng ngày làm tổng PnL của một giao dịch futures khác với PnL tính từ giá vào và giá ra.",
+      "promptEn": "Daily mark-to-market makes the total PnL of a futures trade differ from the PnL computed from entry and exit prices.",
+      "answer": false,
+      "explanation": "Sai. Tổng các khoản ký quỹ biến động hằng ngày đúng bằng (giá ra − giá vào) × hệ số nhân × số hợp đồng. Mark-to-market chỉ đổi thời điểm tiền di chuyển — và có thể buộc bạn nộp tiền hoặc bị thanh lý giữa chừng.",
+      "explanationEn": "False. The daily variation margins add up exactly to (exit − entry) × multiplier × contracts. Mark-to-market changes only when cash moves — which can still force a top-up or a liquidation along the way."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền số đúng cho hợp đồng E-mini S&P 500 (ES).",
+      "promptEn": "Fill in the right numbers for the E-mini S&P 500 (ES) contract.",
+      "text": "ES có hệ số nhân [[1]] mỗi điểm chỉ số, nên một tick 0,25 điểm trị giá [[2]] mỗi hợp đồng.",
+      "textEn": "ES has a multiplier of [[1]] per index point, so one 0.25-point tick is worth [[2]] per contract.",
+      "options": ["$5", "$12,50", "$25", "$50", "$1,25"],
+      "optionsEn": ["$5", "$12.50", "$25", "$50", "$1.25"],
+      "answers": [3, 1],
+      "explanation": "ES là $50 × chỉ số, nên một tick = 0,25 × $50 = $12,50. $5 và $1,25 là các con số tương ứng của Micro E-mini (MES).",
+      "explanationEn": "ES is $50 × the index, so one tick = 0.25 × $50 = $12.50. $5 and $1.25 are the matching Micro E-mini (MES) figures."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền thuật ngữ mô tả đường cong futures.",
+      "promptEn": "Fill in the terms that describe a futures curve.",
+      "text": "Khi kỳ hạn xa giao dịch thấp hơn kỳ hạn gần, đường cong ở trạng thái [[1]]; lãi suất và chi phí lưu kho đẩy nó về phía [[2]].",
+      "textEn": "When later expiries trade below nearer ones the curve is in [[1]]; interest rates and storage costs push it toward [[2]].",
+      "options": ["hội tụ", "backwardation", "basis", "contango", "roll"],
+      "optionsEn": ["convergence", "backwardation", "basis", "contango", "roll"],
+      "answers": [1, 3],
+      "explanation": "Dốc xuống là backwardation (thường do convenience yield cao). Carry dương — lãi suất cộng lưu kho lớn hơn thu nhập — làm đường cong dốc lên, tức contango.",
+      "explanationEn": "Sloping down is backwardation (often from a high convenience yield). Positive carry — interest plus storage above income — slopes the curve up, which is contango."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi khái niệm ký quỹ với ý nghĩa của nó.",
+      "promptEn": "Match each margin concept to its meaning.",
+      "pairs": [
+        {
+          "left": "Ký quỹ ban đầu",
+          "leftEn": "Initial margin",
+          "right": "Tiền cọc cần có để mở vị thế",
+          "rightEn": "The deposit needed to open a position"
+        },
+        {
+          "left": "Ký quỹ duy trì",
+          "leftEn": "Maintenance margin",
+          "right": "Số dư tối thiểu trước khi bị yêu cầu nộp thêm",
+          "rightEn": "The floor balance before a top-up is demanded"
+        },
+        {
+          "left": "Ký quỹ biến động",
+          "leftEn": "Variation margin",
+          "right": "Lãi/lỗ trong ngày chuyển bằng tiền theo giá thanh toán",
+          "rightEn": "The day's gain or loss paid in cash at settlement"
+        },
+        {
+          "left": "Margin call",
+          "leftEn": "Margin call",
+          "right": "Yêu cầu nộp tiền để đưa tài khoản về mức cọc",
+          "rightEn": "A demand to restore the account to its deposit level"
+        }
+      ],
+      "explanation": "Ký quỹ ban đầu mở cửa, ký quỹ duy trì là sàn, ký quỹ biến động là dòng tiền hằng ngày, và margin call xảy ra khi số dư thủng mức duy trì.",
+      "explanationEn": "Initial margin opens the door, maintenance is the floor, variation margin is the daily cash flow, and a margin call happens when the balance breaks the floor."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự vòng đời của một vị thế bán khống cổ phiếu.",
+      "promptEn": "Put the life cycle of a short stock position in order.",
+      "items": [
+        {
+          "text": "Xin locate: xác nhận có cổ phiếu để mượn",
+          "textEn": "Get a locate: confirm shares are available to borrow"
+        },
+        {
+          "text": "Mượn cổ phiếu và bán ra thị trường",
+          "textEn": "Borrow the shares and sell them in the market"
+        },
+        {
+          "text": "Trả phí mượn hằng ngày và bù cổ tức cho bên cho mượn",
+          "textEn": "Pay the daily borrow fee and make up dividends to the lender"
+        },
+        {
+          "text": "Mua lại cổ phiếu trên thị trường",
+          "textEn": "Buy the shares back in the market"
+        },
+        {
+          "text": "Trả cổ phiếu cho bên cho mượn để đóng khoản mượn",
+          "textEn": "Return the shares to the lender to close the loan"
+        }
+      ],
+      "explanation": "Không có locate thì không được bán khống; chi phí phát sinh trong suốt thời gian giữ; vị thế chỉ đóng khi cổ phiếu được mua lại và trả cho bên cho mượn.",
+      "explanationEn": "No locate, no short sale; costs accrue while the position is open; the position only closes when the shares are bought back and returned to the lender."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế pipeline giá cổ phiếu hằng ngày. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for the daily equity price pipeline. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế pipeline giá EOD cho research:",
+      "contextEn": "EOD price pipeline design for research:",
+      "statements": [
+        "Lưu giá thô và một bảng corporate action riêng, khoá theo id nội bộ.",
+        "Tính và lưu cột adjusted close một lần khi nạp dữ liệu, sau đó không bao giờ cập nhật lại.",
+        "Tín hiệu dùng giá điều chỉnh; bộ tạo lệnh dùng giá thô hiện tại và tick size thật.",
+        "Chỉ giữ các cổ phiếu đang niêm yết để bảng gọn hơn; mã đã huỷ niêm yết bị xoá.",
+        "Thành phần chỉ số lưu theo khoảng valid-from/valid-to để truy vấn point-in-time."
+      ],
+      "statementsEn": [
+        "Store raw prices and a separate corporate-actions table, keyed by internal id.",
+        "Compute and store the adjusted close once at load time and never update it.",
+        "Signals use adjusted prices; the order generator uses the current raw price and real tick size.",
+        "Keep only currently listed stocks to save space; delete delisted names.",
+        "Index membership is stored as valid-from/valid-to ranges for point-in-time queries."
+      ],
+      "answers": [1, 3],
+      "explanation": "Giá điều chỉnh thay đổi mỗi khi có cổ tức hay split mới, nên phải tính khi đọc chứ không đóng băng lúc nạp. Và xoá mã đã huỷ niêm yết gây survivorship bias — backtest chỉ còn thấy những công ty sống sót.",
+      "explanationEn": "Adjusted history changes with every new dividend or split, so it must be computed on read, not frozen at load. And deleting delisted names creates survivorship bias — the backtest only sees the companies that survived."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đọc báo cáo backtest cho một chiến lược trend trên futures dầu thô. Chọn MỘT câu sai.",
+      "promptEn": "Read this backtest report for a crude-oil futures trend strategy. Pick the ONE statement that is wrong.",
+      "context": "Báo cáo backtest CL, 2015–2025:",
+      "contextEn": "CL backtest report, 2015–2025:",
+      "statements": [
+        "Tín hiệu tính trên chuỗi liên tục ratio-adjusted, roll 5 ngày làm việc trước đáo hạn.",
+        "PnL tính từ hợp đồng thực sự được giữ, nhân hệ số nhân 1.000 thùng.",
+        "Mỗi lần roll tính phí cho hai giao dịch và hai lần nửa spread.",
+        "Vì backtest chỉ dùng giá thanh toán, có thể bỏ qua ký quỹ và margin call khi đánh giá rủi ro."
+      ],
+      "statementsEn": [
+        "Signals use a ratio-adjusted continuous series, rolling 5 business days before expiry.",
+        "PnL comes from the contract actually held, times the 1,000-barrel multiplier.",
+        "Each roll is charged for two trades and two half-spreads.",
+        "Since the backtest only uses settlement prices, margin and margin calls can be ignored in the risk review."
+      ],
+      "answers": [3],
+      "explanation": "Thanh toán hằng ngày chính là lúc margin call xảy ra. Một đợt drawdown mà backtest \"sống sót\" có thể ngoài đời đã buộc nộp tiền hoặc thanh lý, nên rủi ro phải mô phỏng số dư ký quỹ theo ngày.",
+      "explanationEn": "Daily settlement is exactly when margin calls happen. A drawdown the backtest \"survives\" could in reality force a top-up or liquidation, so the risk review must simulate the daily margin balance."
+    }
+  ]
+}

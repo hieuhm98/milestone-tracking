@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI chi phí mà bạn biết chính xác TRƯỚC khi gửi một lệnh market nhỏ.",
+      "promptEn": "Pick TWO costs you know exactly BEFORE sending a small market order.",
+      "options": [
+        "Phí taker theo biểu phí của sàn",
+        "Market impact vĩnh viễn",
+        "Nửa spread nhìn thấy trên quote",
+        "Chi phí cơ hội",
+        "Chi phí trễ"
+      ],
+      "optionsEn": [
+        "The taker fee from the venue's schedule",
+        "Permanent market impact",
+        "The half-spread visible in the quote",
+        "Opportunity cost",
+        "Delay cost"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Phí có trong biểu phí và nửa spread đọc được từ quote (với lệnh nhỏ hơn mức giá tốt nhất). Impact chỉ ước lượng được; trễ và cơ hội chỉ biết sau khi sự việc xảy ra.",
+      "explanationEn": "The fee is in the schedule and the half-spread is in the quote (for an order smaller than the top level). Impact can only be estimated; delay and opportunity are known only after the fact."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI thay đổi khiến backtest có chi phí THỰC TẾ hơn.",
+      "promptEn": "Pick TWO changes that make a backtest's costs MORE realistic.",
+      "options": [
+        "Khớp lệnh mua ở giá đóng cửa của nến đã sinh ra tín hiệu",
+        "Tính chi phí theo `|pos_t − pos_(t−1)|` thay vì theo vị thế",
+        "Dùng một mức bps cố định cho mọi mã và mọi size",
+        "Cho impact tăng theo sqrt(size / ADV)",
+        "Giả định bậc phí VIP tốt nhất ngay từ ngày đầu"
+      ],
+      "optionsEn": [
+        "Fill buys at the close of the bar that produced the signal",
+        "Charge costs on `|pos_t − pos_(t−1)|` instead of on the position",
+        "Use one flat bps figure for every name and every size",
+        "Let impact grow with sqrt(size / ADV)",
+        "Assume the best VIP fee tier from day one"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Chi phí thuộc về turnover, và impact phải phụ thuộc vào size so với thanh khoản. Khớp ở giá nến tín hiệu, một mức chi phí cho mọi mã và bậc phí VIP đều làm chi phí bị đánh giá thấp.",
+      "explanationEn": "Costs belong on turnover, and impact must depend on size relative to liquidity. Filling at the signal bar's close, one flat cost for every name and a VIP fee tier all understate costs."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Bài báo năm 1988 của André Perold đặt tên cho thước đo nào: danh mục trên giấy ở giá quyết định trừ danh mục thật? (hai từ tiếng Anh)",
+      "promptEn": "André Perold's 1988 paper named which measure: the paper portfolio at the decision price minus the real portfolio? (two words)",
+      "answer": "implementation shortfall",
+      "answerEn": "implementation shortfall",
+      "accept": [
+        "implementation shortfall",
+        "Implementation Shortfall",
+        "IS",
+        "implementation-shortfall"
+      ],
+      "explanation": "Implementation shortfall — tách thành trễ, giao dịch (spread + impact), phí và cơ hội.",
+      "explanationEn": "Implementation shortfall — split into delay, trading (spread + impact), fees and opportunity."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Theo luật căn bậc hai, mua gấp đôi số cổ phiếu sẽ làm impact trên mỗi cổ phiếu tăng gấp đôi.",
+      "promptEn": "Under the square-root law, buying twice as many shares doubles the impact per share.",
+      "answer": false,
+      "explanation": "Sai. Impact mỗi cổ phiếu tăng theo sqrt(2) ≈ 1.41 lần; tổng đô tăng khoảng 2^1.5 ≈ 2.83 lần.",
+      "explanationEn": "False. Per-share impact grows by sqrt(2) ≈ 1.41; total dollars grow by about 2^1.5 ≈ 2.83."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một lệnh limit mua có giá cao hơn ask tốt nhất sẽ khớp ngay và được tính là taker.",
+      "promptEn": "A limit buy priced above the best ask fills immediately and counts as a taker.",
+      "answer": true,
+      "explanation": "Đúng. Nó là lệnh marketable: khớp với lệnh đang nằm chờ ở giá của lệnh đó và lấy đi thanh khoản.",
+      "explanationEn": "True. It is marketable: it fills against the resting order at that order's price and removes liquidity."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Nếu slippage so với VWAP cả ngày gần bằng không thì chi phí khớp lệnh chắc chắn thấp.",
+      "promptEn": "If slippage against the day's VWAP is near zero, execution cost is certainly low.",
+      "answer": false,
+      "explanation": "Sai. VWAP bị chính impact của bạn kéo theo và không tính phần trễ hay phần chưa khớp; implementation shortfall so với giá quyết định có thể vẫn lớn.",
+      "explanationEn": "False. VWAP moves with your own impact and ignores delay and unfilled shares; implementation shortfall against the decision price can still be large."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thuật toán khớp lệnh phù hợp.",
+      "promptEn": "Fill in the matching execution algorithm.",
+      "text": "[[1]] chia đều theo thời gian, [[2]] bám đường cong khối lượng dự kiến, còn [[3]] giao dịch một tỉ lệ cố định của khối lượng thực sự khớp.",
+      "textEn": "[[1]] slices evenly in time, [[2]] follows the expected volume curve, and [[3]] trades a fixed share of the volume that actually prints.",
+      "options": [
+        "VWAP",
+        "IOC",
+        "POV",
+        "TWAP",
+        "FOK"
+      ],
+      "optionsEn": [
+        "VWAP",
+        "IOC",
+        "POV",
+        "TWAP",
+        "FOK"
+      ],
+      "answers": [
+        3,
+        0,
+        2
+      ],
+      "explanation": "TWAP = time-weighted, VWAP = volume-weighted theo profile dự báo, POV = percent of volume theo khối lượng thực. IOC và FOK là kiểu lệnh, không phải thuật toán lên lịch.",
+      "explanationEn": "TWAP = time-weighted, VWAP = volume-weighted along a forecast profile, POV = percent of live volume. IOC and FOK are order types, not scheduling algorithms."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào công thức luật căn bậc hai.",
+      "promptEn": "Complete the square-root law.",
+      "text": "impact ≈ Y × [[1]] × sqrt(Q / [[2]])",
+      "textEn": "impact ≈ Y × [[1]] × sqrt(Q / [[2]])",
+      "options": [
+        "spread",
+        "ADV",
+        "σ_daily",
+        "notional",
+        "fee_bps"
+      ],
+      "optionsEn": [
+        "spread",
+        "ADV",
+        "σ_daily",
+        "notional",
+        "fee_bps"
+      ],
+      "answers": [
+        2,
+        1
+      ],
+      "explanation": "Impact tỉ lệ với volatility ngày và căn bậc hai của size so với khối lượng trung bình ngày (ADV); Y là hằng số cỡ 1 bạn fit từ dữ liệu khớp.",
+      "explanationEn": "Impact scales with daily volatility and the square root of size relative to average daily volume (ADV); Y is an order-one constant fitted on your fills."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi thành phần implementation shortfall với cách khắc phục chính.",
+      "promptEn": "Match each implementation shortfall component with its main fix.",
+      "pairs": [
+        {
+          "left": "Chi phí trễ",
+          "leftEn": "Delay cost",
+          "right": "Pipeline tín hiệu → lệnh nhanh hơn",
+          "rightEn": "A faster signal-to-order pipeline"
+        },
+        {
+          "left": "Chi phí giao dịch",
+          "leftEn": "Trading cost",
+          "right": "Thuật toán chia lệnh tốt hơn",
+          "rightEn": "A better slicing algorithm"
+        },
+        {
+          "left": "Phí",
+          "leftEn": "Fees",
+          "right": "Chọn sàn và bậc phí",
+          "rightEn": "Venue choice and fee tier"
+        },
+        {
+          "left": "Chi phí cơ hội",
+          "leftEn": "Opportunity cost",
+          "right": "Bớt thụ động để hoàn tất lệnh",
+          "rightEn": "Being less passive so the order completes"
+        }
+      ],
+      "explanation": "Mỗi thành phần chỉ tới một đội hoặc một quyết định khác nhau — đó là lý do tách IS ra thay vì chỉ nhìn tổng.",
+      "explanationEn": "Each component points to a different team or decision, which is why IS is split rather than read as one total."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Sắp xếp các mốc giá trong vòng đời một lệnh mua, từ sớm nhất tới muộn nhất.",
+      "promptEn": "Order the price points in a buy order's life, earliest first.",
+      "items": [
+        {
+          "text": "Giá quyết định khi tín hiệu bắn ra",
+          "textEn": "Decision price when the signal fires"
+        },
+        {
+          "text": "Mid lúc lệnh tới sàn (arrival)",
+          "textEn": "Arrival mid when the order reaches the market"
+        },
+        {
+          "text": "Các lần khớp của lệnh con",
+          "textEn": "Child order fills"
+        },
+        {
+          "text": "Giá cuối khung để tính phần chưa khớp",
+          "textEn": "Final price used for the unfilled part"
+        }
+      ],
+      "explanation": "Decision → arrival là trễ; arrival → giá khớp là giao dịch; phần chưa khớp được tính tới giá cuối khung.",
+      "explanationEn": "Decision → arrival is delay; arrival → fills is trading; the unfilled part is measured to the final price."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một researcher viết ghi chú về mô hình chi phí cho backtest. Chọn HAI câu sai.",
+      "promptEn": "A researcher wrote a note on the backtest cost model. Pick the TWO statements that are wrong.",
+      "context": "Mô hình chi phí cho chiến lược long/short cổ phiếu, giao dịch hằng ngày:",
+      "contextEn": "Cost model for a daily long/short equity strategy:",
+      "statements": [
+        "Chi phí mỗi lệnh = phí + nửa spread + Y × σ_daily × sqrt(size / ADV).",
+        "Vì chúng ta chủ yếu đặt lệnh limit, giả định mọi lệnh đều khớp ở mid, không có spread.",
+        "Chạy lại backtest ở 1×, 2× và 3× mức chi phí ước lượng.",
+        "Lệnh 40% ADV ở cổ phiếu nhỏ tốn cùng số bps như lệnh 0.01% ADV ở cổ phiếu lớn, nên một mức chi phí là đủ.",
+        "Báo cáo chi phí hoà vốn bên cạnh Sharpe ratio."
+      ],
+      "statementsEn": [
+        "Cost per order = fee + half-spread + Y × σ_daily × sqrt(size / ADV).",
+        "Since we mostly use limit orders, assume every order fills at the mid with no spread.",
+        "Re-run the backtest at 1×, 2× and 3× the estimated cost.",
+        "A 40%-of-ADV order in a small cap costs the same bps as a 0.01%-of-ADV order in a large cap, so one cost figure is enough.",
+        "Report the break-even cost next to the Sharpe ratio."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Lệnh limit không khớp \"miễn phí\" ở mid: nó chịu rủi ro không khớp và adverse selection, nên giả định đó quá lạc quan. Và chi phí tăng mạnh theo size so với ADV cùng spread của từng mã — một mức chi phí chung sai hoàn toàn (1.7 bps so với khoảng 246 bps trong ví dụ của bài).",
+      "explanationEn": "Limit orders do not fill \"for free\" at the mid: they risk non-fills and adverse selection, so that assumption is too optimistic. And costs grow sharply with size relative to ADV and with each name's spread — one shared figure is badly wrong (1.7 bps vs about 246 bps in the article's example)."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đọc báo cáo TCA sau. Chọn MỘT câu sai.",
+      "promptEn": "Read this TCA report. Pick the ONE statement that is wrong.",
+      "context": "Lệnh mua 10,000 cổ phiếu, giá quyết định 50.00, arrival 50.05, khớp 8,000 ở 50.12, giá cuối 50.40, phí $40.",
+      "contextEn": "Buy 10,000 shares, decision 50.00, arrival 50.05, 8,000 filled at 50.12, final price 50.40, fees $40.",
+      "statements": [
+        "Chi phí trễ là 8,000 × 0.05 = $400.",
+        "Chi phí giao dịch là 8,000 × 0.07 = $560.",
+        "Chi phí cơ hội bằng 0 vì phần chưa khớp không tốn đồng phí nào.",
+        "Tổng implementation shortfall là $1,800, tức 36 bps."
+      ],
+      "statementsEn": [
+        "Delay cost is 8,000 × 0.05 = $400.",
+        "Trading cost is 8,000 × 0.07 = $560.",
+        "Opportunity cost is zero because the unfilled shares paid no fees.",
+        "Total implementation shortfall is $1,800, i.e. 36 bps."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Chi phí cơ hội = 2,000 cổ phiếu chưa khớp × (50.40 − 50.00) = $800 — khoản lớn nhất trong báo cáo. Không trả phí không có nghĩa là không mất tiền; tổng $1,800 chỉ đúng khi tính cả khoản này.",
+      "explanationEn": "Opportunity cost = 2,000 unfilled shares × (50.40 − 50.00) = $800, the largest item in the report. Paying no fee is not the same as losing nothing; the $1,800 total only holds with this item included."
+    }
+  ]
+}

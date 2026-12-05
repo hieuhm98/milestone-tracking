@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Theo Black–Scholes, chọn HAI Greek có cùng giá trị cho một call và một put cùng strike, cùng kỳ hạn.",
+      "promptEn": "Under Black–Scholes, pick TWO Greeks that are identical for a call and a put with the same strike and expiry.",
+      "options": ["Delta", "Gamma", "Theta", "Vega", "Rho"],
+      "optionsEn": ["Delta", "Gamma", "Theta", "Vega", "Rho"],
+      "answers": [1, 3],
+      "explanation": "Theo put–call parity, call − put = cổ phiếu − tiền mặt, mà cổ phiếu và tiền mặt không có gamma hay vega. Delta lệch nhau đúng 1; theta và rho khác nhau vì phần tiền mặt chiết khấu.",
+      "explanationEn": "By put–call parity, call − put = stock − cash, and neither stock nor cash has gamma or vega. Deltas differ by exactly 1; theta and rho differ because of the discounted cash leg."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI điều làm một vị thế long call ATM đã delta-hedge mất tiền (các yếu tố khác giữ nguyên).",
+      "promptEn": "Pick TWO things that make a delta-hedged long ATM call lose money (all else equal).",
+      "options": [
+        "Một ngày trôi qua mà giá gần như đứng yên",
+        "Cổ phiếu nhảy 5% trong một phiên",
+        "Implied volatility giảm 2 điểm",
+        "Realised volatility cao hơn implied volatility",
+        "Implied volatility tăng 2 điểm"
+      ],
+      "optionsEn": [
+        "A day passes with the price barely moving",
+        "The stock jumps 5% in one session",
+        "Implied volatility falls 2 points",
+        "Realised volatility comes in above implied",
+        "Implied volatility rises 2 points"
+      ],
+      "answers": [0, 2],
+      "explanation": "Long quyền chọn trả theta mỗi ngày và có vega dương, nên ngày yên ắng và IV giảm đều gây lỗ. Biến động lớn và realised cao là lợi thế của long gamma; IV tăng là lãi vega.",
+      "explanationEn": "A long option pays theta every day and has positive vega, so a quiet day and falling IV both lose money. Big moves and high realised vol favour long gamma; rising IV is a vega gain."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Greek nào đo độ nhạy của giá quyền chọn theo implied volatility?",
+      "promptEn": "Which Greek measures an option price's sensitivity to implied volatility?",
+      "answer": "vega",
+      "answerEn": "vega",
+      "accept": ["vega", "Vega", "ν", "nu"],
+      "explanation": "Vega — thường báo theo mỗi 1 điểm vol. Nó lớn nhất với quyền chọn ATM kỳ hạn dài và giống nhau cho call và put.",
+      "explanationEn": "Vega — usually quoted per 1 vol point. It is largest for long-dated ATM options and the same for calls and puts."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Theo Black–Scholes, delta của một long call luôn nằm giữa 0 và 1.",
+      "promptEn": "Under Black–Scholes, the delta of a long call always lies between 0 and 1.",
+      "answer": true,
+      "explanation": "Đúng. Delta của call là `N(d1)`, một xác suất tích luỹ, nên nằm trong (0, 1): gần 0 khi OTM sâu, gần 1 khi ITM sâu.",
+      "explanationEn": "True. Call delta is `N(d1)`, a cumulative probability, so it lies in (0, 1): near 0 deep OTM, near 1 deep ITM."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một danh mục quyền chọn delta-neutral không thể lỗ khi giá tài sản cơ sở biến động mạnh.",
+      "promptEn": "A delta-neutral options portfolio cannot lose money when the underlying makes a large move.",
+      "answer": false,
+      "explanation": "Sai. Delta-neutral chỉ che biến động nhỏ. Với biến động lớn, gamma quyết định: book short gamma lỗ khoảng `½ Γ ΔS²` dù delta ban đầu bằng 0.",
+      "explanationEn": "False. Delta-neutral only covers small moves. For large moves gamma takes over: a short-gamma book loses about `½ Γ ΔS²` even though it started with zero delta."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Put–call parity chỉ đúng khi các giả định của Black–Scholes (biến động không đổi, giá log-normal) đúng.",
+      "promptEn": "Put–call parity holds only when the Black–Scholes assumptions (constant volatility, log-normal prices) are true.",
+      "answer": false,
+      "explanation": "Sai. Parity là lập luận không-arbitrage thuần tuý cho quyền chọn châu Âu: long call + short put luôn trả `S_T − K`, bất kể giá đi theo phân phối nào.",
+      "explanationEn": "False. Parity is a pure no-arbitrage argument for European options: long call + short put always pays `S_T − K`, whatever distribution the price follows."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền công thức delta theo Black–Scholes (không cổ tức).",
+      "promptEn": "Fill in the Black–Scholes delta formulas (no dividends).",
+      "text": "Delta của call là [[1]], còn delta của put là [[2]].",
+      "textEn": "A call's delta is [[1]], and a put's delta is [[2]].",
+      "options": ["`N(d2)`", "`N(d1)`", "`N'(d1)`", "`N(d1) − 1`", "`1 − N(d2)`"],
+      "optionsEn": ["`N(d2)`", "`N(d1)`", "`N'(d1)`", "`N(d1) − 1`", "`1 − N(d2)`"],
+      "answers": [1, 3],
+      "explanation": "Delta call `= N(d1)`; theo parity, delta put `= N(d1) − 1`. `N(d2)` là xác suất (risk-neutral) call kết thúc trong tiền, còn `N'(d1)` xuất hiện trong gamma và vega.",
+      "explanationEn": "Call delta `= N(d1)`; by parity, put delta `= N(d1) − 1`. `N(d2)` is the risk-neutral probability the call ends in the money, and `N'(d1)` appears in gamma and vega."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền moneyness đúng.",
+      "promptEn": "Fill in the right moneyness.",
+      "text": "Cổ phiếu ở 120, strike 100: call đang [[1]], còn put cùng strike đang [[2]].",
+      "textEn": "Stock at 120, strike 100: the call is [[1]], while the same-strike put is [[2]].",
+      "options": ["ngang tiền (ATM)", "đã đáo hạn", "ngoài tiền (OTM)", "trong tiền (ITM)", "vô giá trị"],
+      "optionsEn": ["at the money", "expired", "out of the money", "in the money", "worthless"],
+      "answers": [3, 2],
+      "explanation": "S > K: call có giá trị nội tại 20 nên ITM; put có nội tại 0 nên OTM. Put OTM vẫn còn giá trị thời gian, nên không phải vô giá trị trước đáo hạn.",
+      "explanationEn": "S > K: the call has 20 of intrinsic value, so it is ITM; the put has zero intrinsic value, so it is OTM. An OTM put still has time value, so it isn't worthless before expiry."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi Greek với câu hỏi rủi ro mà nó trả lời.",
+      "promptEn": "Match each Greek to the risk question it answers.",
+      "pairs": [
+        {
+          "left": "Delta",
+          "leftEn": "Delta",
+          "right": "Lãi/lỗ bao nhiêu nếu cổ phiếu tăng $1?",
+          "rightEn": "How much do I make if the stock rises $1?"
+        },
+        {
+          "left": "Gamma",
+          "leftEn": "Gamma",
+          "right": "Hedge của tôi sai đi bao nhiêu sau biến động $1?",
+          "rightEn": "How far off is my hedge after a $1 move?"
+        },
+        {
+          "left": "Vega",
+          "leftEn": "Vega",
+          "right": "Điều gì xảy ra nếu thị trường định giá lại độ bất định?",
+          "rightEn": "What if the market reprices uncertainty?"
+        },
+        {
+          "left": "Theta",
+          "leftEn": "Theta",
+          "right": "Giữ book qua một đêm yên ắng tốn bao nhiêu?",
+          "rightEn": "What does holding the book over a quiet night cost?"
+        }
+      ],
+      "explanation": "Delta là độ nhạy theo giá, gamma là tốc độ delta thay đổi (nên hedge bị lệch), vega là độ nhạy theo implied vol, theta là chi phí (hoặc thu nhập) của thời gian trôi.",
+      "explanationEn": "Delta is price sensitivity, gamma is how fast delta changes (so the hedge drifts), vega is sensitivity to implied vol, theta is the cost (or income) of time passing."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự pipeline từ quote quyền chọn thô tới Greeks của book.",
+      "promptEn": "Put the pipeline from raw option quotes to book Greeks in order.",
+      "items": [
+        {
+          "text": "Nhận quote bid/ask và tính giá mid cho từng quyền chọn",
+          "textEn": "Receive bid/ask quotes and compute a mid price per option"
+        },
+        {
+          "text": "Kiểm tra biên không-arbitrage và parity, loại quote hỏng",
+          "textEn": "Check no-arbitrage bounds and parity, drop broken quotes"
+        },
+        {
+          "text": "Giải implied volatility bằng bộ tìm nghiệm có khoảng kẹp",
+          "textEn": "Solve implied volatility with a bracketed root finder"
+        },
+        {
+          "text": "Fit và nội suy bề mặt biến động theo strike và kỳ hạn",
+          "textEn": "Fit and interpolate the volatility surface across strikes and expiries"
+        },
+        {
+          "text": "Tính Greeks từng vị thế từ bề mặt và cộng theo tài sản cơ sở",
+          "textEn": "Compute each position's Greeks from the surface and sum per underlying"
+        }
+      ],
+      "explanation": "Dữ liệu phải sạch trước khi giải IV; IV phải có trước khi fit bề mặt; Greeks của vị thế cần IV của đúng strike/kỳ hạn từ bề mặt đó.",
+      "explanationEn": "Data must be clean before solving IV; IVs must exist before fitting the surface; position Greeks need the right strike/expiry IV from that surface."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đọc ghi chú review cho một pricer Black–Scholes mới. Chọn HAI câu sai.",
+      "promptEn": "Read this review note on a new Black–Scholes pricer. Pick the TWO statements that are wrong.",
+      "context": "Review pricer v2 trước khi đưa lên production:",
+      "contextEn": "Review of pricer v2 before production:",
+      "statements": [
+        "Mọi unit test dùng T = 1 năm là đủ, vì công thức giống nhau ở mọi kỳ hạn.",
+        "Có test so put–call parity trên 200 bộ đầu vào ngẫu nhiên.",
+        "Greeks giải tích được so với bump-and-reprice (S ± 0,01, σ + 0,01, T − 1/365).",
+        "Khi T ≤ 0 hàm trả về giá trị nội tại thay vì chia cho 0.",
+        "σ nhận dạng phần trăm (20 cho 20%) để trader nhập cho tiện; hàm không cần quy đổi."
+      ],
+      "statementsEn": [
+        "All unit tests use T = 1 year, which is enough since the formula is the same at every expiry.",
+        "A test checks put–call parity on 200 random input sets.",
+        "Analytic Greeks are compared with bump-and-reprice (S ± 0.01, σ + 0.01, T − 1/365).",
+        "When T ≤ 0 the function returns intrinsic value instead of dividing by zero.",
+        "σ is taken in percent (20 for 20%) for traders' convenience; the function needs no conversion."
+      ],
+      "answers": [0, 4],
+      "explanation": "Test chỉ ở T = 1 che mất bug `σ·T` thay cho `σ·√T`, vì hai biểu thức bằng nhau đúng tại T = 1 — phải test nhiều kỳ hạn. Và công thức cần σ ở dạng thập phân (0,20); đưa 20 vào mà không chia 100 sẽ cho giá vô nghĩa.",
+      "explanationEn": "Testing only at T = 1 hides the `σ·T` instead of `σ·√T` bug, because the two are equal exactly at T = 1 — test several expiries. And the formula needs σ as a decimal (0.20); passing 20 without dividing by 100 gives nonsense prices."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đọc ghi chú rủi ro cuối ngày của một book quyền chọn. Chọn MỘT câu sai.",
+      "promptEn": "Read this end-of-day risk note for an options book. Pick the ONE statement that is wrong.",
+      "context": "Book SPY options, cuối ngày:",
+      "contextEn": "SPY options book, end of day:",
+      "statements": [
+        "Delta +425 cổ phiếu: bán khoảng 425 cổ phiếu SPY để về delta-neutral.",
+        "Gamma +15,6: nếu SPY tăng $1, delta sẽ thành khoảng +441.",
+        "Vega +$156 mỗi điểm vol: IV giảm 2 điểm sẽ lỗ khoảng $312.",
+        "Theta −$15,93 mỗi ngày: vì book long gamma, chi phí này sẽ được hoàn lại khi đáo hạn."
+      ],
+      "statementsEn": [
+        "Delta +425 shares: sell about 425 SPY shares to get delta-neutral.",
+        "Gamma +15.6: if SPY rises $1, delta becomes about +441.",
+        "Vega +$156 per vol point: a 2-point IV drop loses about $312.",
+        "Theta −$15.93 per day: since the book is long gamma, this cost is refunded at expiry."
+      ],
+      "answers": [3],
+      "explanation": "Theta không được hoàn lại. Đó là chi phí thật của việc giữ long gamma; book chỉ bù được nếu realised volatility đủ lớn để lãi gamma vượt nó.",
+      "explanationEn": "Theta is never refunded. It is the real cost of holding long gamma; the book only earns it back if realised volatility is large enough for gamma gains to exceed it."
+    }
+  ]
+}

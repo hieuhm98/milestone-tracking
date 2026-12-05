@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thứ mà sàn tính theo mark price.",
+      "promptEn": "Pick TWO things the exchange computes from the mark price.",
+      "options": [
+        "Giá khớp lệnh market của bạn",
+        "Kích hoạt thanh lý",
+        "Nến trên biểu đồ giao dịch",
+        "PnL chưa thực hiện của vị thế",
+        "Thành phần của index price"
+      ],
+      "optionsEn": [
+        "The fill price of your market order",
+        "Triggering liquidation",
+        "Candles on the trading chart",
+        "The position's unrealised PnL",
+        "The constituents of the index price"
+      ],
+      "answers": [1, 3],
+      "explanation": "Mark price — neo vào index spot nhiều sàn — dùng cho PnL chưa thực hiện, ký quỹ và thanh lý. Lệnh khớp và biểu đồ dùng giao dịch thật (last price); index được dựng từ giá spot, không từ mark.",
+      "explanationEn": "The mark price — anchored to multi-venue spot — drives unrealised PnL, margin and liquidation. Fills and charts use real trades (last price); the index is built from spot prices, not from the mark."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA rủi ro thật của chiến lược long spot / short perp để thu funding.",
+      "promptEn": "Pick THREE real risks of a long-spot / short-perp funding strategy.",
+      "options": [
+        "Funding đổi sang âm và chân short phải trả",
+        "Lỗ lớn khi giá BTC đi ngang nhiều tuần",
+        "Chân short bị thanh lý trong một đợt tăng mạnh",
+        "Gamma âm như khi bán quyền chọn",
+        "Sàn sụp đổ hoặc đóng băng rút tiền"
+      ],
+      "optionsEn": [
+        "Funding turns negative and the short leg pays",
+        "Large losses when BTC trades sideways for weeks",
+        "The short leg is liquidated in a sharp rally",
+        "Negative gamma, as when selling options",
+        "The exchange collapses or freezes withdrawals"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Funding âm, thanh lý chân short và rủi ro sàn là ba rủi ro chính. Giá đi ngang không gây lỗ cho một vị thế đã hedge, và chiến lược không có gamma vì không có quyền chọn.",
+      "explanationEn": "Negative funding, short-leg liquidation and venue risk are the main three. Sideways prices don't hurt a hedged position, and there is no gamma since no options are involved."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Viết tắt ba chữ cái của cơ chế buộc đóng bớt các vị thế đối ứng đang lãi khi quỹ bảo hiểm không đủ bù thanh lý là gì?",
+      "promptEn": "What is the three-letter abbreviation for the mechanism that force-reduces profitable opposite positions when the insurance fund can't cover liquidations?",
+      "answer": "ADL",
+      "answerEn": "ADL",
+      "accept": ["ADL", "adl", "auto-deleveraging", "auto deleveraging", "autodeleveraging"],
+      "explanation": "ADL (auto-deleveraging). Nó nghĩa là ngay cả một vị thế đang thắng, đòn bẩy thấp cũng có thể bị đóng ngoài ý muốn — hệ thống của bạn phải phát hiện và xử lý.",
+      "explanationEn": "ADL (auto-deleveraging). It means even a winning, low-leverage position can be closed against your will — your system must detect and handle it."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Funding được trả trực tiếp giữa người giữ vị thế long và short; sàn không giữ lại khoản này.",
+      "promptEn": "Funding is paid directly between long and short position holders; the exchange does not keep it.",
+      "answer": true,
+      "explanation": "Đúng. Funding là thanh toán ngang hàng; sàn kiếm tiền từ phí giao dịch, không phải từ funding.",
+      "explanationEn": "True. Funding is peer to peer; the exchange earns trading fees, not funding."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một vị thế isolated margin có thể làm mất nhiều hơn số ký quỹ đã gán cho nó, vì sàn lấy thêm từ số dư còn lại của tài khoản.",
+      "promptEn": "An isolated-margin position can lose more than the margin assigned to it, because the exchange takes the rest from the account balance.",
+      "answer": false,
+      "explanation": "Sai. Đó là hành vi của cross margin. Với isolated, khoản lỗ khi thanh lý bị giới hạn ở túi ký quỹ của chính vị thế; phần thiếu hụt do quỹ bảo hiểm hoặc ADL xử lý.",
+      "explanationEn": "False. That is cross-margin behaviour. With isolated margin a liquidation's loss is capped at that position's bucket; any shortfall goes to the insurance fund or ADL."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Với công thức `P + clamp(0,01% − P, ±0,05%)`, một premium âm nhỏ như −0,04% vẫn cho funding dương.",
+      "promptEn": "With the formula `P + clamp(0.01% − P, ±0.05%)`, a small negative premium such as −0.04% still gives positive funding.",
+      "answer": true,
+      "explanation": "Đúng. `0,01 − (−0,04) = 0,05%` nằm đúng mép khoảng clamp, nên F = `−0,04 + 0,05 = +0,01%`. Long vẫn trả short.",
+      "explanationEn": "True. `0.01 − (−0.04) = 0.05%` sits right at the clamp edge, so F = `−0.04 + 0.05 = +0.01%`. Longs still pay shorts."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền khoảng cách tới thanh lý theo quy tắc nhẩm `1/leverage − MMR`, với MMR 0,5%.",
+      "promptEn": "Fill in the distance to liquidation using `1/leverage − MMR`, with MMR 0.5%.",
+      "text": "Long 10× bị thanh lý sau khi giá giảm khoảng [[1]]; long 50× chỉ cần giảm khoảng [[2]].",
+      "textEn": "A 10× long is liquidated after a fall of about [[1]]; a 50× long needs a fall of only about [[2]].",
+      "options": ["10%", "1,5%", "0,5%", "9,5%", "2%"],
+      "optionsEn": ["10%", "1.5%", "0.5%", "9.5%", "2%"],
+      "answers": [3, 1],
+      "explanation": "`1/10 − 0,5% = 9,5%` và `1/50 − 0,5% = 1,5%`. 10% và 2% là kết quả khi quên trừ MMR; 0,5% là chính MMR.",
+      "explanationEn": "`1/10 − 0.5% = 9.5%` and `1/50 − 0.5% = 1.5%`. 10% and 2% forget to subtract the MMR; 0.5% is the MMR itself."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền quy tắc dấu của funding.",
+      "promptEn": "Fill in the funding sign rule.",
+      "text": "Khi perp giao dịch cao hơn index, funding [[1]] và phía [[2]] phải trả.",
+      "textEn": "When the perp trades above the index, funding is [[1]] and the [[2]] pay.",
+      "options": ["âm", "short", "dương", "sàn", "long"],
+      "optionsEn": ["negative", "shorts", "positive", "exchange", "longs"],
+      "answers": [2, 4],
+      "explanation": "Perp đắt hơn spot → funding dương → long trả short, khiến giữ long tốn kém và kéo giá perp xuống. Sàn không phải là bên trả.",
+      "explanationEn": "Perp richer than spot → positive funding → longs pay shorts, making longs expensive and pulling the perp down. The exchange is not a payer."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi sản phẩm với mô tả đúng.",
+      "promptEn": "Match each product to its description.",
+      "pairs": [
+        {
+          "left": "Spot",
+          "leftEn": "Spot",
+          "right": "Nắm chính đồng coin, không đáo hạn, không funding",
+          "rightEn": "Holding the coin itself, no expiry, no funding"
+        },
+        {
+          "left": "Futures có kỳ hạn",
+          "leftEn": "Dated future",
+          "right": "Hội tụ về spot vào một ngày định trước",
+          "rightEn": "Converges to spot on a set date"
+        },
+        {
+          "left": "Perpetual linear",
+          "leftEn": "Linear perpetual",
+          "right": "Không đáo hạn, ký quỹ và PnL bằng stablecoin",
+          "rightEn": "No expiry, margin and PnL in stablecoins"
+        },
+        {
+          "left": "Perpetual inverse",
+          "leftEn": "Inverse perpetual",
+          "right": "Không đáo hạn, ký quỹ và PnL bằng chính coin",
+          "rightEn": "No expiry, margin and PnL in the coin itself"
+        }
+      ],
+      "explanation": "Đáo hạn và funding phân biệt futures với perp; đồng tiền thanh toán phân biệt perp linear với inverse.",
+      "explanationEn": "Expiry versus funding separates futures from perps; the settlement currency separates linear from inverse perps."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự những gì xảy ra khi một vị thế long đòn bẩy cao bị thanh lý trong một cú sập.",
+      "promptEn": "Put in order what happens when a high-leverage long is liquidated in a crash.",
+      "items": [
+        {
+          "text": "Mark price giảm xuống dưới giá thanh lý của vị thế",
+          "textEn": "The mark price falls below the position's liquidation price"
+        },
+        {
+          "text": "Engine thanh lý của sàn tiếp quản vị thế",
+          "textEn": "The exchange's liquidation engine takes over the position"
+        },
+        {
+          "text": "Vị thế được đóng trên order book",
+          "textEn": "The position is closed in the order book"
+        },
+        {
+          "text": "Nếu khớp tệ hơn giá phá sản, quỹ bảo hiểm bù phần thiếu",
+          "textEn": "If fills are worse than the bankruptcy price, the insurance fund covers the gap"
+        },
+        {
+          "text": "Nếu quỹ bảo hiểm không đủ, ADL giảm các vị thế short đang lãi",
+          "textEn": "If the insurance fund is not enough, ADL reduces profitable shorts"
+        }
+      ],
+      "explanation": "Mark price kích hoạt, engine tiếp quản và đóng vị thế, rồi các tầng phòng thủ lần lượt bù thiếu hụt: quỹ bảo hiểm trước, ADL sau cùng.",
+      "explanationEn": "The mark price triggers, the engine takes over and closes, then the layers of defence cover any shortfall in turn: the insurance fund first, ADL last."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đọc ghi chú thiết kế cho bot funding arbitrage. Chọn HAI câu sai.",
+      "promptEn": "Read this design note for a funding-arbitrage bot. Pick the TWO statements that are wrong.",
+      "context": "Bot carry BTC: long spot, short perp USDⓈ-M:",
+      "contextEn": "BTC carry bot: long spot, short USDⓈ-M perp:",
+      "statements": [
+        "Funding được hard-code là mỗi 8 giờ cho mọi mã, vì đó là quy định cố định của sàn.",
+        "Mỗi sự kiện funding được lưu kèm `interval_hours` và đối soát với sổ funding của sàn.",
+        "Chân short dùng isolated margin 3× và tự nạp thêm ký quỹ khi khoảng cách thanh lý dưới 15%.",
+        "Vì vị thế đã hedge, có thể bỏ giới hạn vốn gửi trên từng sàn.",
+        "API key của bot chỉ có quyền giao dịch, không có quyền rút tiền."
+      ],
+      "statementsEn": [
+        "Funding is hard-coded as every 8 hours for all symbols, since that is a fixed exchange rule.",
+        "Each funding event is stored with `interval_hours` and reconciled with the exchange's funding ledger.",
+        "The short leg uses 3× isolated margin and tops up when liquidation distance drops below 15%.",
+        "Since the position is hedged, the per-venue capital limit can be removed.",
+        "The bot's API key can trade but cannot withdraw."
+      ],
+      "answers": [0, 3],
+      "explanation": "Chu kỳ funding khác nhau theo hợp đồng (8, 4, 1 giờ) và sàn có thể đổi — phải đọc từ API. Và hedge không bảo vệ trước việc sàn sụp: cả hai chân có thể nằm trên chính sàn đó, nên giới hạn vốn theo sàn càng cần thiết.",
+      "explanationEn": "Funding intervals differ by contract (8, 4, 1 hours) and can change — read them from the API. And hedging doesn't protect against venue failure: both legs may sit on that very venue, so per-venue limits matter more, not less."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đọc bản review sau sự cố đêm qua. Chọn MỘT câu sai.",
+      "promptEn": "Read this review of last night's incident. Pick the ONE statement that is wrong.",
+      "context": "Sự cố: −1.800 USDT qua đêm trên bot carry ETH:",
+      "contextEn": "Incident: −1,800 USDT overnight on the ETH carry bot:",
+      "statements": [
+        "Funding chuyển âm trong đợt bán tháo nên chân short phải trả ba kỳ liên tiếp.",
+        "Bộ tính funding dùng last price thay vì mark price; đã sửa và đối soát lại với sổ của sàn.",
+        "Một cây wick lúc 03:00 đưa last price qua giá thanh lý, nhưng vị thế không bị thanh lý vì mark price chưa chạm.",
+        "Để tránh lặp lại, chuyển cả hai chiến lược sang cùng một tài khoản cross margin để chúng đỡ nhau."
+      ],
+      "statementsEn": [
+        "Funding turned negative in the sell-off, so the short leg paid three intervals in a row.",
+        "The funding calculator used last price instead of mark; fixed and re-reconciled with the exchange ledger.",
+        "A 03:00 wick took the last price through the liquidation level, but no liquidation happened since the mark never reached it.",
+        "To prevent a repeat, move both strategies into one cross-margin account so they support each other."
+      ],
+      "answers": [3],
+      "explanation": "Gộp vào cross margin làm lỗ của chiến lược này rút cạn ký quỹ của chiến lược kia, khiến một sự cố nhỏ có thể thanh lý cả tài khoản. Cách đúng là tách sub-account và giám sát khoảng cách thanh lý.",
+      "explanationEn": "Merging into cross margin lets one strategy's loss drain the other's margin, so a small incident can liquidate the whole account. The fix is separate sub-accounts and liquidation-distance monitoring."
+    }
+  ]
+}

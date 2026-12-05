@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "1.000 symbol × 1.000 bộ tham số, mỗi backtest 18 giây trên một core. Tổng cộng bao nhiêu core-giờ?",
+    "questionEn": "1,000 symbols × 1,000 parameter sets, 18 seconds per backtest on one core. How many core-hours in total?",
+    "options": [
+      "500",
+      "5,000",
+      "50,000",
+      "300"
+    ],
+    "optionsEn": [
+      "500",
+      "5,000",
+      "50,000",
+      "300"
+    ],
+    "answer": 1,
+    "explanation": "1.000.000 backtest × 18 s = 18.000.000 core-giây; chia 3.600 được 5.000 core-giờ.",
+    "explanationEn": "1,000,000 backtests × 18 s = 18,000,000 core-seconds; divided by 3,600 gives 5,000 core-hours.",
+    "optionExplanations": [
+      "Sai: nhỏ hơn mười lần.",
+      "Đúng: 18.000.000 / 3.600.",
+      "Sai: lớn hơn mười lần.",
+      "Sai: chia cho 60 hai lần rồi lại nhầm bậc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ten times too small.",
+      "Correct: 18,000,000 / 3,600.",
+      "Wrong: ten times too large.",
+      "Wrong: mixes up the unit conversions."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Workload nào KHÔNG song song hoàn toàn theo symbol?",
+    "questionEn": "Which workload is NOT embarrassingly parallel across symbols?",
+    "options": [
+      "Backtest danh mục dùng chung một khoản vốn",
+      "Cùng một chiến lược chạy riêng rẽ trên từng cổ phiếu",
+      "Quét tham số cho một symbol, mỗi bộ tham số một job",
+      "10.000 đường Monte Carlo độc lập cho một chiến lược"
+    ],
+    "optionsEn": [
+      "A portfolio backtest sharing one pool of capital",
+      "The same strategy run separately on each stock",
+      "A parameter sweep on one symbol, one job per parameter set",
+      "10,000 independent Monte Carlo paths for one strategy"
+    ],
+    "answer": 0,
+    "explanation": "Khi vốn, giới hạn rủi ro và bù trừ nối các symbol tại mỗi thời điểm, các symbol phụ thuộc lẫn nhau. Vẫn song song được theo bộ tham số hoặc theo đường Monte Carlo.",
+    "explanationEn": "When capital, risk limits and netting link symbols at every timestamp, the symbols depend on each other. You can still parallelise across parameter sets or Monte Carlo paths.",
+    "optionExplanations": [
+      "Đúng: các symbol chia sẻ trạng thái.",
+      "Sai: mỗi symbol độc lập.",
+      "Sai: mỗi bộ tham số độc lập.",
+      "Sai: các đường độc lập theo định nghĩa."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the symbols share state.",
+      "Wrong: each symbol is independent.",
+      "Wrong: each parameter set is independent.",
+      "Wrong: the paths are independent by construction."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Theo định luật Amdahl, với 20% công việc là tuần tự và 4 worker, tốc độ tăng tối đa là bao nhiêu?",
+    "questionEn": "By Amdahl's law, with 20% of the work serial and 4 workers, what is the best possible speed-up?",
+    "options": [
+      "2.5×",
+      "3.2×",
+      "4×",
+      "5×"
+    ],
+    "optionsEn": [
+      "2.5×",
+      "3.2×",
+      "4×",
+      "5×"
+    ],
+    "answer": 0,
+    "explanation": "`1 / (0.2 + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5`. 5× là giới hạn khi có vô hạn worker.",
+    "explanationEn": "`1 / (0.2 + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5`. 5× is the limit with infinitely many workers.",
+    "optionExplanations": [
+      "Đúng: 1 / 0,4.",
+      "Sai: không có cách tính hợp lý nào ra số này.",
+      "Sai: chỉ đúng khi không có phần tuần tự.",
+      "Sai: đó là giới hạn khi số worker vô hạn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 1 / 0.4.",
+      "Wrong: no sensible calculation gives this.",
+      "Wrong: true only with no serial part.",
+      "Wrong: that is the limit with infinite workers."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Lần quét trong bài nhanh 4,4 lần với 8 tiến trình chứ không phải 8 lần. Lý do chính?",
+    "questionEn": "The article's sweep ran 4.4× faster with 8 processes, not 8×. What is the main reason?",
+    "options": [
+      "GIL của Python chặn các tiến trình chạy song song",
+      "NumPy chỉ dùng được một core trên mỗi máy",
+      "Kết quả song song khác kết quả tuần tự nên phải chạy lại",
+      "Chi phí khởi động, pickle và phần chuẩn bị tuần tự"
+    ],
+    "optionsEn": [
+      "Python's GIL stops processes from running in parallel",
+      "NumPy can only use one core per machine",
+      "The parallel results differed, so work had to be redone",
+      "Start-up, pickling overhead and the serial set-up"
+    ],
+    "answer": 3,
+    "explanation": "Đó là phần tuần tự và chi phí phối hợp — đúng điều Amdahl mô tả. GIL chỉ khoá trong một tiến trình, và kết quả hai bản giống hệt nhau.",
+    "explanationEn": "That is the serial part plus coordination overhead — exactly what Amdahl describes. The GIL only locks within one process, and both runs gave identical results.",
+    "optionExplanations": [
+      "Sai: mỗi tiến trình có GIL riêng.",
+      "Sai: NumPy không có giới hạn đó.",
+      "Sai: bài kiểm tra cho thấy kết quả giống hệt.",
+      "Đúng: chi phí phối hợp và phần tuần tự."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: each process has its own GIL.",
+      "Wrong: NumPy has no such limit.",
+      "Wrong: the check showed identical results.",
+      "Correct: coordination overhead and serial work."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bạn có 18.000 task, mỗi task vài trăm micro giây, và dùng `pool.map(..., chunksize=1)`. Điều gì có khả năng xảy ra?",
+    "questionEn": "You have 18,000 tasks of a few hundred microseconds each and use `pool.map(..., chunksize=1)`. What is likely to happen?",
+    "options": [
+      "Kết quả sai thứ tự vì chunk quá nhỏ",
+      "Các worker hết bộ nhớ vì giữ quá nhiều chunk",
+      "Chi phí gửi nhận từng task lấn át phần tính toán",
+      "Nhanh nhất có thể vì tải được chia đều tuyệt đối"
+    ],
+    "optionsEn": [
+      "Results come back out of order because chunks are tiny",
+      "Workers run out of memory holding too many chunks",
+      "Per-task send/receive overhead swamps the computation",
+      "Fastest possible, since load is perfectly balanced"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi lượt đi về giữa tiến trình chính và worker tốn chi phí cố định; với task siêu nhỏ, chi phí đó chiếm phần lớn thời gian. Gom thành lô (ví dụ 200 task) để chia đều chi phí.",
+    "explanationEn": "Each round trip between the main process and a worker has a fixed cost; with tiny tasks it dominates. Batch them (say 200 per chunk) to amortise it.",
+    "optionExplanations": [
+      "Sai: `map` luôn trả kết quả đúng thứ tự.",
+      "Sai: chunk nhỏ dùng ít bộ nhớ hơn.",
+      "Đúng: chi phí trên mỗi task chiếm ưu thế.",
+      "Sai: cân bằng tải tốt nhưng chi phí phối hợp rất lớn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `map` always returns results in order.",
+      "Wrong: small chunks use less memory.",
+      "Correct: per-task overhead dominates.",
+      "Wrong: balance is good, but the coordination cost is huge."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Cách nào cho Monte Carlo phân tán ra kết quả giống hệt nhau bất kể job nào chạy trước?",
+    "questionEn": "Which approach makes a distributed Monte Carlo give identical results no matter which job runs first?",
+    "options": [
+      "Gọi `np.random.seed(42)` một lần ở đầu script chính",
+      "Seed từng job bằng `SeedSequence(42).spawn(n)`",
+      "Dùng `time.time()` làm seed cho từng worker",
+      "Cho mọi job dùng chung một generator toàn cục"
+    ],
+    "optionsEn": [
+      "Call `np.random.seed(42)` once at the top of the script",
+      "Seed each job from `SeedSequence(42).spawn(n)`",
+      "Seed each worker separately with `time.time()`",
+      "Let every job share one global generator"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi job có luồng ngẫu nhiên riêng, xác định bởi master seed và chỉ số job, nên thứ tự lập lịch không ảnh hưởng.",
+    "explanationEn": "Each job gets its own random stream determined by the master seed and its index, so scheduling order does not matter.",
+    "optionExplanations": [
+      "Sai: job nào rút số nào vẫn phụ thuộc lập lịch.",
+      "Đúng: luồng riêng, tất định cho từng job.",
+      "Sai: seed theo thời gian không bao giờ lặp lại được.",
+      "Sai: generator dùng chung phụ thuộc thứ tự chạy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: which job draws which numbers still depends on scheduling.",
+      "Correct: a private, deterministic stream per job.",
+      "Wrong: time-based seeds can never be repeated.",
+      "Wrong: a shared generator depends on run order."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trong Ray, vì sao gọi `bars_ref = ray.put(bars)` rồi truyền `bars_ref` cho 25 task?",
+    "questionEn": "In Ray, why call `bars_ref = ray.put(bars)` and pass `bars_ref` to 25 tasks?",
+    "options": [
+      "Để Ray tự động nén dữ liệu thành Parquet",
+      "Để các task có thể sửa `bars` và chia sẻ thay đổi",
+      "Vì task Ray không nhận được đối số kiểu DataFrame",
+      "Để dữ liệu chỉ nằm một lần trong object store"
+    ],
+    "optionsEn": [
+      "So Ray compresses the data to Parquet automatically",
+      "So the tasks can modify `bars` and share the changes",
+      "Because Ray tasks cannot take DataFrame arguments",
+      "So the data is stored once, not copied 25 times"
+    ],
+    "answer": 3,
+    "explanation": "`ray.put` lưu dữ liệu một lần; các task trên cùng node đọc từ bộ nhớ dùng chung. Object trong store là bất biến.",
+    "explanationEn": "`ray.put` stores the data once; tasks on the same node read it from shared memory. Objects in the store are immutable.",
+    "optionExplanations": [
+      "Sai: Ray không đổi định dạng dữ liệu.",
+      "Sai: object trong store là bất biến.",
+      "Sai: task nhận DataFrame được, chỉ là bị sao chép mỗi lần.",
+      "Đúng: lưu một lần, đọc nhiều lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Ray does not convert the format.",
+      "Wrong: objects in the store are immutable.",
+      "Wrong: tasks can take DataFrames; they just get copied each time.",
+      "Correct: store once, read many times."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Khi nào nên dùng một Ray actor thay vì task?",
+    "questionEn": "When should you use a Ray actor rather than a task?",
+    "options": [
+      "Khi mỗi lần gọi hoàn toàn độc lập và không có trạng thái",
+      "Khi muốn job chạy trên một hàng đợi AWS Batch",
+      "Khi cần giữ trạng thái qua nhiều lần gọi",
+      "Khi dữ liệu đầu vào nhỏ hơn 1 MB"
+    ],
+    "optionsEn": [
+      "When every call is fully independent and stateless",
+      "When you want the job to run on AWS Batch",
+      "When state must persist across many calls",
+      "When the input data is smaller than 1 MB"
+    ],
+    "answer": 2,
+    "explanation": "Actor là class phân tán có trạng thái, sống qua nhiều lần gọi: nơi gom kết quả, cache, trình giả lập. Hàm thuần không trạng thái thì dùng task.",
+    "explanationEn": "An actor is a stateful distributed class that lives across calls: a result sink, a cache, a simulator. Stateless pure functions are tasks.",
+    "optionExplanations": [
+      "Sai: đó là trường hợp của task.",
+      "Sai: actor là khái niệm của Ray, không liên quan Batch.",
+      "Đúng: trạng thái tồn tại lâu dài.",
+      "Sai: kích thước dữ liệu không quyết định điều này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the case for tasks.",
+      "Wrong: actors are a Ray concept, unrelated to Batch.",
+      "Correct: long-lived state.",
+      "Wrong: data size does not decide this."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`dask.dataframe` hợp nhất với việc nào?",
+    "questionEn": "What is `dask.dataframe` best suited for?",
+    "options": [
+      "Xử lý kiểu pandas trên Parquet lớn hơn RAM",
+      "Backtest event-driven xử lý từng tick theo thứ tự",
+      "Giữ một trình giả lập có trạng thái giữa các lần gọi",
+      "Điều phối pipeline có bước thông báo và retry"
+    ],
+    "optionsEn": [
+      "Pandas-style work on Parquet larger than RAM",
+      "Event-driven backtests processing ticks one by one in order",
+      "Keeping a stateful simulator alive between calls",
+      "Orchestrating a pipeline with notification and retry steps"
+    ],
+    "answer": 0,
+    "explanation": "Dask DataFrame chia bảng thành nhiều partition pandas và chạy pandas trên từng cái — hợp cho thao tác theo cột trên dữ liệu lớn.",
+    "explanationEn": "Dask DataFrame splits a table into many pandas partitions and runs pandas on each — good for column-wise work on big data.",
+    "optionExplanations": [
+      "Đúng: pandas trên dữ liệu lớn hơn bộ nhớ.",
+      "Sai: xử lý tuần tự từng dòng không hợp với partition.",
+      "Sai: đó là việc của Ray actor.",
+      "Sai: đó là việc của Step Functions hay Airflow."
+    ],
+    "optionExplanationsEn": [
+      "Correct: pandas on larger-than-memory data.",
+      "Wrong: row-by-row sequential work does not fit partitions.",
+      "Wrong: that is a Ray actor's job.",
+      "Wrong: that is Step Functions' or Airflow's job."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Array job có size 10, mỗi job con xử lý 20 symbol theo `range(index * 20, (index + 1) * 20)`. Job con có `AWS_BATCH_JOB_ARRAY_INDEX=7` xử lý những symbol nào?",
+    "questionEn": "An array job of size 10 where each child handles 20 symbols via `range(index * 20, (index + 1) * 20)`. Which symbols does the child with `AWS_BATCH_JOB_ARRAY_INDEX=7` process?",
+    "options": [
+      "120 đến 139",
+      "160 đến 179",
+      "140 đến 159",
+      "141 đến 160"
+    ],
+    "optionsEn": [
+      "120 to 139",
+      "160 to 179",
+      "140 to 159",
+      "141 to 160"
+    ],
+    "answer": 2,
+    "explanation": "Index bắt đầu từ 0: 7 × 20 = 140 tới 8 × 20 − 1 = 159.",
+    "explanationEn": "Indices start at 0: 7 × 20 = 140 up to 8 × 20 − 1 = 159.",
+    "optionExplanations": [
+      "Sai: đó là index 6.",
+      "Sai: đó là index 8.",
+      "Đúng: 140–159.",
+      "Sai: lệch một vì tưởng index bắt đầu từ 1 ở đầu khoảng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is index 6.",
+      "Wrong: that is index 8.",
+      "Correct: 140–159.",
+      "Wrong: off by one at both ends."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao retry strategy trong bài chỉ retry khi `onStatusReason` khớp `Host EC2*`?",
+    "questionEn": "Why does the article's retry strategy only retry when `onStatusReason` matches `Host EC2*`?",
+    "options": [
+      "Vì Batch không cho retry job chạy trên Spot",
+      "Để retry khi Spot thu hồi máy, không retry bug",
+      "Vì mỗi lần retry phải trả phí cố định cho AWS",
+      "Để job con luôn chạy lại trên cùng một host"
+    ],
+    "optionsEn": [
+      "Because Batch does not allow retrying Spot jobs",
+      "To retry Spot reclaims, not code bugs",
+      "Because every retry carries a fixed AWS fee",
+      "So the child always reruns on the same host"
+    ],
+    "answer": 1,
+    "explanation": "Host biến mất là lỗi hạ tầng, đáng retry. Một exception Python sẽ lặp lại y hệt; retry chỉ nhân hoá đơn.",
+    "explanationEn": "A vanished host is an infrastructure failure worth retrying. A Python exception will just repeat; retrying only multiplies the bill.",
+    "optionExplanations": [
+      "Sai: Batch retry được job Spot.",
+      "Đúng: retry lỗi hạ tầng, dừng khi lỗi code.",
+      "Sai: chi phí là thời gian chạy, không phải phí retry.",
+      "Sai: host cũ đã bị thu hồi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Batch can retry Spot jobs.",
+      "Correct: retry infrastructure failures, stop on code errors.",
+      "Wrong: the cost is run time, not a retry fee.",
+      "Wrong: the old host has been reclaimed."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Trên Spot, cách ghi kết quả nào an toàn khi một job con có thể bị chạy lại?",
+    "questionEn": "On Spot, which way of writing results is safe when a child job may run again?",
+    "options": [
+      "Ghi nối các dòng vào một file CSV dùng chung trên S3",
+      "Ghi vào file tên theo timestamp lúc job kết thúc",
+      "Tăng một bộ đếm trong bộ nhớ rồi ghi khi đủ 1.000 dòng",
+      "Ghi đè một file có tên xác định bởi run id và index"
+    ],
+    "optionsEn": [
+      "Append rows to a shared CSV file on S3",
+      "Write to a file named after the job's finish timestamp",
+      "Bump an in-memory counter and write every 1,000 rows",
+      "Overwrite one file named by run id and index"
+    ],
+    "answer": 3,
+    "explanation": "Tên file tất định nghĩa là retry chỉ ghi đè chính nó — output idempotent. Ghi nối gây trùng, timestamp tạo nhiều bản, bộ đếm trong bộ nhớ mất khi host chết.",
+    "explanationEn": "A deterministic filename means a retry only overwrites itself — idempotent output. Appending duplicates, timestamps create copies, an in-memory counter dies with the host.",
+    "optionExplanations": [
+      "Sai: retry nối thêm bản trùng, và ghi đồng thời làm mất dòng.",
+      "Sai: mỗi lần retry tạo một file mới, thành bản trùng.",
+      "Sai: trạng thái trong bộ nhớ mất khi bị thu hồi.",
+      "Đúng: idempotent theo (run_id, index)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: retries append duplicates and concurrent writes lose rows.",
+      "Wrong: each retry creates a new file, i.e. a duplicate.",
+      "Wrong: in-memory state is lost on reclaim.",
+      "Correct: idempotent per (run_id, index)."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Trong Step Functions, `arn:aws:states:::batch:submitJob.sync` khác `batch:submitJob` (không có `.sync`) ở điểm nào?",
+    "questionEn": "In Step Functions, how does `arn:aws:states:::batch:submitJob.sync` differ from `batch:submitJob` without `.sync`?",
+    "options": [
+      "Bản `.sync` chờ job Batch xong rồi mới đi tiếp",
+      "Bản `.sync` chạy job trên Lambda thay vì Batch",
+      "Bản `.sync` chỉ hoạt động với array job có size dưới 100",
+      "Bản `.sync` bỏ qua retry strategy của job definition"
+    ],
+    "optionsEn": [
+      "The `.sync` form waits for the Batch job to finish",
+      "The `.sync` form runs the job on Lambda instead of Batch",
+      "The `.sync` form only works for array jobs under size 100",
+      "The `.sync` form ignores the job definition's retry strategy"
+    ],
+    "answer": 0,
+    "explanation": "Tích hợp `.sync` (run a job) chờ job hoàn tất và lấy trạng thái của nó; không có `.sync`, state machine đi tiếp ngay sau khi submit.",
+    "explanationEn": "The `.sync` (run a job) integration waits for completion and picks up the job's status; without it, the state machine moves on right after submitting.",
+    "optionExplanations": [
+      "Đúng: chờ kết thúc.",
+      "Sai: vẫn là Batch.",
+      "Sai: không có giới hạn như vậy.",
+      "Sai: retry strategy của job vẫn áp dụng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it waits for completion.",
+      "Wrong: it is still Batch.",
+      "Wrong: there is no such limit.",
+      "Wrong: the job's retry strategy still applies."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Bạn định dùng Distributed Map với Lambda cho mỗi task. Giới hạn nào của Lambda quyết định task có phù hợp hay không?",
+    "questionEn": "You plan a Distributed Map with one Lambda per task. Which Lambda limit decides whether a task fits?",
+    "options": [
+      "Mỗi lần gọi đọc tối đa một object S3",
+      "Tối đa 10 lần gọi đồng thời mỗi tài khoản",
+      "Thời gian chạy tối đa 15 phút mỗi lần gọi",
+      "Chỉ hỗ trợ runtime Node.js"
+    ],
+    "optionsEn": [
+      "Each invocation may read at most one S3 object",
+      "At most 10 concurrent invocations per account",
+      "A 15-minute maximum run time per call",
+      "Only the Node.js runtime is supported"
+    ],
+    "answer": 2,
+    "explanation": "Lambda chạy tối đa 15 phút; job dài hơn nên chạy trên Batch hoặc ECS. Distributed Map có thể gom phần tử thành lô để giảm số lần gọi.",
+    "explanationEn": "Lambda runs for at most 15 minutes; longer jobs belong on Batch or ECS. Distributed Map can batch items to cut the number of invocations.",
+    "optionExplanations": [
+      "Sai: một hàm Lambda đọc được nhiều object.",
+      "Sai: giới hạn đồng thời của Lambda lớn hơn nhiều.",
+      "Đúng: 15 phút.",
+      "Sai: Lambda hỗ trợ Python và nhiều runtime khác."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a Lambda can read many objects.",
+      "Wrong: Lambda concurrency limits are far higher.",
+      "Correct: 15 minutes.",
+      "Wrong: Lambda supports Python and many other runtimes."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Các worker Batch trong subnet private đọc S3 qua NAT gateway, và hoá đơn mạng tăng vọt. Cách sửa hợp lý nhất?",
+    "questionEn": "Batch workers in private subnets read S3 through a NAT gateway, and the network bill spikes. What is the most sensible fix?",
+    "options": [
+      "Chuyển bucket sang một region khác cho rẻ hơn",
+      "Thêm S3 gateway endpoint vào VPC",
+      "Đổi định dạng dữ liệu từ Parquet sang CSV",
+      "Tăng số vCPU tối đa của compute environment"
+    ],
+    "optionsEn": [
+      "Move the bucket to a cheaper region",
+      "Add an S3 gateway endpoint to the VPC",
+      "Switch the data format from Parquet to CSV",
+      "Raise the compute environment's max vCPUs"
+    ],
+    "answer": 1,
+    "explanation": "NAT gateway tính phí theo từng GB xử lý; gateway endpoint cho S3 định tuyến lưu lượng cùng region mà không qua NAT.",
+    "explanationEn": "A NAT gateway charges per GB processed; an S3 gateway endpoint routes same-region traffic without going through the NAT.",
+    "optionExplanations": [
+      "Sai: khác region còn tốn phí truyền dữ liệu.",
+      "Đúng: bỏ phí xử lý của NAT.",
+      "Sai: CSV to hơn, càng nhiều byte phải truyền.",
+      "Sai: thêm vCPU không giảm phí mạng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: cross-region adds transfer charges.",
+      "Correct: removes the NAT processing charge.",
+      "Wrong: CSV is larger, so more bytes move.",
+      "Wrong: more vCPUs do not cut network fees."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Lần quét cần 20.800 vCPU-giờ. Đòn bẩy nào thường giảm chi phí nhiều nhất?",
+    "questionEn": "A sweep needs 20,800 vCPU-hours. Which lever usually cuts the cost the most?",
+    "options": [
+      "Làm code backtest chạy nhanh hơn",
+      "Chuyển kết quả sang lớp lưu trữ S3 rẻ hơn",
+      "Giảm số request GET tới S3 khi đọc dữ liệu",
+      "Gắn tag chi phí cho từng job để theo dõi"
+    ],
+    "optionsEn": [
+      "Making the backtest code faster",
+      "Moving results to a cheaper S3 storage class",
+      "Reducing the number of S3 GET requests per job",
+      "Tagging every job for cost allocation"
+    ],
+    "answer": 0,
+    "explanation": "Tính toán chiếm gần hết chi phí; code nhanh gấp 10 lần cắt 90% hoá đơn, hơn mọi mức giảm giá. Lưu trữ và request chỉ là vài xu, còn tag để theo dõi chứ không giảm chi phí.",
+    "explanationEn": "Compute dominates; 10× faster code cuts 90% of the bill, beating any discount. Storage and requests are cents, and tags track costs rather than cut them.",
+    "optionExplanations": [
+      "Đúng: tính toán là phần lớn chi phí.",
+      "Sai: lưu kết quả chỉ tốn vài xu.",
+      "Sai: request S3 chỉ tốn khoảng 20 xu.",
+      "Sai: tag giúp theo dõi, không giảm chi phí."
+    ],
+    "optionExplanationsEn": [
+      "Correct: compute is most of the cost.",
+      "Wrong: storing results costs cents.",
+      "Wrong: S3 requests cost about 20 cents.",
+      "Wrong: tags help tracking, not cutting."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Một lần quét cần 10.000 vCPU-giờ. Với giá giả định $0.02 mỗi vCPU-giờ trên Spot, chi phí tính toán là bao nhiêu?",
+    "questionEn": "A sweep needs 10,000 vCPU-hours. At an assumed Spot price of $0.02 per vCPU-hour, what is the compute cost?",
+    "options": [
+      "$20",
+      "$2,000",
+      "$500",
+      "$200"
+    ],
+    "optionsEn": [
+      "$20",
+      "$2,000",
+      "$500",
+      "$200"
+    ],
+    "answer": 3,
+    "explanation": "10.000 × 0.02 = 200 đô.",
+    "explanationEn": "10,000 × 0.02 = $200.",
+    "optionExplanations": [
+      "Sai: lệch một bậc mười.",
+      "Sai: lệch một bậc mười theo chiều ngược lại.",
+      "Sai: đó là giá On-Demand giả định $0.05.",
+      "Đúng: 10.000 × 0,02."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by ten.",
+      "Wrong: off by ten the other way.",
+      "Wrong: that uses the assumed $0.05 On-Demand price.",
+      "Correct: 10,000 × 0.02."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Trên dữ liệu nhiễu thuần, 18.000 lần thử cho Sharpe trung vị −0,004 nhưng tốt nhất là 1,17. Kết luận đúng?",
+    "questionEn": "On pure noise, 18,000 trials gave a median Sharpe of −0.004 but a best of 1.17. Which conclusion is right?",
+    "options": [
+      "Cấu hình tốt nhất có lợi thế thật vì 10 năm là đủ dài",
+      "Cluster đã chạy sai vì nhiễu không thể cho Sharpe 1,17",
+      "Con số đó chủ yếu là may mắn do chọn lọc",
+      "Nên chỉ lưu 1% cấu hình tốt nhất để tiết kiệm dung lượng"
+    ],
+    "optionsEn": [
+      "The best configuration has a real edge because 10 years is long enough",
+      "The cluster ran incorrectly, since noise cannot produce Sharpe 1.17",
+      "The best of very many trials looks good even with no edge",
+      "Keep only the top 1% of configurations to save space"
+    ],
+    "answer": 2,
+    "explanation": "Đây là bài 35 ở quy mô lớn: may mắn tăng theo số lần thử. Lưu mọi lần thử và báo cáo số lần thử cạnh con số nổi bật.",
+    "explanationEn": "This is topic 35 at scale: luck grows with the number of trials. Store every trial and report the count next to any headline number.",
+    "optionExplanations": [
+      "Sai: 10 năm không bù được cho 18.000 lần thử.",
+      "Sai: nhiễu hoàn toàn tạo ra được kết quả đó.",
+      "Đúng: lựa chọn từ rất nhiều lần thử.",
+      "Sai: bỏ các lần thử khác làm mất phân phối cần để đánh giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 10 years does not offset 18,000 trials.",
+      "Wrong: noise can easily produce that.",
+      "Correct: selection from very many trials.",
+      "Wrong: dropping trials loses the distribution needed to judge."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Nạp dữ liệu và tổng hợp chiếm 10% thời gian; phần còn lại song song hoàn hảo. Tốc độ tăng với 16 worker là bao nhiêu?",
+    "questionEn": "Loading and aggregation take 10% of the time; the rest parallelises perfectly. What is the speed-up with 16 workers?",
+    "options": [
+      "16.0×",
+      "6.4×",
+      "10.0×",
+      "8.0×"
+    ],
+    "optionsEn": [
+      "16.0×",
+      "6.4×",
+      "10.0×",
+      "8.0×"
+    ],
+    "answer": 1,
+    "explanation": "`1 / (0.10 + 0.90/16) = 1 / 0.15625 = 6.4`. 10× là giới hạn với vô hạn worker.",
+    "explanationEn": "`1 / (0.10 + 0.90/16) = 1 / 0.15625 = 6.4`. 10× is the limit with infinite workers.",
+    "optionExplanations": [
+      "Sai: bỏ qua phần tuần tự.",
+      "Đúng: Amdahl với s = 0,1, n = 16.",
+      "Sai: đó là giới hạn khi n vô hạn.",
+      "Sai: không có cách tính đúng nào ra số này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ignores the serial part.",
+      "Correct: Amdahl with s = 0.1, n = 16.",
+      "Wrong: that is the limit as n grows without bound.",
+      "Wrong: no correct calculation gives this."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Job con tải `all.csv` từ S3, nối dòng rồi tải lên lại. Trên Spot, file cuối khi trùng dòng khi thiếu dòng. Cách sửa nào đúng?",
+    "questionEn": "Children download `all.csv` from S3, append rows and upload it again. On Spot the final file sometimes has duplicate and sometimes missing rows. Which fix is right?",
+    "options": [
+      "Tăng retry attempts lên 10 để job chắc chắn hoàn thành",
+      "Chuyển sang On-Demand để không bao giờ bị ngắt",
+      "Thêm `sleep` ngẫu nhiên trước khi tải lên để tránh va chạm",
+      "Mỗi job con ghi một file riêng tên theo run id và index"
+    ],
+    "optionsEn": [
+      "Raise retry attempts to 10 so jobs surely complete",
+      "Switch to On-Demand so jobs are never interrupted",
+      "Add a random `sleep` before uploading to avoid collisions",
+      "Each child writes its own file named by run id and index"
+    ],
+    "answer": 3,
+    "explanation": "Retry nối lại bản trùng; ghi đồng thời làm mất dòng. File riêng, tên tất định khiến retry chỉ ghi đè chính nó, và không có hai job nào ghi cùng một file.",
+    "explanationEn": "Retries re-append duplicates; concurrent writes lose rows. A private, deterministically named file means a retry overwrites only itself, and no two children share a file.",
+    "optionExplanations": [
+      "Sai: thêm retry còn tạo thêm bản trùng.",
+      "Sai: vẫn mất dòng do ghi đồng thời.",
+      "Sai: chỉ giảm xác suất va chạm, không loại bỏ.",
+      "Đúng: output idempotent, không dùng chung file."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: more retries create more duplicates.",
+      "Wrong: concurrent writes still lose rows.",
+      "Wrong: it lowers the collision odds but does not remove them.",
+      "Correct: idempotent output, no shared file."
+    ]
+  }
+]

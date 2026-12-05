@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ làm hỏng tính tất định của lõi giao dịch khi replay.",
+      "promptEn": "Pick TWO things that break a trading core's determinism on replay.",
+      "options": [
+        "Đọc `datetime.now()` trong logic chiến lược",
+        "Đọc giá từ `ev.data[\"bid\"]`",
+        "Duyệt một `set` chuỗi để gửi lệnh",
+        "Sắp xếp sự kiện theo `(ts, seq)`",
+        "Seed bộ sinh số từ cấu hình"
+      ],
+      "optionsEn": [
+        "Reading `datetime.now()` in strategy logic",
+        "Reading the price from `ev.data[\"bid\"]`",
+        "Iterating a `set` of strings to send orders",
+        "Ordering events by `(ts, seq)`",
+        "Seeding the random generator from configuration"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Đồng hồ thật thay đổi mỗi lần chạy, và thứ tự duyệt set chuỗi phụ thuộc seed hash của từng process. Đọc dữ liệu từ sự kiện, sắp theo `(ts, seq)` và seed cố định đều giữ được tất định.",
+      "explanationEn": "The wall clock changes on every run, and a set of strings iterates in a per-process hash order. Reading data from the event, ordering by `(ts, seq)` and a fixed seed all keep determinism.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ phải được ghi vào journal để replay một ngày live.",
+      "promptEn": "Pick TWO things that must be journaled to replay a live day.",
+      "options": [
+        "Fill do sàn gửi về",
+        "Lệnh mà lõi đã gửi đi",
+        "Hash trạng thái cuối ngày",
+        "Thay đổi hạn mức của người vận hành",
+        "Số nhân CPU của máy chủ"
+      ],
+      "optionsEn": [
+        "Fills sent back by the venue",
+        "Orders the core sent out",
+        "The end-of-day state hash",
+        "An operator's limit change",
+        "The server's CPU core count"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Journal ghi mọi thứ đi VÀO lõi: market data, fill, ack, timer, thay đổi cấu hình và lệnh vận hành. Lệnh là đầu ra được sinh lại; hash là thứ dùng để kiểm tra replay.",
+      "explanationEn": "The journal records everything going INTO the core: market data, fills, acks, timers, config changes and operator commands. Orders are regenerated outputs; the hash is what you check the replay against.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Chính sách back-pressure nào chỉ giữ giá trị đang chờ mới nhất cho mỗi key (ví dụ mỗi mã)?",
+      "promptEn": "Which back-pressure policy keeps only the latest pending value per key (for example, per symbol)?",
+      "answer": "conflation",
+      "answerEn": "conflation",
+      "accept": [
+        "conflation",
+        "Conflation",
+        "conflate",
+        "conflating",
+        "gộp",
+        "gộp dữ liệu"
+      ],
+      "explanation": "Conflation (gộp): quote mới ghi đè quote cũ đang chờ của cùng mã. Trong mô phỏng của bài, hàng đợi không bao giờ quá 3 và dữ liệu chỉ cũ khoảng một tick. Chỉ dùng cho dữ liệu dạng snapshot, không cho fill.",
+      "explanationEn": "Conflation: a new quote overwrites the pending one for the same symbol. In the topic's simulation the queue never exceeds 3 and data is about a tick old. Use it only for snapshot-like data, never fills.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Hàng đợi không giới hạn là cách xử lý quá tải an toàn nhất, vì nó không bao giờ mất sự kiện.",
+      "promptEn": "An unbounded queue is the safest way to handle overload, because it never loses events.",
+      "answer": false,
+      "explanation": "Sai. Nó không mất gì nhưng biến quá tải thành độ trễ: trong mô phỏng, p99 tuổi dữ liệu là 645 tick và chiến lược giao dịch trên giá đã cũ.",
+      "explanationEn": "False. It loses nothing but turns overload into delay: in the simulation the p99 data age is 645 ticks and the strategy trades on stale prices.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Kafka chỉ bảo đảm thứ tự message trong từng partition, không phải trên toàn topic.",
+      "promptEn": "Kafka guarantees message order only within each partition, not across a whole topic.",
+      "answer": true,
+      "explanation": "Đúng. Hãy chọn key (ví dụ account id) để mọi sự kiện cần giữ thứ tự với nhau rơi vào cùng một partition.",
+      "explanationEn": "True. Choose a key (such as account id) so events that must stay in order land in the same partition.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Vì fill có ExecID duy nhất, sàn không bao giờ gửi cùng một fill hai lần, nên portfolio không cần lọc trùng.",
+      "promptEn": "Because fills have unique ExecIDs, venues never deliver the same fill twice, so the portfolio need not de-duplicate.",
+      "answer": false,
+      "explanation": "Sai. Sau khi kết nối lại, fill có thể được gửi lại (at-least-once). ExecID tồn tại chính là để bạn lọc trùng.",
+      "explanationEn": "False. After a reconnect, fills can be redelivered (at-least-once). The ExecID exists precisely so you can de-duplicate.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền các khái niệm về thời gian và thứ tự.",
+      "promptEn": "Fill in the concepts of time and order.",
+      "text": "Lúc việc xảy ra là [[1]], lúc code xử lý nó là [[2]], và khi hai sự kiện trùng timestamp thì [[3]] quyết định cái nào chạy trước.",
+      "textEn": "When it happened is [[1]], when your code handled it is [[2]], and when two events share a timestamp, [[3]] decides which runs first.",
+      "options": [
+        "event time",
+        "processing time",
+        "sequence number",
+        "giờ khởi động",
+        "offset"
+      ],
+      "optionsEn": [
+        "event time",
+        "processing time",
+        "the sequence number",
+        "the start-up time",
+        "the offset"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Logic dùng event time; processing time thay đổi mỗi lần chạy; sequence number gắn tại rìa phá thế hoà một cách tất định.",
+      "explanationEn": "Logic uses event time; processing time changes on every run; a sequence number assigned at the edge breaks ties deterministically.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền công thức cho hiệu ứng exactly-once.",
+      "promptEn": "Fill in the recipe for exactly-once effects.",
+      "text": "Giao nhận [[1]] cộng với handler [[2]], dùng [[3]] để nhận ra fill đã áp dụng.",
+      "textEn": "Combine [[1]] delivery with [[2]] handlers, using [[3]] to recognise fills already applied.",
+      "options": [
+        "at-least-once",
+        "at-most-once",
+        "idempotent",
+        "ExecID (tag 17)",
+        "ClOrdID (tag 11)"
+      ],
+      "optionsEn": [
+        "at-least-once",
+        "at-most-once",
+        "idempotent",
+        "the ExecID (tag 17)",
+        "the ClOrdID (tag 11)"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "At-least-once không làm mất message; handler idempotent làm bản trùng vô hại; ExecID định danh từng lần khớp. ClOrdID là id lệnh của bạn, dùng cho chiều gửi đi.",
+      "explanationEn": "At-least-once never loses messages; idempotent handlers make duplicates harmless; the ExecID identifies each fill. The ClOrdID is your order id, used on the way out.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi nhu cầu với cách truyền phù hợp.",
+      "promptEn": "Match each need to the right transport.",
+      "pairs": [
+        {
+          "left": "Feed handler tới chiến lược, cùng process",
+          "leftEn": "Feed handler to strategy, same process",
+          "right": "Ring buffer trong process",
+          "rightEn": "In-process ring buffer"
+        },
+        {
+          "left": "Fill tới PnL, kho dữ liệu, tuân thủ",
+          "leftEn": "Fills to PnL, warehouse, compliance",
+          "right": "Kafka",
+          "rightEn": "Kafka"
+        },
+        {
+          "left": "Quote giữa hai server colo trong micro-giây",
+          "leftEn": "Quotes between two colo servers in microseconds",
+          "right": "Aeron qua UDP hoặc multicast",
+          "rightEn": "Aeron over UDP or multicast"
+        },
+        {
+          "left": "Giữ trạng thái để replay sau crash",
+          "leftEn": "Keeping state for replay after a crash",
+          "right": "Journal sự kiện cộng snapshot",
+          "rightEn": "Event journal plus snapshots"
+        }
+      ],
+      "explanation": "Hot path dùng bộ nhớ trong process; phát ra toàn công ty cần độ bền của Kafka; giữa các máy mà cần micro-giây thì dùng Aeron hoặc multicast; khôi phục dựa vào journal và snapshot.",
+      "explanationEn": "The hot path uses in-process memory; firm-wide fan-out needs Kafka's durability; microsecond cross-machine links use Aeron or multicast; recovery relies on the journal and snapshots.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự khởi động lại lõi giao dịch sau crash.",
+      "promptEn": "Put the restart of a trading core after a crash in order.",
+      "items": [
+        {
+          "text": "Nạp snapshot trạng thái gần nhất",
+          "textEn": "Load the latest state snapshot"
+        },
+        {
+          "text": "Replay các sự kiện journal sau snapshot",
+          "textEn": "Replay journal events after the snapshot"
+        },
+        {
+          "text": "Đối chiếu lệnh đang mở với từng sàn",
+          "textEn": "Reconcile open orders with each venue"
+        },
+        {
+          "text": "Cho phép chiến lược giao dịch trở lại",
+          "textEn": "Let the strategy trade again"
+        }
+      ],
+      "explanation": "Snapshot cho trạng thái nền, journal đưa nó tới thời điểm crash, đối chiếu với sàn bắt những gì xảy ra trong lúc hệ thống chết, và chỉ khi đó mới giao dịch lại.",
+      "explanationEn": "The snapshot gives the base state, the journal brings it up to the crash, reconciliation catches what happened while you were down, and only then do you trade.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một kỹ sư viết ghi chú thiết kế cho lõi giao dịch. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote a design note for a trading core. Pick the TWO statements that are wrong.",
+      "context": "Lõi giao dịch hướng sự kiện cho cổ phiếu và crypto",
+      "contextEn": "Event-driven trading core for equities and crypto",
+      "statements": [
+        "Một thread sở hữu toàn bộ vị thế và lệnh; feed và gateway chạy trên thread riêng.",
+        "Mọi đầu vào được gắn sequence tại rìa rồi mới vào lõi.",
+        "Để chạy nhanh hơn, risk chạy bất đồng bộ trên một service khác sau khi lệnh đã gửi.",
+        "Fill được lọc trùng theo ExecID trước khi cập nhật vị thế.",
+        "Đường từ chiến lược tới gateway đi qua Kafka để có độ bền."
+      ],
+      "statementsEn": [
+        "One thread owns all positions and orders; feeds and gateways run on their own threads.",
+        "Every input is sequenced at the edge before it enters the core.",
+        "For speed, risk runs asynchronously in another service after orders are sent.",
+        "Fills are de-duplicated by ExecID before positions are updated.",
+        "The path from strategy to gateway goes through Kafka for durability."
+      ],
+      "answers": [
+        2,
+        4
+      ],
+      "explanation": "Risk phải chạy đồng bộ TRƯỚC khi lệnh tồn tại, không phải sau. Và hot path không đi qua Kafka: độ trễ mili-giây quá lớn; độ bền đến từ journal của lõi.",
+      "explanationEn": "Risk must run synchronously BEFORE an order exists, not after. And the hot path never goes through Kafka: millisecond latency is too high; durability comes from the core's journal.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Đọc ghi chú về xử lý quá tải lúc mở cửa. Chọn MỘT câu sai.",
+      "promptEn": "Read the note on handling overload at the open. Pick the ONE statement that is wrong.",
+      "context": "Lõi tụt lại sau feed trong vài giây đầu phiên.",
+      "contextEn": "The core falls behind the feed in the first seconds of the session.",
+      "statements": [
+        "Đo tuổi của sự kiện lúc xử lý và độ sâu hàng đợi.",
+        "Gộp quote theo mã để chỉ giữ giá mới nhất.",
+        "Khi hàng đợi fill đầy, bỏ bớt fill cũ nhất để theo kịp.",
+        "Thêm kill switch khi tuổi sự kiện vượt ngưỡng."
+      ],
+      "statementsEn": [
+        "Measure event age at handling time and queue depth.",
+        "Conflate quotes per symbol so only the latest price is kept.",
+        "When the fill queue is full, drop the oldest fills to catch up.",
+        "Add a kill switch when event age passes a threshold."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Fill không bao giờ được bỏ: mất fill là sai vị thế. Nếu đường fill tràn, hãy dừng giao dịch.",
+      "explanationEn": "Fills must never be dropped: losing one corrupts the position. If the fill path overflows, stop trading.",
+      "id": "d12"
+    }
+  ]
+}

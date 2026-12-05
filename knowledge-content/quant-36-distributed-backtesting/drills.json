@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI workload song song hoàn toàn, chạy được như các job độc lập.",
+      "promptEn": "Pick TWO workloads that are embarrassingly parallel and can run as independent jobs.",
+      "options": [
+        "Quét 90 cặp tham số cho cùng một chiến lược trên từng symbol",
+        "Backtest danh mục có giới hạn rủi ro chung cho mọi vị thế",
+        "10.000 đường Monte Carlo, mỗi đường một seed riêng",
+        "Một sàn giả lập khớp lệnh của mọi chiến lược trong cùng sổ lệnh",
+        "Phân bổ vốn lại hằng ngày dựa trên lời lỗ của cả danh mục"
+      ],
+      "optionsEn": [
+        "Sweeping 90 parameter pairs of one strategy per symbol",
+        "A portfolio backtest with shared risk limits on all positions",
+        "10,000 Monte Carlo paths, each with its own seed",
+        "A simulated exchange matching all strategies in one order book",
+        "Daily capital reallocation based on the whole portfolio's P&L"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Mỗi bộ tham số và mỗi đường Monte Carlo không cần biết gì về các job khác. Giới hạn rủi ro chung, sổ lệnh chung và phân bổ vốn theo cả danh mục nối các phần lại tại mỗi thời điểm.",
+      "explanationEn": "Each parameter set and each Monte Carlo path needs nothing from the other jobs. Shared risk limits, a shared order book and portfolio-wide capital allocation link the parts at every timestamp."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI thực hành giúp job chạy trên Spot an toàn khi bị thu hồi và retry.",
+      "promptEn": "Pick TWO practices that make jobs on Spot safe to reclaim and retry.",
+      "options": [
+        "Ghi kết quả vào đường dẫn xác định bởi `(run_id, index)`",
+        "Nối dòng vào một file kết quả dùng chung",
+        "Retry vô hạn với mọi loại lỗi",
+        "Job dài thì checkpoint và bỏ qua phần đã xong khi khởi động lại",
+        "Giữ bộ đếm tiến độ trong bộ nhớ của worker"
+      ],
+      "optionsEn": [
+        "Writing results to a path fixed by `(run_id, index)`",
+        "Appending rows to one shared results file",
+        "Retrying forever on every kind of error",
+        "Checkpointing long jobs and skipping finished work on restart",
+        "Keeping a progress counter in the worker's memory"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Output idempotent và checkpoint khiến một lần chạy lại chỉ làm lại đúng phần bị mất. Ghi nối tạo bản trùng, retry mọi lỗi nhân hoá đơn khi có bug, và trạng thái trong bộ nhớ mất cùng host.",
+      "explanationEn": "Idempotent outputs and checkpoints mean a rerun redoes only the lost work. Appending creates duplicates, retrying every error multiplies the bill on a bug, and in-memory state dies with the host."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Gọi tên loại job của AWS Batch: một lần submit tạo ra N job con, mỗi job con nhận biến `AWS_BATCH_JOB_ARRAY_INDEX` riêng.",
+      "promptEn": "Name the AWS Batch job type where one submission creates N child jobs, each with its own `AWS_BATCH_JOB_ARRAY_INDEX`.",
+      "answer": "array job",
+      "answerEn": "array job",
+      "accept": [
+        "array job",
+        "array jobs",
+        "batch array job",
+        "aws batch array job",
+        "array"
+      ],
+      "explanation": "Array job. Mỗi job con dùng index (từ 0 tới N−1) để chọn phần việc của mình, ví dụ 20 symbol.",
+      "explanationEn": "An array job. Each child uses its index (0 to N−1) to pick its slice of the work, for example 20 symbols."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Gấp đôi số worker luôn làm lần quét nhanh gấp đôi, miễn là các job độc lập.",
+      "promptEn": "Doubling the number of workers always makes a sweep twice as fast, as long as the jobs are independent.",
+      "answer": false,
+      "explanation": "Sai. Phần tuần tự (nạp dữ liệu, tổng hợp) và chi phí phối hợp giới hạn tốc độ tăng — định luật Amdahl. Trong bài, 8 tiến trình chỉ nhanh 4,4 lần.",
+      "explanationEn": "False. The serial part (loading, aggregation) and coordination overhead cap the speed-up — Amdahl's law. In the article, 8 processes were only 4.4× faster."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Với `SeedSequence(42).spawn(n)`, kết quả Monte Carlo của mỗi job giống nhau dù job chạy trên máy nào hay theo thứ tự nào.",
+      "promptEn": "With `SeedSequence(42).spawn(n)`, each job's Monte Carlo result is the same whichever machine runs it and in whatever order.",
+      "answer": true,
+      "explanation": "Đúng. Luồng ngẫu nhiên của mỗi job chỉ phụ thuộc master seed và chỉ số của nó, không phụ thuộc lập lịch.",
+      "explanationEn": "True. Each job's random stream depends only on the master seed and its index, not on scheduling."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Lưu lại mọi lần thử thay vì chỉ cấu hình tốt nhất là lãng phí, vì chỉ cấu hình tốt nhất được đem đi giao dịch.",
+      "promptEn": "Storing every trial instead of only the best configuration is wasteful, since only the best one gets traded.",
+      "answer": false,
+      "explanation": "Sai. Cần toàn bộ phân phối và số lần thử để biết con số tốt nhất có vượt mức may mắn hay không (bài 35). Kết quả chỉ vài trăm dòng mỗi job, rất rẻ để lưu.",
+      "explanationEn": "False. You need the full distribution and the trial count to judge whether the best number beats luck (topic 35). Results are a few hundred rows per job and cheap to keep."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền định luật Amdahl.",
+      "promptEn": "Fill in Amdahl's law.",
+      "text": "Với tỉ lệ phần tuần tự s và n worker, tốc độ tăng = 1 / (s + [[1]]). Khi n rất lớn, nó tiến tới [[2]]. Với s = 0,2 và n = 4, tốc độ tăng là [[3]].",
+      "textEn": "With serial fraction s and n workers, speed-up = 1 / (s + [[1]]). As n grows very large it approaches [[2]]. With s = 0.2 and n = 4 the speed-up is [[3]].",
+      "options": [
+        "`(1 − s) / n`",
+        "`n`",
+        "`1 / s`",
+        "2,5×",
+        "`s / n`",
+        "4×"
+      ],
+      "optionsEn": [
+        "`(1 − s) / n`",
+        "`n`",
+        "`1 / s`",
+        "2.5×",
+        "`s / n`",
+        "4×"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Phần song song co lại theo n, phần tuần tự thì không: 1 / (0,2 + 0,8/4) = 2,5. Với s = 0,2, giới hạn là 5 lần dù có bao nhiêu máy.",
+      "explanationEn": "The parallel part shrinks with n, the serial part does not: 1 / (0.2 + 0.8/4) = 2.5. With s = 0.2 the limit is 5× however many machines you add."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền các thành phần của AWS Batch.",
+      "promptEn": "Fill in the AWS Batch building blocks.",
+      "text": "Job chờ trong [[1]]; năng lực tính toán (loại instance, Spot hay On-Demand) nằm trong [[2]]; image, vCPU và retry strategy được khai báo trong [[3]].",
+      "textEn": "Jobs wait in a [[1]]; the capacity (instance types, Spot or On-Demand) lives in a [[2]]; the image, vCPUs and retry strategy are declared in a [[3]].",
+      "options": [
+        "job definition",
+        "state machine",
+        "job queue",
+        "compute environment",
+        "object store"
+      ],
+      "optionsEn": [
+        "job definition",
+        "state machine",
+        "job queue",
+        "compute environment",
+        "object store"
+      ],
+      "answers": [
+        2,
+        3,
+        0
+      ],
+      "explanation": "Queue → compute environment → job definition. State machine thuộc Step Functions, object store thuộc Ray.",
+      "explanationEn": "Queue → compute environment → job definition. A state machine belongs to Step Functions, an object store to Ray."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi công cụ với việc nó làm tốt nhất.",
+      "promptEn": "Match each tool to what it does best.",
+      "pairs": [
+        {
+          "left": "ProcessPoolExecutor",
+          "leftEn": "ProcessPoolExecutor",
+          "right": "Dùng hết các core của một máy",
+          "rightEn": "Using every core of one machine"
+        },
+        {
+          "left": "Ray",
+          "leftEn": "Ray",
+          "right": "Task và actor Python trên một cluster",
+          "rightEn": "Python tasks and actors on a cluster"
+        },
+        {
+          "left": "AWS Batch",
+          "leftEn": "AWS Batch",
+          "right": "Chạy hàng nghìn container job con trên EC2",
+          "rightEn": "Running thousands of container child jobs on EC2"
+        },
+        {
+          "left": "Step Functions",
+          "leftEn": "Step Functions",
+          "right": "Điều phối các bước của pipeline có retry",
+          "rightEn": "Orchestrating pipeline steps with retries"
+        }
+      ],
+      "explanation": "Bắt đầu với một máy; lên Ray khi cần cluster tương tác; dùng Batch cho lần quét lớn chạy theo lô; dùng Step Functions để nối các bước lại.",
+      "explanationEn": "Start on one machine; move to Ray for an interactive cluster; use Batch for large batch sweeps; use Step Functions to chain the steps."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự pipeline nghiên cứu trong bài.",
+      "promptEn": "Order the research pipeline from the article.",
+      "items": [
+        {
+          "text": "Kiểm tra cấu hình",
+          "textEn": "Validate the config"
+        },
+        {
+          "text": "Chuẩn bị danh sách đầu vào",
+          "textEn": "Prepare the input list"
+        },
+        {
+          "text": "Chạy array job Batch và chờ xong",
+          "textEn": "Run the Batch array job and wait"
+        },
+        {
+          "text": "Tổng hợp kết quả từ S3",
+          "textEn": "Aggregate results from S3"
+        },
+        {
+          "text": "Gửi thông báo",
+          "textEn": "Send a notification"
+        }
+      ],
+      "explanation": "Kiểm tra → chuẩn bị → chạy (`.sync`) → tổng hợp → thông báo. Lỗi cấu hình bị bắt trước khi tốn tiền tính toán.",
+      "explanationEn": "Validate → prepare → run (`.sync`) → aggregate → notify. Config mistakes are caught before any compute is paid for."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đây là kế hoạch chạy một lần quét lớn. Chọn HAI câu có vấn đề.",
+      "promptEn": "Here is a plan for a large sweep. Pick the TWO problematic statements.",
+      "context": "1.000 symbol × 500 bộ tham số trên AWS Batch, dùng Spot:",
+      "contextEn": "1,000 symbols × 500 parameter sets on AWS Batch, using Spot:",
+      "statements": [
+        "Image được gắn tag bằng commit git để cố định phiên bản code.",
+        "Bucket dữ liệu ở us-east-1, compute chạy ở eu-west-1 vì giá Spot rẻ hơn một chút.",
+        "Mỗi job con nhận 20 symbol và lặp qua tham số trong bộ nhớ.",
+        "Retry strategy thử lại 5 lần với mọi lỗi, kể cả exception Python.",
+        "Kết quả ghi vào `run_id=<id>/part-<index>.parquet`."
+      ],
+      "statementsEn": [
+        "The image is tagged with the git commit to pin the code version.",
+        "The data bucket is in us-east-1 and compute runs in eu-west-1 because Spot is a bit cheaper.",
+        "Each child takes 20 symbols and loops over parameters in memory.",
+        "The retry strategy retries 5 times on every error, including Python exceptions.",
+        "Results are written to `run_id=<id>/part-<index>.parquet`."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Khác region thì mỗi lần đọc đều tốn phí truyền dữ liệu và chậm hơn. Retry mọi lỗi nghĩa là một bug chạy sáu lần trên mọi job con. Ba câu còn lại là thực hành tốt.",
+      "explanationEn": "Cross-region means every read pays transfer charges and is slower. Retrying every error means a bug runs six times on every child. The other three are good practice."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp báo cáo kết quả lần quét. Chọn MỘT câu sai.",
+      "promptEn": "A teammate reports on a sweep. Pick the ONE wrong statement.",
+      "context": "18.000 lần thử trên dữ liệu nhiễu thuần, 200 symbol:",
+      "contextEn": "18,000 trials on pure-noise data, 200 symbols:",
+      "statements": [
+        "Bản 8 tiến trình cho kết quả giống hệt bản tuần tự.",
+        "Sharpe trung vị gần 0, đúng như mong đợi với nhiễu.",
+        "Cấu hình tốt nhất có Sharpe 1,17 nên đáng đem đi paper trading.",
+        "Báo cáo cần ghi rõ số lần thử cạnh con số tốt nhất."
+      ],
+      "statementsEn": [
+        "The 8-process run gave identical results to the serial one.",
+        "The median Sharpe is near 0, as expected on noise.",
+        "The best configuration has Sharpe 1.17, so it is worth paper trading.",
+        "The report should state the trial count next to the best number."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Dữ liệu là nhiễu thuần nên không cấu hình nào có lợi thế; Sharpe 1,17 là cái tốt nhất trong 18.000 lần thử may rủi.",
+      "explanationEn": "The data is pure noise, so no configuration has an edge; 1.17 is just the best of 18,000 lucky draws."
+    }
+  ]
+}

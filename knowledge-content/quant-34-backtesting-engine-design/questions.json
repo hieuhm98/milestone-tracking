@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Bạn cần quét 5.000 bộ tham số, sau đó kiểm định 3 ứng viên tốt nhất với khớp một phần và latency. Chọn engine cho từng giai đoạn thế nào?",
+    "questionEn": "You must sweep 5,000 parameter sets, then validate the best 3 with partial fills and latency. Which engine fits each stage?",
+    "options": [
+      "Vectorized để quét, event-driven cho các ứng viên cuối",
+      "Event-driven cho cả hai, vì vectorized luôn bị look-ahead",
+      "Event-driven để quét, vectorized cho các ứng viên cuối",
+      "Vectorized cho cả hai, chỉ cần thêm cột latency"
+    ],
+    "optionsEn": [
+      "Vectorized for the sweep, event-driven for the finalists",
+      "Event-driven for both, since vectorized always has look-ahead",
+      "Event-driven for the sweep, vectorized for the finalists",
+      "Vectorized for both, adding a latency column is enough"
+    ],
+    "answer": 0,
+    "explanation": "Vectorized nhanh nên hợp để sàng lọc nhiều tham số; event-driven mô hình được lệnh, khớp một phần và latency nên hợp để xác nhận vài ứng viên.",
+    "explanationEn": "Vectorized is fast, so it suits screening many parameters; event-driven models orders, partial fills and latency, so it suits confirming a few finalists.",
+    "optionExplanations": [
+      "Đúng: sàng lọc nhanh, xác nhận thực tế.",
+      "Sai: vectorized làm đúng (có shift) thì không look-ahead, chỉ dễ mắc lỗi hơn.",
+      "Sai: ngược thứ tự — event-driven quá chậm cho 5.000 lần chạy.",
+      "Sai: khớp một phần và hàng đợi rất khó biểu diễn bằng phép tính mảng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: screen fast, confirm realistically.",
+      "Wrong: vectorized done right (with the shift) has no look-ahead; it is just easier to get wrong.",
+      "Wrong: backwards — event-driven is too slow for 5,000 runs.",
+      "Wrong: partial fills and queues are very hard to express as array maths."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Phát biểu nào về backtest event-driven là đúng?",
+    "questionEn": "Which statement about event-driven backtests is true?",
+    "options": [
+      "Nó luôn chính xác hơn vectorized, bất kể giả định khớp lệnh",
+      "Nó chỉ chính xác bằng fill model mà nó dùng",
+      "Nó không thể dùng lại code khi chạy với sàn thật",
+      "Nó nhanh hơn vectorized vì xử lý từng event riêng"
+    ],
+    "optionsEn": [
+      "It is always more accurate than vectorized, whatever the fill assumptions",
+      "It is only as accurate as the fill model it uses",
+      "It cannot reuse any code when running against a real exchange",
+      "It is faster than vectorized because it handles events one by one"
+    ],
+    "answer": 1,
+    "explanation": "Kiến trúc event-driven giúp mô hình thực tế dễ hơn, nhưng nếu fill model khớp ở mid và bỏ phí thì kết quả vẫn sai — chỉ chậm hơn.",
+    "explanationEn": "The event-driven architecture makes realism easier, but with a fill model that fills at mid and ignores fees the result is still wrong — just slower.",
+    "optionExplanations": [
+      "Sai: giả định khớp lệnh sai thì kiến trúc nào cũng cho kết quả sai.",
+      "Đúng: độ chính xác nằm ở fill model.",
+      "Sai: dùng lại strategy khi live là lợi thế chính của nó.",
+      "Sai: vòng lặp theo event chậm hơn phép tính mảng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: wrong fill assumptions give wrong results in any architecture.",
+      "Correct: accuracy lives in the fill model.",
+      "Wrong: reusing the strategy live is its main advantage.",
+      "Wrong: an event loop is slower than array maths."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Dữ liệu bar ngày. Tín hiệu được tính từ giá close của bar thứ Ba. Theo quy ước trong bài, lệnh sớm nhất khớp ở đâu?",
+    "questionEn": "Daily bars. A signal is computed from Tuesday's close. Under the article's convention, where does the order fill at the earliest?",
+    "options": [
+      "Ở close thứ Ba, chính giá tạo ra tín hiệu",
+      "Ở open thứ Ba, để bắt trọn biến động trong ngày",
+      "Ở open thứ Tư, giá kế tiếp có thể giao dịch",
+      "Ở close thứ Tư, sau khi cả bar đã kết thúc"
+    ],
+    "optionsEn": [
+      "At Tuesday's close, the price that made the signal",
+      "At Tuesday's open, to capture the whole day's move",
+      "At Wednesday's open, the next tradable price",
+      "At Wednesday's close, after the whole bar has ended"
+    ],
+    "answer": 2,
+    "explanation": "Tín hiệu từ close(t-1) chỉ giao dịch được ở giá kế tiếp: open(t). Khớp tại close thứ Ba giả định tính tín hiệu và khớp lệnh cùng một khoảnh khắc; open thứ Ba thì nằm trong quá khứ.",
+    "explanationEn": "A signal from close(t-1) can only trade at the next price: open(t). Filling at Tuesday's close assumes computing and filling at the same instant; Tuesday's open is already in the past.",
+    "optionExplanations": [
+      "Sai: đó là khớp cùng bar, lạc quan.",
+      "Sai: open thứ Ba xảy ra trước khi tín hiệu tồn tại.",
+      "Đúng: giá kế tiếp có được sau tín hiệu.",
+      "Sai: được phép nhưng không phải sớm nhất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a same-bar fill, optimistic.",
+      "Wrong: Tuesday's open happened before the signal existed.",
+      "Correct: the next available price after the signal.",
+      "Wrong: allowed, but not the earliest."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Theo công thức PnL vectorized trong bài: vị thế hôm qua 100, hôm nay 100, không giao dịch. Close hôm qua 50, open hôm nay 51, close hôm nay 52. PnL hôm nay là bao nhiêu?",
+    "questionEn": "Using the article's vectorized PnL formula: yesterday's position 100, today's 100, no trade. Yesterday's close 50, today's open 51, today's close 52. What is today's PnL?",
+    "options": [
+      "100",
+      "0",
+      "300",
+      "200"
+    ],
+    "optionsEn": [
+      "100",
+      "0",
+      "300",
+      "200"
+    ],
+    "answer": 3,
+    "explanation": "Gap qua đêm 100 × (51 − 50) = 100 cộng biến động trong ngày 100 × (52 − 51) = 100, tổng 200; không có giao dịch nên không slippage hay phí.",
+    "explanationEn": "Overnight gap 100 × (51 − 50) = 100 plus intraday move 100 × (52 − 51) = 100, total 200; no trade, so no slippage or fee.",
+    "optionExplanations": [
+      "Sai: mới chỉ tính một trong hai phần.",
+      "Sai: vị thế giữ nguyên vẫn hưởng biến động giá.",
+      "Sai: biến động tổng là 2 điểm, không phải 3.",
+      "Đúng: gap cộng trong ngày."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that counts only one of the two parts.",
+      "Wrong: an unchanged position still earns the price move.",
+      "Wrong: the total move is 2 points, not 3.",
+      "Correct: gap plus intraday."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Với `signal = (close > close.rolling(5).mean())`, dòng nào rò rỉ tương lai?",
+    "questionEn": "With `signal = (close > close.rolling(5).mean())`, which line leaks the future?",
+    "options": [
+      "`pnl = (signal.shift(1) * close.diff()).sum()`",
+      "`pnl = (signal * close.diff()).sum()`",
+      "`pnl = (signal.shift(2) * close.diff()).sum()`",
+      "`pos = signal.shift(1).fillna(0)`"
+    ],
+    "optionsEn": [
+      "`pnl = (signal.shift(1) * close.diff()).sum()`",
+      "`pnl = (signal * close.diff()).sum()`",
+      "`pnl = (signal.shift(2) * close.diff()).sum()`",
+      "`pos = signal.shift(1).fillna(0)`"
+    ],
+    "answer": 1,
+    "explanation": "`signal[t]` dùng `close[t]`, mà `close.diff()[t]` là biến động đi tới `close[t]`: chiến lược được ghi công cho biến động nó phải biết trước. Trong bài, bản này cho 25,092.30 so với −294.12.",
+    "explanationEn": "`signal[t]` uses `close[t]`, and `close.diff()[t]` is the move into `close[t]`: the strategy is credited with a move it had to know in advance. In the article this gave 25,092.30 versus −294.12.",
+    "optionExplanations": [
+      "Sai: đây là bản trung thực.",
+      "Đúng: không có shift nên dùng chính giá close tạo tín hiệu.",
+      "Sai: trễ hai bar là bi quan hơn, không rò rỉ.",
+      "Sai: dòng này dịch tín hiệu đi một bar, đúng quy ước."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this is the honest version.",
+      "Correct: no shift, so it uses the very close that made the signal.",
+      "Wrong: a two-bar delay is more pessimistic, not leaky.",
+      "Wrong: this shifts the signal by one bar, per the convention."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Trong kiến trúc event-driven, thành phần nào biến tín hiệu (vị thế mong muốn) thành lệnh và áp dụng giới hạn rủi ro?",
+    "questionEn": "In the event-driven architecture, which component turns a signal (desired position) into an order and applies risk limits?",
+    "options": [
+      "Portfolio",
+      "Data handler",
+      "Broker giả lập",
+      "Event queue"
+    ],
+    "optionsEn": [
+      "Portfolio",
+      "Data handler",
+      "Simulated broker",
+      "Event queue"
+    ],
+    "answer": 0,
+    "explanation": "Portfolio biết vị thế, tiền mặt và giới hạn, nên nó quyết định khối lượng lệnh. Strategy chỉ nói muốn gì; broker chỉ quyết định khớp ra sao.",
+    "explanationEn": "The portfolio knows positions, cash and limits, so it decides the order size. The strategy only says what it wants; the broker only decides how it fills.",
+    "optionExplanations": [
+      "Đúng: sizing và rủi ro nằm ở portfolio.",
+      "Sai: data handler chỉ phát dữ liệu thị trường.",
+      "Sai: broker biến lệnh thành fill, không tạo lệnh.",
+      "Sai: queue chỉ giao event, không ra quyết định."
+    ],
+    "optionExplanationsEn": [
+      "Correct: sizing and risk live in the portfolio.",
+      "Wrong: the data handler only streams market data.",
+      "Wrong: the broker turns orders into fills; it does not create orders.",
+      "Wrong: the queue only delivers events; it decides nothing."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao strategy trong bài phát ra vị thế MỤC TIÊU (\"muốn 100 đơn vị\") thay vì lệnh (\"mua 100\")?",
+    "questionEn": "Why does the article's strategy emit a TARGET position (\"want 100 units\") instead of an order (\"buy 100\")?",
+    "options": [
+      "Vì sàn chỉ chấp nhận lệnh dạng vị thế mục tiêu",
+      "Vì lệnh mua bán không mang được timestamp",
+      "Vì vị thế mục tiêu tự động bao gồm phí và slippage",
+      "Vì sau restart chỉ cần so mục tiêu với thực tế"
+    ],
+    "optionsEn": [
+      "Because exchanges only accept target-position orders",
+      "Because buy and sell orders cannot carry a timestamp",
+      "Because a target position already includes fees and slippage",
+      "Because after a restart you just trade target minus actual"
+    ],
+    "answer": 3,
+    "explanation": "Mục tiêu là trạng thái, không phải hành động: dễ suy luận, tự sửa được sau crash hoặc lệnh bị từ chối. Portfolio lo việc đổi chênh lệch thành lệnh.",
+    "explanationEn": "A target is a state, not an action: easier to reason about and self-correcting after a crash or a rejected order. The portfolio turns the gap into an order.",
+    "optionExplanations": [
+      "Sai: sàn nhận lệnh mua/bán bình thường.",
+      "Sai: event lệnh trong bài có timestamp.",
+      "Sai: chi phí do fill model tính, không nằm trong mục tiêu.",
+      "Đúng: đối chiếu mục tiêu với thực tế là cách phục hồi an toàn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: exchanges take normal buy/sell orders.",
+      "Wrong: the article's order events carry timestamps.",
+      "Wrong: costs come from the fill model, not the target.",
+      "Correct: reconciling target with actual is a safe recovery path."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Strategy event-driven nhận từng bar một và tự lưu 30 giá close gần nhất. Thiết kế này chủ yếu ngăn lỗi gì?",
+    "questionEn": "The event-driven strategy receives one bar at a time and keeps its last 30 closes. What does this design mainly prevent?",
+    "options": [
+      "Phí bị tính hai lần cho cùng một lệnh",
+      "Lệnh bị gửi trùng khi sàn xác nhận chậm",
+      "Index vào dữ liệu tương lai trong DataFrame",
+      "Sai lệch múi giờ giữa dữ liệu và sàn"
+    ],
+    "optionsEn": [
+      "Fees being charged twice for the same order",
+      "Duplicate orders when the exchange acknowledges slowly",
+      "Indexing into future rows of a DataFrame",
+      "Time-zone mismatches between data and exchange"
+    ],
+    "answer": 2,
+    "explanation": "Không có DataFrame đầy đủ nào trong tay strategy, nên không thể vô tình đọc dòng tương lai — look-ahead bị chặn nhờ thiết kế.",
+    "explanationEn": "The strategy never holds the full DataFrame, so it cannot accidentally read future rows — look-ahead is blocked by construction.",
+    "optionExplanations": [
+      "Sai: phí là chuyện của broker giả lập.",
+      "Sai: lệnh trùng được chặn bằng theo dõi lệnh đang bay.",
+      "Đúng: không có tương lai nào để đọc.",
+      "Sai: múi giờ là chuyện của dữ liệu, không phải thiết kế này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fees belong to the simulated broker.",
+      "Wrong: duplicates are stopped by tracking in-flight orders.",
+      "Correct: there is no future to read.",
+      "Wrong: time zones are a data issue, not this design."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong vòng lặp `run_backtest`, điều gì xảy ra ĐẦU TIÊN khi một bar mới tới?",
+    "questionEn": "In the `run_backtest` loop, what happens FIRST when a new bar arrives?",
+    "options": [
+      "Strategy thấy giá close và phát tín hiệu",
+      "Equity được định giá theo giá close",
+      "Lệnh từ bar trước được khớp ở giá open",
+      "Portfolio đổi tín hiệu mới thành lệnh"
+    ],
+    "optionsEn": [
+      "The strategy sees the close and emits a signal",
+      "Equity is marked at the close",
+      "Orders from the previous bar fill at the open",
+      "The portfolio turns the new signal into an order"
+    ],
+    "answer": 2,
+    "explanation": "Thứ tự trong một bar: lệnh cũ khớp ở open → strategy thấy close → portfolio tạo lệnh chờ tới bar sau → định giá equity ở close. Đó là sơ đồ thời điểm viết bằng code.",
+    "explanationEn": "Within a bar: old orders fill at the open → the strategy sees the close → the portfolio creates an order that waits for the next bar → equity is marked at the close. It is the timing diagram in code.",
+    "optionExplanations": [
+      "Sai: điều này xảy ra sau khi khớp lệnh cũ.",
+      "Sai: định giá là bước cuối cùng của bar.",
+      "Đúng: open đến trước close.",
+      "Sai: cần có tín hiệu trước đã."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this happens after the old orders fill.",
+      "Wrong: marking is the bar's last step.",
+      "Correct: the open comes before the close.",
+      "Wrong: a signal must exist first."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Đường equity của engine vectorized và event-driven bắt đầu lệch nhau từ ngày 2023-04-14, đúng ngày có một lệnh bán. Kết luận hợp lý nhất?",
+    "questionEn": "The vectorized and event-driven equity curves start to differ on 2023-04-14, the date of a sell fill. What is the most sensible conclusion?",
+    "options": [
+      "Lệch cỡ 1e-11 là bình thường nên bỏ qua",
+      "Event-driven luôn đúng nên sửa bản vectorized cho khớp",
+      "Dữ liệu ngày đó hỏng và cần xoá khỏi tập test",
+      "Hai engine xử lý thời điểm hoặc phí lệnh bán khác nhau"
+    ],
+    "optionsEn": [
+      "A gap of about 1e-11 is normal, so ignore it",
+      "Event-driven is always right, so patch vectorized to match",
+      "That day's data is corrupt and should be dropped",
+      "The engines treat the sell's timing or costs differently"
+    ],
+    "answer": 3,
+    "explanation": "Reconciliation test chỉ ra ngày cần xem: lệch bắt đầu đúng ở một giao dịch thì nghi ngờ quy ước thời điểm, dấu của slippage hoặc cách tính phí cho lệnh bán.",
+    "explanationEn": "The reconciliation test points at the date to inspect: a divergence starting at a trade suggests the timing convention, the slippage sign or the fee calculation for sells.",
+    "optionExplanations": [
+      "Sai: lệch thật bắt đầu từ một giao dịch không phải nhiễu dấu phẩy động.",
+      "Sai: cả hai đều có thể sai; phải tìm nguyên nhân.",
+      "Sai: không có dấu hiệu dữ liệu hỏng; ngày đó có giao dịch.",
+      "Đúng: hãy xem cách hai engine xử lý lệnh bán."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a real divergence starting at a trade is not floating-point noise.",
+      "Wrong: either may be wrong; find the cause.",
+      "Wrong: nothing suggests bad data; that day has a trade.",
+      "Correct: inspect how both engines handle the sell."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "SimBroker trong bài khớp lệnh BÁN 100 đơn vị ở open = 80.00 với slippage 5 bps. Giá khớp là bao nhiêu?",
+    "questionEn": "The article's SimBroker fills a SELL of 100 units at open = 80.00 with 5 bps slippage. What is the fill price?",
+    "options": [
+      "80.04",
+      "79.96",
+      "80.00",
+      "79.92"
+    ],
+    "optionsEn": [
+      "80.04",
+      "79.96",
+      "80.00",
+      "79.92"
+    ],
+    "answer": 1,
+    "explanation": "Giá = open × (1 + slippage × sign(qty)) = 80 × (1 − 0.0005) = 79.96. Bán thì nhận giá thấp hơn open.",
+    "explanationEn": "Price = open × (1 + slippage × sign(qty)) = 80 × (1 − 0.0005) = 79.96. A sell receives less than the open.",
+    "optionExplanations": [
+      "Sai: đó là giá cho lệnh mua.",
+      "Đúng: bán chịu slippage xuống dưới.",
+      "Sai: bỏ qua slippage.",
+      "Sai: trừ slippage hai lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the buy price.",
+      "Correct: a sell slips downward.",
+      "Wrong: it ignores slippage.",
+      "Wrong: it subtracts slippage twice."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn backtest một chiến lược market making đặt lệnh limit ở bid và ask. Fill model nào phù hợp nhất?",
+    "questionEn": "You backtest a market-making strategy that rests limit orders at the bid and ask. Which fill model fits best?",
+    "options": [
+      "Giả lập hàng đợi: chỉ khớp khi phía trước đã khớp hết",
+      "Giá open của bar kế tiếp cộng một số bps cố định",
+      "Close của bar sinh tín hiệu, không phí",
+      "Khớp ngay khi giá chạm tới mức limit của bạn"
+    ],
+    "optionsEn": [
+      "Queue simulation: fill only once the volume ahead trades",
+      "The next bar's open price plus a fixed number of bps",
+      "The signal bar's close with no fees",
+      "Fill as soon as the market price touches your limit"
+    ],
+    "answer": 0,
+    "explanation": "Lợi nhuận market making phụ thuộc vào việc có được khớp hay không và khi nào; mô hình hàng đợi theo price-time priority là tối thiểu. 'Chạm là khớp' quá lạc quan.",
+    "explanationEn": "Market-making profit depends on whether and when you get filled; a price-time-priority queue model is the minimum. Fill-on-touch is far too optimistic.",
+    "optionExplanations": [
+      "Đúng: vị trí hàng đợi quyết định fill.",
+      "Sai: mô hình này dành cho lệnh market theo ngày.",
+      "Sai: look-ahead và bỏ phí.",
+      "Sai: bỏ qua hàng đợi và adverse selection."
+    ],
+    "optionExplanationsEn": [
+      "Correct: queue position decides fills.",
+      "Wrong: that suits daily market orders.",
+      "Wrong: look-ahead and no fees.",
+      "Wrong: it ignores the queue and adverse selection."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Phía ask: 1.0 @ 100.0, 2.0 @ 100.2, 3.0 @ 100.5. Lệnh market mua 2.5 có giá trung bình bao nhiêu?",
+    "questionEn": "Asks: 1.0 @ 100.0, 2.0 @ 100.2, 3.0 @ 100.5. What is the average price of a 2.5 market buy?",
+    "options": [
+      "100.10",
+      "100.20",
+      "100.24",
+      "100.12"
+    ],
+    "optionsEn": [
+      "100.10",
+      "100.20",
+      "100.24",
+      "100.12"
+    ],
+    "answer": 3,
+    "explanation": "1.0 × 100.0 + 1.5 × 100.2 = 100.0 + 150.3 = 250.3; 250.3 / 2.5 = 100.12.",
+    "explanationEn": "1.0 × 100.0 + 1.5 × 100.2 = 100.0 + 150.3 = 250.3; 250.3 / 2.5 = 100.12.",
+    "optionExplanations": [
+      "Sai: trung bình cộng hai mức giá, không theo khối lượng.",
+      "Sai: đó là giá của mức thứ hai, không phải trung bình.",
+      "Sai: tính như thể đã chạm mức 100.5.",
+      "Đúng: bình quân gia quyền theo khối lượng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a plain mean of two prices, not volume-weighted.",
+      "Wrong: that is the second level's price, not the average.",
+      "Wrong: computed as if the 100.5 level were reached.",
+      "Correct: the volume-weighted average."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao mô hình \"lệnh limit khớp ngay khi giá chạm tới\" làm backtest market making quá đẹp?",
+    "questionEn": "Why does a \"limit order fills whenever price touches it\" model make market-making backtests look too good?",
+    "options": [
+      "Vì nó tính phí maker thay vì phí taker như thực tế",
+      "Vì bỏ qua hàng đợi phía trước và adverse selection",
+      "Vì nó làm chậm lệnh đi một bar",
+      "Vì nó khớp ở giá mid thay vì ở giá limit"
+    ],
+    "optionsEn": [
+      "Because it charges maker fees instead of taker fees",
+      "Because it ignores the queue ahead and adverse selection",
+      "Because it delays every order by one bar",
+      "Because it fills at mid instead of the limit price"
+    ],
+    "answer": 1,
+    "explanation": "Giá chạm mà không đủ khối lượng thì không tới lượt bạn; và những lần bạn được khớp thường là trước khi giá đi ngược. Cả hai điều đó bị bỏ qua.",
+    "explanationEn": "A touch without enough volume never reaches you, and the fills you do get often come just before the price moves against you. Both are ignored.",
+    "optionExplanations": [
+      "Sai: phí maker là đúng cho lệnh limit nằm chờ.",
+      "Đúng: hàng đợi và adverse selection bị bỏ qua.",
+      "Sai: mô hình chạm-là-khớp không thêm độ trễ.",
+      "Sai: nó vẫn khớp ở giá limit."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: maker fees are right for resting limit orders.",
+      "Correct: the queue and adverse selection are ignored.",
+      "Wrong: fill-on-touch adds no delay.",
+      "Wrong: it still fills at the limit price."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao không nên gọi `datetime.now()` bên trong code strategy?",
+    "questionEn": "Why should strategy code not call `datetime.now()`?",
+    "options": [
+      "Khi replay năm 2023, nó trả về giờ hiện tại thay vì giờ của event",
+      "Vì `datetime.now()` chậm hơn đọc timestamp từ Parquet",
+      "Vì sàn từ chối lệnh có timestamp lấy từ máy client",
+      "Vì Python không cho gọi nó bên trong một class"
+    ],
+    "optionsEn": [
+      "When replaying 2023 it returns today's time, not the event's time",
+      "Because `datetime.now()` is slower than reading Parquet timestamps",
+      "Because exchanges reject orders stamped with client time",
+      "Because Python forbids calling it inside a class"
+    ],
+    "answer": 0,
+    "explanation": "Strategy phải dùng thời gian của event hoặc một clock được truyền vào, để cư xử giống hệt nhau khi backtest và khi live, và để replay được tất định.",
+    "explanationEn": "A strategy must use event time or an injected clock so it behaves identically in backtest and live and replays deterministically.",
+    "optionExplanations": [
+      "Đúng: đồng hồ hệ thống phá vỡ backtest và replay.",
+      "Sai: tốc độ không phải vấn đề.",
+      "Sai: sàn không xét timestamp nội bộ của strategy.",
+      "Sai: Python không có hạn chế đó."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the wall clock breaks backtests and replays.",
+      "Wrong: speed is not the issue.",
+      "Wrong: exchanges do not check a strategy's internal time.",
+      "Wrong: Python has no such restriction."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Khi chạy live, lệnh mất 300 ms mới được xác nhận, còn tín hiệu cập nhật mỗi 100 ms. Portfolio chỉ so mục tiêu với vị thế ĐÃ KHỚP. Chuyện gì xảy ra?",
+    "questionEn": "Live, orders take 300 ms to be acknowledged while signals update every 100 ms. The portfolio compares the target only with the FILLED position. What happens?",
+    "options": [
+      "Lệnh bị huỷ vì sàn thấy chúng trùng client order id",
+      "Không có gì, vì vị thế mục tiêu không đổi giữa các tín hiệu",
+      "Cùng một lệnh được gửi nhiều lần trước khi lần đầu khớp",
+      "Portfolio dừng gửi lệnh cho tới khi có fill"
+    ],
+    "optionsEn": [
+      "Orders are cancelled because the exchange sees duplicate client order ids",
+      "Nothing, because the target position stays the same between signals",
+      "The same order is sent several times before the first one fills",
+      "The portfolio stops sending orders until a fill arrives"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi tín hiệu mới vẫn thấy vị thế cũ nên gửi lại lệnh. Phải cộng cả khối lượng đang làm việc (đã gửi, chưa khớp) — bài tập 2 cho thấy bản backtest của bug này bùng nổ.",
+    "explanationEn": "Every new signal still sees the old position, so it sends again. The working (sent but unfilled) quantity must be counted — exercise 2 shows the backtest version of this bug exploding.",
+    "optionExplanations": [
+      "Sai: mỗi lệnh có id mới nên sàn nhận hết.",
+      "Sai: mục tiêu không đổi nhưng vị thế đã khớp cũng chưa đổi, nên chênh lệch vẫn còn.",
+      "Đúng: lệnh trùng vì không đếm lệnh đang bay.",
+      "Sai: code ngây thơ không có cơ chế chờ như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: each order has a fresh id, so the exchange accepts them all.",
+      "Wrong: the target is unchanged, but so is the filled position, so the gap remains.",
+      "Correct: duplicates, because in-flight orders are not counted.",
+      "Wrong: naive code has no such waiting logic."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Framework nào dưới đây là backtester VECTORIZED dựa trên NumPy và Numba?",
+    "questionEn": "Which of these frameworks is a VECTORIZED backtester built on NumPy and Numba?",
+    "options": [
+      "vectorbt",
+      "QuantConnect LEAN",
+      "NautilusTrader",
+      "backtrader"
+    ],
+    "optionsEn": [
+      "vectorbt",
+      "QuantConnect LEAN",
+      "NautilusTrader",
+      "backtrader"
+    ],
+    "answer": 0,
+    "explanation": "vectorbt tính trên cả mảng nên quét tham số rất nhanh. LEAN, NautilusTrader và backtrader đều là event-driven.",
+    "explanationEn": "vectorbt computes on whole arrays, so parameter sweeps are very fast. LEAN, NautilusTrader and backtrader are all event-driven.",
+    "optionExplanations": [
+      "Đúng: vectorized, NumPy + Numba.",
+      "Sai: LEAN là event-driven với lõi C#.",
+      "Sai: NautilusTrader là event-driven với lõi Rust.",
+      "Sai: backtrader là event-driven bằng Python thuần."
+    ],
+    "optionExplanationsEn": [
+      "Correct: vectorized, NumPy + Numba.",
+      "Wrong: LEAN is event-driven with a C# core.",
+      "Wrong: NautilusTrader is event-driven with a Rust core.",
+      "Wrong: backtrader is event-driven in pure Python."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Sau khi sửa bug lệnh đang bay, delay 5 bar cho equity 96,990.36, cao hơn delay 1 bar (96,455.65), trên dữ liệu random walk. Nên kết luận gì?",
+    "questionEn": "After fixing the in-flight bug, a 5-bar delay ends at 96,990.36, above the 1-bar delay (96,455.65), on random-walk data. What should you conclude?",
+    "options": [
+      "Nên cố ý thêm latency vào chiến lược live",
+      "Engine vẫn còn bug vì latency phải luôn làm giảm lợi nhuận",
+      "Delay 1 bar là lạc quan nên cần bỏ",
+      "Đó là nhiễu trên dữ liệu ngẫu nhiên, không phải lợi thế"
+    ],
+    "optionsEn": [
+      "Latency should be added to the live strategy on purpose",
+      "The engine still has a bug, since latency must always reduce profit",
+      "The 1-bar delay is optimistic and should be dropped",
+      "It is noise on random data, not an edge"
+    ],
+    "answer": 3,
+    "explanation": "Trên một random walk, thời điểm vào lệnh khác nhau cho kết quả khác nhau một cách ngẫu nhiên. Một lần chạy không chứng minh gì; latency thường làm hại chứ không giúp.",
+    "explanationEn": "On a random walk, different entry times give randomly different results. One run proves nothing; latency usually hurts rather than helps.",
+    "optionExplanations": [
+      "Sai: một kết quả nhiễu không phải lý do thay đổi thiết kế.",
+      "Sai: trên từng lần chạy, latency có thể ngẫu nhiên giúp hoặc hại.",
+      "Sai: một bar là quy ước hợp lý cho dữ liệu ngày.",
+      "Đúng: nhiễu, không phải tín hiệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a noisy result is no reason to change the design.",
+      "Wrong: in any single run latency can randomly help or hurt.",
+      "Wrong: one bar is a sound convention for daily data.",
+      "Correct: noise, not signal."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Lệnh mua 200 đơn vị khớp ở open 25.00 với slippage 4 bps và phí 10 bps trên giá trị khớp. Phí là bao nhiêu?",
+    "questionEn": "A buy of 200 units fills at the 25.00 open with 4 bps slippage and a 10 bps fee on fill notional. What is the fee?",
+    "options": [
+      "5.0000",
+      "5.0020",
+      "5.0080",
+      "7.0000"
+    ],
+    "optionsEn": [
+      "5.0000",
+      "5.0020",
+      "5.0080",
+      "7.0000"
+    ],
+    "answer": 1,
+    "explanation": "Giá khớp = 25.00 × 1.0004 = 25.01; giá trị = 200 × 25.01 = 5,002; phí = 5,002 × 0.001 = 5.002.",
+    "explanationEn": "Fill price = 25.00 × 1.0004 = 25.01; notional = 200 × 25.01 = 5,002; fee = 5,002 × 0.001 = 5.002.",
+    "optionExplanations": [
+      "Sai: tính phí trên giá open, bỏ qua slippage.",
+      "Đúng: phí trên giá trị khớp sau slippage.",
+      "Sai: áp slippage bốn lần.",
+      "Sai: cộng 4 bps và 10 bps thành phí trên 5,000."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the fee is on the open price, ignoring slippage.",
+      "Correct: the fee on the post-slippage notional.",
+      "Wrong: slippage applied four times.",
+      "Wrong: adds 4 and 10 bps as a fee on 5,000."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Phỏng vấn: \"Cùng chiến lược, vectorized cho Sharpe 3,0 còn event-driven cho 0,8.\" Bước đầu tiên hợp lý nhất?",
+    "questionEn": "Interview: \"Same strategy, vectorized shows Sharpe 3.0 and event-driven 0.8.\" What is the most sensible first step?",
+    "options": [
+      "Tin bản vectorized vì nó dùng nhiều dữ liệu hơn",
+      "Lấy trung bình hai Sharpe để có ước lượng cân bằng",
+      "Bắt hai engine khớp nhau ở ca không chi phí, rồi thêm từng loại chi phí",
+      "Chạy event-driven trên khung thời gian nhỏ hơn để có thêm trade"
+    ],
+    "optionsEn": [
+      "Trust the vectorized one because it uses more data",
+      "Average the two Sharpe ratios for a balanced estimate",
+      "Make both agree with zero costs, then add costs one at a time",
+      "Run event-driven on a smaller timeframe to get more trades"
+    ],
+    "answer": 2,
+    "explanation": "Bỏ chi phí để cô lập lỗi thời điểm và xử lý vị thế, rồi thêm phí và slippage từng thứ một, so đường equity để tìm ngày đầu tiên chúng tách ra.",
+    "explanationEn": "Removing costs isolates timing and position-handling bugs; then add fees and slippage one at a time and diff the equity curves to find the first date they split.",
+    "optionExplanations": [
+      "Sai: Sharpe cao hơn thường là dấu hiệu look-ahead hoặc thiếu chi phí.",
+      "Sai: trung bình hai kết quả sai không ra kết quả đúng.",
+      "Đúng: đối chiếu có hệ thống.",
+      "Sai: đổi dữ liệu làm vấn đề khó so sánh hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the higher Sharpe is often the look-ahead or missing-cost one.",
+      "Wrong: averaging two wrong numbers does not give a right one.",
+      "Correct: systematic reconciliation.",
+      "Wrong: changing the data makes the comparison harder."
+    ]
+  }
+]

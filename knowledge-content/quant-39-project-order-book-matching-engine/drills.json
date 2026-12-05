@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI quy tắc của ưu tiên giá–thời gian.",
+      "promptEn": "Pick TWO rules of price-time priority.",
+      "options": [
+        "Lệnh lớn hơn được khớp trước ở cùng mức giá",
+        "Giá tốt hơn được khớp trước",
+        "Trade in ở giá giới hạn của taker",
+        "Cùng giá thì lệnh tới sớm hơn khớp trước",
+        "Hoà nhau thì chọn ngẫu nhiên cho công bằng"
+      ],
+      "optionsEn": [
+        "Larger orders fill first at the same price",
+        "A better price fills first",
+        "Trades print at the taker's limit price",
+        "At the same price, the earlier order fills first",
+        "Ties are broken at random for fairness"
+      ],
+      "answers": [1, 3],
+      "explanation": "Giá trước, thời gian sau. Kích thước lệnh không quan trọng (đó là pro-rata), trade in ở giá maker, và engine tất định chứ không ngẫu nhiên.",
+      "explanationEn": "Price first, then time. Size does not matter (that would be pro-rata), trades print at the maker's price, and the engine is deterministic, not random."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA lựa chọn giúp loại bỏ cấp phát bộ nhớ khỏi hot path của engine.",
+      "promptEn": "Pick THREE choices that remove memory allocation from the engine's hot path.",
+      "options": [
+        "Pool `Order` cấp phát trước kèm free list",
+        "`std::map<Price, Level>` cho các mức giá",
+        "Liên kết `prev`/`next` nằm ngay trong mỗi lệnh",
+        "`new Order` mỗi khi có lệnh mới",
+        "Dùng lại vector `trades` do bên gọi sở hữu"
+      ],
+      "optionsEn": [
+        "A pre-allocated `Order` pool with a free list",
+        "`std::map<Price, Level>` for price levels",
+        "`prev`/`next` links stored inside each order",
+        "`new Order` for every incoming order",
+        "Reusing a caller-owned `trades` vector"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Pool, intrusive list và buffer đầu ra dùng lại đều tránh `malloc` cho mỗi lệnh. `std::map` cấp phát một node cho mỗi mức mới, còn `new Order` cấp phát cho mỗi lệnh.",
+      "explanationEn": "The pool, the intrusive list and a reused output buffer all avoid a `malloc` per order. `std::map` allocates a node per new level, and `new Order` allocates per order."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Kỹ thuật kiểm thử cho cùng một đầu vào chạy qua hai cài đặt độc lập rồi so sánh đầu ra gọi là gì?",
+      "promptEn": "What is the testing technique that runs the same input through two independent implementations and compares their outputs?",
+      "answer": "differential testing",
+      "answerEn": "differential testing",
+      "accept": ["differential testing", "differential test", "kiểm thử đối chiếu", "differential"],
+      "explanation": "Differential testing: bản `std::map` đơn giản làm oracle cho bản mảng+pool. Trên 2 triệu thao tác có seed, cả hai ra đúng 924,375 trade và cùng khối lượng.",
+      "explanationEn": "Differential testing: the simple `std::map` version is the oracle for the array+pool version. Over 2 million seeded operations both produced exactly 924,375 trades and the same volume."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong engine này, phần chưa khớp của lệnh market nằm chờ trên book ở giá tốt nhất.",
+      "promptEn": "In this engine, the unfilled remainder of a market order rests on the book at the best price.",
+      "answer": false,
+      "explanation": "Sai. `add_market` chỉ gọi `match` với giới hạn ở biên khoảng giá; phần chưa khớp bị bỏ, không bao giờ nằm chờ.",
+      "explanationEn": "False. `add_market` only calls `match` with the limit at the edge of the range; the unfilled part is dropped and never rests."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Giảm khối lượng của một lệnh tại chỗ vẫn giữ nguyên ưu tiên thời gian của nó.",
+      "promptEn": "Reducing an order's quantity in place keeps its time priority.",
+      "answer": true,
+      "explanation": "Đúng. Giảm khối lượng không làm thiệt ai trong hàng, nên lệnh giữ vị trí. Tăng khối lượng hoặc đổi giá thì phải huỷ và đặt lại ở cuối hàng.",
+      "explanationEn": "True. A decrease harms nobody behind it, so the order keeps its place. An increase or a price change must be a cancel plus a new order at the back."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Với thiết kế mảng các mức giá, huỷ một lệnh tốn O(log n).",
+      "promptEn": "With the array-of-levels design, cancelling an order costs O(log n).",
+      "answer": false,
+      "explanation": "Sai. `slot_of_` tìm lệnh trong O(1) và tháo node khỏi danh sách cũng O(1). Chỉ khi lệnh làm trống mức tốt nhất mới có thêm một phép quét tới mức kế tiếp.",
+      "explanationEn": "False. `slot_of_` finds the order in O(1) and unlinking is O(1). Only when it empties the best level is there an extra scan to the next level."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào các quy tắc cốt lõi của engine.",
+      "promptEn": "Fill in the engine's core rules.",
+      "text": "Giá được lưu dưới dạng [[1]] số nguyên; trade in ở giá của [[2]]; phần còn lại của lệnh limit GTC được nối vào [[3]] của mức giá.",
+      "textEn": "Prices are stored as integer [[1]]; a trade prints at the price of the [[2]]; the remainder of a GTC limit order is appended at the [[3]] of its level.",
+      "options": ["head", "tick", "taker", "maker", "tail", "double"],
+      "optionsEn": ["head", "ticks", "taker", "maker", "tail", "doubles"],
+      "answers": [1, 3, 4],
+      "explanation": "Tick số nguyên tránh lỗi làm tròn; giá trade là giá maker; nối vào tail giữ thứ tự FIFO, còn khớp lấy từ head.",
+      "explanationEn": "Integer ticks avoid rounding errors; the trade price is the maker's; appending at the tail keeps FIFO order, while matching takes from the head."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào cách đọc kết quả benchmark trên laptop.",
+      "promptEn": "Fill in how to read the laptop benchmark result.",
+      "text": "Throughput 46.4 triệu thao tác/giây nghĩa là trung bình khoảng [[1]] ns mỗi thao tác, nhỏ hơn [[2]] khoảng 42 ns của timer.",
+      "textEn": "A throughput of 46.4 M ops/s means about [[1]] ns per operation on average, below the timer's [[2]] of about 42 ns.",
+      "options": ["46", "jitter", "22", "độ phân giải", "216"],
+      "optionsEn": ["46", "jitter", "22", "resolution", "216"],
+      "answers": [2, 3],
+      "explanation": "1 / 46.4×10^6 ≈ 21.6 ns. Vì nhỏ hơn bước của timer (~42 ns), số đo từng thao tác bị lượng tử hoá; throughput là thước đo tốt hơn.",
+      "explanationEn": "1 / 46.4×10^6 ≈ 21.6 ns. Being below the timer's step (~42 ns), per-op readings are quantised; throughput is the better guide."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi thành viên của `OrderBook` với vai trò của nó.",
+      "promptEn": "Match each `OrderBook` member to its role.",
+      "pairs": [
+        {"left": "`slot_of_`", "leftEn": "`slot_of_`", "right": "Từ order id ra vị trí trong pool", "rightEn": "Maps an order id to its pool position"},
+        {"left": "`free_`", "leftEn": "`free_`", "right": "Stack các slot chưa dùng", "rightEn": "Stack of unused slots"},
+        {"left": "`asks_`", "leftEn": "`asks_`", "right": "Một Level cho mỗi tick phía bán", "rightEn": "One Level per tick on the sell side"},
+        {"left": "`best_ask_`", "leftEn": "`best_ask_`", "right": "Giá bán thấp nhất còn lệnh, lưu sẵn", "rightEn": "Cached lowest non-empty sell price"}
+      ],
+      "explanation": "Bốn thành viên này cho O(1) ở mọi thao tác nóng: tìm lệnh, lấy slot, tra mức giá, và biết giá tốt nhất mà không phải quét.",
+      "explanationEn": "Together these give O(1) for every hot operation: find an order, take a slot, look up a level, and know the best price without scanning."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp các bước tối ưu engine theo thứ tự hợp lý.",
+      "promptEn": "Put the engine optimisation steps in a sensible order.",
+      "items": [
+        {"text": "Bản `std::map` đúng, có test đầy đủ", "textEn": "A correct `std::map` version with full tests"},
+        {"text": "Chuyển giá sang tick số nguyên", "textEn": "Switch prices to integer ticks"},
+        {"text": "Thay map bằng mảng các mức giá", "textEn": "Replace the map with an array of levels"},
+        {"text": "Pool cấp phát trước và intrusive list", "textEn": "Pre-allocated pool and intrusive list"},
+        {"text": "Bitmap tìm giá tốt nhất, chỉ khi profiler chỉ ra", "textEn": "Best-price bitmap, only if the profiler points there"}
+      ],
+      "explanation": "Đúng trước để có oracle; biểu diễn giá chính xác; rồi bố cục dữ liệu lớn; rồi bỏ cấp phát; tinh chỉnh vi mô sau cùng và chỉ khi đo thấy cần — đo lại sau mỗi bước.",
+      "explanationEn": "Correct first to get an oracle; exact price representation; then the big layout change; then remove allocation; micro-tuning last and only when measured — re-measuring after every step."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "README của một dự án order book trên GitHub. Chọn HAI câu sai hoặc gây hiểu lầm.",
+      "promptEn": "The README of an order-book project on GitHub. Pick the TWO statements that are wrong or misleading.",
+      "context": "README — `fast-book`",
+      "contextEn": "README — `fast-book`",
+      "statements": [
+        "Khớp theo ưu tiên giá–thời gian; trade in ở giá của maker.",
+        "Giá lưu bằng `double` để hỗ trợ mọi kích thước tick.",
+        "Test chạy cả dưới ASan/UBSan trong CI.",
+        "Latency p50 là 41 ns, đo bằng `steady_clock` — nhanh hơn mọi sàn thật.",
+        "Benchmark dùng workload có seed 42; máy: Apple M1 Pro, clang 21, `-O2`."
+      ],
+      "statementsEn": [
+        "Matching uses price-time priority; trades print at the maker's price.",
+        "Prices are stored as `double` to support any tick size.",
+        "Tests also run under ASan/UBSan in CI.",
+        "p50 latency is 41 ns, measured with `steady_clock` — faster than any real exchange.",
+        "The benchmark uses a workload seeded with 42; machine: Apple M1 Pro, clang 21, `-O2`."
+      ],
+      "answers": [1, 3],
+      "explanation": "`double` gây lỗi làm tròn và so sánh bằng mong manh — dùng tick số nguyên. Và 41 ns chỉ là một tick của timer trên máy đó, không phải phép đo; so với \"mọi sàn thật\" là khẳng định không có cơ sở.",
+      "explanationEn": "`double` brings rounding errors and fragile equality — use integer ticks. And 41 ns is one timer tick on that machine, not a measurement; comparing with \"any real exchange\" is an unsupported claim."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Nhận xét code review cho một PR sửa `OrderBook`. Chọn MỘT nhận xét sai.",
+      "promptEn": "Code-review comments on a PR changing `OrderBook`. Pick the ONE wrong comment.",
+      "context": "Review PR #42",
+      "contextEn": "Review of PR #42",
+      "statements": [
+        "`reduce()` giờ cho phép tăng qty tại chỗ — phải đổi thành huỷ cộng lệnh mới.",
+        "Bạn bỏ khối cập nhật best khi mức trống — test nhóm 3 sẽ bị treo.",
+        "Hãy nối lệnh mới vào head của mức giá để lệnh mới được khớp nhanh hơn.",
+        "`add_limit` cần từ chối id đang sống để không ghi đè slot.",
+        "Thêm bất biến debug: `total` của mỗi mức bằng tổng qty các lệnh trong đó."
+      ],
+      "statementsEn": [
+        "`reduce()` now allows increasing qty in place — it must become cancel plus new order.",
+        "You removed the best-update block for emptied levels — test group 3 will hang.",
+        "Append new orders at the head of the level so new orders fill faster.",
+        "`add_limit` must reject a live id so it never overwrites a slot.",
+        "Add a debug invariant: each level's `total` equals the sum of its orders' qty."
+      ],
+      "answers": [2],
+      "explanation": "Nối vào head sẽ cho lệnh mới chen lên trước lệnh cũ, phá vỡ ưu tiên thời gian. Lệnh mới phải nối vào tail; khớp lấy từ head.",
+      "explanationEn": "Appending at the head lets new orders jump ahead of older ones, breaking time priority. New orders go to the tail; matching takes from the head."
+    }
+  ]
+}

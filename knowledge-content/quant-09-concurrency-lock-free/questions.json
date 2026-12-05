@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Bạn cần một bộ thu dữ liệu giữ 30 WebSocket tới các sàn, phần lớn thời gian chỉ chờ dữ liệu từ mạng. Mô hình nào hợp nhất?",
+    "questionEn": "You need a collector holding 30 exchange WebSockets open; it spends most of its time waiting on the network. Which model fits best?",
+    "options": [
+      "Mỗi socket một process riêng, giao tiếp qua shared memory",
+      "Một thread chạy event loop async I/O xoay vòng cả 30 socket",
+      "Mỗi socket một thread, cùng ghi vào một list có mutex",
+      "Mỗi socket một thread busy-spin được pin vào một core riêng"
+    ],
+    "optionsEn": [
+      "One process per socket, talking through shared memory",
+      "One thread running an async I/O event loop over all 30 sockets",
+      "One thread per socket, all writing to one mutex-guarded list",
+      "One busy-spinning thread per socket, each pinned to its own core"
+    ],
+    "answer": 1,
+    "explanation": "Khi công việc chủ yếu là chờ mạng, một event loop (asyncio, epoll, tokio) phục vụ hàng chục socket trên một thread mà không có chia sẻ bộ nhớ giữa các thread.",
+    "explanationEn": "When the work is mostly waiting on the network, one event loop (asyncio, epoll, tokio) serves dozens of sockets on one thread with no memory shared between threads.",
+    "optionExplanations": [
+      "Sai: 30 process là thừa thãi và giao tiếp đắt hơn mà không được gì.",
+      "Đúng: async I/O sinh ra để chờ nhiều socket cùng lúc.",
+      "Sai: 30 thread tranh nhau một mutex tạo ra contention không cần thiết.",
+      "Sai: đốt 30 core để chờ dữ liệu chậm là lãng phí cực lớn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 30 processes add cost and slower communication for no gain.",
+      "Correct: async I/O exists to wait on many sockets at once.",
+      "Wrong: 30 threads fighting over one mutex create needless contention.",
+      "Wrong: burning 30 cores to wait for slow data is a huge waste."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Một job research bằng Python thuần dùng `threading` với 8 thread để chạy vòng lặp tính toán nặng cho 8 mã. Nó không nhanh hơn bản một thread. Vì sao?",
+    "questionEn": "A pure-Python research job uses `threading` with 8 threads to run CPU-heavy loops for 8 symbols. It is no faster than the single-threaded version. Why?",
+    "options": [
+      "Các thread Python không thể cùng đọc một DataFrame pandas",
+      "Hệ điều hành chỉ cấp cho mỗi process Python đúng một core",
+      "Thread Python chỉ được chạy khi thread khác chờ đọc ổ đĩa",
+      "GIL chỉ cho một thread chạy bytecode mỗi lúc"
+    ],
+    "optionsEn": [
+      "Python threads cannot read the same pandas DataFrame at once",
+      "The operating system gives each Python process just one core",
+      "Python threads only run when another one waits on disk reads",
+      "The GIL lets only one thread run Python bytecode at a time"
+    ],
+    "answer": 3,
+    "explanation": "GIL tuần tự hoá việc chạy bytecode, nên việc nặng CPU bằng Python thuần cần nhiều process (multiprocessing) hoặc code nhả GIL như NumPy, Numba.",
+    "explanationEn": "The GIL serialises bytecode execution, so CPU-heavy pure Python needs processes (multiprocessing) or GIL-releasing code such as NumPy or Numba.",
+    "optionExplanations": [
+      "Sai: đọc chung một DataFrame hoàn toàn được; vấn đề là GIL.",
+      "Sai: OS không giới hạn như vậy; nhiều process Python dùng được nhiều core.",
+      "Sai: bộ lập lịch không hoạt động kiểu đó; GIL được chuyển qua lại định kỳ.",
+      "Đúng: GIL khiến các thread Python thuần không chạy song song."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: sharing a DataFrame for reading is fine; the GIL is the issue.",
+      "Wrong: there is no such OS limit; several Python processes use several cores.",
+      "Wrong: that is not how scheduling works; the GIL is handed over periodically.",
+      "Correct: the GIL stops pure-Python threads from running in parallel."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Hai thread, mỗi thread chạy `plain_counter++` một triệu lần trên một `int` dùng chung, build với `-O0`. Kết quả nào có thể xuất hiện?",
+    "questionEn": "Two threads each run `plain_counter++` one million times on a shared `int`, built with `-O0`. Which result can you expect?",
+    "options": [
+      "Số dưới 2.000.000, đổi mỗi lần chạy, ví dụ 1.461.574",
+      "Luôn đúng 2.000.000, vì `++` là một lệnh máy duy nhất",
+      "Luôn đúng 1.000.000, vì thread thứ hai luôn ghi đè",
+      "Lỗi biên dịch, vì `int` không được chia sẻ giữa các thread"
+    ],
+    "optionsEn": [
+      "A number below 2,000,000 that changes every run, e.g. 1,461,574",
+      "Always exactly 2,000,000, because `++` is one machine instruction",
+      "Always exactly 1,000,000, because the second thread overwrites",
+      "A compile error, because an `int` cannot be shared across threads"
+    ],
+    "answer": 0,
+    "explanation": "`++` là load, cộng, store; hai thread chen nhau làm mất một số lần tăng, mỗi lần chạy mất một lượng khác. Đây là data race — undefined behaviour.",
+    "explanationEn": "`++` is load, add, store; interleaved threads lose some increments, a different number each run. This is a data race — undefined behaviour.",
+    "optionExplanations": [
+      "Đúng: bài viết đo được các giá trị quanh 1,46–1,49 triệu.",
+      "Sai: trên một `int` thường, `++` không phải một bước không chia cắt.",
+      "Sai: đúng 1.000.000 là thứ chúng ta thấy ở `-O2`, không phải ở `-O0`.",
+      "Sai: C++ biên dịch được bình thường; lỗi chỉ lộ ra lúc chạy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the article measured values around 1.46–1.49 million.",
+      "Wrong: on a plain `int`, `++` is not one indivisible step.",
+      "Wrong: exactly 1,000,000 is what we saw at `-O2`, not at `-O0`.",
+      "Wrong: C++ compiles it happily; the bug only shows at run time."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Hàng đợi `std::queue` + `std::mutex` giữa feed handler và strategy có latency trung bình 300 ns nhưng p99.9 là 600 µs. Nguyên nhân khả dĩ nhất?",
+    "questionEn": "A `std::queue` + `std::mutex` between the feed handler and strategy has a 300 ns average latency but a 600 µs p99.9. What is the most likely cause?",
+    "options": [
+      "`std::queue::push` có độ phức tạp O(n) khi hàng đợi dài ra",
+      "Lock của mutex luôn là một system call, kể cả khi không ai giữ nó",
+      "Tranh chấp: thread chờ bị cho ngủ, OS đánh thức muộn",
+      "Cache line 64 byte quá nhỏ để chứa một message market data"
+    ],
+    "optionsEn": [
+      "`std::queue::push` becomes O(n) as the queue grows longer",
+      "A mutex lock is always a system call, even when nobody holds it",
+      "Contention: the waiter sleeps and the OS wakes it late",
+      "A 64-byte cache line is too small to hold one market data message"
+    ],
+    "answer": 2,
+    "explanation": "Lock không tranh chấp chỉ là một lệnh atomic; khi va chạm, thread chờ đi qua bộ lập lịch của OS và các lần đó rơi vào phần tail.",
+    "explanationEn": "An uncontended lock is a single atomic instruction; on a collision the waiter goes through the OS scheduler, and those cases land in the tail.",
+    "optionExplanations": [
+      "Sai: push vào `std::queue` có chi phí hằng số khấu hao.",
+      "Sai: lock không tranh chấp được xử lý ở user space, rất rẻ.",
+      "Đúng: contention đẩy thread qua bộ lập lịch, làm phình tail latency.",
+      "Sai: kích thước message không giải thích độ lệch giữa trung bình và p99.9."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: pushing to `std::queue` is amortised constant time.",
+      "Wrong: an uncontended lock is handled in user space and is cheap.",
+      "Correct: contention sends threads through the scheduler and inflates the tail.",
+      "Wrong: message size does not explain the gap between mean and p99.9."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Thread risk khoá `positions_mtx` rồi `orders_mtx`; thread OMS khoá `orders_mtx` rồi `positions_mtx`. Thỉnh thoảng cả hai treo vĩnh viễn. Cách sửa nào đúng?",
+    "questionEn": "The risk thread locks `positions_mtx` then `orders_mtx`; the OMS thread locks `orders_mtx` then `positions_mtx`. Now and then both hang forever. Which fix is correct?",
+    "options": [
+      "Thêm `sleep_for` ngắn trước khi lấy lock thứ hai ở mỗi thread",
+      "Đổi cả hai thành `std::recursive_mutex` để lock được nhiều lần",
+      "Lấy cả hai lock bằng `std::scoped_lock` ở cả hai thread",
+      "Tăng độ ưu tiên của thread risk để nó luôn lấy lock trước"
+    ],
+    "optionsEn": [
+      "Add a short `sleep_for` before the second lock in each thread",
+      "Turn both into `std::recursive_mutex` so they can be relocked",
+      "Take both locks in both threads via `std::scoped_lock`",
+      "Raise the risk thread's priority so it always locks first"
+    ],
+    "answer": 2,
+    "explanation": "Đây là deadlock do thứ tự lock ngược nhau. `std::scoped_lock` lấy nhiều mutex với thuật toán tránh deadlock; một thứ tự lock toàn cục cũng giải quyết được.",
+    "explanationEn": "This is a deadlock from opposite lock orders. `std::scoped_lock` takes several mutexes with a deadlock-avoidance algorithm; one global lock order also works.",
+    "optionExplanations": [
+      "Sai: sleep chỉ đổi thời điểm, thậm chí làm deadlock chắc chắn hơn.",
+      "Sai: recursive mutex chỉ cho cùng một thread khoá lại; không phá được vòng chờ.",
+      "Đúng: lấy cả hai lock cùng lúc phá vỡ vòng chờ.",
+      "Sai: độ ưu tiên không đảm bảo thứ tự lấy lock, vòng chờ vẫn có thể xảy ra."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: sleeping only shifts timing and can make the deadlock more certain.",
+      "Wrong: a recursive mutex lets the same thread relock; it does not break the cycle.",
+      "Correct: acquiring both together breaks the waiting cycle.",
+      "Wrong: priority does not guarantee lock order; the cycle can still form."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bên ghi: `data = 42; flag.store(true, std::memory_order_relaxed);`. Bên đọc: `while (!flag.load(std::memory_order_relaxed)) {} use(data);`. Vấn đề là gì?",
+    "questionEn": "Writer: `data = 42; flag.store(true, std::memory_order_relaxed);`. Reader: `while (!flag.load(std::memory_order_relaxed)) {} use(data);`. What is the problem?",
+    "options": [
+      "Không gì bảo đảm số 42 hiện ra trước cờ, có thể đọc giá trị cũ",
+      "`flag` phải khai báo `volatile` thay vì dùng `std::atomic`",
+      "Load relaxed không bao giờ thấy được store, nên vòng lặp treo mãi",
+      "Không có vấn đề: một atomic luôn sắp thứ tự cho mọi vùng nhớ khác"
+    ],
+    "optionsEn": [
+      "Nothing orders the 42 before the flag; a stale value can be read",
+      "`flag` should be declared `volatile` instead of `std::atomic`",
+      "A relaxed load never sees the store, so the loop spins forever",
+      "No problem: an atomic always orders all other memory around it"
+    ],
+    "answer": 0,
+    "explanation": "Relaxed chỉ bảo đảm bản thân `flag` là atomic. Để `data` được \"gửi kèm\", bên ghi cần `release` và bên đọc cần `acquire`.",
+    "explanationEn": "Relaxed only makes `flag` itself atomic. For `data` to travel with it, the writer needs `release` and the reader needs `acquire`.",
+    "optionExplanations": [
+      "Đúng: không có cặp release/acquire thì không có cam kết thứ tự cho `data`.",
+      "Sai: `volatile` trong C++ không phải công cụ đồng bộ giữa các thread.",
+      "Sai: store relaxed rồi cũng sẽ thấy được; vấn đề là thứ tự, không phải việc thấy.",
+      "Sai: đó là cam kết của release/acquire hoặc seq_cst, không phải relaxed."
+    ],
+    "optionExplanationsEn": [
+      "Correct: without a release/acquire pair, nothing orders `data`.",
+      "Wrong: `volatile` in C++ is not a cross-thread synchronisation tool.",
+      "Wrong: a relaxed store does become visible; ordering is the problem, not visibility.",
+      "Wrong: that is the promise of release/acquire or seq_cst, not relaxed."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Code dùng `relaxed` ở chỗ lẽ ra cần acquire/release chạy ổn nhiều tháng trên server Intel, rồi hỏng khi chuyển sang AWS Graviton. Giải thích hợp lý nhất?",
+    "questionEn": "Code that uses `relaxed` where acquire/release was needed ran fine for months on Intel servers, then broke when moved to AWS Graviton. Best explanation?",
+    "options": [
+      "Graviton có cache line nhỏ hơn nên gây ra false sharing",
+      "Compiler cho ARM bỏ qua hoàn toàn `std::atomic` khi bật `-O2`",
+      "Graviton không có lệnh compare-and-swap trong phần cứng",
+      "x86 vốn giữ thứ tự gần acquire/release, ARM thì yếu hơn"
+    ],
+    "optionsEn": [
+      "Graviton has smaller cache lines, which causes false sharing",
+      "ARM compilers ignore `std::atomic` entirely once `-O2` is on",
+      "Graviton has no compare-and-swap instruction in hardware",
+      "x86 already keeps near acquire/release order; ARM is weaker"
+    ],
+    "answer": 3,
+    "explanation": "Mô hình TSO của x86 che giấu nhiều bug ordering; ARM sắp xếp lại nhiều hơn nên code chỉ đúng nhờ may mắn sẽ lộ ra. Hãy viết theo memory model của C++.",
+    "explanationEn": "x86's TSO model hides many ordering bugs; ARM reorders more, so code that was only correct by luck breaks. Write to the C++ memory model.",
+    "optionExplanations": [
+      "Sai: kích thước cache line ảnh hưởng hiệu năng, không gây đọc dữ liệu sai thứ tự.",
+      "Sai: compiler tôn trọng `std::atomic` trên mọi kiến trúc.",
+      "Sai: ARM có các lệnh atomic tương đương (LL/SC hoặc LSE).",
+      "Đúng: thứ tự bộ nhớ mạnh của x86 đã che lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: cache line size affects speed, not the order in which data appears.",
+      "Wrong: compilers honour `std::atomic` on every architecture.",
+      "Wrong: ARM has equivalent atomics (LL/SC or LSE instructions).",
+      "Correct: x86's strong memory order hid the bug."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Thao tác nào sau đây là wait-free?",
+    "questionEn": "Which of these operations is wait-free?",
+    "options": [
+      "Vòng lặp CAS cập nhật giá trị lớn nhất, thử lại khi thất bại",
+      "`try_push` của SPSC ring, trả về false ngay khi hàng đầy",
+      "`push` vào một hàng đợi được bảo vệ bằng `std::mutex`",
+      "Spinlock tự viết bằng `test_and_set` trên một `atomic_flag`"
+    ],
+    "optionsEn": [
+      "A CAS loop updating a maximum, retrying whenever it fails",
+      "An SPSC ring's `try_push`, which returns false when it is full",
+      "A `push` onto a queue protected by a `std::mutex`",
+      "A home-made spinlock built on `test_and_set` of an `atomic_flag`"
+    ],
+    "answer": 1,
+    "explanation": "Wait-free nghĩa là mỗi thao tác xong trong số bước có giới hạn. `try_push` của SPSC không bao giờ chờ: nó ghi hoặc trả về \"đầy\".",
+    "explanationEn": "Wait-free means every operation completes in a bounded number of steps. The SPSC `try_push` never waits: it writes or reports \"full\".",
+    "optionExplanations": [
+      "Sai: vòng CAS là lock-free; một thread xui xẻo có thể thử lại mãi.",
+      "Đúng: số bước có giới hạn, không phụ thuộc thread kia.",
+      "Sai: mutex là blocking; thread giữ lock bị dừng thì mọi người chờ.",
+      "Sai: spinlock cũng là blocking — người giữ lock bị ngưng lịch thì người khác quay mãi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a CAS loop is lock-free; one unlucky thread can retry forever.",
+      "Correct: a bounded number of steps, whatever the other thread does.",
+      "Wrong: a mutex is blocking; a paused holder makes everyone wait.",
+      "Wrong: a spinlock is blocking too — if the holder is descheduled, others spin."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong một stack lock-free, thread T đọc `head == A` rồi bị dừng. Các thread khác pop A, giải phóng nó, rồi push một node mới tình cờ nằm đúng địa chỉ A. CAS của T thành công dù stack đã đổi. Đây là gì?",
+    "questionEn": "In a lock-free stack, thread T reads `head == A` and is paused. Others pop A, free it, then push a new node that happens to sit at address A. T's CAS succeeds although the stack changed. What is this?",
+    "options": [
+      "False sharing giữa hai core",
+      "Đảo ngược độ ưu tiên (priority inversion)",
+      "Đọc rách (torn read) trên con trỏ 64-bit",
+      "Vấn đề ABA"
+    ],
+    "optionsEn": [
+      "False sharing between two cores",
+      "Priority inversion",
+      "A torn read of a 64-bit pointer",
+      "The ABA problem"
+    ],
+    "answer": 3,
+    "explanation": "CAS chỉ so sánh giá trị, nên A → B → A trông như chưa đổi. Cách sửa: con trỏ gắn version, hazard pointer, hoặc dùng ring buffer cấp phát sẵn.",
+    "explanationEn": "CAS only compares values, so A → B → A looks unchanged. Fixes: version-tagged pointers, hazard pointers, or a pre-allocated ring buffer.",
+    "optionExplanations": [
+      "Sai: false sharing là chuyện hiệu năng của cache line, không làm CAS sai.",
+      "Sai: priority inversion là thread ưu tiên thấp giữ lock mà thread ưu tiên cao cần.",
+      "Sai: con trỏ atomic không bị đọc rách; giá trị đọc được là nguyên vẹn.",
+      "Đúng: đây chính là kịch bản ABA kinh điển."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: false sharing is a cache-line performance issue; it does not fool CAS.",
+      "Wrong: priority inversion is a low-priority thread holding a lock a high-priority one needs.",
+      "Wrong: an atomic pointer is never torn; the value read is whole.",
+      "Correct: this is the textbook ABA scenario."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "SPSC ring có dung lượng 1024, `head = 2600`, `tail = 2000`. Lần push kế tiếp ghi vào slot nào, và còn bao nhiêu slot trống?",
+    "questionEn": "An SPSC ring has capacity 1024, `head = 2600` and `tail = 2000`. Which slot does the next push write, and how many slots are free?",
+    "options": [
+      "Slot 600, còn trống 424",
+      "Slot 552, còn trống 424",
+      "Slot 552, còn trống 600",
+      "Slot 528, còn trống 424"
+    ],
+    "optionsEn": [
+      "Slot 600, 424 free",
+      "Slot 552, 424 free",
+      "Slot 552, 600 free",
+      "Slot 528, 424 free"
+    ],
+    "answer": 1,
+    "explanation": "Slot = `2600 & 1023` = 2600 − 2×1024 = 552. Kích thước = 2600 − 2000 = 600, nên còn trống 1024 − 600 = 424.",
+    "explanationEn": "Slot = `2600 & 1023` = 2600 − 2×1024 = 552. Size = 2600 − 2000 = 600, so 1024 − 600 = 424 are free.",
+    "optionExplanations": [
+      "Sai: 600 là số message đang nằm trong hàng, không phải chỉ số slot.",
+      "Đúng: 2600 & 1023 = 552 và 1024 − 600 = 424.",
+      "Sai: 600 là số slot đang dùng, không phải số slot trống.",
+      "Sai: 528 là kết quả trừ sai bội số của 1024."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 600 is how many messages are queued, not a slot index.",
+      "Correct: 2600 & 1023 = 552 and 1024 − 600 = 424.",
+      "Wrong: 600 slots are in use, not free.",
+      "Wrong: 528 comes from subtracting the wrong multiple of 1024."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao dung lượng của SPSC ring thường được chọn là luỹ thừa của 2?",
+    "questionEn": "Why is an SPSC ring's capacity usually a power of two?",
+    "options": [
+      "Một cache line chỉ chứa được số phần tử là luỹ thừa của 2",
+      "`std::atomic` chỉ hoạt động trên mảng có kích thước luỹ thừa của 2",
+      "Phép `index & (capacity - 1)` thay được phép chia lấy dư đắt hơn",
+      "Để ring có thể tự nhân đôi kích thước khi bị đầy"
+    ],
+    "optionsEn": [
+      "A cache line can only hold a power-of-two number of elements",
+      "`std::atomic` only works on arrays whose size is a power of two",
+      "`index & (capacity - 1)` replaces a slower modulo division",
+      "So that the ring can double its size by itself when it fills"
+    ],
+    "answer": 2,
+    "explanation": "Với dung lượng 2^k, `index % capacity` bằng `index & (capacity - 1)` — một phép AND thay cho phép chia trên hot path.",
+    "explanationEn": "With capacity 2^k, `index % capacity` equals `index & (capacity - 1)` — one AND instead of a division on the hot path.",
+    "optionExplanations": [
+      "Sai: cache line chứa bao nhiêu phần tử tuỳ kích thước phần tử.",
+      "Sai: atomic không liên quan tới kích thước mảng.",
+      "Đúng: đó là lý do chính.",
+      "Sai: ring buffer cố định kích thước, không bao giờ tự lớn lên."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: how many elements fit in a cache line depends on element size.",
+      "Wrong: atomics have nothing to do with array size.",
+      "Correct: that is the main reason.",
+      "Wrong: a ring buffer has a fixed size and never grows."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao `head_` và `tail_` của SPSC ring được đặt `alignas(64)`, mỗi cái trên một cache line riêng?",
+    "questionEn": "Why are the SPSC ring's `head_` and `tail_` marked `alignas(64)`, each on its own cache line?",
+    "options": [
+      "Tránh false sharing giữa core producer và core consumer",
+      "Vì `std::atomic<size_t>` chỉ lock-free khi được căn lề 64 byte",
+      "Để biến các chỉ số thành số 64-bit thay vì chỉ 32-bit như trước",
+      "Để bộ đệm được căn lề cho các lệnh SIMD AVX-512 trên x86"
+    ],
+    "optionsEn": [
+      "To stop false sharing between producer and consumer cores",
+      "Because `std::atomic<size_t>` is only lock-free when 64-byte aligned",
+      "To turn the indices into 64-bit numbers instead of 32-bit ones",
+      "To align the buffer for the AVX-512 SIMD instructions on x86"
+    ],
+    "answer": 0,
+    "explanation": "Producer và consumer ghi ở hai core khác nhau; nếu chung một cache line, mỗi lần ghi làm mất hiệu lực bản sao bên kia (false sharing).",
+    "explanationEn": "Producer and consumer write from different cores; on a shared cache line every write invalidates the other core's copy (false sharing).",
+    "optionExplanations": [
+      "Đúng: tách cache line để tránh false sharing.",
+      "Sai: căn lề tự nhiên 8 byte là đủ để atomic size_t lock-free.",
+      "Sai: `alignas` đổi vị trí, không đổi kích thước kiểu dữ liệu.",
+      "Sai: `alignas` này áp cho các chỉ số; mục tiêu là cache line, không phải SIMD."
+    ],
+    "optionExplanationsEn": [
+      "Correct: separate cache lines avoid false sharing.",
+      "Wrong: natural 8-byte alignment is enough for a lock-free atomic size_t.",
+      "Wrong: `alignas` changes placement, not the size of the type.",
+      "Wrong: this `alignas` is on the indices; the goal is cache lines, not SIMD."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Ai đó đổi `try_push` để store `head_` TRƯỚC khi ghi slot. Test đơn luồng vẫn qua, nhưng stress test in `ORDER BUG: got 533 expected 1557` (dung lượng 1024). Chuyện gì đã xảy ra?",
+    "questionEn": "Someone changes `try_push` to store `head_` BEFORE writing the slot. The single-thread test passes, but the stress test prints `ORDER BUG: got 533 expected 1557` (capacity 1024). What happened?",
+    "options": [
+      "Consumer đọc slot trước khi nó được ghi và nhận tick của vòng trước",
+      "Bộ đếm `head_` 64-bit bị tràn và quay về một giá trị nhỏ",
+      "Dung lượng 1024 không phải luỹ thừa của 2 nên phép AND sai",
+      "Consumer bỏ sót đúng 1024 message vì `tail_` không được release"
+    ],
+    "optionsEn": [
+      "The consumer read the slot before it was written and got last lap's tick",
+      "The 64-bit `head_` counter overflowed and wrapped to a small value",
+      "1024 is not a power of two, so the AND gives the wrong slot",
+      "The consumer skipped exactly 1024 messages because `tail_` wasn't released"
+    ],
+    "answer": 0,
+    "explanation": "1557 & 1023 = 533: slot đó vẫn giữ tick seq 533 của vòng trước vì producer chưa kịp ghi. Phải ghi dữ liệu trước, rồi mới công bố.",
+    "explanationEn": "1557 & 1023 = 533: that slot still held tick 533 from the previous lap because the producer had not written it yet. Write first, then publish.",
+    "optionExplanations": [
+      "Đúng: công bố trước khi ghi khiến consumer đọc dữ liệu cũ.",
+      "Sai: bộ đếm 64-bit cần hàng thế kỷ mới tràn.",
+      "Sai: 1024 = 2^10, chính là luỹ thừa của 2.",
+      "Sai: message không bị bỏ sót; consumer đọc nhầm giá trị cũ trong slot."
+    ],
+    "optionExplanationsEn": [
+      "Correct: publishing before writing let the consumer read stale data.",
+      "Wrong: a 64-bit counter takes centuries to overflow.",
+      "Wrong: 1024 = 2^10, a power of two.",
+      "Wrong: nothing was skipped; the consumer read a stale value from the slot."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao trong `try_pop`, consumer store `tail_` với `memory_order_release`?",
+    "questionEn": "Why does the consumer store `tail_` with `memory_order_release` in `try_pop`?",
+    "options": [
+      "Để consumer luôn nhìn thấy giá trị `head_` mới nhất của producer",
+      "Vì `tail_` có kiểu `size_t`, vốn bắt buộc dùng release",
+      "Để báo producer rằng slot đã đọc xong và được phép ghi đè",
+      "Để đẩy toàn bộ dữ liệu trong cache của CPU xuống RAM"
+    ],
+    "optionsEn": [
+      "So that the consumer always sees the producer's latest `head_`",
+      "Because `tail_` is a `size_t`, which requires release",
+      "To tell the producer the slot is read and may be overwritten",
+      "To flush all the data in the CPU caches out to RAM"
+    ],
+    "answer": 2,
+    "explanation": "Release trên `tail_` bắt cặp với acquire của producer khi đọc `tail_`: việc đọc slot hoàn tất trước khi producer được ghi đè nó.",
+    "explanationEn": "The release on `tail_` pairs with the producer's acquire load of `tail_`: reading the slot finishes before the producer may overwrite it.",
+    "optionExplanations": [
+      "Sai: muốn thấy `head_` mới thì cần acquire khi load `head_`, không phải store `tail_`.",
+      "Sai: kiểu dữ liệu không quyết định memory ordering.",
+      "Đúng: đó là lúc slot được trao trả cho producer.",
+      "Sai: memory ordering không xả cache xuống RAM; cache coherence lo việc đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: seeing a new `head_` needs an acquire load of `head_`, not a store to `tail_`.",
+      "Wrong: the data type does not dictate the memory ordering.",
+      "Correct: that is where the slot is handed back to the producer.",
+      "Wrong: memory ordering does not flush caches to RAM; cache coherence handles that."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Benchmark throughput cho thấy hàng đợi mutex nhanh gấp đôi SPSC ring, nhưng benchmark latency có nhịp cho thấy p99 của SPSC thấp hơn hàng trăm lần. Kết luận đúng là gì?",
+    "questionEn": "A throughput benchmark shows the mutex queue twice as fast as the SPSC ring, but a paced latency benchmark shows the SPSC p99 hundreds of times lower. What is the right conclusion?",
+    "options": [
+      "SPSC ring chắc chắn có bug vì lock-free phải luôn nhanh hơn",
+      "SPSC không chặn bên kia nên giữ tail thấp; hãy đo đúng chỉ số",
+      "Chỉ nên tin benchmark throughput vì nó xử lý nhiều message hơn",
+      "Mutex luôn nhanh hơn lock-free trên mọi CPU ARM"
+    ],
+    "optionsEn": [
+      "The SPSC ring must be buggy, since lock-free is always faster",
+      "SPSC never blocks the other side, so its tail stays low",
+      "Only trust the throughput run, because it moves more messages",
+      "Mutexes always beat lock-free code on every ARM CPU"
+    ],
+    "answer": 1,
+    "explanation": "Chạy hết tốc lực, mutex queue được lợi nhờ chèn theo lô; nhưng trading quan tâm latency từng message, và đó là chỗ SPSC thắng.",
+    "explanationEn": "Flat out, the mutex queue benefits from batching; trading cares about per-message latency, and that is where the SPSC ring wins.",
+    "optionExplanations": [
+      "Sai: lock-free không đồng nghĩa với throughput cao hơn; bài test đã kiểm tra tính đúng.",
+      "Đúng: chọn cấu trúc theo chỉ số thật sự quan trọng — ở đây là tail latency.",
+      "Sai: throughput không phải chỉ số quyết định cho hot path giao dịch.",
+      "Sai: kết quả phụ thuộc tải; benchmark latency cho thấy điều ngược lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: lock-free does not imply higher throughput; correctness was tested separately.",
+      "Correct: pick the structure by the metric that matters — here, tail latency.",
+      "Wrong: throughput is not the deciding metric for a trading hot path.",
+      "Wrong: it depends on load; the latency benchmark showed the opposite."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Đồng nghiệp báo cáo: \"Hàng đợi mới có latency trung bình 400 ns, sẵn sàng lên production.\" Báo cáo còn thiếu điều gì quan trọng nhất?",
+    "questionEn": "A teammate reports: \"The new queue has a 400 ns average latency, ready for production.\" What is the most important thing missing?",
+    "options": [
+      "Tên của compiler và phiên bản C++ đã dùng để build",
+      "Số dòng code của hàng đợi so với bản cũ",
+      "Latency khi máy hoàn toàn rảnh, không chạy bất kỳ tải nào khác",
+      "Các percentile p99, p99.9, max đo dưới tải có nhịp thực tế"
+    ],
+    "optionsEn": [
+      "The compiler name and C++ version used for the build",
+      "The line count of the queue compared with the old one",
+      "The latency on a completely idle machine with no other load",
+      "The p99, p99.9 and max percentiles under realistic pacing"
+    ],
+    "answer": 3,
+    "explanation": "Trung bình che giấu những cú giật hiếm mà lại tốn kém. Trading quyết định dựa trên phần tail, đo dưới tải giống production.",
+    "explanationEn": "The mean hides rare but expensive spikes. Trading decisions rest on the tail, measured under production-like load.",
+    "optionExplanations": [
+      "Sai: đáng ghi lại, nhưng không phải phần thiếu quan trọng nhất.",
+      "Sai: số dòng code không nói gì về latency.",
+      "Sai: máy rảnh cho con số đẹp nhưng không giống production.",
+      "Đúng: luôn báo cáo percentile, không chỉ trung bình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: worth recording, but not the most important gap.",
+      "Wrong: line count says nothing about latency.",
+      "Wrong: an idle machine flatters the numbers and is not production-like.",
+      "Correct: always report percentiles, not just the mean."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Năm thread strategy cùng gửi lệnh tới một thread order gateway. Thiết kế độ trễ thấp nào được ưa chuộng?",
+    "questionEn": "Five strategy threads send orders to one order-gateway thread. Which low-latency design is usually preferred?",
+    "options": [
+      "Một hàng đợi dùng chung có mutex cho cả năm strategy",
+      "Mỗi strategy một SPSC ring, gateway thăm dò lần lượt",
+      "Các strategy ghi vào một `std::vector` chung dưới một lock",
+      "Mỗi strategy tự gửi lên socket sàn, dùng chung một mutex"
+    ],
+    "optionsEn": [
+      "One shared mutex-guarded queue for all five strategies",
+      "One SPSC ring per strategy, polled in turn by the gateway",
+      "Strategies append to one shared `std::vector` under a lock",
+      "Each strategy writes to the exchange socket behind one mutex"
+    ],
+    "answer": 1,
+    "explanation": "Nhiều SPSC ring tránh tranh chấp trên một chỉ số dùng chung; gateway là bên đọc duy nhất của mỗi ring nên vẫn wait-free.",
+    "explanationEn": "Several SPSC rings avoid contention on a shared index; the gateway is the only reader of each ring, so everything stays wait-free.",
+    "optionExplanations": [
+      "Sai: năm producer tranh một mutex chính là nguồn gây tail latency.",
+      "Đúng: mỗi ring đúng một bên ghi và một bên đọc.",
+      "Sai: vẫn là một lock bị tranh chấp, lại thêm rủi ro cấp phát khi vector lớn lên.",
+      "Sai: socket dùng chung dưới mutex vừa tranh chấp vừa bỏ qua bước kiểm tra rủi ro tập trung."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: five producers fighting over one mutex is exactly what inflates the tail.",
+      "Correct: each ring has exactly one writer and one reader.",
+      "Wrong: still one contended lock, plus allocation when the vector grows.",
+      "Wrong: a shared socket under a mutex is contended and bypasses central risk checks."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Đặc điểm nào của LMAX Disruptor cho phép bộ ghi journal, bộ replicate và business logic cùng xử lý một chuỗi sự kiện?",
+    "questionEn": "Which feature of the LMAX Disruptor lets a journaler, a replicator and the business logic all process the same events?",
+    "options": [
+      "Mỗi consumer nhận một bản sao sự kiện qua hàng đợi riêng của nó",
+      "Consumer đầu tiên lấy sự kiện ra rồi công bố lại cho các consumer sau",
+      "Cả ba consumer dùng chung một mutex để đọc sự kiện lần lượt",
+      "Mọi consumer đọc chung một ring, mỗi bên có sequence riêng"
+    ],
+    "optionsEn": [
+      "Each consumer gets its own copy of every event on a separate queue",
+      "The first consumer removes each event and republishes it for the rest",
+      "All three consumers share one mutex and read events in turn",
+      "All consumers read the same ring, each tracking its own sequence"
+    ],
+    "answer": 3,
+    "explanation": "Disruptor không xoá sự kiện khi đọc; mỗi consumer có sequence riêng, và có thể khai báo phụ thuộc (business logic chờ journal).",
+    "explanationEn": "The Disruptor does not remove events on read; each consumer keeps its own sequence and can declare dependencies (logic waits for the journaler).",
+    "optionExplanations": [
+      "Sai: đó là thiết kế nhiều SPSC ring, tốn nhiều bản sao.",
+      "Sai: Disruptor không lấy ra rồi công bố lại; sự kiện nằm yên trong ring.",
+      "Sai: Disruptor tránh lock trên đường đọc.",
+      "Đúng: một ring, nhiều sequence đọc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the many-SPSC-rings design, with several copies.",
+      "Wrong: the Disruptor never removes and republishes; events stay in the ring.",
+      "Wrong: the Disruptor avoids locks on the read path.",
+      "Correct: one ring, many read sequences."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Thread feed handler phải phản ứng trong vài trăm nano-giây khi có gói tin. Nó nên chờ dữ liệu thế nào?",
+    "questionEn": "A feed handler thread must react within a few hundred nanoseconds when a packet arrives. How should it wait for data?",
+    "options": [
+      "Busy-spin trên core được pin và cô lập, chấp nhận đốt core",
+      "Ngủ trên condition variable để tiết kiệm CPU giữa các message",
+      "Gọi `sleep_for(1ms)` giữa mỗi lần kiểm tra hàng đợi",
+      "Để OS tự lập lịch nó trên bất kỳ core nào đang rảnh"
+    ],
+    "optionsEn": [
+      "Busy-spin on a pinned, isolated core and accept the cost",
+      "Sleep on a condition variable to save CPU between messages",
+      "Call `sleep_for(1ms)` between every check of the queue",
+      "Let the OS schedule it on whichever core happens to be free"
+    ],
+    "answer": 0,
+    "explanation": "Đánh thức một thread đang ngủ phải đi qua OS và tốn micro-giây trở lên; busy-spin trên core cố định phản ứng gần như ngay lập tức.",
+    "explanationEn": "Waking a sleeping thread goes through the OS and costs microseconds or more; busy-spinning on a fixed core reacts almost immediately.",
+    "optionExplanations": [
+      "Đúng: hot path dùng busy-spin và pinning.",
+      "Sai: độ trễ đánh thức của OS lớn hơn nhiều so với ngân sách vài trăm ns.",
+      "Sai: chờ 1 ms là chậm gấp hàng nghìn lần ngân sách.",
+      "Sai: bị di chuyển giữa các core làm nguội cache và gây giật latency."
+    ],
+    "optionExplanationsEn": [
+      "Correct: hot paths busy-spin on pinned cores.",
+      "Wrong: OS wake-up latency far exceeds a few-hundred-ns budget.",
+      "Wrong: a 1 ms wait is thousands of times over budget.",
+      "Wrong: migrating between cores cools the caches and causes latency spikes."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Feed sinh 3,0 triệu message/giây trong các đợt bùng nổ tối đa 4 ms; strategy xử lý 2,0 triệu/giây. Dung lượng SPSC ring (luỹ thừa của 2) nhỏ nhất để không bị đầy trong một đợt?",
+    "questionEn": "A feed produces 3.0 million messages/s in bursts of up to 4 ms; the strategy handles 2.0 million/s. What is the smallest power-of-two SPSC ring capacity that will not fill during a burst?",
+    "options": [
+      "2048",
+      "8192",
+      "4096",
+      "16384"
+    ],
+    "optionsEn": [
+      "2048",
+      "8192",
+      "4096",
+      "16384"
+    ],
+    "answer": 2,
+    "explanation": "Tồn đọng tăng (3,0 − 2,0) triệu/giây × 0,004 giây = 4.000 message; luỹ thừa của 2 kế tiếp là 4096.",
+    "explanationEn": "The backlog grows at (3.0 − 2.0) million/s × 0.004 s = 4,000 messages; the next power of two is 4096.",
+    "optionExplanations": [
+      "Sai: 2048 < 4.000, ring sẽ đầy giữa đợt bùng nổ.",
+      "Sai: 8192 đủ nhưng không phải nhỏ nhất.",
+      "Đúng: 4096 ≥ 4.000 là luỹ thừa của 2 nhỏ nhất.",
+      "Sai: 16384 thừa xa so với nhu cầu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 2048 < 4,000, so the ring fills mid-burst.",
+      "Wrong: 8192 works but is not the smallest.",
+      "Correct: 4096 ≥ 4,000 is the smallest power of two.",
+      "Wrong: 16384 is far more than needed."
+    ]
+  }
+]

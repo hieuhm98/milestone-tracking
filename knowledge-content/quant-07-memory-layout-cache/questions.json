@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Trong cầu thang latency đo ở bài, một load từ L1 tốn ~1,65 ns còn một load phải xuống DRAM tốn ~130 ns. Miss xuống DRAM chậm hơn khoảng bao nhiêu lần?",
+    "questionEn": "In the latency ladder measured in the topic, an L1 load costs ~1.65 ns and a load that goes to DRAM costs ~130 ns. Roughly how many times slower is the DRAM miss?",
+    "options": [
+      "Khoảng 8 lần",
+      "Khoảng 800 lần",
+      "Khoảng 80 lần",
+      "Khoảng 2 lần"
+    ],
+    "optionsEn": [
+      "About 8 times",
+      "About 800 times",
+      "About 80 times",
+      "About 2 times"
+    ],
+    "answer": 2,
+    "explanation": "130 / 1,65 ≈ 79. Cùng một lệnh load, chỉ khác dữ liệu nằm ở đâu, có thể chênh gần hai bậc độ lớn.",
+    "explanationEn": "130 / 1.65 ≈ 79. The same load instruction can differ by almost two orders of magnitude depending only on where the data lives.",
+    "optionExplanations": [
+      "Sai: lệch một bậc mười so với tỉ lệ thật.",
+      "Sai: lệch một bậc mười theo chiều ngược lại.",
+      "Đúng: 130 chia 1,65 xấp xỉ 80.",
+      "Sai: khoảng cách giữa L1 và RAM lớn hơn nhiều."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by a factor of ten from the real ratio.",
+      "Wrong: off by a factor of ten the other way.",
+      "Correct: 130 divided by 1.65 is about 80.",
+      "Wrong: the gap between L1 and RAM is far larger."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Ngân sách tick-to-trade của bạn là 1,5 µs. Nếu mỗi cache miss xuống DRAM tốn ~100 ns và các miss nối tiếp nhau, tối đa khoảng bao nhiêu miss là đã tiêu hết ngân sách?",
+    "questionEn": "Your tick-to-trade budget is 1.5 µs. If each DRAM cache miss costs ~100 ns and the misses happen one after another, roughly how many misses use up the whole budget?",
+    "options": [
+      "Khoảng 15",
+      "Khoảng 150",
+      "Khoảng 1,5",
+      "Khoảng 1500"
+    ],
+    "optionsEn": [
+      "About 15",
+      "About 150",
+      "About 1.5",
+      "About 1500"
+    ],
+    "answer": 0,
+    "explanation": "1,5 µs = 1500 ns; 1500 / 100 = 15. Vì thế hot path phải được thiết kế để gần như không miss xuống RAM.",
+    "explanationEn": "1.5 µs = 1500 ns; 1500 / 100 = 15. That is why the hot path must be designed to almost never miss to RAM.",
+    "optionExplanations": [
+      "Đúng: 1500 ns chia 100 ns.",
+      "Sai: đó là con số nếu mỗi miss chỉ tốn 10 ns.",
+      "Sai: nhầm µs với ns khi chia.",
+      "Sai: đó là ứng với miss 1 ns, tức là hit ở L1."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 1500 ns divided by 100 ns.",
+      "Wrong: that would need each miss to cost only 10 ns.",
+      "Wrong: it mixes up µs and ns in the division.",
+      "Wrong: that matches a 1 ns miss, i.e. an L1 hit."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Duyệt 1 triệu phần tử trong `std::vector` nhanh hơn nhiều so với trong `std::list`, dù cả hai đều O(n). Lý do chính là gì?",
+    "questionEn": "Iterating 1 million elements in a `std::vector` is much faster than in a `std::list`, even though both are O(n). What is the main reason?",
+    "options": [
+      "Iterator của list phải kiểm tra bounds ở mỗi bước nhảy",
+      "Vector liền mạch nên được prefetch; node của list nằm rải rác",
+      "Vector giữ phần tử trên stack, còn list thì giữ chúng trên heap",
+      "List luôn phải khoá một mutex nội bộ mỗi lần duyệt qua"
+    ],
+    "optionsEn": [
+      "List iterators must bounds-check every single hop they make",
+      "Vector data is contiguous and prefetched; list nodes are scattered",
+      "A vector keeps its elements on the stack, a list keeps them on the heap",
+      "A list must always lock an internal mutex on each traversal"
+    ],
+    "answer": 1,
+    "explanation": "Big-O đếm phép toán chứ không đếm cache miss. Vector được đọc tuần tự, dùng trọn cache line và được prefetch; mỗi node list là một lần cấp phát riêng, và địa chỉ node kế tiếp chỉ biết sau khi load node hiện tại.",
+    "explanationEn": "Big-O counts operations, not cache misses. A vector is read sequentially, using whole cache lines with prefetching; each list node is a separate allocation, and the next node's address is known only after loading the current one.",
+    "optionExplanations": [
+      "Sai: iterator chuẩn không kiểm tra bounds.",
+      "Đúng: locality và prefetching quyết định tốc độ.",
+      "Sai: buffer của vector cũng nằm trên heap.",
+      "Sai: container chuẩn không có mutex nội bộ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: standard iterators do not bounds-check.",
+      "Correct: locality and prefetching decide the speed.",
+      "Wrong: a vector's buffer lives on the heap too.",
+      "Wrong: standard containers have no internal mutex."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Vì sao benchmark đo latency từng tầng cache dùng pointer chasing (`p = next[p]`) thay vì cộng một mảng theo thứ tự?",
+    "questionEn": "Why does the cache-latency benchmark use pointer chasing (`p = next[p]`) instead of summing an array in order?",
+    "options": [
+      "Vì phép cộng số nguyên không dùng tới cache của CPU",
+      "Vì mảng tuần tự quá lớn để vừa bộ nhớ của laptop",
+      "Vì compiler không bao giờ tối ưu được vòng lặp có con trỏ",
+      "Mỗi load phụ thuộc load trước nên không thể chồng lên nhau"
+    ],
+    "optionsEn": [
+      "Because integer additions never use the CPU caches at all",
+      "Because a sequential array would be too big for the laptop's memory",
+      "Because compilers can never optimise loops that involve pointers",
+      "Each load depends on the previous one, so none can overlap"
+    ],
+    "answer": 3,
+    "explanation": "Truy cập tuần tự được prefetch và chồng lấp nên che mất latency thật. Khi địa chỉ kế tiếp nằm trong dữ liệu vừa load, mỗi bước phải chờ trọn latency của tầng đang chứa mảng.",
+    "explanationEn": "Sequential access is prefetched and overlapped, which hides the true latency. When the next address is inside the data just loaded, every step waits the full latency of the level holding the array.",
+    "optionExplanations": [
+      "Sai: mọi lần load đều đi qua cache.",
+      "Sai: cả hai cách đều dùng cùng kích thước mảng.",
+      "Sai: compiler tối ưu vòng lặp có con trỏ bình thường.",
+      "Đúng: chuỗi phụ thuộc phơi ra latency thật."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: every load goes through the caches.",
+      "Wrong: both approaches can use the same array sizes.",
+      "Wrong: compilers optimise pointer loops just fine.",
+      "Correct: the dependency chain exposes the true latency."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bạn đọc tuần tự một mảng 1024 phần tử `int32_t` bắt đầu ở ranh giới cache line, với line 64 byte. CPU kéo về bao nhiêu cache line?",
+    "questionEn": "You read an array of 1024 `int32_t` values sequentially, starting on a cache-line boundary, with 64-byte lines. How many cache lines does the CPU bring in?",
+    "options": [
+      "1024",
+      "128",
+      "256",
+      "64"
+    ],
+    "optionsEn": [
+      "1024",
+      "128",
+      "256",
+      "64"
+    ],
+    "answer": 3,
+    "explanation": "1024 × 4 B = 4096 B; 4096 / 64 = 64 line. Mỗi line mang 16 số `int32_t`.",
+    "explanationEn": "1024 × 4 B = 4096 B; 4096 / 64 = 64 lines. Each line carries 16 `int32_t` values.",
+    "optionExplanations": [
+      "Sai: đó là một line cho mỗi phần tử — cache chuyển cả khối chứ không từng phần tử.",
+      "Sai: đó là số line nếu mỗi phần tử 8 byte — gấp đôi con số thật.",
+      "Sai: đó là chia 4096 cho 16 thay vì cho 64.",
+      "Đúng: 4096 byte chia thành các khối 64 byte."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is one line per element — caches move whole blocks, not single elements.",
+      "Wrong: that is the line count for 8-byte elements — twice the real number.",
+      "Wrong: that divides 4096 by 16 instead of 64.",
+      "Correct: 4096 bytes split into 64-byte blocks."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Ma trận `double` 1000 × 1000 lưu row-major trong một mảng, phần tử `(r, c)` ở chỉ số `r * 1000 + c`. Phần tử `(2, 5)` cách đầu mảng bao nhiêu byte?",
+    "questionEn": "A 1000 × 1000 `double` matrix is stored row-major in one array, element `(r, c)` at index `r * 1000 + c`. How many bytes from the start is element `(2, 5)`?",
+    "options": [
+      "16040",
+      "2005",
+      "40016",
+      "5002"
+    ],
+    "optionsEn": [
+      "16040",
+      "2005",
+      "40016",
+      "5002"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ số = 2 × 1000 + 5 = 2005; mỗi `double` 8 byte nên offset = 2005 × 8 = 16.040 byte.",
+    "explanationEn": "Index = 2 × 1000 + 5 = 2005; each `double` is 8 bytes, so the offset is 2005 × 8 = 16,040 bytes.",
+    "optionExplanations": [
+      "Đúng: 2005 phần tử × 8 byte.",
+      "Sai: đó là chỉ số phần tử, chưa nhân 8 byte.",
+      "Sai: đó là offset theo column-major, (5 × 1000 + 2) × 8.",
+      "Sai: đó là chỉ số theo column-major, chưa nhân 8."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 2005 elements × 8 bytes.",
+      "Wrong: that is the element index, not yet multiplied by 8 bytes.",
+      "Wrong: that is the column-major offset, (5 × 1000 + 2) × 8.",
+      "Wrong: that is the column-major index, not multiplied by 8."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trên một mảng 128 MB, đọc theo thứ tự chỉ số ngẫu nhiên tốn ~4 ns mỗi phần tử, còn pointer chasing ngẫu nhiên tốn ~130 ns. Điều gì giải thích khoảng cách đó?",
+    "questionEn": "On a 128 MB array, reading in a random index order costs ~4 ns per element, while random pointer chasing costs ~130 ns. What explains the gap?",
+    "options": [
+      "Chỉ số ngẫu nhiên đã được prefetcher đoán trước và lấy sẵn",
+      "Chỉ số ngẫu nhiên vừa trong L1 còn pointer chasing thì không",
+      "Load độc lập chồng nhiều miss; load phụ thuộc chỉ một miss mỗi lần",
+      "Pointer chasing chạy trong bản debug còn bài kia chạy bản release"
+    ],
+    "optionsEn": [
+      "The prefetcher predicts random indices and fetches them early",
+      "The random-index version fits in L1 and the pointer chase does not",
+      "Independent loads overlap misses; dependent ones go one at a time",
+      "The pointer chase ran as a debug build and the other as release"
+    ],
+    "answer": 2,
+    "explanation": "Khi biết trước địa chỉ (lấy từ mảng chỉ số), core out-of-order gửi nhiều miss song song — memory-level parallelism. Với pointer chasing, địa chỉ kế tiếp chỉ có sau khi load hiện tại xong.",
+    "explanationEn": "When addresses are known in advance (from the index array), the out-of-order core issues many misses in parallel — memory-level parallelism. With pointer chasing, the next address exists only once the current load finishes.",
+    "optionExplanations": [
+      "Sai: prefetcher không đoán được thứ tự ngẫu nhiên.",
+      "Sai: cả hai đều chạy trên 128 MB, lớn hơn L1 rất nhiều.",
+      "Đúng: đó là memory-level parallelism.",
+      "Sai: cả hai đều được build với -O2."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a prefetcher cannot predict a random order.",
+      "Wrong: both run over 128 MB, far beyond L1.",
+      "Correct: that is memory-level parallelism.",
+      "Wrong: both were built with -O2."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Kiểu truy cập nào hardware prefetcher xử lý tốt nhất?",
+    "questionEn": "Which access pattern does the hardware prefetcher handle best?",
+    "options": [
+      "Duyệt một cây đỏ-đen theo đúng thứ tự tăng dần của khoá",
+      "Đọc tuần tự hoặc theo bước nhảy cố định qua một mảng",
+      "Tra một hash table với các khoá ngẫu nhiên",
+      "Đi theo các con trỏ `next` của một linked list dài"
+    ],
+    "optionsEn": [
+      "Walking a red-black tree in increasing key order",
+      "Reading an array sequentially or with a constant stride",
+      "Looking up a hash table with random keys",
+      "Following the `next` pointers of a linked list"
+    ],
+    "answer": 1,
+    "explanation": "Prefetcher nhận ra địa chỉ tăng đều và lấy trước các line tiếp theo. Cây, hash table ngẫu nhiên và linked list không có quy luật địa chỉ để nó học.",
+    "explanationEn": "The prefetcher recognises steadily increasing addresses and fetches the next lines early. Trees, random hash lookups and linked lists have no address pattern for it to learn.",
+    "optionExplanations": [
+      "Sai: node của cây nằm rải rác, thứ tự khoá không phải thứ tự địa chỉ.",
+      "Đúng: quy luật đều đặn là thứ prefetcher học được.",
+      "Sai: khoá ngẫu nhiên cho ra địa chỉ ngẫu nhiên.",
+      "Sai: địa chỉ kế tiếp chỉ biết sau khi load node hiện tại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: tree nodes are scattered; key order is not address order.",
+      "Correct: a regular pattern is what the prefetcher learns.",
+      "Wrong: random keys produce random addresses.",
+      "Wrong: the next address is known only after loading the current node."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Bạn có 2 triệu lệnh. AoS: mỗi `Order` 64 byte. SoA: mỗi trường là một mảng `int64_t`. Một truy vấn đọc `qty` và `filled`. Mỗi cách kéo bao nhiêu byte qua cache?",
+    "questionEn": "You hold 2 million orders. AoS: each `Order` is 64 bytes. SoA: each field is an `int64_t` array. A query reads `qty` and `filled`. How many bytes does each layout pull through the cache?",
+    "options": [
+      "AoS 128 MB, SoA 16 MB",
+      "AoS 64 MB, SoA 32 MB",
+      "AoS 32 MB, SoA 32 MB",
+      "AoS 128 MB, SoA 32 MB"
+    ],
+    "optionsEn": [
+      "AoS 128 MB, SoA 16 MB",
+      "AoS 64 MB, SoA 32 MB",
+      "AoS 32 MB, SoA 32 MB",
+      "AoS 128 MB, SoA 32 MB"
+    ],
+    "answer": 3,
+    "explanation": "AoS: 2M × 64 B = 128 MB, vì cả line của mỗi lệnh bị kéo về. SoA: 2 mảng × 2M × 8 B = 32 MB.",
+    "explanationEn": "AoS: 2M × 64 B = 128 MB, since each order's whole line is pulled in. SoA: 2 arrays × 2M × 8 B = 32 MB.",
+    "optionExplanations": [
+      "Sai: SoA phải đọc hai mảng, không phải một.",
+      "Sai: AoS kéo trọn 64 byte của mỗi lệnh, tức 128 MB.",
+      "Sai: AoS không thể chỉ đọc đúng 16 byte cần dùng; nó kéo cả line.",
+      "Đúng: 128 MB so với 32 MB, gấp 4 lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: SoA must read two arrays, not one.",
+      "Wrong: AoS pulls all 64 bytes of each order, i.e. 128 MB.",
+      "Wrong: AoS cannot read just the 16 bytes it needs; it pulls whole lines.",
+      "Correct: 128 MB versus 32 MB, a 4× difference."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trường hợp nào bố cục AoS (mảng các struct) là lựa chọn hợp lý hơn SoA?",
+    "questionEn": "In which case is an AoS layout (array of structs) the better choice over SoA?",
+    "options": [
+      "Matching engine xử lý từng lệnh và dùng gần hết trường của nó",
+      "Tính tổng khối lượng của 50 triệu tick trong một ngày giao dịch",
+      "Tính trung bình giá theo phút trên dữ liệu tick nhiều năm",
+      "Đưa một cột giá vào hàm SIMD để tính lợi nhuận hàng loạt"
+    ],
+    "optionsEn": [
+      "A matching engine handling one order at a time, using most fields",
+      "Summing the volume of 50 million ticks over one trading day",
+      "Averaging prices per minute over several years of tick data",
+      "Feeding a price column to a SIMD routine to compute returns in bulk"
+    ],
+    "answer": 0,
+    "explanation": "AoS thắng khi bạn dùng cả bản ghi cùng lúc: một hai cache line mang tất cả những gì cần. Quét một hai trường trên nhiều bản ghi là đất của SoA.",
+    "explanationEn": "AoS wins when you use the whole record at once: one or two cache lines bring everything you need. Scanning one or two fields over many records is SoA territory.",
+    "optionExplanations": [
+      "Đúng: truy cập theo bản ghi hợp với AoS.",
+      "Sai: chỉ đọc một trường trên rất nhiều bản ghi — hợp với SoA.",
+      "Sai: tổng hợp theo cột là trường hợp kinh điển của dữ liệu dạng cột.",
+      "Sai: SIMD cần các giá trị cùng loại nằm liền nhau, tức SoA."
+    ],
+    "optionExplanationsEn": [
+      "Correct: record-at-a-time access suits AoS.",
+      "Wrong: one field over very many records suits SoA.",
+      "Wrong: column aggregation is the classic case for columnar data.",
+      "Wrong: SIMD needs same-typed values side by side, i.e. SoA."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Trên một nền tảng 64-bit thông thường, `struct S { char a; double b; char c; };` có `sizeof` bằng bao nhiêu, và nếu sắp lại thành `double b; char a; char c;` thì sao?",
+    "questionEn": "On a typical 64-bit platform, what is `sizeof` of `struct S { char a; double b; char c; };`, and what is it if reordered as `double b; char a; char c;`?",
+    "options": [
+      "10 rồi 10",
+      "24 rồi 16",
+      "16 rồi 16",
+      "24 rồi 10"
+    ],
+    "optionsEn": [
+      "10 then 10",
+      "24 then 16",
+      "16 then 16",
+      "24 then 10"
+    ],
+    "answer": 1,
+    "explanation": "Bản gốc: `a` ở 0, 7 byte padding, `b` ở 8–15, `c` ở 16, cộng 7 byte padding cuối → 24. Sắp lại: 8 + 1 + 1 = 10, làm tròn lên bội số của 8 → 16.",
+    "explanationEn": "Original: `a` at 0, 7 bytes padding, `b` at 8–15, `c` at 16, plus 7 bytes of tail padding → 24. Reordered: 8 + 1 + 1 = 10, rounded up to a multiple of 8 → 16.",
+    "optionExplanations": [
+      "Sai: 10 là tổng kích thước trường, bỏ qua mọi padding.",
+      "Đúng: padding giữa và cuối struct.",
+      "Sai: bản gốc cần padding sau cả `a` lẫn `c`.",
+      "Sai: kích thước struct luôn được làm tròn lên bội số alignment (8)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 10 is the sum of the field sizes, ignoring all padding.",
+      "Correct: padding inside and at the end of the struct.",
+      "Wrong: the original needs padding after both `a` and `c`.",
+      "Wrong: a struct's size is always rounded up to its alignment (8)."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn cần ánh xạ từng byte một message nhị phân của sàn nên dùng `#pragma pack(1)`. Rủi ro chính là gì?",
+    "questionEn": "You need to map an exchange's binary message byte for byte, so you use `#pragma pack(1)`. What is the main risk?",
+    "options": [
+      "Struct packed luôn lớn hơn struct bình thường cùng các trường",
+      "Compiler sẽ sắp lại thứ tự trường cho khớp với alignment",
+      "Trường lệch căn lề: chậm hơn trên vài CPU, nguy hiểm khi lấy địa chỉ",
+      "`sizeof` của struct packed trả về 0 ở chế độ tối ưu"
+    ],
+    "optionsEn": [
+      "A packed struct is always larger than a normal one with the same fields",
+      "The compiler will reorder the fields to suit alignment",
+      "Misaligned fields: slower on some CPUs, risky if you take an address",
+      "`sizeof` of a packed struct returns 0 in optimised builds"
+    ],
+    "answer": 2,
+    "explanation": "Bỏ padding nghĩa là một `int64_t` có thể nằm ở địa chỉ lẻ. Đọc trực tiếp có thể chậm hơn; con trỏ tới trường lệch căn lề là hành vi không xác định trên một số nền tảng. Copy ra bằng `memcpy` là cách an toàn.",
+    "explanationEn": "Removing padding means an `int64_t` can sit at an odd address. Reading it directly can be slower, and a pointer to a misaligned field is undefined behaviour on some platforms. Copying out with `memcpy` is the safe approach.",
+    "optionExplanations": [
+      "Sai: packed bỏ padding nên nhỏ hơn hoặc bằng.",
+      "Sai: C++ không bao giờ tự sắp lại thứ tự trường.",
+      "Đúng: lệch căn lề là cái giá của packing.",
+      "Sai: `sizeof` trả về tổng kích thước thật của các trường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: packing removes padding, so it is smaller or equal.",
+      "Wrong: C++ never reorders fields by itself.",
+      "Correct: misalignment is the price of packing.",
+      "Wrong: `sizeof` returns the real total size of the fields."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Hai thread feed, mỗi thread chỉ tăng bộ đếm riêng của mình, chạy chậm hơn nhiều so với khi chỉ có một thread. Hai bộ đếm là hai `std::atomic<long>` nằm cạnh nhau trong một struct. Chẩn đoán nào đúng?",
+    "questionEn": "Two feed threads, each incrementing only its own counter, run much slower than one thread alone. The counters are two adjacent `std::atomic<long>` in one struct. Which diagnosis is right?",
+    "options": [
+      "Hai thread đang dùng chung một biến nên phải xếp hàng chờ nhau",
+      "Atomic luôn chậm hơn biến thường cả trăm lần, dù chỉ có một thread",
+      "Thiếu `memory_order_seq_cst` nên phần cứng phải thử lại nhiều lần",
+      "False sharing: hai biến cùng một cache line bị đá qua lại"
+    ],
+    "optionsEn": [
+      "The two threads share one variable, so they have to queue for it",
+      "Atomics are always a hundred times slower than plain variables, even on one thread",
+      "Missing `memory_order_seq_cst` makes the hardware retry many times",
+      "False sharing: both variables share a cache line that bounces between cores"
+    ],
+    "answer": 3,
+    "explanation": "Hai biến khác nhau nhưng cùng một line 64/128 byte. Mỗi lần ghi, core phải độc chiếm line và làm vô hiệu bản sao ở core kia. Bài đo được chậm 3–7 lần.",
+    "explanationEn": "The variables differ but share one 64/128-byte line. Each write needs exclusive ownership of the line, invalidating the other core's copy. The topic measured a 3–7× slowdown.",
+    "optionExplanations": [
+      "Sai: mỗi thread có biến riêng; chỉ cache line là chung.",
+      "Sai: atomic không tranh chấp trên một thread rẻ hơn thế nhiều.",
+      "Sai: thứ tự mạnh hơn chỉ làm chậm thêm, không chữa được.",
+      "Đúng: đó là false sharing."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: each thread has its own variable; only the cache line is shared.",
+      "Wrong: uncontended atomics on one thread are far cheaper than that.",
+      "Wrong: stronger ordering would only add cost, not cure it.",
+      "Correct: that is false sharing."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Cách sửa nào loại bỏ false sharing giữa chỉ số head (producer ghi) và tail (consumer ghi) của một ring buffer?",
+    "questionEn": "Which fix removes false sharing between a ring buffer's head index (written by the producer) and tail index (written by the consumer)?",
+    "options": [
+      "Đổi cả hai sang `std::atomic<int>` cho nhỏ gọn hơn",
+      "Đặt mỗi chỉ số vào một khối `alignas(128)` riêng",
+      "Đặt head và tail liền nhau để cùng nằm trong L1",
+      "Bảo vệ cả hai chỉ số bằng một `std::mutex` dùng chung"
+    ],
+    "optionsEn": [
+      "Switch both to `std::atomic<int>` to make them smaller",
+      "Give each index its own `alignas(128)` block",
+      "Place head and tail next to each other so both stay in L1",
+      "Protect both indices with one shared `std::mutex`"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi chỉ số cần cache line riêng để việc ghi của một core không làm vô hiệu line của core kia. Dùng 64 trên x86, 128 an toàn hơn trên Apple Silicon.",
+    "explanationEn": "Each index needs its own cache line so one core's writes do not invalidate the other's line. Use 64 on x86; 128 is safer on Apple Silicon.",
+    "optionExplanations": [
+      "Sai: biến nhỏ hơn càng dễ chung một line.",
+      "Đúng: tách sang các line khác nhau.",
+      "Sai: đó chính là nguyên nhân của false sharing.",
+      "Sai: mutex thêm tranh chấp thật và vẫn để hai chỉ số chung line."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: smaller variables share a line even more easily.",
+      "Correct: it separates them onto different lines.",
+      "Wrong: that is exactly what causes false sharing.",
+      "Wrong: a mutex adds real contention and leaves them on one line."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong benchmark rẽ nhánh của bài, cùng 20 triệu tick xử lý mất 4,2 ns/tick khi ngẫu nhiên nhưng 0,5 ns/tick sau khi sắp xếp theo `price_change`. Vì sao?",
+    "questionEn": "In the topic's branch benchmark, the same 20 million ticks take 4.2 ns/tick in random order but 0.5 ns/tick after sorting by `price_change`. Why?",
+    "options": [
+      "Sau khi sắp xếp, `if` cho kết quả theo dải dài nên dễ đoán",
+      "Dữ liệu đã sắp xếp chiếm ít bộ nhớ hơn nên vừa gọn trong L1",
+      "Sắp xếp loại bỏ các tick trùng nên vòng lặp ngắn đi",
+      "Compiler bỏ qua `if` khi nó biết dữ liệu đã được sắp xếp"
+    ],
+    "optionsEn": [
+      "After sorting, the `if` outcome comes in long, predictable runs",
+      "Sorted data takes less memory, so it fits neatly in L1",
+      "Sorting removes duplicate ticks, so the loop gets shorter",
+      "The compiler skips the `if` once it knows the data is sorted"
+    ],
+    "answer": 0,
+    "explanation": "Với dữ liệu ngẫu nhiên, nhánh đúng 5/11 lần và bị đoán sai liên tục, mỗi lần tốn vài ns. Sau khi sắp xếp, nhánh là \"sai… sai, đúng… đúng\" và gần như không bao giờ đoán sai.",
+    "explanationEn": "With random data the branch is taken 5/11 of the time and mispredicted constantly, a few ns each time. After sorting it is \"false… false, true… true\" and almost never mispredicted.",
+    "optionExplanations": [
+      "Đúng: branch predictor học được dải dài.",
+      "Sai: sắp xếp không đổi kích thước dữ liệu.",
+      "Sai: sắp xếp không bỏ phần tử nào; kết quả giống hệt.",
+      "Sai: compiler không biết thứ tự dữ liệu lúc chạy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the branch predictor learns long runs.",
+      "Wrong: sorting does not change the data size.",
+      "Wrong: sorting removes nothing; the result is identical.",
+      "Wrong: the compiler cannot know runtime data order."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn viết `if (t.price_change > 0) up += t.qty; else other += t.qty;`, build với `-O2`, và thấy dữ liệu ngẫu nhiên hay đã sắp xếp đều chạy nhanh như nhau. Giải thích khả dĩ nhất?",
+    "questionEn": "You write `if (t.price_change > 0) up += t.qty; else other += t.qty;`, build with `-O2`, and find random and sorted data run equally fast. Most likely explanation?",
+    "options": [
+      "CPU của bạn hoàn toàn không có branch predictor",
+      "Dữ liệu ngẫu nhiên đã vô tình có quy luật lặp lại",
+      "`-O2` tắt hẳn speculative execution trên CPU",
+      "Compiler đã biến `if` thành code không rẽ nhánh"
+    ],
+    "optionsEn": [
+      "Your CPU has no branch predictor at all",
+      "The random data accidentally contained a repeating pattern",
+      "`-O2` switches speculative execution off on the CPU",
+      "The compiler made the `if` branch-free"
+    ],
+    "answer": 3,
+    "explanation": "Với các `if` đơn giản, compiler thường tính cả hai phía rồi chọn bằng lệnh conditional select, nên không có nhánh nào để đoán sai. Bài gặp đúng điều này trước khi thêm `asm volatile(\"\")`.",
+    "explanationEn": "For simple `if`s the compiler often computes both sides and picks one with a conditional-select instruction, so there is no branch to mispredict. The topic hit exactly this before adding `asm volatile(\"\")`.",
+    "optionExplanations": [
+      "Sai: mọi CPU hiện đại đều có branch predictor.",
+      "Sai: dữ liệu sinh với seed cố định từ phân phối đều không có quy luật như vậy.",
+      "Sai: cờ compiler không bật tắt được speculative execution.",
+      "Đúng: code không rẽ nhánh không bị misprediction."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: every modern CPU has a branch predictor.",
+      "Wrong: uniform data from a fixed seed has no such pattern.",
+      "Wrong: compiler flags cannot switch speculation on or off.",
+      "Correct: branch-free code cannot be mispredicted."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Trên server hai socket, main thread (socket 0) khởi tạo và ghi lần đầu toàn bộ order book, rồi thread strategy ghim ở socket 1 dùng nó. Vấn đề và cách sửa?",
+    "questionEn": "On a two-socket server, the main thread (socket 0) initialises and first-touches the whole order book, then a strategy thread pinned to socket 1 uses it. Problem and fix?",
+    "options": [
+      "Không có vấn đề; RAM nào cũng nhanh như nhau với mọi core",
+      "Book nằm ở RAM của socket 1 nên main thread mới là bên chậm",
+      "Book nằm ở RAM socket 0: hãy first-touch nó từ thread strategy",
+      "Hãy dùng cache line 128 byte để bù cho khoảng cách giữa socket"
+    ],
+    "optionsEn": [
+      "No problem; every RAM bank is equally fast for every core",
+      "The book lives in socket 1's RAM, so the main thread is the slow one",
+      "The pages sit on socket 0: first-touch them from the worker thread instead",
+      "Use 128-byte cache lines to make up for the distance between sockets"
+    ],
+    "answer": 2,
+    "explanation": "Linux đặt page vào node của thread chạm vào nó đầu tiên. Thread strategy trên socket 1 sẽ đọc từ xa qua đường liên kết. Hãy first-touch từ chính thread đó, hoặc bind bằng `numactl`.",
+    "explanationEn": "Linux places a page on the node of the thread that first touches it. The strategy thread on socket 1 then reads remotely across the interconnect. First-touch from that thread itself, or bind with `numactl`.",
+    "optionExplanations": [
+      "Sai: đó chính là định nghĩa của NUMA — truy cập không đồng đều.",
+      "Sai: first touch từ socket 0 đặt page ở RAM của socket 0.",
+      "Đúng: cấp phát và chạm lần đầu từ thread sẽ dùng dữ liệu.",
+      "Sai: kích thước cache line là của phần cứng, không chọn được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is exactly what NUMA says is not true.",
+      "Wrong: first touch from socket 0 places pages in socket 0's RAM.",
+      "Correct: allocate and first-touch from the thread that uses the data.",
+      "Wrong: the cache-line size is fixed by the hardware."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một ring buffer 1 GB cho dữ liệu market được truy cập ngẫu nhiên và profile cho thấy nhiều TLB miss. Thay đổi nào nhắm đúng vấn đề?",
+    "questionEn": "A 1 GB ring buffer of market data is accessed randomly, and the profile shows many TLB misses. Which change targets the problem directly?",
+    "options": [
+      "Dùng huge page (2 MB hoặc 1 GB) cho buffer đó",
+      "Đổi buffer từ `int64_t` sang `double`",
+      "Thêm `alignas(128)` cho từng phần tử của buffer",
+      "Chuyển buffer sang `std::list` để cấp phát linh hoạt hơn"
+    ],
+    "optionsEn": [
+      "Back that buffer with huge pages (2 MB or 1 GB)",
+      "Change the buffer from `int64_t` to `double`",
+      "Add `alignas(128)` to every element of the buffer",
+      "Move the buffer into a `std::list` for flexible allocation"
+    ],
+    "answer": 0,
+    "explanation": "Với page 4 KB, 1 GB cần 262.144 mục dịch địa chỉ, quá nhiều cho TLB. Page 2 MB chỉ cần 512 mục, nên phần lớn bản dịch nằm sẵn trong TLB.",
+    "explanationEn": "With 4 KB pages, 1 GB needs 262,144 translations, far too many for the TLB. With 2 MB pages it needs only 512, so most translations stay cached in the TLB.",
+    "optionExplanations": [
+      "Đúng: ít page hơn thì ít mục TLB hơn.",
+      "Sai: cùng 8 byte, không đổi số page.",
+      "Sai: làm phình buffer và tăng số page phải chạm.",
+      "Sai: node rải rác làm mọi thứ tệ hơn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: fewer pages means fewer TLB entries.",
+      "Wrong: same 8 bytes, same number of pages.",
+      "Wrong: it bloats the buffer and touches more pages.",
+      "Wrong: scattered nodes make everything worse."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Book dựa trên `std::map` cần ~6 lần ghé node phụ thuộc nhau mỗi lần cập nhật, và khi tải cao hầu hết miss xuống DRAM (~130 ns). Một mảng phẳng theo tick cần 1 load nằm trong L1 (~1,7 ns). Chi phí bộ nhớ ước tính mỗi lần cập nhật là bao nhiêu?",
+    "questionEn": "A `std::map` book needs ~6 dependent node visits per update, and under load most miss to DRAM (~130 ns). A flat tick-indexed array needs 1 load that stays in L1 (~1.7 ns). What is the estimated memory cost per update?",
+    "options": [
+      "Map ~130 ns, mảng ~1,7 ns",
+      "Map ~780 ns, mảng ~1,7 ns",
+      "Map ~22 ns, mảng ~1,7 ns",
+      "Map ~780 ns, mảng ~10 ns"
+    ],
+    "optionsEn": [
+      "Map ~130 ns, array ~1.7 ns",
+      "Map ~780 ns, array ~1.7 ns",
+      "Map ~22 ns, array ~1.7 ns",
+      "Map ~780 ns, array ~10 ns"
+    ],
+    "answer": 1,
+    "explanation": "Các lần ghé phụ thuộc nhau không chồng lên được: 6 × 130 ≈ 780 ns. Mảng: 1 × 1,7 ns. Thực tế cây sẽ đỡ hơn khi các tầng trên nằm trong cache, nhưng khoảng cách vẫn rất lớn.",
+    "explanationEn": "Dependent visits cannot overlap: 6 × 130 ≈ 780 ns. Array: 1 × 1.7 ns. In practice the tree does better while its upper levels stay cached, but the gap remains huge.",
+    "optionExplanations": [
+      "Sai: đó là chỉ tính một miss thay vì sáu.",
+      "Đúng: 6 × 130 ns so với 1 × 1,7 ns.",
+      "Sai: đó là chia 130 ns cho 6 thay vì nhân.",
+      "Sai: mảng chỉ cần một load, không phải sáu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that counts one miss instead of six.",
+      "Correct: 6 × 130 ns versus 1 × 1.7 ns.",
+      "Wrong: that divides 130 ns by 6 instead of multiplying.",
+      "Wrong: the array needs one load, not six."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Struct `Order` 160 byte có id, giá, qty, chiều, timestamp, một tag client 64 byte và trường audit. Vòng matching chỉ đọc năm trường đầu. Bố cục nào tốt nhất cho hot path?",
+    "questionEn": "A 160-byte `Order` struct holds id, price, qty, side, timestamp, a 64-byte client tag and audit fields. The matching loop reads only the first five. Which layout is best for the hot path?",
+    "options": [
+      "Giữ nguyên 160 byte nhưng thêm `alignas(256)` cho mỗi lệnh",
+      "Chuyển tag client sang `std::string` để struct nhỏ lại",
+      "Bản ghi lõi gọn ~40 byte trong pool; phần còn lại ở mảng riêng",
+      "Dùng `#pragma pack(1)` để bỏ hết padding của struct 160 byte"
+    ],
+    "optionsEn": [
+      "Keep all 160 bytes but add `alignas(256)` to every order",
+      "Turn the client tag into a `std::string` so the struct shrinks",
+      "A compact ~40-byte core record in a pool; the rest in a side array",
+      "Use `#pragma pack(1)` to strip all padding from the 160-byte struct"
+    ],
+    "answer": 2,
+    "explanation": "Tách nóng/lạnh để vòng matching chỉ kéo các trường nó dùng: nhiều lệnh hơn trong mỗi cache line và trong L1/L2. Phần lạnh chỉ bị chạm khi báo cáo hoặc ghi log.",
+    "explanationEn": "A hot/cold split makes the matching loop pull only the fields it uses: more orders per cache line and in L1/L2. The cold part is touched only for reports and logging.",
+    "optionExplanations": [
+      "Sai: còn làm mỗi lệnh to hơn.",
+      "Sai: `std::string` thêm một con trỏ tới heap và một lần cấp phát.",
+      "Đúng: hot/cold splitting.",
+      "Sai: padding chỉ là phần nhỏ; 64 byte tag vẫn nằm trên hot path."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it makes every order even bigger.",
+      "Wrong: `std::string` adds a heap pointer and an allocation.",
+      "Correct: hot/cold splitting.",
+      "Wrong: padding is a small part; the 64-byte tag stays on the hot path."
+    ]
+  }
+]

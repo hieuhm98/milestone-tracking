@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI message thuộc tầng phiên (session) của FIX.",
+      "promptEn": "Pick TWO messages that belong to the FIX session layer.",
+      "options": [
+        "`35=A` Logon",
+        "`35=D` NewOrderSingle",
+        "`35=2` ResendRequest",
+        "`35=8` ExecutionReport",
+        "`35=F` OrderCancelRequest"
+      ],
+      "optionsEn": [
+        "`35=A` Logon",
+        "`35=D` NewOrderSingle",
+        "`35=2` ResendRequest",
+        "`35=8` ExecutionReport",
+        "`35=F` OrderCancelRequest"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Logon, Heartbeat, TestRequest, ResendRequest, SequenceReset, Reject và Logout lo việc giao nhận; D, 8 và F là message nghiệp vụ ở tầng ứng dụng.",
+      "explanationEn": "Logon, Heartbeat, TestRequest, ResendRequest, SequenceReset, Reject and Logout handle delivery; D, 8 and F are business messages in the application layer.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI việc bắt buộc khi viết client đặt lệnh REST cho sàn crypto.",
+      "promptEn": "Pick TWO things a crypto REST order client must do.",
+      "options": [
+        "Ký request bằng secret, và secret không bao giờ rời khỏi máy",
+        "Sinh client order id mới cho mỗi lần thử lại sau timeout",
+        "Gửi kèm một client order id ổn định để thử lại an toàn",
+        "Gửi secret trong header để sàn tự ký giúp",
+        "Tắt kiểm tra `timestamp` bằng cách đặt `recvWindow` thật lớn"
+      ],
+      "optionsEn": [
+        "Sign requests with the secret, which never leaves your machine",
+        "Generate a new client order id for each retry after a timeout",
+        "Send a stable client order id so retries are safe",
+        "Send the secret in a header so the venue signs for you",
+        "Disable the `timestamp` check with a huge `recvWindow`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chữ ký chứng minh request đến từ bạn mà không lộ secret; client order id ổn định biến việc thử lại thành idempotent. Id mới khi retry có thể tạo lệnh kép; `recvWindow` lớn làm yếu bảo vệ chống request cũ.",
+      "explanationEn": "The signature proves the request is yours without exposing the secret; a stable client order id makes retries idempotent. A new id on retry can double an order; a huge `recvWindow` weakens protection against stale requests.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Tên của message FIX `35=2`, dùng để xin gửi lại các message bị thiếu, là gì?",
+      "promptEn": "What is the name of the FIX message `35=2`, used to ask for missing messages again?",
+      "answer": "ResendRequest",
+      "answerEn": "ResendRequest",
+      "accept": [
+        "ResendRequest",
+        "Resend Request",
+        "resendrequest",
+        "resend request"
+      ],
+      "explanation": "ResendRequest, với `7` BeginSeqNo và `16` EndSeqNo (`16=0` là mọi thứ sau đó). Bên kia trả lời bằng message gắn `43=Y` hoặc SequenceReset-GapFill.",
+      "explanationEn": "ResendRequest, with `7` BeginSeqNo and `16` EndSeqNo (`16=0` means everything after). The other side answers with `43=Y` messages or a SequenceReset-GapFill.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "CheckSum của FIX là tổng mọi byte đứng trước `10=`, lấy modulo 256, và luôn viết thành ba chữ số.",
+      "promptEn": "The FIX CheckSum is the sum of every byte before `10=`, modulo 256, always written as three digits.",
+      "answer": true,
+      "explanation": "Đúng. Ví dụ tổng 2.401 cho `10=097`. Nó chỉ phát hiện lỗi truyền đơn giản, không phải cơ chế bảo mật.",
+      "explanationEn": "True. A sum of 2,401 gives `10=097`, for example. It only catches simple transmission errors; it is not a security mechanism.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Khi kết nối lại phiên FIX, mỗi bên nên bắt đầu lại MsgSeqNum từ 1 để tránh nhầm lẫn.",
+      "promptEn": "When a FIX session reconnects, each side should restart MsgSeqNum at 1 to avoid confusion.",
+      "answer": false,
+      "explanation": "Sai. Sequence number được lưu bền và tiếp tục qua các lần kết nối lại trong cùng phiên; chính nhờ vậy mới phát hiện và gửi lại message bị thiếu. Reset chỉ làm khi hai bên thống nhất (ví dụ đầu ngày, hoặc `141=Y` nếu được phép).",
+      "explanationEn": "False. Sequence numbers are persisted and continue across reconnects within a session; that is how gaps are detected and resent. Resets happen only by agreement (e.g. start of day, or `141=Y` if allowed).",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Trong protobuf, có thể đổi tên một trường mà không phá vỡ tương thích trên dây, miễn là giữ nguyên số hiệu trường.",
+      "promptEn": "In protobuf you can rename a field without breaking wire compatibility, as long as its field number stays the same.",
+      "answer": true,
+      "explanation": "Đúng. Trên dây chỉ có số hiệu trường và wire type, không có tên. (Nếu dùng JSON mapping thì tên lại quan trọng.)",
+      "explanationEn": "True. Only field numbers and wire types travel on the wire, not names. (If you use the JSON mapping, names do matter.)",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền tag FIX tương ứng.",
+      "promptEn": "Fill in the matching FIX tags.",
+      "text": "Id do bạn đặt cho yêu cầu là [[1]], id của từng report dùng để lọc trùng là [[2]], còn khối lượng còn mở là [[3]].",
+      "textEn": "Your id for a request is [[1]], the per-report id used to drop duplicates is [[2]], and the quantity still open is [[3]].",
+      "options": [
+        "`37`",
+        "`17`",
+        "`151`",
+        "`11`",
+        "`14`"
+      ],
+      "optionsEn": [
+        "`37`",
+        "`17`",
+        "`151`",
+        "`11`",
+        "`14`"
+      ],
+      "answers": [
+        3,
+        1,
+        2
+      ],
+      "explanation": "`11` ClOrdID, `17` ExecID, `151` LeavesQty. `37` là OrderID do sàn đặt, `14` là CumQty (tổng đã khớp).",
+      "explanationEn": "`11` ClOrdID, `17` ExecID, `151` LeavesQty. `37` is the venue's OrderID and `14` is CumQty (total filled).",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền quy trình đồng bộ sổ lệnh crypto.",
+      "promptEn": "Fill in the crypto order book sync procedure.",
+      "text": "Đệm các diff từ WebSocket, lấy [[1]] qua REST, bỏ diff có `u` không lớn hơn [[2]], rồi nếu `U` nhảy quá `last_id + 1` thì [[3]].",
+      "textEn": "Buffer WebSocket diffs, fetch [[1]] over REST, drop diffs whose `u` is not above [[2]], and if `U` ever jumps past `last_id + 1`, [[3]].",
+      "options": [
+        "`lastUpdateId`",
+        "một heartbeat",
+        "snapshot",
+        "đồng bộ lại từ đầu",
+        "bỏ qua diff đó"
+      ],
+      "optionsEn": [
+        "`lastUpdateId`",
+        "a heartbeat",
+        "the snapshot",
+        "resync from scratch",
+        "skip that diff"
+      ],
+      "answers": [
+        2,
+        0,
+        3
+      ],
+      "explanation": "Snapshot cho trạng thái nền và `lastUpdateId`; diff cũ hơn đã nằm trong snapshot; một bước nhảy id nghĩa là thiếu update nên phải làm lại, không được bỏ qua.",
+      "explanationEn": "The snapshot gives the base state and `lastUpdateId`; older diffs are already in it; an id jump means missing updates, so start over rather than skip.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép giao thức với vai trò điển hình.",
+      "promptEn": "Match each protocol to its typical role.",
+      "pairs": [
+        {
+          "left": "FIX",
+          "leftEn": "FIX",
+          "right": "Lệnh và khớp với broker, có phiên và sequence",
+          "rightEn": "Orders and fills with a broker, with sessions"
+        },
+        {
+          "left": "ITCH",
+          "leftEn": "ITCH",
+          "right": "Feed nhị phân từng lệnh một của Nasdaq",
+          "rightEn": "Nasdaq's binary order-by-order feed"
+        },
+        {
+          "left": "WebSocket",
+          "leftEn": "WebSocket",
+          "right": "Luồng market data JSON của sàn crypto",
+          "rightEn": "Crypto venues' JSON market data streams"
+        },
+        {
+          "left": "gRPC",
+          "leftEn": "gRPC",
+          "right": "Lời gọi có kiểu giữa các service nội bộ",
+          "rightEn": "Typed calls between internal services"
+        }
+      ],
+      "explanation": "Mỗi giao thức sinh ra cho một vai: phiên tin cậy cho lệnh, nhị phân gọn cho dữ liệu khối lượng lớn, WebSocket cho stream qua internet, gRPC cho hợp đồng nội bộ.",
+      "explanationEn": "Each protocol fits one role: reliable sessions for orders, compact binary for high-volume data, WebSocket for internet streams, gRPC for internal contracts.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một ngày giao dịch qua FIX.",
+      "promptEn": "Put a FIX trading day in order.",
+      "items": [
+        {
+          "text": "Mở kết nối TCP và gửi Logon `35=A` với HeartBtInt",
+          "textEn": "Open TCP and send Logon `35=A` with HeartBtInt"
+        },
+        {
+          "text": "Gửi NewOrderSingle `35=D` với một ClOrdID mới",
+          "textEn": "Send NewOrderSingle `35=D` with a fresh ClOrdID"
+        },
+        {
+          "text": "Nhận ExecutionReport `150=0` báo lệnh đã được chấp nhận",
+          "textEn": "Receive ExecutionReport `150=0`: the order is accepted"
+        },
+        {
+          "text": "Nhận ExecutionReport `150=F` cho từng lần khớp",
+          "textEn": "Receive ExecutionReport `150=F` for each fill"
+        },
+        {
+          "text": "Gửi Logout `35=5` để kết thúc phiên",
+          "textEn": "Send Logout `35=5` to end the session"
+        }
+      ],
+      "explanation": "Phiên mở trước mọi message nghiệp vụ; lệnh được chấp nhận rồi mới khớp; Logout đóng phiên có trật tự (heartbeat chạy suốt ở giữa).",
+      "explanationEn": "The session opens before any business message; an order is accepted before it fills; Logout closes the session cleanly (heartbeats run throughout).",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một kỹ sư viết ghi chú thiết kế cho order gateway FIX. Chọn HAI câu sai.",
+      "promptEn": "An engineer wrote a design note for a FIX order gateway. Pick the TWO statements that are wrong.",
+      "context": "Order gateway FIX tới broker cổ phiếu",
+      "contextEn": "FIX order gateway to an equities broker",
+      "statements": [
+        "Sequence number được lưu xuống đĩa sau mỗi message để sống sót qua restart.",
+        "Vị thế được cập nhật ngay khi gửi `35=D`, để strategy thấy vị thế mới nhanh hơn.",
+        "ExecutionReport được lọc trùng bằng ExecID (17).",
+        "Mỗi Cancel/Replace dùng ClOrdID mới, với `41` trỏ tới ClOrdID mới nhất.",
+        "Khi khởi động lại, gateway gửi lại mọi lệnh mở trong ngày như lệnh mới để chắc chắn sàn đã nhận."
+      ],
+      "statementsEn": [
+        "Sequence numbers are written to disk after every message to survive restarts.",
+        "Positions are updated as soon as `35=D` is sent, so the strategy sees them sooner.",
+        "ExecutionReports are de-duplicated by ExecID (17).",
+        "Each Cancel/Replace uses a fresh ClOrdID, with `41` pointing to the latest ClOrdID.",
+        "On restart, the gateway resends every open order of the day as new, to be sure the venue has it."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Vị thế chỉ thay đổi khi có khớp (`150=F`), không phải khi gửi lệnh — lệnh có thể bị từ chối hoặc không bao giờ khớp. Và gửi lại lệnh như lệnh mới tạo ra lệnh kép; hãy để FIX resend và đối chiếu trạng thái lệnh với broker.",
+      "explanationEn": "Positions change only on fills (`150=F`), not on sending — an order may be rejected or never fill. And resending orders as new creates duplicates; let FIX resend handle gaps and reconcile order state with the broker.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Đọc ghi chú về bộ thu market data crypto. Chọn MỘT câu sai.",
+      "promptEn": "Read the note about a crypto market data collector. Pick the ONE statement that is wrong.",
+      "context": "Collector giữ sổ lệnh BTCUSDT từ WebSocket + REST snapshot.",
+      "contextEn": "Collector keeping a BTCUSDT book from WebSocket + a REST snapshot.",
+      "statements": [
+        "Giá và khối lượng được parse từ chuỗi JSON sang Decimal, không qua float.",
+        "Collector chủ động kết nối lại trước mốc 24 giờ mà sàn đóng kết nối.",
+        "Vì WebSocket chạy trên TCP nên không bao giờ có khoảng trống update id, không cần kiểm tra.",
+        "Khi thấy `U > last_id + 1`, collector bỏ sổ và lấy snapshot mới."
+      ],
+      "statementsEn": [
+        "Prices and sizes are parsed from JSON strings into Decimal, never via float.",
+        "The collector reconnects on purpose before the venue's 24-hour cut-off.",
+        "Because WebSocket runs on TCP there are never update-id gaps, so no check is needed.",
+        "When `U > last_id + 1`, the collector drops the book and fetches a new snapshot."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "TCP chỉ bảo đảm byte của MỘT kết nối; khi kết nối lại, hoặc khi sàn bỏ bớt cho consumer chậm, update id vẫn có thể nhảy. Luôn kiểm tra id.",
+      "explanationEn": "TCP only guarantees the bytes of ONE connection; across reconnects, or when the venue sheds a slow consumer, update ids can still jump. Always check them.",
+      "id": "d12"
+    }
+  ]
+}

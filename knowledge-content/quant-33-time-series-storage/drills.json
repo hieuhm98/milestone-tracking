@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI kỹ thuật giúp một query đọc ÍT byte hơn từ file Parquet.",
+      "promptEn": "Pick TWO techniques that make a query read FEWER bytes from a Parquet file.",
+      "options": [
+        "Chỉ đọc các cột mà query dùng",
+        "Tăng số luồng CPU của trình đọc",
+        "Bỏ qua row group nhờ thống kê min/max trong footer",
+        "Đổi tên cột cho ngắn hơn",
+        "Đọc file qua HTTPS thay vì HTTP"
+      ],
+      "optionsEn": [
+        "Reading only the columns the query uses",
+        "Giving the reader more CPU threads",
+        "Skipping row groups using min/max statistics in the footer",
+        "Renaming columns to shorter names",
+        "Reading the file over HTTPS instead of HTTP"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Projection pushdown bỏ qua cột không cần, predicate pushdown bỏ qua row group không thể khớp. Thêm luồng làm nhanh hơn nhưng không giảm byte; tên cột chỉ nằm trong schema.",
+      "explanationEn": "Projection pushdown skips unneeded columns and predicate pushdown skips row groups that cannot match. More threads may be faster but read the same bytes; column names live only in the schema."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI lý do khiến as-of join trong backtest có thể rò rỉ thông tin tương lai.",
+      "promptEn": "Pick TWO reasons an as-of join in a backtest can leak future information.",
+      "options": [
+        "Dùng `direction=\"nearest\"` trong merge_asof",
+        "Join theo symbol bằng tham số `by`",
+        "Khớp quote có cùng timestamp mà chính trade đã gây ra",
+        "Sắp cả hai bảng theo thời gian trước khi join",
+        "Lưu timestamp theo UTC"
+      ],
+      "optionsEn": [
+        "Using `direction=\"nearest\"` in merge_asof",
+        "Joining per symbol with the `by` argument",
+        "Matching a quote with the same timestamp that the trade itself caused",
+        "Sorting both tables by time before joining",
+        "Storing timestamps in UTC"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`nearest` có thể chọn quote ở sau trade; quote cùng timestamp có thể là phản ứng với chính trade. Join theo symbol, sắp xếp và dùng UTC đều là thực hành đúng.",
+      "explanationEn": "`nearest` can pick a quote after the trade; a same-timestamp quote may be the reaction to that trade. Grouping by symbol, sorting and using UTC are all correct practice."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trong MergeTree của ClickHouse, mặc định mỗi granule của sparse primary index bao nhiêu dòng? (ghi một số)",
+      "promptEn": "In ClickHouse's MergeTree, how many rows does one granule of the sparse primary index cover by default? (write a number)",
+      "answer": "8192",
+      "answerEn": "8192",
+      "accept": [
+        "8192",
+        "8,192",
+        "8.192",
+        "8 192"
+      ],
+      "explanation": "8.192 dòng (`index_granularity`). Index chỉ lưu một mục cho mỗi granule nên đủ nhỏ để nằm trong RAM, và ClickHouse đọc theo từng granule.",
+      "explanationEn": "8,192 rows (`index_granularity`). The index keeps one entry per granule, so it is small enough to stay in RAM, and ClickHouse reads data granule by granule."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Parquet không nén (`compression='none'`) vẫn thường nhỏ hơn nhiều so với cùng dữ liệu ở dạng CSV.",
+      "promptEn": "Uncompressed Parquet (`compression='none'`) is still usually much smaller than the same data as CSV.",
+      "answer": true,
+      "explanation": "Đúng. Kiểu nhị phân và dictionary encoding đã thu nhỏ dữ liệu; trong bài, 63,3 MB CSV thành 12,2 MB Parquet không nén.",
+      "explanationEn": "True. Binary types and dictionary encoding already shrink the data; in the article 63.3 MB of CSV became 12.2 MB of uncompressed Parquet."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Trong ClickHouse, `PARTITION BY` là công cụ chính để query nhanh, nên partition càng nhỏ (ví dụ theo giờ) càng tốt.",
+      "promptEn": "In ClickHouse, `PARTITION BY` is the main tool for fast queries, so the finer the partitions (for example hourly) the better.",
+      "answer": false,
+      "explanation": "Sai. Tốc độ chủ yếu đến từ `ORDER BY` và sparse index; partition dùng để quản lý dữ liệu. Quá nhiều partition tạo quá nhiều part nhỏ và làm chậm.",
+      "explanationEn": "False. Speed comes mainly from `ORDER BY` and the sparse index; partitions are for data management. Too many partitions create too many small parts and slow things down."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Arrow và Parquet là hai định dạng cạnh tranh: chọn Arrow thì không cần Parquet nữa.",
+      "promptEn": "Arrow and Parquet are competing formats: if you choose Arrow you no longer need Parquet.",
+      "answer": false,
+      "explanation": "Sai. Parquet tối ưu cho lưu trữ (nén, bỏ qua dữ liệu), Arrow tối ưu cho tính toán trong bộ nhớ; đường đi thường là Parquet trên S3 → Arrow → engine.",
+      "explanationEn": "False. Parquet is optimised for storage (compression, skipping), Arrow for in-memory compute; the usual path is S3 Parquet → Arrow → engine."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thuật ngữ cấu trúc Parquet.",
+      "promptEn": "Fill in the Parquet structure terms.",
+      "text": "Một file Parquet chia dòng thành các [[1]]; trong mỗi cái, mỗi cột là một [[2]], còn min/max của chúng nằm ở [[3]].",
+      "textEn": "A Parquet file splits rows into [[1]]; inside each, every column is stored as one [[2]], and their min/max values live in the [[3]].",
+      "options": [
+        "footer",
+        "granule",
+        "row group",
+        "chunk theo thời gian",
+        "column chunk"
+      ],
+      "optionsEn": [
+        "footer",
+        "granules",
+        "row groups",
+        "time chunk",
+        "column chunk"
+      ],
+      "answers": [
+        2,
+        4,
+        0
+      ],
+      "explanation": "Row group là lát cắt ngang, column chunk là phần của một cột trong row group, footer giữ schema và thống kê. Granule là của ClickHouse, chunk theo thời gian là của TimescaleDB.",
+      "explanationEn": "Row groups are horizontal slices, a column chunk is one column inside a row group, and the footer holds the schema and statistics. Granules belong to ClickHouse, time chunks to TimescaleDB."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền tên phép as-of join của từng công cụ.",
+      "promptEn": "Fill in each tool's as-of join.",
+      "text": "Trong pandas dùng [[1]], trong kdb+/q dùng [[2]], còn DuckDB và ClickHouse viết [[3]].",
+      "textEn": "In pandas you call [[1]], in kdb+/q you use [[2]], and DuckDB and ClickHouse write [[3]].",
+      "options": [
+        "`wj`",
+        "`ASOF JOIN`",
+        "`merge_asof`",
+        "`LATERAL JOIN`",
+        "`aj`"
+      ],
+      "optionsEn": [
+        "`wj`",
+        "`ASOF JOIN`",
+        "`merge_asof`",
+        "`LATERAL JOIN`",
+        "`aj`"
+      ],
+      "answers": [
+        2,
+        4,
+        1
+      ],
+      "explanation": "`merge_asof` (pandas), `aj` (q), `ASOF JOIN` (DuckDB, ClickHouse). `wj` là window join của q; trong Postgres bạn tự viết `LATERAL` với `LIMIT 1`.",
+      "explanationEn": "`merge_asof` (pandas), `aj` (q), `ASOF JOIN` (DuckDB, ClickHouse). `wj` is q's window join; in Postgres you hand-write a `LATERAL` with `LIMIT 1`."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi công cụ với vai trò phù hợp nhất của nó.",
+      "promptEn": "Match each tool to the role it fits best.",
+      "pairs": [
+        {
+          "left": "DuckDB",
+          "leftEn": "DuckDB",
+          "right": "Engine trong tiến trình chạy SQL thẳng trên file",
+          "rightEn": "In-process engine running SQL directly on files"
+        },
+        {
+          "left": "ClickHouse",
+          "leftEn": "ClickHouse",
+          "right": "Server dạng cột cho dashboard và nhiều người dùng",
+          "rightEn": "Columnar server for dashboards and many users"
+        },
+        {
+          "left": "TimescaleDB",
+          "leftEn": "TimescaleDB",
+          "right": "Chuỗi thời gian bên trong một database quan hệ quen thuộc",
+          "rightEn": "Time series inside a familiar relational database"
+        },
+        {
+          "left": "kdb+/q",
+          "leftEn": "kdb+/q",
+          "right": "Database và ngôn ngữ vector, phổ biến ở ngân hàng",
+          "rightEn": "Database plus vector language, common at banks"
+        }
+      ],
+      "explanation": "DuckDB là thư viện, không server; ClickHouse là server OLAP; TimescaleDB là extension của Postgres; kdb+ gộp database với ngôn ngữ q.",
+      "explanationEn": "DuckDB is a library with no server; ClickHouse is an OLAP server; TimescaleDB is a Postgres extension; kdb+ combines the database with the q language."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một query DuckDB `WHERE date = … AND symbol = …` đọc lake Parquet phân vùng kiểu Hive.",
+      "promptEn": "Order the steps of a DuckDB query `WHERE date = … AND symbol = …` reading a Hive-partitioned Parquet lake.",
+      "items": [
+        {
+          "text": "Liệt kê thư mục và loại các phân vùng không khớp theo tên",
+          "textEn": "List folders and prune partitions whose names do not match"
+        },
+        {
+          "text": "Mở footer của các file còn lại để đọc schema và thống kê",
+          "textEn": "Open the footers of the remaining files to read schema and statistics"
+        },
+        {
+          "text": "Bỏ qua các row group mà min/max không thể khớp bộ lọc",
+          "textEn": "Skip row groups whose min/max cannot match the filter"
+        },
+        {
+          "text": "Đọc và giải nén chỉ các column chunk của cột cần dùng",
+          "textEn": "Read and decompress only the column chunks of the needed columns"
+        },
+        {
+          "text": "Tính toán trên các batch cột trong bộ nhớ và trả kết quả",
+          "textEn": "Compute on columnar batches in memory and return the result"
+        }
+      ],
+      "explanation": "Từ thô đến tinh: thư mục → footer → row group → column chunk → tính toán. Mỗi tầng loại bớt dữ liệu trước khi tầng sau tốn công đọc.",
+      "explanationEn": "From coarse to fine: folders → footers → row groups → column chunks → compute. Each level discards data before the next spends effort reading it."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho lake dữ liệu tick. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for the tick-data lake. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế lưu trữ cho 3.000 cổ phiếu Mỹ, dữ liệu trade và quote:",
+      "contextEn": "Storage design for 3,000 US equities, trades and quotes:",
+      "statements": [
+        "Feed thô được giữ nguyên trên S3 để có thể dựng lại khi bộ chuẩn hoá có bug.",
+        "Lake phân vùng theo `date/symbol`, nên mỗi ngày có 3.000 file nhỏ, giúp query một symbol nhanh nhất.",
+        "Timestamp lưu theo UTC, giữ cả timestamp của sàn lẫn lúc nhận, kèm sequence number.",
+        "Để tính slippage, mỗi trade được ghép với quote gần nhất bằng `direction=\"nearest\"`.",
+        "Trong mỗi file, dòng được sắp theo `(symbol, ts)` để thống kê row group hữu ích."
+      ],
+      "statementsEn": [
+        "The raw feed is kept on S3 as received so we can rebuild if the normaliser has a bug.",
+        "The lake is partitioned by `date/symbol`, giving 3,000 small files a day, which makes single-symbol queries fastest.",
+        "Timestamps are stored in UTC, with both exchange and receive times plus sequence numbers.",
+        "For slippage, each trade is joined to the closest quote using `direction=\"nearest\"`.",
+        "Inside each file, rows are sorted by `(symbol, ts)` so row-group statistics are useful."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "3.000 file nhỏ mỗi ngày là small-file problem — nên chỉ phân vùng theo ngày và sắp theo symbol bên trong. Và `nearest` có thể lấy quote tương lai; phải dùng `backward`.",
+      "explanationEn": "3,000 small files a day is the small-file problem — partition by date only and sort by symbol inside. And `nearest` can take a future quote; use `backward`."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là bản review một bảng ClickHouse. Chọn MỘT câu sai.",
+      "promptEn": "Here is a review of a ClickHouse table. Pick the ONE statement that is wrong.",
+      "context": "Bảng `trades` dùng `ENGINE = MergeTree`, `PARTITION BY toYYYYMM(ts)`, `ORDER BY (symbol, ts)`:",
+      "contextEn": "Table `trades` uses `ENGINE = MergeTree`, `PARTITION BY toYYYYMM(ts)`, `ORDER BY (symbol, ts)`:",
+      "statements": [
+        "Partition theo tháng giữ số partition ít, tiện xoá dữ liệu cũ.",
+        "Collector nên insert theo batch hàng nghìn dòng thay vì từng dòng.",
+        "`symbol` nên là `LowCardinality(String)` vì chỉ có vài trăm giá trị.",
+        "Vì primary index sparse, ClickHouse đảm bảo mỗi `(symbol, ts)` là duy nhất."
+      ],
+      "statementsEn": [
+        "Monthly partitions keep the partition count low and make dropping old data easy.",
+        "The collector should insert in batches of thousands of rows, not one at a time.",
+        "`symbol` should be `LowCardinality(String)` since it has only a few hundred values.",
+        "Because the primary index is sparse, ClickHouse guarantees each `(symbol, ts)` is unique."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Khoá sắp xếp của MergeTree không ràng buộc tính duy nhất: trade trùng vẫn được lưu. Muốn khử trùng phải dùng ReplacingMergeTree (dần dần) hoặc khử trùng khi query.",
+      "explanationEn": "A MergeTree sorting key enforces no uniqueness: duplicate trades are stored. To deduplicate, use ReplacingMergeTree (eventually) or deduplicate at query time."
+    }
+  ]
+}

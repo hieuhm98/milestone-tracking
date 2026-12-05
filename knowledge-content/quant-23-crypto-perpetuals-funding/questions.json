@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Futures có kỳ hạn hội tụ về spot khi đáo hạn. Perpetual không có đáo hạn. Cơ chế nào giữ giá perpetual bám sát spot?",
+    "questionEn": "Dated futures converge to spot at expiry. A perpetual has no expiry. What mechanism keeps the perpetual's price near spot?",
+    "options": [
+      "Sàn tự động đặt lệnh để kéo giá perp về index",
+      "Clearing house thanh toán lại toàn bộ vị thế mỗi tháng",
+      "Các khoản funding định kỳ giữa phía long và phía short",
+      "Market maker bị luật buộc giao dịch ở đúng giá index"
+    ],
+    "optionsEn": [
+      "The exchange places orders to push the perp back to index",
+      "A clearing house resettles every position each month",
+      "Periodic funding payments between longs and shorts",
+      "Market makers are legally required to trade at the index"
+    ],
+    "answer": 2,
+    "explanation": "Khi perp cao hơn index, funding dương khiến long phải trả short — giữ long tốn kém nên giá bị kéo xuống; ngược lại khi perp thấp hơn. Funding thay thế vai trò của đáo hạn.",
+    "explanationEn": "When the perp trades above index, positive funding makes longs pay shorts — holding longs gets expensive, pulling the price down; the reverse when it trades below. Funding replaces the role of expiry.",
+    "optionExplanations": [
+      "Sai: sàn không giao dịch để điều khiển giá perp.",
+      "Sai: perp không có kỳ thanh toán lại hằng tháng.",
+      "Đúng: funding tạo động lực kéo giá về index.",
+      "Sai: không có quy định nào như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: exchanges don't trade to steer the perp price.",
+      "Wrong: perps have no monthly resettlement.",
+      "Correct: funding creates the incentive that pulls the price to index.",
+      "Wrong: no such rule exists."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Bạn long $20.000 perp inverse BTCUSD ở 40.000 và đóng ở 50.000. PnL tính bằng BTC là bao nhiêu?",
+    "questionEn": "You go long $20,000 of an inverse BTCUSD perp at 40,000 and close at 50,000. What is the PnL in BTC?",
+    "options": [
+      "0,50 BTC",
+      "0,10 BTC",
+      "0,125 BTC",
+      "0,25 BTC"
+    ],
+    "optionsEn": [
+      "0.50 BTC",
+      "0.10 BTC",
+      "0.125 BTC",
+      "0.25 BTC"
+    ],
+    "answer": 1,
+    "explanation": "`PnL = USD_notional × (1/entry − 1/exit) = 20.000 × (1/40.000 − 1/50.000) = 0,10 BTC`, trị giá $5.000 ở 50.000.",
+    "explanationEn": "`PnL = USD_notional × (1/entry − 1/exit) = 20,000 × (1/40,000 − 1/50,000) = 0.10 BTC`, worth $5,000 at 50,000.",
+    "optionExplanations": [
+      "Sai: đó là khối lượng BTC lúc vào lệnh, không phải PnL.",
+      "Đúng: công thức inverse 1/entry − 1/exit.",
+      "Sai: quy $5.000 lãi ra BTC theo giá vào thay vì tính theo công thức.",
+      "Sai: chia lãi USD cho 20.000 thay vì dùng công thức."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the BTC size at entry, not the PnL.",
+      "Correct: the inverse 1/entry − 1/exit formula.",
+      "Wrong: converts the $5,000 gain at the entry price instead of using the formula.",
+      "Wrong: divides the USD gain by 20,000 rather than applying the formula."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Một trader long perp inverse BTCUSD, ký quỹ bằng BTC. BTC giảm 20%. Vì sao lỗ tính bằng USD nặng hơn so với cùng vị thế trên hợp đồng linear ký quỹ USDT?",
+    "questionEn": "A trader is long an inverse BTCUSD perp with BTC as collateral. BTC falls 20%. Why is the USD loss worse than the same position on a USDT-margined linear contract?",
+    "options": [
+      "Vì tài sản ký quỹ BTC cũng mất giá cùng lúc",
+      "Vì hợp đồng inverse có funding cao gấp đôi",
+      "Vì hợp đồng inverse dùng last price để thanh lý",
+      "Vì phí giao dịch inverse tính trên số BTC"
+    ],
+    "optionsEn": [
+      "The BTC collateral loses value at the same time",
+      "Inverse contracts charge twice the funding",
+      "Inverse contracts liquidate on the last price",
+      "Inverse fees are charged on the BTC amount"
+    ],
+    "answer": 0,
+    "explanation": "Với inverse, PnL và tài sản ký quỹ đều bằng BTC. Khi BTC giảm, bạn vừa lỗ trên hợp đồng vừa mất giá trị ký quỹ — một phơi nhiễm kép với giá BTC.",
+    "explanationEn": "On an inverse contract, both PnL and collateral are in BTC. When BTC falls you lose on the contract and on the collateral's value — a double exposure to the BTC price.",
+    "optionExplanations": [
+      "Đúng: phơi nhiễm kép qua hợp đồng và tài sản ký quỹ.",
+      "Sai: funding không phụ thuộc vào kiểu hợp đồng như vậy.",
+      "Sai: thanh lý dựa trên mark price ở cả hai loại.",
+      "Sai: phí không giải thích khoản lỗ lớn hơn do giá."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a double exposure through contract and collateral.",
+      "Wrong: funding does not depend on contract type like that.",
+      "Wrong: both types liquidate on the mark price.",
+      "Wrong: fees don't explain a larger price-driven loss."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một cây wick khớp perp BTC ở 55.000 trong vài giây, trong khi mark price giữ ở 58.500. Vị thế long có giá thanh lý 56.000. Điều gì xảy ra?",
+    "questionEn": "A wick prints the BTC perp at 55,000 for a few seconds while the mark price stays at 58,500. A long position has a liquidation price of 56,000. What happens?",
+    "options": [
+      "Bị thanh lý ngay vì last price đã xuống dưới 56.000",
+      "Bị thanh lý một nửa vị thế theo quy tắc từng phần",
+      "Sàn đóng băng vị thế cho tới khi giá ổn định",
+      "Không bị thanh lý, vì thanh lý dựa trên mark price"
+    ],
+    "optionsEn": [
+      "Liquidated at once, since the last price fell below 56,000",
+      "Half the position is liquidated under partial rules",
+      "The exchange freezes the position until prices settle",
+      "No liquidation, because liquidation uses the mark price"
+    ],
+    "answer": 3,
+    "explanation": "Mark price neo vào index spot nhiều sàn chính là để một giao dịch lẻ trên order book mỏng không thể thanh lý hàng loạt vị thế. 58.500 vẫn trên 56.000.",
+    "explanationEn": "The mark price is anchored to multi-exchange spot precisely so a stray print on a thin book cannot mass-liquidate positions. 58,500 is still above 56,000.",
+    "optionExplanations": [
+      "Sai: last price không dùng để kích hoạt thanh lý.",
+      "Sai: mark price chưa chạm mức thanh lý nên không có thanh lý từng phần.",
+      "Sai: sàn không đóng băng vị thế vì một cây wick.",
+      "Đúng: mark price chưa chạm giá thanh lý."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the last price doesn't trigger liquidation.",
+      "Wrong: the mark price hasn't reached the level, so no partial liquidation either.",
+      "Wrong: exchanges don't freeze positions over a wick.",
+      "Correct: the mark price never reached the liquidation price."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Funding rate của chu kỳ hiện tại là −0,03%. Điều đó nghĩa là gì?",
+    "questionEn": "The funding rate for the current interval is −0.03%. What does that mean?",
+    "options": [
+      "Long trả cho short, vì perp đang cao hơn index",
+      "Short trả cho long, vì perp đang thấp hơn index",
+      "Sàn trả cho cả hai phía từ quỹ bảo hiểm",
+      "Không ai trả, vì funding âm bị làm tròn về 0"
+    ],
+    "optionsEn": [
+      "Longs pay shorts, since the perp is above index",
+      "Shorts pay longs, since the perp is below index",
+      "The exchange pays both sides from its insurance fund",
+      "Nobody pays, since negative funding rounds to zero"
+    ],
+    "answer": 1,
+    "explanation": "Funding âm xuất hiện khi perp giao dịch dưới index: short trả cho long, khuyến khích mua perp và kéo giá lên lại.",
+    "explanationEn": "Negative funding appears when the perp trades below index: shorts pay longs, which encourages buying the perp and pulls its price back up.",
+    "optionExplanations": [
+      "Sai: đó là trường hợp funding dương.",
+      "Đúng: funding âm thì short trả long.",
+      "Sai: funding là thanh toán giữa người nắm vị thế, không phải từ sàn.",
+      "Sai: funding âm vẫn được thanh toán bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the positive-funding case.",
+      "Correct: with negative funding, shorts pay longs.",
+      "Wrong: funding flows between holders, not from the exchange.",
+      "Wrong: negative funding is paid like any other."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Dùng `F = P + clamp(0,01% − P, −0,05%, +0,05%)`. Premium trung bình của chu kỳ là −0,10%. Funding rate là bao nhiêu?",
+    "questionEn": "Using `F = P + clamp(0.01% − P, −0.05%, +0.05%)`, the interval's average premium is −0.10%. What is the funding rate?",
+    "options": [
+      "−0,05%",
+      "−0,10%",
+      "+0,01%",
+      "−0,09%"
+    ],
+    "optionsEn": [
+      "−0.05%",
+      "−0.10%",
+      "+0.01%",
+      "−0.09%"
+    ],
+    "answer": 0,
+    "explanation": "`0,01 − (−0,10) = +0,11%`, bị kẹp về +0,05%. F = `−0,10 + 0,05 = −0,05%`.",
+    "explanationEn": "`0.01 − (−0.10) = +0.11%`, clamped to +0.05%. F = `−0.10 + 0.05 = −0.05%`.",
+    "optionExplanations": [
+      "Đúng: premium cộng phần clamp +0,05%.",
+      "Sai: quên số hạng clamp.",
+      "Sai: chỉ đúng khi premium nằm trong khoảng ±0,05% quanh 0,01%.",
+      "Sai: không kẹp phần chênh, cộng thẳng 0,01%."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the premium plus a clamped +0.05%.",
+      "Wrong: it drops the clamp term.",
+      "Wrong: only when the premium is within ±0.05% of 0.01%.",
+      "Wrong: it adds 0.01% directly instead of clamping the difference."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Bạn long 5 ETH perp, mark price 3.200 USDT, funding +0,015%. Khoản funding của chu kỳ này là bao nhiêu?",
+    "questionEn": "You are long 5 ETH perp at a mark price of 3,200 USDT, funding +0.015%. What is this interval's funding payment?",
+    "options": [
+      "Nhận 2,40 USDT",
+      "Trả 0,48 USDT",
+      "Trả 2,40 USDT",
+      "Trả 24,00 USDT"
+    ],
+    "optionsEn": [
+      "Receive 2.40 USDT",
+      "Pay 0.48 USDT",
+      "Pay 2.40 USDT",
+      "Pay 24.00 USDT"
+    ],
+    "answer": 2,
+    "explanation": "Notional `5 × 3.200 = 16.000 USDT`. `16.000 × 0,00015 = 2,40 USDT`. Funding dương nên long trả.",
+    "explanationEn": "Notional `5 × 3,200 = 16,000 USDT`. `16,000 × 0.00015 = 2.40 USDT`. Positive funding, so the long pays.",
+    "optionExplanations": [
+      "Sai: đúng số tiền nhưng sai chiều.",
+      "Sai: tính trên 1 ETH thay vì 5 ETH.",
+      "Đúng: long trả khi funding dương.",
+      "Sai: nhầm 0,015% thành 0,15%."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: right amount, wrong direction.",
+      "Wrong: computed on 1 ETH instead of 5.",
+      "Correct: the long pays when funding is positive.",
+      "Wrong: treats 0.015% as 0.15%."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Funding được thanh toán lúc 08:00 UTC. Bot mở long lúc 08:00:05 UTC và đóng lúc 15:59:50 UTC cùng ngày, với funding tiếp theo lúc 16:00. Bot trả hoặc nhận bao nhiêu kỳ funding?",
+    "questionEn": "Funding settles at 08:00 UTC. A bot opens a long at 08:00:05 UTC and closes at 15:59:50 UTC the same day, with the next funding at 16:00. How many funding payments does it pay or receive?",
+    "options": [
+      "Một kỳ, lúc 08:00",
+      "Hai kỳ, lúc 08:00 và 16:00",
+      "Không kỳ nào",
+      "Một phần, theo số giờ đã giữ"
+    ],
+    "optionsEn": [
+      "One, at 08:00",
+      "Two, at 08:00 and 16:00",
+      "None",
+      "A pro-rata share for the hours held"
+    ],
+    "answer": 2,
+    "explanation": "Funding chỉ áp cho vị thế đang mở đúng tại thời điểm thanh toán. Bot mở sau 08:00 và đóng trước 16:00, nên không có kỳ nào. Backtest phải mô hình hoá đúng mốc thời gian này.",
+    "explanationEn": "Funding applies only to positions open at the settlement timestamp. The bot opened after 08:00 and closed before 16:00, so none. A backtest must model these timestamps exactly.",
+    "optionExplanations": [
+      "Sai: vị thế mở sau mốc 08:00.",
+      "Sai: vị thế đóng trước mốc 16:00.",
+      "Đúng: không giữ vị thế tại mốc nào.",
+      "Sai: các sàn tập trung kiểu này không chia theo giờ giữ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the position opened after 08:00.",
+      "Wrong: the position closed before 16:00.",
+      "Correct: it held nothing at either timestamp.",
+      "Wrong: these centralised venues don't pro-rate by hours held."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Long perp đòn bẩy 10×, funding giữ +0,03% mỗi 8 giờ suốt 10 ngày. Riêng funding đã ăn bao nhiêu phần trăm ký quỹ?",
+    "questionEn": "A 10× long perp faces funding of +0.03% per 8 hours for 10 straight days. How much of the margin does funding alone consume?",
+    "options": [
+      "9%",
+      "3%",
+      "0,9%",
+      "90%"
+    ],
+    "optionsEn": [
+      "9%",
+      "3%",
+      "0.9%",
+      "90%"
+    ],
+    "answer": 0,
+    "explanation": "Trên notional: `0,03% × 3 × 10 = 0,9%`. Funding tính trên notional nhưng trả từ ký quỹ, nên với 10× là `0,9% × 10 = 9%` ký quỹ.",
+    "explanationEn": "On notional: `0.03% × 3 × 10 = 0.9%`. Funding is charged on notional but paid from margin, so at 10× it is `0.9% × 10 = 9%` of margin.",
+    "optionExplanations": [
+      "Đúng: 0,9% notional × 10.",
+      "Sai: chỉ tính một kỳ mỗi ngày.",
+      "Sai: đó là phần trăm trên notional, chưa nhân đòn bẩy.",
+      "Sai: nhân thừa 10 lần."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 0.9% of notional × 10.",
+      "Wrong: counts only one interval per day.",
+      "Wrong: that is the percentage of notional, before leverage.",
+      "Wrong: an extra factor of 10."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Bạn muốn một lệnh thử nghiệm có đòn bẩy cao không thể làm mất số tiền đang đỡ cho chiến lược carry chạy cùng tài khoản. Chọn cấu hình nào?",
+    "questionEn": "You want a high-leverage experimental trade that cannot eat the balance backing a carry strategy in the same account. Which setup fits?",
+    "options": [
+      "Cross margin cho mọi vị thế để tận dụng số dư chung",
+      "Isolated margin cho lệnh thử nghiệm, tốt nhất ở sub-account riêng",
+      "Cross margin nhưng giảm đòn bẩy của carry xuống 1×",
+      "Isolated margin cho carry, cross margin cho lệnh thử nghiệm"
+    ],
+    "optionsEn": [
+      "Cross margin on everything to share the whole balance",
+      "Isolated margin for the experiment, ideally in a separate sub-account",
+      "Cross margin, but lower the carry trade to 1× leverage",
+      "Isolated margin for the carry, cross margin for the experiment"
+    ],
+    "answer": 1,
+    "explanation": "Isolated margin giới hạn khoản lỗ khi thanh lý ở túi ký quỹ của chính vị thế đó; một sub-account riêng còn tách hẳn rủi ro của chiến lược.",
+    "explanationEn": "Isolated margin caps a liquidation's loss at that position's own bucket; a separate sub-account separates the strategy's risk completely.",
+    "optionExplanations": [
+      "Sai: cross margin cho phép lệnh thử nghiệm rút cạn số dư chung.",
+      "Đúng: khoanh vùng khoản lỗ vào túi riêng.",
+      "Sai: lệnh thử nghiệm vẫn dùng chung số dư và có thể rút cạn nó.",
+      "Sai: lệnh thử nghiệm dùng cross vẫn có thể lấy hết phần số dư còn lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: cross lets the experiment drain the shared balance.",
+      "Correct: it fences the loss into its own bucket.",
+      "Wrong: the experiment still shares and can drain the balance.",
+      "Wrong: a cross-margined experiment can still take all the remaining balance."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Long 1 ETH ở 2.000 với đòn bẩy isolated 25×, MMR 0,5%, không tính phí. Giá thanh lý xấp xỉ bao nhiêu?",
+    "questionEn": "Long 1 ETH at 2,000 with 25× isolated leverage, MMR 0.5%, no fees. Roughly where is the liquidation price?",
+    "options": [
+      "1.920,00",
+      "1.990,00",
+      "1.500,00",
+      "1.929,65"
+    ],
+    "optionsEn": [
+      "1,920.00",
+      "1,990.00",
+      "1,500.00",
+      "1,929.65"
+    ],
+    "answer": 3,
+    "explanation": "IM = 2.000 / 25 = 80. `P_liq = (2.000 − 80) / (1 − 0,005) = 1.929,65` — chỉ cách khoảng 3,5%.",
+    "explanationEn": "IM = 2,000 / 25 = 80. `P_liq = (2,000 − 80) / (1 − 0.005) = 1,929.65` — only about 3.5% away.",
+    "optionExplanations": [
+      "Sai: bỏ qua ký quỹ duy trì, coi như mất hết ký quỹ mới thanh lý.",
+      "Sai: dùng MMR như thể là khoảng cách thanh lý.",
+      "Sai: khoảng cách 25% ứng với đòn bẩy khoảng 4×.",
+      "Đúng: (entry − IM) / (1 − MMR)."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: ignores maintenance margin, as if liquidation waited for zero margin.",
+      "Wrong: treats the MMR as the liquidation distance.",
+      "Wrong: a 25% distance fits roughly 4× leverage.",
+      "Correct: (entry − IM) / (1 − MMR)."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Theo quy tắc nhẩm `1/leverage − MMR`, với MMR 0,5%, vị thế long 20× bị thanh lý khi giá giảm khoảng bao nhiêu?",
+    "questionEn": "By the rule of thumb `1/leverage − MMR`, with MMR 0.5%, roughly how far must the price fall to liquidate a 20× long?",
+    "options": [
+      "Khoảng 20%",
+      "Khoảng 5,5%",
+      "Khoảng 0,5%",
+      "Khoảng 4,5%"
+    ],
+    "optionsEn": [
+      "About 20%",
+      "About 5.5%",
+      "About 0.5%",
+      "About 4.5%"
+    ],
+    "answer": 3,
+    "explanation": "`1/20 − 0,5% = 5% − 0,5% = 4,5%`. Bảng trong bài cho −4,52% với giá vào 60.000.",
+    "explanationEn": "`1/20 − 0.5% = 5% − 0.5% = 4.5%`. The table in the article shows −4.52% from a 60,000 entry.",
+    "optionExplanations": [
+      "Sai: nhầm đòn bẩy 20× thành 20%.",
+      "Sai: cộng MMR thay vì trừ.",
+      "Sai: đó là MMR, không phải khoảng cách.",
+      "Đúng: 5% − 0,5%."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: confuses 20× leverage with 20%.",
+      "Wrong: adds the MMR instead of subtracting it.",
+      "Wrong: that is the MMR, not the distance.",
+      "Correct: 5% − 0.5%."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Auto-deleveraging (ADL) xảy ra khi nào?",
+    "questionEn": "When does auto-deleveraging (ADL) happen?",
+    "options": [
+      "Khi quỹ bảo hiểm cạn, sàn đóng bớt vị thế đối ứng đang lãi",
+      "Khi trader chọn tự động giảm đòn bẩy trong cài đặt tài khoản",
+      "Khi funding rate chạm trần, sàn giảm đòn bẩy tối đa của mọi người",
+      "Khi mark price lệch quá xa last price, sàn đóng các lệnh chờ"
+    ],
+    "optionsEn": [
+      "When the insurance fund runs dry, winning opposite positions are cut",
+      "When a trader opts in to automatic leverage reduction in account settings",
+      "When funding hits its cap, the exchange cuts everyone's maximum leverage",
+      "When the mark drifts too far from last price, resting orders are cancelled"
+    ],
+    "answer": 0,
+    "explanation": "ADL là tầng phòng thủ cuối: thiếu hụt từ vị thế phá sản được bù bằng cách buộc đóng một phần vị thế đối ứng đang lãi, ưu tiên theo lãi và đòn bẩy. Ngay cả vị thế thắng cũng có thể bị đóng.",
+    "explanationEn": "ADL is the last line of defence: a bankrupt position's shortfall is covered by force-closing part of profitable opposite positions, ranked by profit and leverage. Even winning positions can be closed.",
+    "optionExplanations": [
+      "Đúng: tầng cuối sau quỹ bảo hiểm.",
+      "Sai: ADL không phải tuỳ chọn của người dùng.",
+      "Sai: trần funding không liên quan tới ADL.",
+      "Sai: đó không phải cơ chế ADL."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the last layer after the insurance fund.",
+      "Wrong: ADL is not a user setting.",
+      "Wrong: funding caps are unrelated to ADL.",
+      "Wrong: that is not the ADL mechanism."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "ETH spot 3.000, futures 60 ngày giá 3.045. Lợi suất basis quy ra năm (đơn giản) của cash-and-carry là bao nhiêu?",
+    "questionEn": "ETH spot is 3,000 and the 60-day future is 3,045. What is the simple annualised basis yield of a cash-and-carry?",
+    "options": [
+      "1,5%",
+      "9,1%",
+      "18,3%",
+      "4,5%"
+    ],
+    "optionsEn": [
+      "1.5%",
+      "9.1%",
+      "18.3%",
+      "4.5%"
+    ],
+    "answer": 1,
+    "explanation": "`45 / 3.000 = 1,5%` trong 60 ngày → `1,5% × 365/60 ≈ 9,1%` mỗi năm, trước phí.",
+    "explanationEn": "`45 / 3,000 = 1.5%` over 60 days → `1.5% × 365/60 ≈ 9.1%` a year, before fees.",
+    "optionExplanations": [
+      "Sai: đó là lợi suất cả kỳ, chưa quy ra năm.",
+      "Đúng: 1,5% × 365/60.",
+      "Sai: quy ra năm hai lần.",
+      "Sai: nhân với 3 thay vì 365/60."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the whole-period yield, not annualised.",
+      "Correct: 1.5% × 365/60.",
+      "Wrong: annualised twice.",
+      "Wrong: multiplies by 3 instead of 365/60."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Chiến lược long spot, short perp đòn bẩy 3× đang thu funding. BTC tăng 40% trong một ngày. Rủi ro chính là gì?",
+    "questionEn": "A long-spot, 3× short-perp strategy is collecting funding. BTC rises 40% in a day. What is the main risk?",
+    "options": [
+      "Phần spot lỗ nặng vì giá tăng quá nhanh",
+      "Funding chắc chắn chuyển sang âm ngay",
+      "Chân short bị thanh lý, mất hedge",
+      "Sàn tự chuyển vị thế sang cross margin"
+    ],
+    "optionsEn": [
+      "The spot leg loses heavily on the fast rise",
+      "Funding is certain to turn negative at once",
+      "The short leg is liquidated, breaking the hedge",
+      "The exchange moves the position to cross margin"
+    ],
+    "answer": 2,
+    "explanation": "Tổng PnL giá của hai chân bằng 0, nhưng chúng nằm ở hai túi khác nhau. Chân short 3× bị thanh lý khi giá tăng khoảng một phần ba, và bạn còn lại long spot không hedge — đúng ở đỉnh.",
+    "explanationEn": "The two legs' price PnL nets to zero, but they sit in different buckets. A 3× short is liquidated after roughly a one-third rise, leaving you unhedged long spot — right at the top.",
+    "optionExplanations": [
+      "Sai: spot lãi khi giá tăng.",
+      "Sai: giá tăng mạnh thường làm funding dương hơn.",
+      "Đúng: thanh lý chân short phá vỡ hedge.",
+      "Sai: sàn không tự đổi chế độ ký quỹ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: spot gains when the price rises.",
+      "Wrong: strong rallies usually push funding more positive.",
+      "Correct: liquidating the short breaks the hedge.",
+      "Wrong: exchanges don't switch margin modes by themselves."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một hợp đồng trả funding +0,02% mỗi 4 giờ một cách ổn định. Quy ra năm (APR) xấp xỉ bao nhiêu?",
+    "questionEn": "A contract pays a steady +0.02% funding every 4 hours. What is the approximate APR?",
+    "options": [
+      "21,9%",
+      "7,3%",
+      "87,6%",
+      "43,8%"
+    ],
+    "optionsEn": [
+      "21.9%",
+      "7.3%",
+      "87.6%",
+      "43.8%"
+    ],
+    "answer": 3,
+    "explanation": "6 chu kỳ mỗi ngày: `0,0002 × 6 × 365 = 43,8%`. Dùng nhầm 3 chu kỳ/ngày (8 giờ) sẽ báo thiếu một nửa.",
+    "explanationEn": "Six intervals a day: `0.0002 × 6 × 365 = 43.8%`. Assuming 3 a day (8-hour) would understate it by half.",
+    "optionExplanations": [
+      "Sai: giả định chu kỳ 8 giờ.",
+      "Sai: chỉ tính một kỳ mỗi ngày.",
+      "Sai: giả định chu kỳ 2 giờ.",
+      "Đúng: 6 kỳ/ngày × 365."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: assumes an 8-hour interval.",
+      "Wrong: counts one interval per day.",
+      "Wrong: assumes a 2-hour interval.",
+      "Correct: 6 per day × 365."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Biện pháp nào giảm thiệt hại tốt nhất nếu API key của bot giao dịch bị lộ?",
+    "questionEn": "Which control best limits the damage if a trading bot's API key leaks?",
+    "options": [
+      "Đổi mật khẩu đăng nhập web của tài khoản mỗi tuần",
+      "Lưu key trong biến môi trường thay vì file cấu hình",
+      "Bật xác thực hai lớp cho đăng nhập giao diện web",
+      "Key chỉ đặt được lệnh, tắt quyền rút"
+    ],
+    "optionsEn": [
+      "Change the account's web login password weekly",
+      "Keep the key in an env var instead of a config file",
+      "Turn on two-factor auth for the web interface",
+      "A key that can place orders but not withdraw"
+    ],
+    "answer": 3,
+    "explanation": "Quyền tối thiểu: key không rút được tiền thì kẻ lấy được key không thể chuyển tài sản đi. Mật khẩu web và 2FA không bảo vệ API key; nơi lưu key không đổi quyền của nó.",
+    "explanationEn": "Least privilege: a key that can't withdraw can't be used to move assets out. Web passwords and 2FA don't protect API keys; where the key is stored doesn't change its permissions.",
+    "optionExplanations": [
+      "Sai: API key hoạt động độc lập với mật khẩu web.",
+      "Sai: tốt hơn file một chút, nhưng key lộ vẫn đầy quyền.",
+      "Sai: 2FA web không chặn được lệnh gọi API bằng key bị lộ.",
+      "Đúng: giới hạn những gì key bị lộ làm được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: API keys work independently of the web password.",
+      "Wrong: slightly better than a file, but a leaked key keeps full power.",
+      "Wrong: web 2FA doesn't stop API calls with a leaked key.",
+      "Correct: it limits what a leaked key can do."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Team ở Hà Nội báo cáo PnL hằng ngày cho một chiến lược crypto chạy 24/7. Chọn mốc \"cuối ngày\" thế nào?",
+    "questionEn": "A team in Hanoi reports daily PnL for a 24/7 crypto strategy. How should it choose the \"end of day\" cut?",
+    "options": [
+      "Theo giờ đóng cửa của sàn chứng khoán HOSE",
+      "Một mốc UTC cố định, ví dụ 00:00 UTC, dùng nhất quán",
+      "Lúc trader cuối cùng rời văn phòng mỗi ngày",
+      "Theo thời điểm funding gần nhất của từng mã"
+    ],
+    "optionsEn": [
+      "The closing time of the HOSE stock exchange",
+      "A fixed UTC cut, e.g. 00:00 UTC, used consistently",
+      "When the last trader leaves the office each day",
+      "Each symbol's most recent funding timestamp"
+    ],
+    "answer": 1,
+    "explanation": "Crypto không có giờ đóng cửa chính thức, nên bạn phải tự chọn một mốc cố định và dùng nhất quán. UTC tránh nhầm múi giờ và khớp với giờ funding của sàn.",
+    "explanationEn": "Crypto has no official close, so you must pick a fixed cut and use it consistently. UTC avoids time-zone mistakes and matches exchange funding times.",
+    "optionExplanations": [
+      "Sai: giờ của một thị trường khác không liên quan tới crypto.",
+      "Đúng: một mốc UTC cố định.",
+      "Sai: không cố định, làm báo cáo không so sánh được.",
+      "Sai: mỗi mã một mốc khác nhau, PnL không cộng được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: another market's hours are irrelevant to crypto.",
+      "Correct: a fixed UTC cut.",
+      "Wrong: it isn't fixed, so reports aren't comparable.",
+      "Wrong: different cuts per symbol can't be summed."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Bảng `funding_events` chỉ lưu `rate` mà không lưu chu kỳ, và dashboard tính APR bằng `rate × 3 × 365`. Một hợp đồng được sàn chuyển từ 8 giờ sang 4 giờ. Dashboard sẽ sai thế nào?",
+    "questionEn": "The `funding_events` table stores only `rate`, not the interval, and the dashboard computes APR as `rate × 3 × 365`. The exchange moves one contract from 8-hour to 4-hour funding. How will the dashboard be wrong?",
+    "options": [
+      "Báo APR thấp bằng một nửa thực tế",
+      "Báo APR cao gấp đôi thực tế",
+      "Không sai, vì mức funding tự điều chỉnh theo chu kỳ",
+      "Báo APR âm thay vì dương"
+    ],
+    "optionsEn": [
+      "It reports half the true APR",
+      "It reports twice the true APR",
+      "No error, since the rate adjusts to the interval",
+      "It reports a negative APR instead of positive"
+    ],
+    "answer": 0,
+    "explanation": "Thực tế có 6 kỳ mỗi ngày nhưng dashboard chỉ nhân 3, nên APR bị báo thiếu một nửa. Lưu `interval_hours` cùng mỗi sự kiện và phát hiện thay đổi đặc tả.",
+    "explanationEn": "There are now 6 payments a day but the dashboard multiplies by 3, so APR is understated by half. Store `interval_hours` with every event and detect spec changes.",
+    "optionExplanations": [
+      "Đúng: 3 kỳ thay vì 6.",
+      "Sai: ngược chiều — dashboard nhân ít kỳ hơn thực tế.",
+      "Sai: rate được tính lại theo chu kỳ, nhưng công thức APR vẫn sai số kỳ.",
+      "Sai: dấu của funding không bị ảnh hưởng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 3 payments instead of 6.",
+      "Wrong: the other way — the dashboard counts too few payments.",
+      "Wrong: the rate is rescaled per interval, but the APR formula still uses the wrong count.",
+      "Wrong: the sign of funding is unaffected."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Cảnh báo khoảng cách thanh lý tính `abs(last − liq_price) / last`. Vấn đề là gì?",
+    "questionEn": "A liquidation-distance alert computes `abs(last − liq_price) / last`. What is the problem?",
+    "options": [
+      "Nên dùng giá index vì last price luôn chậm hơn",
+      "Phải dùng giá vào lệnh thay vì last price",
+      "Nên dùng mark price, vì sàn thanh lý theo mark",
+      "Công thức đúng, chỉ cần đổi sang phần trăm"
+    ],
+    "optionsEn": [
+      "It should use index price since last is always slower",
+      "It should use the entry price instead of last",
+      "It should use mark price, the price the exchange liquidates on",
+      "The formula is fine; just convert it to a percent"
+    ],
+    "answer": 2,
+    "explanation": "Sàn thanh lý theo mark price. Dùng last price khiến cảnh báo kêu sai khi có wick, và có thể im lặng khi mark price đã sát mức thanh lý.",
+    "explanationEn": "Exchanges liquidate on the mark price. Using the last price makes the alert fire falsely on wicks and can stay silent while the mark is already close.",
+    "optionExplanations": [
+      "Sai: index không phải giá kích hoạt thanh lý, và last không \"luôn chậm hơn\".",
+      "Sai: giá vào lệnh không phản ánh rủi ro hiện tại.",
+      "Đúng: đo theo đúng giá sàn dùng để thanh lý.",
+      "Sai: lỗi nằm ở loại giá, không phải đơn vị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: index doesn't trigger liquidation, and last isn't \"always slower\".",
+      "Wrong: the entry price says nothing about current risk.",
+      "Correct: measure with the price the exchange liquidates on.",
+      "Wrong: the bug is the price type, not the units."
+    ]
+  }
+]

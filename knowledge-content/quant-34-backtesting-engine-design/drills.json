@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI lựa chọn thiết kế giúp backtest event-driven tránh look-ahead ngay từ cấu trúc.",
+      "promptEn": "Pick TWO design choices that make an event-driven backtest avoid look-ahead by construction.",
+      "options": [
+        "Strategy chỉ nhận từng bar một và tự lưu lịch sử nó cần",
+        "Tính sẵn mọi chỉ báo trên toàn bộ DataFrame trước vòng lặp",
+        "Lệnh tạo ở bar t chỉ được khớp khi bar t+1 tới",
+        "Khớp lệnh ở giá close của bar sinh tín hiệu",
+        "Cho strategy đọc trực tiếp file Parquet đầy đủ"
+      ],
+      "optionsEn": [
+        "The strategy receives one bar at a time and stores the history it needs",
+        "Precomputing every indicator over the whole DataFrame before the loop",
+        "An order created at bar t can only fill when bar t+1 arrives",
+        "Filling orders at the close of the signal bar",
+        "Letting the strategy read the full Parquet file directly"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Không có tương lai trong tay strategy, và lệnh chỉ khớp ở giá kế tiếp. Tính chỉ báo trên toàn bộ dữ liệu, đọc cả file hay khớp ở close cùng bar đều mở lại cửa cho look-ahead.",
+      "explanationEn": "The strategy never holds the future, and orders fill only at the next price. Precomputing on all data, reading the full file or filling at the same bar's close all reopen the door to look-ahead."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA điều cần có để cùng một strategy chạy được cả backtest lẫn live.",
+      "promptEn": "Pick THREE things needed so the same strategy runs in both backtest and live.",
+      "options": [
+        "Interface Broker chung với bản giả lập và bản cho sàn thật",
+        "Dùng `datetime.now()` để biết bây giờ là mấy giờ",
+        "Thời gian lấy từ timestamp của event hoặc một clock được truyền vào",
+        "Theo dõi lệnh đã gửi mà chưa khớp",
+        "Một bản strategy riêng tối ưu cho backtest"
+      ],
+      "optionsEn": [
+        "A common Broker interface with simulated and exchange implementations",
+        "Calling `datetime.now()` to know the current time",
+        "Time taken from event timestamps or an injected clock",
+        "Tracking orders sent but not yet filled",
+        "A separate copy of the strategy optimised for backtests"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Interface chung, thời gian của event và theo dõi lệnh đang bay giúp code giống hệt nhau ở hai môi trường. `datetime.now()` và một bản strategy riêng phá vỡ đúng điều đó.",
+      "explanationEn": "A shared interface, event time and in-flight order tracking keep the code identical in both worlds. `datetime.now()` and a separate strategy copy break exactly that."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Gọi tên loại test kiểm tra rằng engine vectorized và engine event-driven cho cùng một đường equity trên một ca đơn giản.",
+      "promptEn": "Name the kind of test that checks the vectorized and event-driven engines give the same equity curve on a simple case.",
+      "answer": "reconciliation test",
+      "answerEn": "reconciliation test",
+      "accept": [
+        "reconciliation test",
+        "reconciliation",
+        "kiểm tra đối chiếu",
+        "đối chiếu",
+        "reconciliation testing"
+      ],
+      "explanation": "Reconciliation test (kiểm tra đối chiếu). Trong bài hai engine khớp tới 1e-11; khi chúng lệch, ngày lệch đầu tiên chỉ ra bug về thời điểm hay chi phí.",
+      "explanationEn": "A reconciliation test. In the article the engines agreed to 1e-11; when they diverge, the first differing date points to a timing or cost bug."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong backtest vectorized, quên `.shift(1)` trên tín hiệu có thể biến một quy tắc thua lỗ thành một quy tắc trông rất có lãi.",
+      "promptEn": "In a vectorized backtest, forgetting `.shift(1)` on the signal can turn a losing rule into one that looks very profitable.",
+      "answer": true,
+      "explanation": "Đúng. Trong bài, quy tắc trên trung bình 5 ngày cho −294.12 khi trung thực và 25,092.30 khi thiếu shift.",
+      "explanationEn": "True. In the article the above-5-day-average rule made −294.12 honestly and 25,092.30 without the shift."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Mô phỏng lệnh market bằng cách đi qua một snapshot order book là bi quan, vì thực tế các trader khác sẽ bổ sung thêm thanh khoản.",
+      "promptEn": "Simulating a market order by walking an order-book snapshot is pessimistic, because in reality other traders add liquidity.",
+      "answer": false,
+      "explanation": "Sai. Nó thường lạc quan: book bạn thấy đã cũ vài mili giây, và người khác phản ứng với lệnh của bạn — thường bằng cách rút thanh khoản hoặc đẩy giá đi.",
+      "explanationEn": "False. It is usually optimistic: the book you see is already milliseconds old, and others react to your order — often by pulling liquidity or moving the price away."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Một engine event-driven khớp lệnh market ở giá mid và không tính phí vẫn cho kết quả đáng tin hơn bất kỳ backtest vectorized nào.",
+      "promptEn": "An event-driven engine that fills market orders at mid with no fees still gives more trustworthy results than any vectorized backtest.",
+      "answer": false,
+      "explanation": "Sai. Engine chỉ chính xác bằng fill model; khớp ở mid không phí là lạc quan một cách có hệ thống, dù kiến trúc có là gì.",
+      "explanationEn": "False. An engine is only as accurate as its fill model; filling at mid with no fees is systematically optimistic whatever the architecture."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thứ tự thời điểm trong một bar của engine trong bài.",
+      "promptEn": "Fill in the timing inside one bar of the article's engine.",
+      "text": "Lệnh từ bar trước khớp ở giá [[1]]; strategy thấy giá [[2]] rồi phát tín hiệu; lệnh mới chờ tới [[3]].",
+      "textEn": "Orders from the previous bar fill at the [[1]]; the strategy sees the [[2]] and emits a signal; the new order waits for the [[3]].",
+      "options": [
+        "close",
+        "mid",
+        "bar kế tiếp",
+        "open",
+        "cuối ngày giao dịch"
+      ],
+      "optionsEn": [
+        "close",
+        "mid",
+        "next bar",
+        "open",
+        "end of the trading day"
+      ],
+      "answers": [
+        3,
+        0,
+        2
+      ],
+      "explanation": "Open → close → bar kế tiếp: lệnh không bao giờ khớp ở chính giá đã tạo ra tín hiệu.",
+      "explanationEn": "Open → close → next bar: an order never fills at the very price that produced its signal."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền thành phần chịu trách nhiệm.",
+      "promptEn": "Fill in the responsible component.",
+      "text": "[[1]] phát dữ liệu theo thứ tự thời gian, [[2]] quyết định khối lượng lệnh và giới hạn rủi ro, còn [[3]] quyết định giá khớp bằng fill model.",
+      "textEn": "The [[1]] streams data in time order, the [[2]] decides order size and risk limits, and the [[3]] decides the fill price with a fill model.",
+      "options": [
+        "strategy",
+        "portfolio",
+        "broker giả lập",
+        "event log",
+        "data handler"
+      ],
+      "optionsEn": [
+        "strategy",
+        "portfolio",
+        "simulated broker",
+        "event log",
+        "data handler"
+      ],
+      "answers": [
+        4,
+        1,
+        2
+      ],
+      "explanation": "Data handler phát dữ liệu, portfolio đổi tín hiệu thành lệnh có kiểm soát rủi ro, broker giả lập biến lệnh thành fill. Strategy chỉ phát tín hiệu.",
+      "explanationEn": "The data handler streams data, the portfolio turns signals into risk-checked orders, the simulated broker turns orders into fills. The strategy only emits signals."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi fill model với tình huống nó phù hợp.",
+      "promptEn": "Match each fill model to the situation it suits.",
+      "pairs": [
+        {
+          "left": "Open bar kế tiếp + bps cố định",
+          "leftEn": "Next open + fixed bps",
+          "right": "Chiến lược theo ngày, lệnh nhỏ",
+          "rightEn": "Daily strategy, small orders"
+        },
+        {
+          "left": "Đi qua order book",
+          "leftEn": "Walking the book",
+          "right": "Lệnh market intraday trên crypto",
+          "rightEn": "Intraday crypto market orders"
+        },
+        {
+          "left": "Giả lập hàng đợi",
+          "leftEn": "Queue simulation",
+          "right": "Market making bằng lệnh limit",
+          "rightEn": "Market making with limit orders"
+        },
+        {
+          "left": "Mô hình impact căn bậc hai",
+          "leftEn": "Square-root impact model",
+          "right": "Lệnh lớn so với khối lượng giao dịch",
+          "rightEn": "Orders large relative to traded volume"
+        }
+      ],
+      "explanation": "Mức chi tiết của fill model phải tương xứng với độ nhạy của chiến lược với khớp lệnh: càng intraday và càng lớn thì càng cần mô hình chi tiết.",
+      "explanationEn": "The fill model's detail should match how sensitive the strategy is to execution: the more intraday and the larger, the more detailed the model."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự xử lý một bar mới trong `run_backtest`.",
+      "promptEn": "Order the processing of a new bar in `run_backtest`.",
+      "items": [
+        {
+          "text": "Broker khớp các lệnh đang chờ ở giá open",
+          "textEn": "The broker fills pending orders at the open"
+        },
+        {
+          "text": "Portfolio cập nhật vị thế và tiền mặt từ các fill",
+          "textEn": "The portfolio updates position and cash from the fills"
+        },
+        {
+          "text": "Strategy thấy giá close và phát tín hiệu",
+          "textEn": "The strategy sees the close and emits a signal"
+        },
+        {
+          "text": "Portfolio đổi tín hiệu thành lệnh, lệnh chờ trong broker",
+          "textEn": "The portfolio turns the signal into an order that waits in the broker"
+        },
+        {
+          "text": "Equity được định giá theo giá close",
+          "textEn": "Equity is marked at the close"
+        }
+      ],
+      "explanation": "Fill → portfolio → strategy → lệnh mới → định giá. Thứ tự này là quy ước thời điểm viết bằng code.",
+      "explanationEn": "Fill → portfolio → strategy → new order → mark. This order is the timing convention in code."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đây là báo cáo backtest của một đồng nghiệp. Chọn HAI câu có vấn đề.",
+      "promptEn": "Here is a teammate's backtest report. Pick the TWO statements that are problematic.",
+      "context": "Chiến lược market making BTC-perp, backtest 6 tháng:",
+      "contextEn": "BTC-perp market-making strategy, 6-month backtest:",
+      "statements": [
+        "Lệnh limit được coi là khớp hết ngay khi giá trade chạm mức của nó.",
+        "Phí maker lấy theo hạng phí mà tài khoản thực sự có hiện nay.",
+        "Strategy lấy thời gian từ timestamp của event, không dùng đồng hồ hệ thống.",
+        "Không tính phí vì market maker nhận rebate nên phí không quan trọng.",
+        "Mọi lần chạy đều có seed cố định để replay được."
+      ],
+      "statementsEn": [
+        "A limit order is counted as fully filled as soon as a trade touches its price.",
+        "Maker fees use the fee tier the account actually has today.",
+        "The strategy takes time from event timestamps, not the wall clock.",
+        "Fees are ignored because market makers get rebates, so fees do not matter.",
+        "Every run uses a fixed seed so it can be replayed."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "\"Chạm là khớp\" bỏ qua hàng đợi và adverse selection — lý do số một khiến backtest market making quá đẹp. Và rebate phụ thuộc hạng phí, nhiều tài khoản vẫn trả phí maker dương; phí phải được mô hình, không được bỏ.",
+      "explanationEn": "Fill-on-touch ignores the queue and adverse selection — the top reason market-making backtests look too good. And rebates depend on tier; many accounts still pay positive maker fees, so fees must be modelled, not dropped."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Đây là ghi chú code review cho một backtester. Chọn MỘT câu sai.",
+      "promptEn": "Here are code-review notes for a backtester. Pick the ONE wrong statement.",
+      "statements": [
+        "Strategy nên phát vị thế mục tiêu để sau restart có thể đối chiếu với thực tế.",
+        "Portfolio phải trừ cả khối lượng đang làm việc khi tính lệnh mới.",
+        "Vì lệnh khớp ở open bar kế tiếp, tính chỉ báo trên toàn bộ DataFrame trước vòng lặp là an toàn.",
+        "Mỗi event nên có sequence number để các event trùng thời điểm được xếp thứ tự tất định."
+      ],
+      "statementsEn": [
+        "The strategy should emit target positions so they can be reconciled with reality after a restart.",
+        "The portfolio must subtract the working quantity when sizing a new order.",
+        "Since orders fill at the next bar's open, precomputing indicators on the whole DataFrame before the loop is safe.",
+        "Each event should carry a sequence number so same-time events are ordered deterministically."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Tính trước trên toàn bộ DataFrame dễ lọt thông tin tương lai (ví dụ chuẩn hoá theo trung bình cả mẫu, hay chỉ báo căn giữa), và phá vỡ việc dùng cùng code khi live. Hãy tính tăng dần trong strategy.",
+      "explanationEn": "Precomputing on the whole DataFrame easily leaks the future (for example normalising by the full-sample mean, or centred indicators) and breaks running the same code live. Compute incrementally inside the strategy."
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI trường mỗi bản ghi trade đã chuẩn hoá nên có.",
+      "promptEn": "Pick TWO fields every normalised trade record should carry.",
+      "options": [
+        "Thời gian nhận theo đồng hồ của bạn",
+        "Symbol gốc của sàn làm ID sản phẩm chính",
+        "Giá dạng float nhị phân",
+        "Phía taker (chủ động) ghi rõ",
+        "Thời gian giao dịch làm tròn đến phút"
+      ],
+      "optionsEn": [
+        "Receive time by your own clock",
+        "The venue's raw symbol as the primary instrument ID",
+        "Price as a binary float",
+        "The taker (aggressor) side, stated explicitly",
+        "Trade time rounded to the minute"
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Thời gian nhận cho phép đo độ trễ và phát lại đúng thứ tự bạn thấy; phía taker ghi rõ tránh nhầm quy ước giữa các sàn. ID sản phẩm nên lấy từ dữ liệu tham chiếu, giá nên là số tick nguyên, và làm tròn thời gian làm mất thông tin.",
+      "explanationEn": "Receive time lets you measure latency and replay in the order you saw data; an explicit taker side avoids mixing venue conventions. Instrument IDs should come from reference data, prices should be integer ticks, and rounding times throws information away."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA việc collector nên làm sau khi WebSocket bị rớt.",
+      "promptEn": "Pick THREE things a collector should do after its WebSocket drops.",
+      "options": [
+        "Chờ theo backoff luỹ thừa có jitter trước khi kết nối lại",
+        "Kết nối lại ngay lập tức mỗi giây cho đến khi được",
+        "Ghi một dấu khoảng trống \"mất kết nối từ … đến …\"",
+        "Đồng bộ lại sổ lệnh từ snapshot mới",
+        "Tiếp tục áp dụng delta lên sổ lệnh cũ như không có gì"
+      ],
+      "optionsEn": [
+        "Wait with jittered exponential backoff before reconnecting",
+        "Reconnect immediately every second until it works",
+        "Record a \"disconnected from … to …\" gap marker",
+        "Resync the order book from a fresh snapshot",
+        "Keep applying deltas to the old book as if nothing happened"
+      ],
+      "answers": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "Backoff có jitter tránh dồn tải vào sàn; dấu khoảng trống cho người dùng dữ liệu biết chỗ thiếu; sổ lệnh phải dựng lại từ snapshot. Thử lại liên tục tạo thundering herd, còn tiếp tục áp delta lên sổ cũ cho ra sổ lệnh sai.",
+      "explanationEn": "Jittered backoff avoids hammering the venue; a gap marker tells data users where the hole is; the book must be rebuilt from a snapshot. Retrying every second creates a thundering herd, and applying deltas to the old book gives a wrong book."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Việc gộp hai bản sao giống hệt nhau (đường A và B) của một feed multicast, lấy mỗi sequence number từ đường nào đến trước, gọi là gì?",
+      "promptEn": "What is it called to merge two identical copies (lines A and B) of a multicast feed, taking each sequence number from whichever line delivers it first?",
+      "answer": "line arbitration",
+      "answerEn": "line arbitration",
+      "accept": [
+        "line arbitration",
+        "Line arbitration",
+        "A/B line arbitration",
+        "A/B arbitration",
+        "feed arbitration",
+        "arbitration",
+        "line arbitrage"
+      ],
+      "explanation": "Line arbitration — bỏ bản trùng đến sau và chỉ phát message theo thứ tự sequence; số nào cả hai đường đều mất là khoảng trống thật cần snapshot hoặc replay.",
+      "explanationEn": "Line arbitration — drop the later duplicate and release messages in sequence order; a number lost on both lines is a real gap that needs a snapshot or replay."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong feed delta, khối lượng 0 ở một mức giá nghĩa là xoá mức giá đó khỏi sổ lệnh.",
+      "promptEn": "In a delta feed, a quantity of 0 at a price level means removing that level from the book.",
+      "answer": true,
+      "explanation": "Đúng. Binance và phần lớn feed L2 dùng khối lượng 0 để báo mức giá đã biến mất.",
+      "explanationEn": "True. Binance and most L2 feeds use a zero quantity to signal that a level is gone."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Nếu timestamp của sàn đã chính xác thì không cần đồng bộ đồng hồ máy của collector.",
+      "promptEn": "If the exchange timestamps are accurate, the collector machine's clock does not need syncing.",
+      "answer": false,
+      "explanation": "Sai. Thời gian nhận dùng đồng hồ của bạn; nếu nó sai thì độ trễ đo được và thứ tự phát lại đều sai.",
+      "explanationEn": "False. Receive time comes from your clock; if it is wrong, measured latency and replay order are wrong too."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Một bar OHLCV một phút có thể dựng lại chính xác các trade bên trong nó.",
+      "promptEn": "A one-minute OHLCV bar can be turned back into the exact trades inside it.",
+      "answer": false,
+      "explanation": "Sai. Bar là tóm tắt mất thông tin; chỉ đi được chiều từ tick sang bar.",
+      "explanationEn": "False. A bar is a lossy summary; you can only go from ticks to bars."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền thuật ngữ đúng.",
+      "promptEn": "Fill in the right terms.",
+      "text": "Sổ lệnh live bằng [[1]] cộng mọi [[2]] kể từ đó; khi [[3]] nhảy cóc, bỏ sổ lệnh và đồng bộ lại.",
+      "textEn": "A live book equals the [[1]] plus every [[2]] since then; when the [[3]] jumps, discard the book and resync.",
+      "options": [
+        "snapshot",
+        "delta",
+        "sequence number",
+        "bar OHLCV",
+        "timestamp",
+        "VWAP"
+      ],
+      "optionsEn": [
+        "snapshot",
+        "delta",
+        "sequence number",
+        "OHLCV bar",
+        "timestamp",
+        "VWAP"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Snapshot cho điểm xuất phát, delta mang thay đổi, sequence number phát hiện khoảng trống.",
+      "explanationEn": "The snapshot gives the starting point, deltas carry the changes, and sequence numbers detect gaps."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào phần về đồng hồ.",
+      "promptEn": "Fill in the clock facts.",
+      "text": "NTP qua internet thường chính xác cỡ [[1]]; [[2]] với timestamp phần cứng đạt micro giây; MiFID II RTS 25 cho phép HFT lệch tối đa [[3]] so với UTC.",
+      "textEn": "NTP over the internet is typically accurate to [[1]]; [[2]] with hardware timestamping reaches microseconds; MiFID II RTS 25 lets HFT firms diverge at most [[3]] from UTC.",
+      "options": [
+        "mili giây",
+        "PTP",
+        "100 µs",
+        "1 giây",
+        "GPS",
+        "10 ns"
+      ],
+      "optionsEn": [
+        "milliseconds",
+        "PTP",
+        "100 µs",
+        "1 second",
+        "GPS",
+        "10 ns"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "NTP cho mức mili giây, PTP (IEEE 1588) cho micro giây hoặc tốt hơn, và RTS 25 đặt 100 µs cho HFT.",
+      "explanationEn": "NTP gives milliseconds, PTP (IEEE 1588) microseconds or better, and RTS 25 sets 100 µs for HFT."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi loại dữ liệu với nội dung của nó.",
+      "promptEn": "Match each data type to what it contains.",
+      "pairs": [
+        {
+          "left": "L1",
+          "leftEn": "L1",
+          "right": "Bid và ask tốt nhất kèm khối lượng",
+          "rightEn": "Best bid and ask with sizes"
+        },
+        {
+          "left": "L2",
+          "leftEn": "L2",
+          "right": "Tổng khối lượng ở mỗi mức giá",
+          "rightEn": "Total size at each price level"
+        },
+        {
+          "left": "L3",
+          "leftEn": "L3",
+          "right": "Từng lệnh được thêm, sửa, huỷ, khớp",
+          "rightEn": "Each order added, modified, cancelled, executed"
+        },
+        {
+          "left": "Trades",
+          "leftEn": "Trades",
+          "right": "Từng lần khớp với giá, khối lượng, phía chủ động",
+          "rightEn": "Each execution with price, size, aggressor side"
+        }
+      ],
+      "explanation": "Mức chi tiết tăng dần từ L1 đến L3; trade là luồng riêng các lần khớp.",
+      "explanationEn": "Detail grows from L1 to L3; trades are a separate stream of executions."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự quy trình dựng sổ lệnh cục bộ của Binance.",
+      "promptEn": "Put Binance's local order-book procedure in order.",
+      "items": [
+        {
+          "text": "Mở luồng depth và đệm các sự kiện",
+          "textEn": "Open the depth stream and buffer events"
+        },
+        {
+          "text": "Lấy snapshot qua REST",
+          "textEn": "Fetch a REST snapshot"
+        },
+        {
+          "text": "Bỏ các sự kiện đệm có u ≤ lastUpdateId",
+          "textEn": "Drop buffered events with u ≤ lastUpdateId"
+        },
+        {
+          "text": "Áp dụng các sự kiện còn lại theo thứ tự, kiểm tra khoảng trống",
+          "textEn": "Apply the remaining events in order, checking for gaps"
+        },
+        {
+          "text": "Đặt update ID của sổ lệnh bằng u của mỗi sự kiện",
+          "textEn": "Set the book's update ID to each event's u"
+        }
+      ],
+      "explanation": "Đệm trước để không mất sự kiện trong lúc chờ snapshot; bỏ phần snapshot đã có; áp dụng, kiểm tra và cập nhật ID.",
+      "explanationEn": "Buffer first so no event is lost while the snapshot loads; drop what the snapshot already has; apply, check and advance the ID."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Tài liệu thiết kế collector có HAI câu sai. Chọn chúng.",
+      "promptEn": "A collector design doc contains TWO wrong statements. Pick them.",
+      "context": "Thiết kế: collector order book cho ba sàn crypto",
+      "contextEn": "Design: order-book collector for three crypto venues",
+      "statements": [
+        "Reader gắn ts_recv_ns ngay khi nhận message, trước khi đưa vào queue.",
+        "Writer upload từng message lên S3 thành một object riêng để giảm độ trễ.",
+        "Hai collector chạy ở hai availability zone và được gộp theo sequence number.",
+        "Sau khi kết nối lại, sổ lệnh tiếp tục từ delta mới mà không cần snapshot vì giá trị là tuyệt đối.",
+        "Giá được lưu dưới dạng số tick nguyên."
+      ],
+      "statementsEn": [
+        "The reader stamps ts_recv_ns as soon as a message arrives, before queueing it.",
+        "The writer uploads each message to S3 as its own object to reduce latency.",
+        "Two collectors run in two availability zones and are merged by sequence number.",
+        "After a reconnect, the book continues from new deltas without a snapshot, because values are absolute.",
+        "Prices are stored as integer ticks."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Mỗi message một object làm chi phí và số request bùng nổ — hãy ghi theo lô. Giá trị tuyệt đối không cứu được các mức giá chỉ thay đổi trong lúc mất kết nối; phải đồng bộ lại từ snapshot.",
+      "explanationEn": "One object per message explodes cost and request counts — batch instead. Absolute values do not fix levels that changed only during the outage; you must resync from a snapshot."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Ghi chú code review cho hàm chuẩn hoá có MỘT câu sai. Chọn nó.",
+      "promptEn": "A code-review note for the normaliser has ONE wrong statement. Pick it.",
+      "context": "Review: from_binance và from_coinbase",
+      "contextEn": "Review: from_binance and from_coinbase",
+      "statements": [
+        "Timestamp mili giây của Binance được nhân 1.000.000 để thành nano giây.",
+        "Với Coinbase, side của message match là phía maker nên phía taker là phía ngược lại.",
+        "BTCUSDT và BTC-USD được ánh xạ vào cùng ID sản phẩm vì cùng là Bitcoin.",
+        "Giá không nằm trên lưới tick sẽ gây ValueError."
+      ],
+      "statementsEn": [
+        "Binance's millisecond timestamps are multiplied by 1,000,000 to get nanoseconds.",
+        "For Coinbase, a match message's side is the maker side, so the taker side is the opposite.",
+        "BTCUSDT and BTC-USD map to the same instrument ID because both are Bitcoin.",
+        "A price that is off the tick grid raises a ValueError."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "USDT không phải USD, nên đây là hai sản phẩm khác nhau và phải có hai ID khác nhau.",
+      "explanationEn": "USDT is not USD, so these are two different instruments and need two different IDs."
+    }
+  ]
+}

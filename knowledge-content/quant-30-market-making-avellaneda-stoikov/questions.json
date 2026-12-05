@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Mid là 100.00. Bạn mua 1 đơn vị ở bid 99.30, không ai mua ask của bạn, và mid rơi xuống 98.00. PnL chưa thực hiện là bao nhiêu?",
+    "questionEn": "The mid is 100.00. You buy 1 unit at your bid of 99.30, nobody lifts your ask, and the mid falls to 98.00. What is the unrealised PnL?",
+    "options": [
+      "+1.40",
+      "−0.70",
+      "−1.30",
+      "−2.00"
+    ],
+    "optionsEn": [
+      "+1.40",
+      "−0.70",
+      "−1.30",
+      "−2.00"
+    ],
+    "answer": 2,
+    "explanation": "Bạn long 1 đơn vị mua ở 99.30, định giá ở 98.00: lỗ 1.30. Đây là rủi ro inventory — khoản kiếm được từ spread chỉ đến khi có lệnh khớp phía đối diện.",
+    "explanationEn": "You are long 1 unit bought at 99.30 and marked at 98.00: a loss of 1.30. This is inventory risk — spread income only arrives when the other side fills.",
+    "optionExplanations": [
+      "Sai: 1.40 là spread chỉ kiếm được khi cả hai phía cùng khớp.",
+      "Sai: đó là nửa spread, không phải biến động giá của vị thế.",
+      "Đúng: 98.00 − 99.30 = −1.30, gần bằng cả một spread.",
+      "Sai: đó là biến động của mid, nhưng bạn mua ở 99.30 chứ không ở 100."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 1.40 is the spread, earned only when both sides fill.",
+      "Wrong: that is half the spread, not the position's price move.",
+      "Correct: 98.00 − 99.30 = −1.30, almost a whole spread.",
+      "Wrong: that is the mid's move, but you bought at 99.30, not at 100."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Bid của bạn bị khớp, và trong vòng 200 ms mid giảm; chuyện này xảy ra với phần lớn các lần khớp. Lực nào đang ăn mòn PnL?",
+    "questionEn": "Your bid gets hit, and within 200 ms the mid drops; this happens on most of your fills. Which force is eating the PnL?",
+    "options": [
+      "Adverse selection",
+      "Spread capture",
+      "Maker rebate",
+      "Làm tròn tick size"
+    ],
+    "optionsEn": [
+      "Adverse selection",
+      "Spread capture",
+      "Maker rebate",
+      "Tick-size rounding"
+    ],
+    "answer": 0,
+    "explanation": "Khi lệnh khớp được theo sau một cách có hệ thống bởi biến động ngược chiều, đó là adverse selection: bạn đang bị khớp bởi dòng lệnh có thông tin.",
+    "explanationEn": "When fills are systematically followed by moves against you, that is adverse selection: you are being filled by informed flow.",
+    "optionExplanations": [
+      "Đúng: người khớp với bạn biết trước giá sắp đi đâu.",
+      "Sai: spread capture là nguồn lãi, không phải nguồn lỗ.",
+      "Sai: rebate là khoản sàn trả cho bạn, không liên quan tới chiều giá.",
+      "Sai: tick size ảnh hưởng làm tròn giá báo, không gây ra mẫu hình này."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the traders filling you know where the price is heading.",
+      "Wrong: spread capture is the source of profit, not of loss.",
+      "Wrong: a rebate is paid to you by the venue and is unrelated to price direction.",
+      "Wrong: tick size affects quote rounding, not this pattern."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bạn mua 3 đơn vị ở 49.50 và bán 2 đơn vị ở 50.50. Cuối kỳ mid là 49.00. PnL đánh giá theo thị trường là bao nhiêu?",
+    "questionEn": "You buy 3 units at 49.50 and sell 2 units at 50.50. At the end the mid is 49.00. What is the mark-to-market PnL?",
+    "options": [
+      "+2.00",
+      "−0.50",
+      "+3.00",
+      "+1.50"
+    ],
+    "optionsEn": [
+      "+2.00",
+      "−0.50",
+      "+3.00",
+      "+1.50"
+    ],
+    "answer": 3,
+    "explanation": "Hai vòng khớp kiếm 2 × 1.00 = 2.00; đơn vị còn lại mua 49.50 định giá 49.00 lỗ 0.50. 2.00 − 0.50 = +1.50.",
+    "explanationEn": "Two round trips earn 2 × 1.00 = 2.00; the leftover unit bought at 49.50 marks at 49.00 for −0.50. 2.00 − 0.50 = +1.50.",
+    "optionExplanations": [
+      "Sai: đó là spread của hai vòng khớp, quên lỗ của đơn vị còn lại.",
+      "Sai: đó chỉ là lỗ của đơn vị còn lại.",
+      "Sai: không có cách tính hợp lý nào cho ra +3.00.",
+      "Đúng: tiền mặt −148.50 + 101.00 = −47.50; 1 đơn vị × 49.00 = 49.00; tổng +1.50."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is two round trips of spread, forgetting the leftover unit's loss.",
+      "Wrong: that is only the leftover unit's loss.",
+      "Wrong: no consistent accounting gives +3.00.",
+      "Correct: cash −148.50 + 101.00 = −47.50; 1 unit × 49.00 = 49.00; total +1.50."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một bot báo giá đối xứng quanh mid và không bao giờ nhìn inventory. Inventory của nó hành xử thế nào theo thời gian?",
+    "questionEn": "A bot quotes symmetrically around the mid and never looks at inventory. How does its inventory behave over time?",
+    "options": [
+      "Luôn ở quanh 0 vì giá báo đối xứng hai phía",
+      "Như random walk, lớn dần theo √(số lần khớp)",
+      "Tăng tuyến tính theo thời gian về một phía cố định",
+      "Bị chặn bởi độ rộng của spread đang báo"
+    ],
+    "optionsEn": [
+      "It stays near zero because the quotes are symmetric",
+      "A random walk, growing like √(number of fills)",
+      "It drifts linearly with time in one fixed direction",
+      "It stays bounded by the width of the quoted spread"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi lần khớp cộng hoặc trừ một đơn vị một cách ngẫu nhiên. Không có skew, inventory đi random walk và sớm muộn sẽ lớn vào lúc tệ nhất.",
+    "explanationEn": "Each fill adds or removes a unit at random. Without skew the inventory random-walks and sooner or later is large at the worst moment.",
+    "optionExplanations": [
+      "Sai: đối xứng chỉ làm kỳ vọng bằng 0, không giới hạn độ lệch.",
+      "Đúng: mua và bán ngẫu nhiên, không có lực nào kéo inventory về 0.",
+      "Sai: không có drift; nó lang thang cả hai phía.",
+      "Sai: spread không liên quan tới giới hạn inventory."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: symmetry makes the expectation zero but does not bound the spread of outcomes.",
+      "Correct: buys and sells are random and nothing pulls inventory back to zero.",
+      "Wrong: there is no drift; it wanders both ways.",
+      "Wrong: the spread width has nothing to do with an inventory bound."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bot đang long nhiều. Theo Avellaneda–Stoikov, nó nên dời giá báo thế nào?",
+    "questionEn": "The bot is heavily long. According to Avellaneda–Stoikov, how should it move its quotes?",
+    "options": [
+      "Dời cả bid và ask lên, để bán được giá cao hơn",
+      "Nới rộng cả hai phía nhưng giữ tâm tại mid",
+      "Dời cả hai giá xuống: dễ bán, khó mua thêm",
+      "Nâng bid và hạ ask để thu hẹp spread"
+    ],
+    "optionsEn": [
+      "Move both bid and ask up so that it sells at better prices",
+      "Widen both sides but keep the centre at the mid",
+      "Shift both quotes down: easier to sell, harder to buy",
+      "Raise the bid and lower the ask to narrow the spread"
+    ],
+    "answer": 2,
+    "explanation": "r = s − q·γ·σ²·(T−t): q > 0 thì r < s. Giá báo đối xứng quanh r nên ask gần mid (háo hức bán) và bid xa mid (ngại mua).",
+    "explanationEn": "r = s − q·γ·σ²·(T−t): q > 0 gives r < s. Quotes are symmetric around r, so the ask is near the mid (eager to sell) and the bid far from it (reluctant to buy).",
+    "optionExplanations": [
+      "Sai: dời lên khiến dễ mua thêm, làm inventory tăng.",
+      "Sai: trong AS, inventory dời tâm chứ không đổi độ rộng.",
+      "Đúng: giá bảo lưu thấp hơn mid, và cả hai giá báo xoay quanh nó.",
+      "Sai: nâng bid làm mua thêm dễ hơn, ngược với mục tiêu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: moving up makes buying easier and grows the inventory.",
+      "Wrong: in AS, inventory moves the centre, not the width.",
+      "Correct: the reservation price is below the mid and both quotes sit around it.",
+      "Wrong: raising the bid makes buying more easier, the opposite of the goal."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Trong mô hình AS, mid tuân theo `dS = σ dW`. σ có đơn vị gì?",
+    "questionEn": "In the AS model the mid follows `dS = σ dW`. What units does σ have?",
+    "options": [
+      "Đơn vị giá trên căn bậc hai thời gian",
+      "Phần trăm mỗi năm như volatility thông thường",
+      "Không có đơn vị, vì nó là một tỷ lệ",
+      "Số tick trên mỗi lần giao dịch"
+    ],
+    "optionsEn": [
+      "Price units per square root of time",
+      "Percent per year, like ordinary volatility",
+      "No units at all, since it is a ratio",
+      "Ticks per trade"
+    ],
+    "answer": 0,
+    "explanation": "Vì dS = σ dW tính bằng đơn vị giá, σ là giá trên √thời gian. Đó là lý do γ và σ phải được chỉnh theo thang giá của từng tài sản.",
+    "explanationEn": "Because dS = σ dW is in price units, σ is price per √time. That is why γ and σ must be scaled to each asset's price level.",
+    "optionExplanations": [
+      "Đúng: đây là chuyển động Brown số học, nên σ đo bằng giá chứ không bằng phần trăm.",
+      "Sai: đó là σ của chuyển động Brown hình học, không phải mô hình này.",
+      "Sai: σ nhân với dW để ra một biến động giá, nên mang đơn vị giá.",
+      "Sai: mô hình không định nghĩa σ theo giao dịch hay tick."
+    ],
+    "optionExplanationsEn": [
+      "Correct: this is arithmetic Brownian motion, so σ is in price, not percent.",
+      "Wrong: that is σ for geometric Brownian motion, not this model.",
+      "Wrong: σ times dW gives a price change, so it carries price units.",
+      "Wrong: the model does not define σ per trade or per tick."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "s = 200, q = −2, γ = 0.02, σ = 5, T − t = 0.25. Giá bảo lưu r là bao nhiêu?",
+    "questionEn": "s = 200, q = −2, γ = 0.02, σ = 5, T − t = 0.25. What is the reservation price r?",
+    "options": [
+      "199.75",
+      "200.125",
+      "201.00",
+      "200.25"
+    ],
+    "optionsEn": [
+      "199.75",
+      "200.125",
+      "201.00",
+      "200.25"
+    ],
+    "answer": 3,
+    "explanation": "r = s − q·γ·σ²·(T−t) = 200 + 2 · 0.125 = 200.25. Đang short nên bạn định giá tài sản cao hơn mid và sẵn lòng mua.",
+    "explanationEn": "r = s − q·γ·σ²·(T−t) = 200 + 2 · 0.125 = 200.25. Being short, you value the asset above the mid and are keen to buy.",
+    "optionExplanations": [
+      "Sai: sai dấu — inventory âm đẩy r lên trên mid.",
+      "Sai: quên nhân với |q| = 2.",
+      "Sai: đó là dùng σ thay cho σ².",
+      "Đúng: γσ²(T−t) = 0.02 · 25 · 0.25 = 0.125; r = 200 − (−2) · 0.125 = 200.25."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: wrong sign — negative inventory pushes r above the mid.",
+      "Wrong: it forgets to multiply by |q| = 2.",
+      "Wrong: that uses σ instead of σ².",
+      "Correct: γσ²(T−t) = 0.02 · 25 · 0.25 = 0.125; r = 200 − (−2) · 0.125 = 200.25."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Khi maker long, r thấp hơn mid. Câu giải thích nào đúng?",
+    "questionEn": "When the maker is long, r is below the mid. Which explanation is right?",
+    "options": [
+      "Mô hình dự báo giá sẽ giảm khi có nhiều người bán",
+      "Inventory khiến tài sản rủi ro hơn với chính bạn",
+      "Mid có drift âm trong mô hình AS",
+      "Phí maker được trừ thẳng vào giá bảo lưu"
+    ],
+    "optionsEn": [
+      "The model forecasts a fall when many sellers are present",
+      "Holding inventory makes the asset riskier to you",
+      "The mid has a negative drift in the AS model",
+      "Maker fees are subtracted directly from the reservation price"
+    ],
+    "answer": 1,
+    "explanation": "Giá bảo lưu là định giá bàng quan của chính maker. Long nhiều thì thêm một đơn vị làm tăng rủi ro, nên maker định giá nó thấp hơn.",
+    "explanationEn": "The reservation price is the maker's own indifference valuation. Already long, an extra unit adds risk, so the maker values it lower.",
+    "optionExplanations": [
+      "Sai: mô hình không có quan điểm về hướng đi.",
+      "Đúng: mid được giả định không drift; r chỉ phản ánh rủi ro của riêng bạn.",
+      "Sai: `dS = σ dW` không có thành phần drift.",
+      "Sai: công thức r không chứa phí."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the model has no view on direction.",
+      "Correct: the mid is driftless by assumption; r reflects only your own risk.",
+      "Wrong: `dS = σ dW` has no drift term.",
+      "Wrong: the formula for r contains no fees."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "γ = 0.1, k = 1.5, σ = 2, T − t = 0.25. Tổng spread tối ưu theo AS là bao nhiêu?",
+    "questionEn": "γ = 0.1, k = 1.5, σ = 2, T − t = 0.25. What is the optimal AS total spread?",
+    "options": [
+      "1.291",
+      "1.691",
+      "1.391",
+      "0.100"
+    ],
+    "optionsEn": [
+      "1.291",
+      "1.691",
+      "1.391",
+      "0.100"
+    ],
+    "answer": 2,
+    "explanation": "δa + δb = γσ²(T−t) + (2/γ)·ln(1+γ/k) = 0.100 + 1.291 = 1.391.",
+    "explanationEn": "δa + δb = γσ²(T−t) + (2/γ)·ln(1+γ/k) = 0.100 + 1.291 = 1.391.",
+    "optionExplanations": [
+      "Sai: đó chỉ là thành phần dòng lệnh, thiếu thành phần inventory.",
+      "Sai: đó là spread tại t = 0, khi T − t = 1.",
+      "Đúng: 0.1 · 4 · 0.25 = 0.1, cộng 20 · ln(1.0667) = 1.291.",
+      "Sai: đó chỉ là thành phần inventory."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is only the order-flow term, missing the inventory term.",
+      "Wrong: that is the spread at t = 0, when T − t = 1.",
+      "Correct: 0.1 · 4 · 0.25 = 0.1, plus 20 · ln(1.0667) = 1.291.",
+      "Wrong: that is only the inventory term."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trong công thức spread xấp xỉ của AS, thay đổi đại lượng nào KHÔNG làm đổi độ rộng spread?",
+    "questionEn": "In the approximate AS spread formula, changing which quantity does NOT change the spread width?",
+    "options": [
+      "Inventory q",
+      "Mức ngại rủi ro γ",
+      "Độ biến động σ",
+      "Hệ số suy giảm k"
+    ],
+    "optionsEn": [
+      "The inventory q",
+      "The risk aversion γ",
+      "The volatility σ",
+      "The decay parameter k"
+    ],
+    "answer": 0,
+    "explanation": "Với cường độ khớp dạng mũ, spread = γσ²(T−t) + (2/γ)ln(1+γ/k) độc lập với q; inventory chỉ ảnh hưởng qua giá bảo lưu.",
+    "explanationEn": "With exponential arrival rates, spread = γσ²(T−t) + (2/γ)ln(1+γ/k) is independent of q; inventory acts only through the reservation price.",
+    "optionExplanations": [
+      "Đúng: q chỉ dời tâm (qua r), không đổi độ rộng.",
+      "Sai: γ có mặt trong cả hai thành phần của spread.",
+      "Sai: σ² nằm trong thành phần inventory.",
+      "Sai: k nằm trong thành phần dòng lệnh."
+    ],
+    "optionExplanationsEn": [
+      "Correct: q only moves the centre (through r), not the width.",
+      "Wrong: γ appears in both terms of the spread.",
+      "Wrong: σ² sits in the inventory term.",
+      "Wrong: k sits in the order-flow term."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Code in ra `q=+3 t=0.50: r=99.400 spread=1.491 bid=98.655 ask=100.145` với mid = 100. Câu nào đúng?",
+    "questionEn": "The code prints `q=+3 t=0.50: r=99.400 spread=1.491 bid=98.655 ask=100.145` with mid = 100. Which statement is right?",
+    "options": [
+      "Bid cách mid 0.145: bot háo hức mua thêm",
+      "Spread hẹp hơn lúc t = 0 vì inventory đang dương",
+      "Hai giá báo đối xứng quanh mid 100",
+      "Ask sát mid (0.145), bid xa (1.345): háo hức bán"
+    ],
+    "optionsEn": [
+      "The bid is 0.145 from mid: the bot is eager to buy more",
+      "The spread is narrower than at t = 0 because q is positive",
+      "The two quotes are symmetric around the mid of 100",
+      "Ask 0.145 above mid, bid 1.345 below: eager to sell"
+    ],
+    "answer": 3,
+    "explanation": "Giá báo là r ± spread/2 = 99.4 ± 0.7455. Ask 100.145 sát mid, bid 98.655 xa mid: bot muốn giảm inventory long.",
+    "explanationEn": "Quotes are r ± spread/2 = 99.4 ± 0.7455. The ask at 100.145 hugs the mid, the bid at 98.655 is far: the bot wants to shed its long inventory.",
+    "optionExplanations": [
+      "Sai: bid cách mid 1.345, không phải 0.145.",
+      "Sai: spread hẹp hơn vì T − t nhỏ hơn, không vì q.",
+      "Sai: chúng đối xứng quanh r = 99.4, không quanh mid.",
+      "Đúng: inventory long dời giá báo xuống, ask nằm sát mid."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the bid is 1.345 from the mid, not 0.145.",
+      "Wrong: it is narrower because T − t is smaller, not because of q.",
+      "Wrong: they are symmetric around r = 99.4, not around the mid.",
+      "Correct: long inventory moves the quotes down, so the ask sits near the mid."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Trong mô phỏng tái hiện bài báo (γ = 0.1), bot AS so với bot đối xứng cùng spread trung bình cho kết quả nào?",
+    "questionEn": "In the simulation reproducing the paper (γ = 0.1), how does the AS bot compare with a symmetric bot using the same average spread?",
+    "options": [
+      "PnL trung bình cao hơn và độ lệch chuẩn cũng cao hơn",
+      "PnL trung bình hơi thấp hơn, std chỉ khoảng một nửa",
+      "Gần như giống hệt nhau trên mọi chỉ số đã đo",
+      "Inventory chặt hơn nhưng PnL biến động mạnh hơn hẳn"
+    ],
+    "optionsEn": [
+      "Higher mean PnL and a higher standard deviation too",
+      "Slightly lower mean PnL, about half the PnL std",
+      "Practically identical on every metric we measured",
+      "Tighter inventory but a noticeably more volatile PnL"
+    ],
+    "answer": 1,
+    "explanation": "AS đánh đổi khoảng 5% lợi nhuận trung bình để giảm một nửa độ biến động PnL và giữ inventory chặt gấp ba — khớp với bảng của bài báo (65.0/6.6 so với 68.4/12.7).",
+    "explanationEn": "AS trades about 5% of mean profit for half the PnL volatility and three times tighter inventory — matching the paper's table (65.0/6.6 vs 68.4/12.7).",
+    "optionExplanations": [
+      "Sai: AS có trung bình thấp hơn và biến động thấp hơn.",
+      "Đúng: khoảng 64.9 (std 6.5) so với 68.2 (std 13.8).",
+      "Sai: điều đó chỉ xảy ra khi γ → 0.",
+      "Sai: inventory chặt hơn chính là lý do PnL ít biến động hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: AS has a lower mean and lower variability.",
+      "Correct: about 64.9 (std 6.5) versus 68.2 (std 13.8).",
+      "Wrong: that only happens as γ → 0.",
+      "Wrong: tighter inventory is exactly why PnL is less volatile."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Simulator dùng `np.clip(A * np.exp(-k * delta) * dt, 0, 1)`. Vì sao cần clip?",
+    "questionEn": "The simulator uses `np.clip(A * np.exp(-k * delta) * dt, 0, 1)`. Why is the clip needed?",
+    "options": [
+      "Giá báo skew có thể có δ < 0, khiến λ·dt vượt 1",
+      "Để ngăn mid-price bao giờ trở thành số âm",
+      "Để giữ inventory trong khoảng ±1 đơn vị",
+      "Để làm tròn mọi giá báo theo tick size của sàn"
+    ],
+    "optionsEn": [
+      "Skewed quotes can have δ < 0, making λ·dt exceed 1",
+      "To stop the mid-price from ever going negative",
+      "To keep the inventory within the range ±1",
+      "To round every quote to the venue's tick size"
+    ],
+    "answer": 0,
+    "explanation": "Khi bid nằm trên mid (δ < 0), A·exp(−kδ)·dt có thể lớn hơn 1. Clip giữ nó là một xác suất hợp lệ.",
+    "explanationEn": "When a bid sits above the mid (δ < 0), A·exp(−kδ)·dt can exceed 1. The clip keeps it a valid probability.",
+    "optionExplanations": [
+      "Đúng: một xác suất phải nằm trong [0, 1].",
+      "Sai: clip áp dụng cho xác suất khớp, không cho giá.",
+      "Sai: inventory được giới hạn bằng q_max, không bằng clip này.",
+      "Sai: simulator không làm tròn theo tick."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a probability must lie in [0, 1].",
+      "Wrong: the clip applies to fill probabilities, not prices.",
+      "Wrong: inventory caps come from q_max, not this clip.",
+      "Wrong: the simulator does not round to ticks."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Tăng γ từ 0.1 lên 1.0 (giữ nguyên các tham số khác). Điều gì xảy ra trong mô phỏng?",
+    "questionEn": "γ goes from 0.1 to 1.0 with everything else unchanged. What happens in the simulation?",
+    "options": [
+      "Spread hẹp hơn và số lệnh khớp tăng lên rõ rệt",
+      "PnL cao hơn vì mỗi lần khớp lãi được nhiều hơn",
+      "Spread rộng hơn, PnL thấp hơn, inventory nhỏ hơn",
+      "Không đổi gì vì γ chỉ ảnh hưởng tới r"
+    ],
+    "optionsEn": [
+      "Narrower spread and noticeably more fills",
+      "Higher PnL, since each fill earns more",
+      "Wider spread, lower PnL, smaller inventory",
+      "Nothing changes, since γ only affects r"
+    ],
+    "answer": 2,
+    "explanation": "γ lớn là maker rất thận trọng: báo rộng, skew mạnh, inventory nhỏ, phương sai thấp nhất — nhưng lợi nhuận thấp hơn nhiều.",
+    "explanationEn": "A large γ is a very cautious maker: wide quotes, strong skew, small inventory, lowest variance — and much lower profit.",
+    "optionExplanations": [
+      "Sai: γ lớn hơn làm spread rộng hơn và khớp ít hơn.",
+      "Sai: lãi mỗi lần tăng nhưng số lần khớp giảm mạnh hơn.",
+      "Đúng: spread 1.49 → 3.03, PnL 65.0 → 31.3, max |q| 10 → 5.",
+      "Sai: γ có mặt cả trong r lẫn trong spread."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a larger γ widens the spread and reduces fills.",
+      "Wrong: edge per fill rises but the fill count falls by more.",
+      "Correct: spread 1.49 → 3.03, PnL 65.0 → 31.3, max |q| 10 → 5.",
+      "Wrong: γ appears both in r and in the spread."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Treo cách mid 0.2 bạn được khớp 80 lần mỗi đơn vị thời gian; treo cách 1.0 thì 20 lần. Ước lượng k?",
+    "questionEn": "Resting 0.2 from the mid you get 80 fills per unit time; resting 1.0 away you get 20. Estimate k.",
+    "options": [
+      "Khoảng 0.58",
+      "Khoảng 3.47",
+      "Khoảng 1.39",
+      "Khoảng 1.73"
+    ],
+    "optionsEn": [
+      "About 0.58",
+      "About 3.47",
+      "About 1.39",
+      "About 1.73"
+    ],
+    "answer": 3,
+    "explanation": "log λ(δ) = log A − kδ. Hai điểm: ln(80) − ln(20) = k · (1.0 − 0.2) → k = ln 4 / 0.8 = 1.386 / 0.8 ≈ 1.73.",
+    "explanationEn": "log λ(δ) = log A − kδ. Two points: ln(80) − ln(20) = k · (1.0 − 0.2) → k = ln 4 / 0.8 = 1.386 / 0.8 ≈ 1.73.",
+    "optionExplanations": [
+      "Sai: đó là 1/k, đảo ngược phép chia.",
+      "Sai: chia cho 0.4 thay vì khoảng cách 0.8.",
+      "Sai: dùng ln 2 thay cho ln 4.",
+      "Đúng: 20/80 = exp(−0.8k) → k = ln 4 / 0.8 ≈ 1.73."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is 1/k, the division inverted.",
+      "Wrong: it divides by 0.4 instead of the 0.8 distance.",
+      "Wrong: it uses ln 2 instead of ln 4.",
+      "Correct: 20/80 = exp(−0.8k) → k = ln 4 / 0.8 ≈ 1.73."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một đồng đội chép γ = 0.1 từ bot cổ phiếu $100 sang bot BTC giá $60,000 (σ tính bằng đô la). Vấn đề là gì?",
+    "questionEn": "A teammate copies γ = 0.1 from a $100 stock bot to a $60,000 BTC bot (σ in dollars). What is the problem?",
+    "options": [
+      "Không có vấn đề gì vì γ là tham số không thứ nguyên",
+      "Thành phần γσ²(T−t) phình to vì σ tính bằng đô",
+      "Spread sẽ quá hẹp vì BTC thanh khoản hơn",
+      "Chỉ k cần đổi, còn γ dùng lại được"
+    ],
+    "optionsEn": [
+      "None, because γ is a dimensionless parameter",
+      "The γσ²(T−t) term explodes, since σ is in dollars",
+      "The spread will be too narrow because BTC is more liquid",
+      "Only k needs changing; γ can be reused"
+    ],
+    "answer": 1,
+    "explanation": "Ví dụ σ ≈ 600 đô trên √đơn vị thời gian: 0.1 · 360,000 · 1 = 36,000 đô spread — vô nghĩa. Nhiều team chỉnh γ gián tiếp qua 'mỗi đơn vị inventory dời giá báo bao nhiêu tick'.",
+    "explanationEn": "With σ ≈ $600 per √time unit: 0.1 · 360,000 · 1 = $36,000 of spread — nonsense. Teams often tune γ indirectly via 'how many ticks one unit of inventory should skew'.",
+    "optionExplanations": [
+      "Sai: γ không phải không thứ nguyên trong mô hình này.",
+      "Đúng: γ có đơn vị 1/giá nên phải chỉnh theo thang giá của tài sản.",
+      "Sai: với σ hàng trăm đô, spread sẽ rộng khủng khiếp chứ không hẹp.",
+      "Sai: cả γ, σ và k đều phụ thuộc đơn vị giá."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: γ is not dimensionless in this model.",
+      "Correct: γ has units of 1/price, so it must be rescaled to the asset's price level.",
+      "Wrong: with σ in hundreds of dollars the spread becomes enormous, not narrow.",
+      "Wrong: γ, σ and k all depend on price units."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Thêm adverse selection vào mô phỏng (30% lệnh khớp bị theo sau bởi cú nhảy 0.5 ngược chiều). Kết quả nào khớp với lần chạy?",
+    "questionEn": "Adverse selection is added to the simulation (30% of fills followed by a 0.5 jump against you). Which result matches the run?",
+    "options": [
+      "Cả hai giảm lãi; std PnL bot đối xứng lên gần 19",
+      "Bot AS lỗ ròng còn bot đối xứng gần như không đổi",
+      "Lợi nhuận cả hai tăng vì có nhiều lệnh khớp hơn",
+      "Không đổi gì vì mid vẫn là random walk"
+    ],
+    "optionsEn": [
+      "Both earn less; the symmetric bot's PnL std nears 19",
+      "The AS bot goes negative while the symmetric bot barely changes",
+      "Both profits rise because there are more fills",
+      "Nothing changes because the mid is still a random walk"
+    ],
+    "answer": 0,
+    "explanation": "Dòng lệnh có thông tin đẩy maker vào đúng vị thế sắp lỗ. Bot đối xứng, không skew, tích inventory lớn hơn nên chịu thiệt hơn.",
+    "explanationEn": "Informed flow pushes the maker into exactly the positions that are about to lose. The symmetric bot, with no skew, builds bigger inventory and suffers more.",
+    "optionExplanations": [
+      "Đúng: AS 65.0 → 58.8, đối xứng 68.3 → 57.7 với std 18.9.",
+      "Sai: AS vẫn lãi 58.8; bot đối xứng mới là bên bị ảnh hưởng nặng.",
+      "Sai: số lần khớp gần như không đổi, còn mỗi lần khớp xấu hơn.",
+      "Sai: cú nhảy phụ thuộc vào lệnh khớp, phá giả định độc lập của AS."
+    ],
+    "optionExplanationsEn": [
+      "Correct: AS 65.0 → 58.8, symmetric 68.3 → 57.7 with std 18.9.",
+      "Wrong: AS still earns 58.8; the symmetric bot is hit harder.",
+      "Wrong: the fill count barely changes while each fill gets worse.",
+      "Wrong: the jumps depend on fills, breaking AS's independence assumption."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một bot khớp 120 lần mỗi phiên và sàn thu phí maker 0.01 mỗi lần khớp (đơn vị giá). Phí làm giảm PnL phiên bao nhiêu?",
+    "questionEn": "A bot gets 120 fills per session and the venue charges a maker fee of 0.01 per fill (price units). How much do fees cut the session PnL?",
+    "options": [
+      "0.12",
+      "12",
+      "1.2",
+      "0.6"
+    ],
+    "optionsEn": [
+      "0.12",
+      "12",
+      "1.2",
+      "0.6"
+    ],
+    "answer": 2,
+    "explanation": "Phí tăng theo số lần khớp: 120 × 0.01 = 1.2. Chiến lược có lãi mỏng mỗi lần khớp rất nhạy với bậc phí.",
+    "explanationEn": "Fees scale with fills: 120 × 0.01 = 1.2. A strategy with thin edge per fill is very sensitive to the fee tier.",
+    "optionExplanations": [
+      "Sai: lệch một bậc thập phân.",
+      "Sai: lệch một bậc thập phân theo chiều ngược lại.",
+      "Đúng: 120 × 0.01 = 1.2.",
+      "Sai: phí tính trên mọi lần khớp, không chỉ một phía."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: off by a factor of ten.",
+      "Wrong: off by a factor of ten the other way.",
+      "Correct: 120 × 0.01 = 1.2.",
+      "Wrong: the fee applies to every fill, not one side only."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "Book builder phát hiện bị hổng sequence trên feed độ sâu thị trường. Bot market making nên làm gì ngay?",
+    "questionEn": "The book builder detects a sequence gap on the depth feed. What should the market-making bot do immediately?",
+    "options": [
+      "Tiếp tục báo giá theo mid cuối cùng đã biết",
+      "Nới spread thêm đúng một tick rồi chạy tiếp",
+      "Tăng gấp đôi khối lượng để bù lỗ tiềm năng",
+      "Rút giá báo tới khi sổ lệnh đồng bộ lại"
+    ],
+    "optionsEn": [
+      "Keep quoting around the last known mid",
+      "Widen the spread by exactly one tick and carry on",
+      "Double the size to make up for potential losses",
+      "Pull its quotes until the book is resynchronised"
+    ],
+    "answer": 3,
+    "explanation": "Dữ liệu cũ hoặc hổng nghĩa là bạn không biết mid. Kéo giá báo, đồng bộ lại từ snapshot (topic 32), rồi mới báo lại.",
+    "explanationEn": "Stale or gapped data means you do not know the mid. Pull quotes, resync from a snapshot (topic 32), then quote again.",
+    "optionExplanations": [
+      "Sai: mid cũ có thể đã lệch xa, giá báo sẽ bị nhặt.",
+      "Sai: một tick không bảo vệ được khi không biết giá thật ở đâu.",
+      "Sai: tăng rủi ro đúng lúc thông tin kém nhất.",
+      "Đúng: giá báo dựa trên sổ lệnh sai là quyền chọn miễn phí cho người khác."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the old mid may be far off and the quotes get picked off.",
+      "Wrong: one tick does not protect you when you do not know the real price.",
+      "Wrong: it raises risk exactly when information is worst.",
+      "Correct: quotes based on a wrong book are a free option for others."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Code báo giá viết `r = s + q * gamma * sigma**2 * tau`. Hậu quả khi chạy mô phỏng là gì?",
+    "questionEn": "The quoting code says `r = s + q * gamma * sigma**2 * tau`. What happens in the simulation?",
+    "options": [
+      "Không khác gì vì dấu chỉ ảnh hưởng tới bên bid",
+      "Inventory chạy mất kiểm soát và PnL lỗ nặng",
+      "Spread rộng gấp đôi nhưng PnL vẫn dương",
+      "Bot ngừng báo giá khi inventory khác 0"
+    ],
+    "optionsEn": [
+      "No difference, since the sign only affects the bid side",
+      "Inventory runs away and PnL becomes a large loss",
+      "The spread doubles but PnL stays positive",
+      "The bot stops quoting whenever inventory is non-zero"
+    ],
+    "answer": 1,
+    "explanation": "Sai dấu biến cơ chế hồi quy inventory thành cơ chế khuếch đại: std inventory 193 so với 2.9. Một unit test 'q > 0 thì ask gần mid hơn bid' bắt được ngay.",
+    "explanationEn": "The wrong sign turns inventory mean reversion into amplification: inventory std 193 vs 2.9. A unit test 'if q > 0 the ask is closer to the mid than the bid' catches it.",
+    "optionExplanations": [
+      "Sai: r là tâm của cả hai giá báo.",
+      "Đúng: khi long bot lại nâng giá báo, mua thêm; mô phỏng cho PnL ≈ −2,284.",
+      "Sai: lỗi này dời tâm, không đổi độ rộng spread.",
+      "Sai: không có logic nào như vậy trong code."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: r is the centre of both quotes.",
+      "Correct: when long the bot raises its quotes and buys more; the run shows PnL ≈ −2,284.",
+      "Wrong: the bug moves the centre, not the spread width.",
+      "Wrong: there is no such logic in the code."
+    ]
+  }
+]

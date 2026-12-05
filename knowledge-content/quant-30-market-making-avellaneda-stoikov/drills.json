@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI tham số xuất hiện trong thành phần dòng lệnh `(2/γ)·ln(1+γ/k)` của spread AS.",
+      "promptEn": "Pick TWO parameters that appear in the order-flow term `(2/γ)·ln(1+γ/k)` of the AS spread.",
+      "options": ["σ", "γ", "q", "k", "A"],
+      "optionsEn": ["σ", "γ", "q", "k", "A"],
+      "answers": [1, 3],
+      "explanation": "Thành phần này chỉ phụ thuộc γ và k. σ nằm trong thành phần inventory γσ²(T−t), q chỉ dời tâm qua giá bảo lưu, còn A ảnh hưởng tới số lần khớp chứ không có trong công thức spread.",
+      "explanationEn": "This term depends only on γ and k. σ lives in the inventory term γσ²(T−t), q only shifts the centre through the reservation price, and A affects how many fills you get but is not in the spread formula."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn BA bổ sung mà bot AS chạy live cần nhưng mô hình năm 2008 không có.",
+      "promptEn": "Pick THREE additions a live AS bot needs that the 2008 model does not include.",
+      "options": [
+        "Giới hạn cứng cho inventory",
+        "Giá bảo lưu dịch theo inventory",
+        "Làm tròn giá báo theo tick size",
+        "Spread nới rộng khi σ tăng",
+        "Rút giá báo khi dữ liệu thị trường cũ hoặc bị hổng"
+      ],
+      "optionsEn": [
+        "A hard inventory cap",
+        "A reservation price that shifts with inventory",
+        "Rounding quotes to the tick size",
+        "A spread that widens when σ rises",
+        "Pulling quotes when market data is stale or gapped"
+      ],
+      "answers": [0, 2, 4],
+      "explanation": "Giá bảo lưu theo inventory và spread phụ thuộc σ đã nằm sẵn trong công thức AS. Giới hạn inventory, làm tròn tick và xử lý dữ liệu hỏng là những thứ kỹ sư phải tự thêm.",
+      "explanationEn": "An inventory-dependent reservation price and a σ-dependent spread are already in the AS formulas. Inventory caps, tick rounding and bad-data handling are what the engineer has to add."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trong AS, khi γ → 0, thành phần dòng lệnh của spread tiến tới 2 chia cho tham số nào? (ghi ký hiệu)",
+      "promptEn": "In AS, as γ → 0 the order-flow term of the spread tends to 2 divided by which parameter? (give the symbol)",
+      "answer": "k",
+      "answerEn": "k",
+      "accept": ["k", "K", "κ", "kappa"],
+      "explanation": "k — vì (2/γ)·ln(1+γ/k) ≈ (2/γ)·(γ/k) = 2/k khi γ nhỏ. Với k = 1.5 đó là 1.333, spread của một maker trung tính rủi ro.",
+      "explanationEn": "k — because (2/γ)·ln(1+γ/k) ≈ (2/γ)·(γ/k) = 2/k for small γ. With k = 1.5 that is 1.333, the spread of a risk-neutral maker."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong xấp xỉ AS, inventory |q| càng lớn thì spread báo giá càng rộng.",
+      "promptEn": "In the AS approximation, a larger inventory |q| widens the quoted spread.",
+      "answer": false,
+      "explanation": "Sai. Với cường độ khớp dạng mũ, độ rộng spread không phụ thuộc q; inventory chỉ dời tâm giá báo qua giá bảo lưu r.",
+      "explanationEn": "False. With exponential arrival rates the spread width is independent of q; inventory only moves the centre of the quotes through the reservation price r."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Khi gần cuối khung thời gian (t → T), giá bảo lưu AS tiến về mid bất kể inventory.",
+      "promptEn": "Near the end of the horizon (t → T), the AS reservation price converges to the mid whatever the inventory.",
+      "answer": true,
+      "explanation": "Đúng. r = s − q·γ·σ²·(T−t) và T − t → 0, nên độ dịch biến mất: còn rất ít thời gian để giá chạy ngược với inventory.",
+      "explanationEn": "True. r = s − q·γ·σ²·(T−t) and T − t → 0, so the shift vanishes: there is little time left for the price to move against the inventory."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Mô hình AS giả định mid-price có xu hướng đi theo chiều của lệnh khớp gần nhất.",
+      "promptEn": "The AS model assumes the mid-price tends to move in the direction of the most recent fill.",
+      "answer": false,
+      "explanation": "Sai. AS giả định mid là random walk không drift, độc lập với lệnh khớp — tức là bỏ qua adverse selection. Mục 10 thêm hiệu ứng đó vào và thấy lợi nhuận giảm.",
+      "explanationEn": "False. AS assumes a driftless mid independent of fills — it ignores adverse selection. Section 10 adds that effect and profits drop."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào các công thức của Avellaneda–Stoikov.",
+      "promptEn": "Fill in the Avellaneda–Stoikov formulas.",
+      "text": "r = s − q·[[1]]·σ²·(T − t); hai giá báo đặt đối xứng quanh [[2]]; cường độ khớp là A·exp(−[[3]]·δ).",
+      "textEn": "r = s − q·[[1]]·σ²·(T − t); the two quotes sit symmetrically around [[2]]; the fill intensity is A·exp(−[[3]]·δ).",
+      "options": ["k", "s", "γ", "r", "A", "T"],
+      "optionsEn": ["k", "s", "γ", "r", "A", "T"],
+      "answers": [2, 3, 0],
+      "explanation": "γ là mức ngại rủi ro trong giá bảo lưu; giá báo xoay quanh r chứ không quanh mid s; k quyết định xác suất khớp giảm nhanh thế nào theo khoảng cách δ.",
+      "explanationEn": "γ is the risk aversion in the reservation price; quotes sit around r, not the mid s; k sets how fast fill probability decays with distance δ."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Bot đang long nhiều. Điền hướng dịch chuyển của giá báo.",
+      "promptEn": "The bot is heavily long. Fill in how its quotes move.",
+      "text": "Ask của bot tiến [[1]] mid, còn bid lùi [[2]] mid.",
+      "textEn": "The bot's ask moves [[1]] the mid, while its bid moves [[2]] the mid.",
+      "options": ["ra xa", "đúng vào", "lại gần", "ngang bằng"],
+      "optionsEn": ["further from", "exactly onto", "closer to", "level with"],
+      "answers": [2, 0],
+      "explanation": "Long thì r < s, cả hai giá dời xuống: ask gần mid hơn để dễ bán, bid xa mid hơn để khó mua thêm.",
+      "explanationEn": "Long means r < s and both quotes move down: the ask gets closer to the mid to sell more easily, the bid moves away to buy less."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi tham số AS với ý nghĩa của nó.",
+      "promptEn": "Match each AS parameter to its meaning.",
+      "pairs": [
+        {
+          "left": "γ",
+          "leftEn": "γ",
+          "right": "Mức phạt phương sai PnL",
+          "rightEn": "How hard PnL variance is penalised"
+        },
+        {
+          "left": "σ",
+          "leftEn": "σ",
+          "right": "Mid dao động bao nhiêu trên √thời gian",
+          "rightEn": "How much the mid moves per √time"
+        },
+        {
+          "left": "k",
+          "leftEn": "k",
+          "right": "Xác suất khớp giảm nhanh cỡ nào khi rời xa mid",
+          "rightEn": "How fast fill odds fall away from the mid"
+        },
+        {
+          "left": "A",
+          "leftEn": "A",
+          "right": "Cường độ khớp ngay tại mid",
+          "rightEn": "Fill intensity right at the mid"
+        }
+      ],
+      "explanation": "γ là sở thích rủi ro của bạn, σ là thị trường, còn A và k mô tả dòng lệnh tới các mức giá khác nhau và được ước lượng từ lịch sử khớp lệnh.",
+      "explanationEn": "γ is your risk preference, σ is the market, and A and k describe order flow at different distances, estimated from fill history."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một chu kỳ của quote engine.",
+      "promptEn": "Put one cycle of the quote engine in order.",
+      "items": [
+        {
+          "text": "Nhận cập nhật sổ lệnh và tính lại mid, ước lượng σ",
+          "textEn": "Receive the book update and recompute the mid and σ estimate"
+        },
+        {
+          "text": "Đọc inventory q hiện tại từ position keeper",
+          "textEn": "Read the current inventory q from the position keeper"
+        },
+        {
+          "text": "Tính giá bảo lưu r và spread tối ưu",
+          "textEn": "Compute the reservation price r and the optimal spread"
+        },
+        {
+          "text": "Làm tròn theo tick và chạy kiểm tra rủi ro",
+          "textEn": "Round to the tick and run the risk checks"
+        },
+        {
+          "text": "Gửi cancel/replace nếu giá mục tiêu đã đổi ít nhất một tick",
+          "textEn": "Send cancel/replace if the target moved by at least one tick"
+        }
+      ],
+      "explanation": "Dữ liệu thị trường và inventory là đầu vào; công thức AS cho giá mục tiêu; tick và risk gate biến nó thành lệnh hợp lệ; order manager chỉ gửi message khi thật sự cần.",
+      "explanationEn": "Market data and inventory are the inputs; the AS formulas give target prices; tick rounding and the risk gate turn them into valid orders; the order manager only sends messages when needed."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Ghi chú thiết kế bot market making có HAI câu sai. Chọn chúng.",
+      "promptEn": "A market-making bot design note has TWO wrong statements. Pick them.",
+      "context": "Thiết kế bot báo giá ETH-perp:",
+      "contextEn": "Design of the ETH-perp quoting bot:",
+      "statements": [
+        "Giá báo chỉ được tính và gửi lại khi giá mục tiêu dịch ít nhất một tick.",
+        "Nếu feed độ sâu bị hổng sequence, ta tiếp tục báo quanh mid cuối cùng tới snapshot kế tiếp.",
+        "Inventory q lấy từ các lệnh khớp và được đối soát với vị thế trên sàn mỗi phút.",
+        "Vì AS giả định mid không drift, ta không cần biện pháp gì chống dòng lệnh có thông tin.",
+        "Một giới hạn cứng ngừng báo phía làm |q| vượt quá 20."
+      ],
+      "statementsEn": [
+        "Quotes are recomputed and resent only when the target moves by at least one tick.",
+        "If the depth feed has a sequence gap, we keep quoting around the last mid until the next snapshot.",
+        "Inventory q comes from our fills and is reconciled with the exchange position every minute.",
+        "Because AS assumes a driftless mid, we need no protection against informed flow.",
+        "A hard cap stops quoting the side that would push |q| above 20."
+      ],
+      "answers": [1, 3],
+      "explanation": "Khi feed bị hổng, phải rút giá báo — báo quanh một mid cũ là tặng quyền chọn miễn phí cho người khác. Và giả định không drift là điểm yếu của mô hình, không phải lý do bỏ qua adverse selection; bot thật cần tín hiệu ngắn hạn và rút giá quanh tin tức.",
+      "explanationEn": "On a feed gap you must pull quotes — quoting around a stale mid hands others a free option. And the driftless assumption is a weakness of the model, not a reason to ignore adverse selection; real bots need short-term signals and pull quotes around news."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Bản post-mortem của một bot market making thua lỗ có MỘT câu sai. Chọn nó.",
+      "promptEn": "A post-mortem of a losing market-making bot has ONE wrong statement. Pick it.",
+      "context": "Post-mortem tuần 48 — bot báo giá SOL-perp:",
+      "contextEn": "Week 48 post-mortem — SOL-perp quoting bot:",
+      "statements": [
+        "70% lệnh khớp bị theo sau bởi biến động ngược chiều, cho thấy adverse selection.",
+        "Skew bị sai dấu: khi q > 0, bot nâng cả hai giá báo lên.",
+        "Vì spread của ta rộng hơn mức tối ưu AS, rủi ro inventory không thể là nguyên nhân.",
+        "Phí maker trên 4,000 lần khớp mỗi ngày đã ăn gần hết thu nhập từ spread."
+      ],
+      "statementsEn": [
+        "70% of fills were followed by adverse moves, pointing to adverse selection.",
+        "The skew had the wrong sign: with q > 0 the bot raised both quotes.",
+        "Since our spread was wider than the AS optimum, inventory risk cannot have been the cause.",
+        "Maker fees on 4,000 fills a day ate most of the spread income."
+      ],
+      "answers": [2],
+      "explanation": "Spread rộng không chặn được inventory: với skew sai dấu, inventory vẫn chạy mất kiểm soát (mô phỏng cho std inventory 193). Rủi ro inventory đến từ tâm giá báo và giới hạn vị thế, không chỉ từ độ rộng spread.",
+      "explanationEn": "A wide spread does not cap inventory: with the skew's sign wrong, inventory still runs away (the simulation showed an inventory std of 193). Inventory risk comes from where the quotes are centred and from position limits, not just spread width."
+    }
+  ]
+}

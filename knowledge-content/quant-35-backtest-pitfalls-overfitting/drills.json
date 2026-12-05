@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI nguồn look-ahead bias vẫn lọt qua dù tín hiệu đã được `shift(1)`.",
+      "promptEn": "Pick TWO sources of look-ahead bias that survive even after the signal is `shift(1)`-ed.",
+      "options": [
+        "Chuẩn hoá feature bằng trung bình và độ lệch chuẩn của toàn mẫu",
+        "Dùng cửa sổ trượt chỉ nhìn về phía sau",
+        "Dùng lợi nhuận doanh nghiệp từ ngày kết thúc kỳ thay vì ngày công bố",
+        "Giao dịch ở giá open của bar kế tiếp",
+        "Lưu timestamp theo UTC"
+      ],
+      "optionsEn": [
+        "Normalising features with the full-sample mean and standard deviation",
+        "Using trailing rolling windows only",
+        "Using earnings as of the period-end date instead of the publication date",
+        "Trading at the next bar's open",
+        "Storing timestamps in UTC"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Thống kê toàn mẫu chứa tương lai, và dữ liệu công bố muộn mà lại dùng sớm cũng vậy — shift chỉ làm trễ giao dịch chứ không làm sạch feature. Cửa sổ trailing, khớp ở open kế tiếp và UTC đều là thực hành đúng.",
+      "explanationEn": "Full-sample statistics contain the future, and so does late-published data used early — a shift only delays the trade, it does not clean the feature. Trailing windows, next-open fills and UTC are all correct practice."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI dấu hiệu cho thấy một kết quả tối ưu tham số có thể là overfitting.",
+      "promptEn": "Pick TWO signs that an optimised parameter result may be overfit.",
+      "options": [
+        "Giá trị tốt nhất là một đỉnh nhọn, hai bên đều âm",
+        "Các giá trị lân cận cho kết quả tương tự",
+        "Tham số tốt nhất ở nửa đầu dữ liệu lại tệ nhất ở nửa sau",
+        "Kết quả walk-forward gần với kết quả toàn mẫu",
+        "Chiến lược có lý do kinh tế rõ ràng"
+      ],
+      "optionsEn": [
+        "The best value is a sharp peak with negative neighbours",
+        "Neighbouring values give similar results",
+        "The best parameter in the first half is the worst in the second",
+        "Walk-forward results are close to full-sample results",
+        "The strategy has a clear economic rationale"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Đỉnh cô lập và thứ hạng đảo chiều giữa hai nửa là dấu hiệu khớp nhiễu. Cao nguyên ổn định, walk-forward bám sát và lý do kinh tế là dấu hiệu tốt.",
+      "explanationEn": "An isolated peak and a ranking that flips between halves are signs of fitting noise. A stable plateau, close walk-forward results and an economic reason are good signs."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Gọi tên phương pháp lặp lại việc fit trên cửa sổ quá khứ rồi test trên cửa sổ kế tiếp chưa đụng tới, trượt dần theo thời gian.",
+      "promptEn": "Name the method that repeatedly fits on a past window and tests on the next untouched window, rolling forward through time.",
+      "answer": "walk-forward analysis",
+      "answerEn": "walk-forward analysis",
+      "accept": [
+        "walk-forward analysis",
+        "walk-forward",
+        "walk forward",
+        "walk-forward testing",
+        "walk forward analysis",
+        "walk-forward optimization",
+        "walk-forward optimisation"
+      ],
+      "explanation": "Walk-forward analysis. Trong bài, trên nhiễu nó hạ Sharpe từ 0,55 xuống 0,04, còn với lợi thế thật nó giữ được 0,95.",
+      "explanationEn": "Walk-forward analysis. In the article it cut noise from a Sharpe of 0.55 to 0.04, while a real edge kept 0.95."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Nếu chỉ chạy phiên bản cuối cùng của chiến lược đúng một lần, kết quả không thể bị data snooping.",
+      "promptEn": "If you run the final version of a strategy exactly once, its result cannot suffer from data snooping.",
+      "answer": false,
+      "explanation": "Sai. Các lựa chọn dẫn tới bản cuối (feature, giai đoạn loại bỏ, tham số) đã được định hình bằng việc nhìn dữ liệu — khu vườn lối rẽ — và ý tưởng của người khác trên cùng dữ liệu cũng tính.",
+      "explanationEn": "False. The choices that led to the final version (features, excluded periods, parameters) were shaped by looking at the data — the garden of forking paths — and other people's ideas on the same data count too."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Một chiến lược có lợi thế thật vẫn có thể trở nên vô dụng chỉ vì chi phí giao dịch nếu turnover đủ cao.",
+      "promptEn": "A strategy with a real edge can still become useless purely because of trading costs if its turnover is high enough.",
+      "answer": true,
+      "explanation": "Đúng. Trong bài, lợi thế cài sẵn cho Sharpe 1,76 trước chi phí nhưng chỉ còn 0,33 ở 10 bps mỗi đơn vị giao dịch, với khoảng 114 lần đổi vị thế mỗi năm.",
+      "explanationEn": "True. In the article a planted edge gave Sharpe 1.76 before costs but only 0.33 at 10 bps per unit traded, with about 114 position changes a year."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Survivorship bias chỉ ảnh hưởng tới cổ phiếu; dữ liệu crypto lấy từ API của sàn hôm nay không bị.",
+      "promptEn": "Survivorship bias only affects stocks; crypto data pulled from an exchange's API today is immune.",
+      "answer": false,
+      "explanation": "Sai. API hôm nay thường chỉ liệt kê các coin đang niêm yết; hàng trăm coin đã bị huỷ niêm yết — thường là những coin lỗ nặng nhất — bị thiếu.",
+      "explanationEn": "False. Today's API usually lists only currently listed coins; the hundreds that were delisted — often the worst losers — are missing."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền quy tắc kinh nghiệm về may mắn khi thử nhiều biến thể.",
+      "promptEn": "Fill in the rule of thumb for luck when trying many variants.",
+      "text": "Sharpe tốt nhất do may mắn ≈ `sqrt(252 / T)` × [[1]], nên nó tăng chậm theo [[2]] và giảm theo [[3]].",
+      "textEn": "The luck-only best Sharpe ≈ `sqrt(252 / T)` × [[1]], so it grows slowly with [[2]] and shrinks with [[3]].",
+      "options": [
+        "chi phí giao dịch",
+        "số lần thử N",
+        "`sqrt(2·ln N)`",
+        "độ dài dữ liệu T",
+        "`2·N`"
+      ],
+      "optionsEn": [
+        "trading costs",
+        "the number of trials N",
+        "`sqrt(2·ln N)`",
+        "the data length T",
+        "`2·N`"
+      ],
+      "answers": [
+        2,
+        1,
+        3
+      ],
+      "explanation": "Cực đại của N mẫu chuẩn tắc tăng như `sqrt(2·ln N)`, và sai số Sharpe giảm như `1/sqrt(T)`. Với N = 1.000 trên hai năm, mô phỏng trong bài cho trung bình khoảng 2,3.",
+      "explanationEn": "The maximum of N standard normal draws grows like `sqrt(2·ln N)`, and the Sharpe error shrinks like `1/sqrt(T)`. With N = 1,000 on two years the article's simulation averaged about 2.3."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền cách chia dữ liệu.",
+      "promptEn": "Fill in how the data is split.",
+      "text": "Dữ liệu [[1]] dùng để phát triển và tinh chỉnh; dữ liệu [[2]] chỉ nhìn một lần; và một [[3]] cuối cùng được để dành tới tận cuối.",
+      "textEn": "The [[1]] data is used to develop and tune; the [[2]] data is looked at once; and a final [[3]] is kept untouched until the very end.",
+      "options": [
+        "out-of-sample",
+        "holdout",
+        "in-sample",
+        "benchmark",
+        "warm-up"
+      ],
+      "optionsEn": [
+        "out-of-sample",
+        "holdout",
+        "in-sample",
+        "benchmark",
+        "warm-up"
+      ],
+      "answers": [
+        2,
+        0,
+        1
+      ],
+      "explanation": "In-sample để xây, out-of-sample để kiểm, holdout cuối để kiểm một lần cuối cùng. Nhìn OOS nhiều lần là biến nó thành in-sample.",
+      "explanationEn": "In-sample to build, out-of-sample to check, a final holdout for one last check. Looking at the OOS repeatedly turns it into in-sample."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi cạm bẫy với cách phòng thủ chính của nó.",
+      "promptEn": "Match each pitfall to its main defence.",
+      "pairs": [
+        {
+          "left": "Look-ahead bias",
+          "leftEn": "Look-ahead bias",
+          "right": "Feature chỉ dùng quá khứ và truncation test",
+          "rightEn": "Trailing-only features and a truncation test"
+        },
+        {
+          "left": "Survivorship bias",
+          "leftEn": "Survivorship bias",
+          "right": "Universe point-in-time có cả mã đã chết",
+          "rightEn": "A point-in-time universe including dead names"
+        },
+        {
+          "left": "Data snooping",
+          "leftEn": "Data snooping",
+          "right": "Đếm số lần thử và giữ holdout cuối",
+          "rightEn": "Counting trials and keeping a final holdout"
+        },
+        {
+          "left": "Capacity",
+          "leftEn": "Capacity",
+          "right": "Mô hình impact so với khối lượng ngày",
+          "rightEn": "An impact model against daily volume"
+        }
+      ],
+      "explanation": "Mỗi cạm bẫy có công cụ riêng; một backtest đáng tin cần cả bốn.",
+      "explanationEn": "Each pitfall has its own tool; a trustworthy backtest needs all four."
+    },
+    {
+      "id": "d10",
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự một vòng walk-forward analysis.",
+      "promptEn": "Order one round of walk-forward analysis.",
+      "items": [
+        {
+          "text": "Chọn cửa sổ huấn luyện chỉ gồm dữ liệu quá khứ",
+          "textEn": "Take a training window of past data only"
+        },
+        {
+          "text": "Chọn feature và tinh chỉnh tham số trong cửa sổ đó",
+          "textEn": "Select features and tune parameters inside that window"
+        },
+        {
+          "text": "Giao dịch cửa sổ kế tiếp với các lựa chọn đã cố định",
+          "textEn": "Trade the next window with those choices frozen"
+        },
+        {
+          "text": "Lưu lợi nhuận của cửa sổ test",
+          "textEn": "Store the test window's returns"
+        },
+        {
+          "text": "Trượt cả hai cửa sổ lên và lặp lại",
+          "textEn": "Roll both windows forward and repeat"
+        }
+      ],
+      "explanation": "Fit trên quá khứ → cố định → test → lưu → trượt. Ghép tất cả cửa sổ test lại thành một chuỗi out-of-sample.",
+      "explanationEn": "Fit on the past → freeze → test → store → roll. Stitching all test windows together gives one out-of-sample series."
+    },
+    {
+      "id": "d11",
+      "type": "spot",
+      "prompt": "Đây là bản ghi chép nghiên cứu của một researcher. Chọn HAI câu có vấn đề.",
+      "promptEn": "Here are a researcher's notes. Pick the TWO problematic statements.",
+      "context": "Chiến lược mean reversion trên 300 coin, 2019–2025:",
+      "contextEn": "Mean-reversion strategy on 300 coins, 2019–2025:",
+      "statements": [
+        "Universe là 300 coin có vốn hoá lớn nhất hiện nay trên sàn.",
+        "Mọi feature được tính bằng cửa sổ trailing và đã qua truncation test.",
+        "Phí lấy theo hạng phí mà tài khoản thật đang có.",
+        "Năm 2022 bị loại khỏi backtest sau khi thấy nó kéo Sharpe xuống.",
+        "Kết quả được chia theo từng năm và theo thị trường tăng/giảm."
+      ],
+      "statementsEn": [
+        "The universe is today's 300 largest coins by market cap on the exchange.",
+        "Every feature uses trailing windows and passed a truncation test.",
+        "Fees use the tier the real account currently has.",
+        "2022 was excluded from the backtest after seeing it dragged the Sharpe down.",
+        "Results are broken down by year and by bull/bear market."
+      ],
+      "answers": [
+        0,
+        3
+      ],
+      "explanation": "Chọn universe theo vốn hoá hôm nay vừa là survivorship vừa là look-ahead. Loại 2022 sau khi xem kết quả là data snooping và che giấu đúng regime nguy hiểm nhất.",
+      "explanationEn": "Picking the universe by today's market cap is both survivorship and look-ahead. Dropping 2022 after seeing results is data snooping and hides exactly the most dangerous regime."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Một đồng nghiệp tóm tắt kết quả grid search. Chọn MỘT câu sai.",
+      "promptEn": "A teammate summarises a grid search. Pick the ONE wrong statement.",
+      "context": "3.689 biến thể trên dữ liệu ngày, in-sample 2 năm:",
+      "contextEn": "3,689 variants on daily data, 2-year in-sample:",
+      "statements": [
+        "Biến thể tốt nhất có Sharpe in-sample 1,49.",
+        "Với chừng đó lần thử trên 2 năm, Sharpe khoảng 1,5 hoàn toàn có thể đến từ may mắn.",
+        "Sharpe out-of-sample 0,53 của biến thể tốt nhất chứng tỏ nó có lợi thế thật.",
+        "Cần so biến thể được chọn với toàn bộ biến thể, không chỉ so với 0."
+      ],
+      "statementsEn": [
+        "The best variant had an in-sample Sharpe of 1.49.",
+        "With that many trials on 2 years, a Sharpe around 1.5 can easily come from luck.",
+        "The best variant's out-of-sample Sharpe of 0.53 proves it has a real edge.",
+        "The selected variant should be compared with all variants, not just with zero."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Giai đoạn out-of-sample tình cờ có xu hướng nên mọi biến thể đều lời; trung vị của toàn bộ là 0,26 và top 50 chỉ 0,22. Một con số OOS dương đơn lẻ không chứng minh gì.",
+      "explanationEn": "The out-of-sample period happened to trend, so every variant made money; the median of all was 0.26 and the top 50 only 0.22. One positive OOS number proves nothing."
+    }
+  ]
+}

@@ -1,0 +1,642 @@
+[
+  {
+    "id": "q1",
+    "question": "Engine Java của một team có p50 là 8 µs nhưng p99.9 là 4 ms, do các lần GC pause. Lý lẽ chính để viết lại hot path bằng C++ là gì?",
+    "questionEn": "A team's Java engine has a p50 of 8 µs but a p99.9 of 4 ms, caused by GC pauses. What is the main argument for rewriting the hot path in C++?",
+    "options": [
+      "C++ cho latency tất định: không có GC, bạn tự quyết khi nào cấp phát và giải phóng",
+      "Code C++ luôn có latency trung bình thấp hơn Java trên mọi loại workload",
+      "Compiler C++ tự động chia mọi vòng lặp ra nhiều core để chạy song song",
+      "Viết bằng C++ thì không còn cần đặt máy chủ gần sàn (colocation) nữa"
+    ],
+    "optionsEn": [
+      "C++ gives deterministic latency: no GC, and you decide when memory is allocated and freed",
+      "C++ code always has a lower average latency than Java code on every kind of workload",
+      "C++ compilers automatically split every loop across several cores to run in parallel",
+      "Writing the engine in C++ removes the need to colocate servers near the exchange"
+    ],
+    "answer": 0,
+    "explanation": "Vấn đề ở đây là phần đuôi (p99.9), không phải trung bình. C++ không có garbage collector và cho bạn kiểm soát việc cấp phát, nên có thể giữ p99 sát p50.",
+    "explanationEn": "The problem here is the tail (p99.9), not the average. C++ has no garbage collector and gives you control over allocation, so the p99 can be kept close to the p50.",
+    "optionExplanations": [
+      "Đúng: loại bỏ GC pause và kiểm soát cấp phát chính là thứ kéo phần đuôi xuống.",
+      "Sai: Java được tinh chỉnh tốt có thể rất nhanh; lợi thế chính của C++ là tính tất định.",
+      "Sai: compiler không tự song song hoá vòng lặp ra nhiều core; đó là việc của bạn.",
+      "Sai: khoảng cách mạng tới sàn không phụ thuộc ngôn ngữ lập trình."
+    ],
+    "optionExplanationsEn": [
+      "Correct: removing GC pauses and controlling allocation is what pulls the tail down.",
+      "Wrong: well-tuned Java can be very fast; the key C++ advantage is determinism.",
+      "Wrong: compilers do not parallelise loops across cores by themselves; that is your job.",
+      "Wrong: network distance to the exchange does not depend on the programming language."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trong một hàm, dòng nào dưới đây cấp phát bộ nhớ trên heap?",
+    "questionEn": "Inside a function, which of these lines allocates memory on the heap?",
+    "options": [
+      "`std::array<long, 8> a{};`",
+      "`Quote q{100, 101, 5, 7};`",
+      "`long px = 650001;`",
+      "`std::vector<long> v(8);`"
+    ],
+    "optionsEn": [
+      "`std::array<long, 8> a{};`",
+      "`Quote q{100, 101, 5, 7};`",
+      "`long px = 650001;`",
+      "`std::vector<long> v(8);`"
+    ],
+    "answer": 3,
+    "explanation": "Object `vector` nằm trên stack nhưng 8 phần tử của nó nằm trong một buffer trên heap. `std::array`, struct và biến kiểu số đều nằm trọn trên stack.",
+    "explanationEn": "The `vector` object sits on the stack but its 8 elements live in a heap buffer. A `std::array`, a struct and a scalar all live entirely on the stack.",
+    "optionExplanations": [
+      "Sai: `std::array` chứa phần tử ngay bên trong object, kích thước biết lúc biên dịch.",
+      "Sai: struct cục bộ nằm trên stack, không có cấp phát.",
+      "Sai: một biến `long` cục bộ nằm trên stack hoặc trong thanh ghi.",
+      "Đúng: buffer phần tử của vector được cấp phát trên heap."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `std::array` stores its elements inside the object; its size is known at compile time.",
+      "Wrong: a local struct lives on the stack, no allocation.",
+      "Wrong: a local `long` lives on the stack or in a register.",
+      "Correct: the vector's element buffer is allocated on the heap."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Trên một máy, một cặp `new`/`delete` tốn ~30 ns. Handler của bạn có ngân sách tick-to-trade 3 µs và đang cấp phát 40 lần mỗi message. Riêng phần cấp phát ăn khoảng bao nhiêu phần ngân sách?",
+    "questionEn": "On one machine a `new`/`delete` pair costs ~30 ns. Your handler has a 3 µs tick-to-trade budget and allocates 40 times per message. Roughly what share of the budget do the allocations alone take?",
+    "options": [
+      "Khoảng 4%",
+      "Khoảng 40%",
+      "Khoảng 0,4%",
+      "Khoảng 13%"
+    ],
+    "optionsEn": [
+      "About 4%",
+      "About 40%",
+      "About 0.4%",
+      "About 13%"
+    ],
+    "answer": 1,
+    "explanation": "40 × 30 ns = 1200 ns = 1,2 µs; 1,2 / 3 = 40%. Và đó còn là trường hợp dễ chịu — một page fault hay lock trong bộ cấp phát có thể tốn hàng micro giây.",
+    "explanationEn": "40 × 30 ns = 1200 ns = 1.2 µs; 1.2 / 3 = 40%. And that is the friendly case — a page fault or a lock inside the allocator can cost microseconds.",
+    "optionExplanations": [
+      "Sai: 4% ứng với 4 lần cấp phát, không phải 40.",
+      "Đúng: 1,2 µs trên 3 µs là 40%.",
+      "Sai: lệch hai bậc; 0,4% chỉ là 12 ns.",
+      "Sai: 13% là 400 ns, tức chỉ khoảng 13 lần cấp phát."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 4% would be 4 allocations, not 40.",
+      "Correct: 1.2 µs out of 3 µs is 40%.",
+      "Wrong: off by two orders of magnitude; 0.4% is only 12 ns.",
+      "Wrong: 13% is 400 ns, only about 13 allocations."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Trong benchmark của bài, gọi `spread(std::shared_ptr<Quote> q)` tốn ~17 ns còn `spread(const std::shared_ptr<Quote>& q)` tốn ~0,4 ns. Phần chênh lệch đến từ đâu?",
+    "questionEn": "In the topic's benchmark, calling `spread(std::shared_ptr<Quote> q)` costs ~17 ns while `spread(const std::shared_ptr<Quote>& q)` costs ~0.4 ns. Where does the difference come from?",
+    "options": [
+      "Bản theo giá trị copy toàn bộ struct `Quote` 32 byte",
+      "Bản theo giá trị cấp phát một control block mới trên heap",
+      "Bản theo giá trị tăng rồi giảm refcount bằng lệnh atomic",
+      "Bản theo reference bị compiler xoá hẳn khỏi vòng lặp"
+    ],
+    "optionsEn": [
+      "The by-value version copies the whole 32-byte `Quote` struct",
+      "The by-value version allocates a new control block on the heap",
+      "The by-value version bumps the refcount up and down atomically",
+      "The by-reference version was deleted from the loop by the compiler"
+    ],
+    "answer": 2,
+    "explanation": "Copy một `shared_ptr` chỉ copy hai con trỏ nhưng phải tăng refcount trong control block bằng lệnh atomic, và giảm lại khi bản copy bị huỷ. Lệnh atomic đắt hơn phép cộng thường rất nhiều.",
+    "explanationEn": "Copying a `shared_ptr` copies two pointers but must atomically increment the refcount in the control block, then decrement it when the copy dies. Atomic instructions are much dearer than a plain add.",
+    "optionExplanations": [
+      "Sai: copy `shared_ptr` không copy object nó trỏ tới.",
+      "Sai: control block chỉ được tạo một lần khi `make_shared`, không phải mỗi lần copy.",
+      "Đúng: tăng/giảm refcount atomic mỗi lần gọi là chi phí ẩn.",
+      "Sai: `do_not_optimize` giữ kết quả lại; bản reference vẫn chạy, chỉ là rất rẻ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: copying a `shared_ptr` does not copy the object it points to.",
+      "Wrong: the control block is created once by `make_shared`, not on every copy.",
+      "Correct: the atomic refcount increment/decrement per call is the hidden cost.",
+      "Wrong: `do_not_optimize` keeps the result alive; the reference version still runs, it is just cheap."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một hàm khoá mutex bằng `std::lock_guard<std::mutex> g(m);` rồi gọi `send_order()`, và hàm này ném exception. Chuyện gì xảy ra với mutex?",
+    "questionEn": "A function locks a mutex with `std::lock_guard<std::mutex> g(m);` and then calls `send_order()`, which throws. What happens to the mutex?",
+    "options": [
+      "Nó bị khoá mãi cho tới khi process khởi động lại",
+      "Nó được mở khoá vì destructor của guard chạy khi stack unwind",
+      "Nó chỉ được mở nếu có một khối `catch` ngay trong hàm này",
+      "Nó được mở khi garbage collector dọn object `g` lần tới"
+    ],
+    "optionsEn": [
+      "It stays locked until the process restarts",
+      "It is unlocked because the guard's destructor runs during unwinding",
+      "It is unlocked only if this function has its own `catch` block",
+      "It is unlocked when the garbage collector next cleans up `g`"
+    ],
+    "answer": 1,
+    "explanation": "Đó chính là RAII: destructor chạy trên mọi lối ra khỏi scope, kể cả khi exception đi qua, nên mutex luôn được mở.",
+    "explanationEn": "That is RAII: destructors run on every exit from the scope, including when an exception passes through, so the mutex is always released.",
+    "optionExplanations": [
+      "Sai: đó là điều sẽ xảy ra với `m.lock()` thủ công, không phải với guard.",
+      "Đúng: destructor của `lock_guard` mở khoá trong quá trình stack unwinding.",
+      "Sai: destructor chạy dù exception được bắt ở đâu đó phía trên.",
+      "Sai: C++ không có garbage collector; destructor chạy một cách tất định."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is what happens with a manual `m.lock()`, not with a guard.",
+      "Correct: the `lock_guard` destructor unlocks during stack unwinding.",
+      "Wrong: destructors run wherever the exception is eventually caught.",
+      "Wrong: C++ has no garbage collector; destructors run deterministically."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Đoạn code sau in ra gì?\n`struct Ord { long qty; };\nstd::vector<Ord> os{{10}, {20}, {30}};\nfor (auto o : os) o.qty -= 1;\nlong s = 0;\nfor (auto& o : os) s += o.qty;\nstd::printf(\"%ld\", s);`",
+    "questionEn": "What does this code print?\n`struct Ord { long qty; };\nstd::vector<Ord> os{{10}, {20}, {30}};\nfor (auto o : os) o.qty -= 1;\nlong s = 0;\nfor (auto& o : os) s += o.qty;\nstd::printf(\"%ld\", s);`",
+    "options": [
+      "57",
+      "59",
+      "60",
+      "Không biên dịch được"
+    ],
+    "optionsEn": [
+      "57",
+      "59",
+      "60",
+      "It does not compile"
+    ],
+    "answer": 2,
+    "explanation": "Vòng đầu dùng `auto o` nên mỗi lần lặp sửa một bản copy; vector không đổi, tổng vẫn là 10 + 20 + 30 = 60. Muốn sửa thật phải viết `auto& o`.",
+    "explanationEn": "The first loop uses `auto o`, so each iteration modifies a copy; the vector is unchanged and the sum stays 10 + 20 + 30 = 60. To modify it you need `auto& o`.",
+    "optionExplanations": [
+      "Sai: 57 là kết quả nếu vòng đầu dùng `auto&`.",
+      "Sai: không có phần tử nào thực sự bị trừ, kể cả phần tử cuối.",
+      "Đúng: các phép trừ rơi vào bản copy tạm.",
+      "Sai: code hợp lệ; sửa một bản copy là được phép, chỉ là vô ích."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 57 would be the result if the first loop used `auto&`.",
+      "Wrong: no element is actually decremented, not even the last one.",
+      "Correct: the subtractions land on temporary copies.",
+      "Wrong: the code is valid; modifying a copy is allowed, just useless."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Kiểu `O` có copy constructor đếm số lần copy và một move constructor KHÔNG có `noexcept`. Trên libc++ (capacity nhân đôi từ 1), `std::vector<O> v;` rồi `emplace_back` 100 lần không `reserve`. Bộ đếm copy là bao nhiêu?",
+    "questionEn": "Type `O` has a copy constructor that counts copies and a move constructor WITHOUT `noexcept`. On libc++ (capacity doubling from 1), `std::vector<O> v;` then 100 `emplace_back`s without `reserve`. What is the copy counter?",
+    "options": [
+      "0",
+      "100",
+      "128",
+      "127"
+    ],
+    "optionsEn": [
+      "0",
+      "100",
+      "128",
+      "127"
+    ],
+    "answer": 3,
+    "explanation": "Capacity đi 1, 2, 4, …, 64, 128. Mỗi lần lớn lên, toàn bộ phần tử cũ bị chuyển sang, và vì move không `noexcept` nên chúng bị copy: 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127.",
+    "explanationEn": "Capacity goes 1, 2, 4, …, 64, 128. On each growth all existing elements are transferred, and because the move is not `noexcept` they are copied: 1 + 2 + 4 + 8 + 16 + 32 + 64 = 127.",
+    "optionExplanations": [
+      "Sai: 0 là kết quả khi move constructor có `noexcept` (khi đó có 127 lần move).",
+      "Sai: `emplace_back` dựng tại chỗ, không copy phần tử mới; copy chỉ xảy ra khi cấp phát lại.",
+      "Sai: 128 là capacity cuối cùng, không phải số lần copy.",
+      "Đúng: tổng số phần tử được chuyển qua các lần cấp phát lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 0 is what you get when the move constructor is `noexcept` (then there are 127 moves).",
+      "Wrong: `emplace_back` constructs in place; copies only happen on reallocation.",
+      "Wrong: 128 is the final capacity, not the copy count.",
+      "Correct: the total number of elements transferred across reallocations."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`const Order o = make_order(); Order p = std::move(o);` — với `Order` có cả copy lẫn move constructor, dòng thứ hai làm gì?",
+    "questionEn": "`const Order o = make_order(); Order p = std::move(o);` — with `Order` having both copy and move constructors, what does the second statement do?",
+    "options": [
+      "Move `o` sang `p` và để `o` ở trạng thái rỗng",
+      "Copy `o` sang `p`, vì không thể move từ object const",
+      "Báo lỗi biên dịch vì `std::move` không nhận object const",
+      "Cho `p` và `o` dùng chung một buffer chuỗi bên dưới"
+    ],
+    "optionsEn": [
+      "Moves `o` into `p` and leaves `o` in an empty state",
+      "Copies `o` into `p`, since you cannot move from a const object",
+      "Fails to compile because `std::move` rejects const objects",
+      "Makes `p` and `o` share one underlying string buffer"
+    ],
+    "answer": 1,
+    "explanation": "`std::move(o)` cho ra `const Order&&`. Move constructor nhận `Order&&` (không const) nên không khớp; overload phù hợp là copy constructor `const Order&`. Kết quả: âm thầm copy.",
+    "explanationEn": "`std::move(o)` yields a `const Order&&`. The move constructor takes a non-const `Order&&`, so it does not match; the viable overload is the `const Order&` copy constructor. Result: a silent copy.",
+    "optionExplanations": [
+      "Sai: move cần sửa object nguồn, điều không được phép với object const.",
+      "Đúng: overload resolution chọn copy constructor.",
+      "Sai: code biên dịch bình thường, không có cảnh báo mặc định nào.",
+      "Sai: copy của `std::string` tạo buffer riêng, không dùng chung."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a move must modify the source, which is not allowed on a const object.",
+      "Correct: overload resolution picks the copy constructor.",
+      "Wrong: it compiles fine, with no warning by default.",
+      "Wrong: a `std::string` copy gets its own buffer, nothing is shared."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`std::vector<int> v; v.resize(100);` rồi `push_back` thêm 100 phần tử. `v.size()` cuối cùng là bao nhiêu?",
+    "questionEn": "`std::vector<int> v; v.resize(100);` and then 100 more `push_back`s. What is the final `v.size()`?",
+    "options": [
+      "200",
+      "100",
+      "128",
+      "256"
+    ],
+    "optionsEn": [
+      "200",
+      "100",
+      "128",
+      "256"
+    ],
+    "answer": 0,
+    "explanation": "`resize(100)` tạo 100 phần tử có giá trị 0; `push_back` thêm vào sau chúng, nên size là 200. Muốn chỉ đặt trước chỗ trống thì dùng `reserve(100)`.",
+    "explanationEn": "`resize(100)` creates 100 zero-valued elements; `push_back` appends after them, so the size is 200. To only set aside room, use `reserve(100)`.",
+    "optionExplanations": [
+      "Đúng: 100 phần tử từ `resize` cộng 100 phần tử push.",
+      "Sai: đó là kết quả nếu dùng `reserve(100)` thay cho `resize`.",
+      "Sai: 128 là một giá trị capacity điển hình, không phải size.",
+      "Sai: 256 có thể là capacity, nhưng size đếm số phần tử thật."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 100 elements from `resize` plus 100 pushed ones.",
+      "Wrong: that is the result with `reserve(100)` instead of `resize`.",
+      "Wrong: 128 is a typical capacity value, not the size.",
+      "Wrong: 256 could be a capacity, but size counts real elements."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Book giữ `PriceLevel* best = &levels[0];` với `levels` là một `std::vector<PriceLevel>`, rồi một mức giá mới được `push_back`. Vì sao đây là bug?",
+    "questionEn": "A book keeps `PriceLevel* best = &levels[0];` where `levels` is a `std::vector<PriceLevel>`, and then a new level is `push_back`ed. Why is this a bug?",
+    "options": [
+      "`push_back` luôn chèn phần tử mới vào đầu vector, đẩy các mức cũ ra sau",
+      "Con trỏ tới phần tử vector bị cấm và chỉ được dùng iterator",
+      "`push_back` tự xoá phần tử đầu tiên khi vector đạt kích thước nhất định",
+      "Nếu `push_back` cấp phát lại, `best` trỏ vào buffer cũ đã bị giải phóng"
+    ],
+    "optionsEn": [
+      "`push_back` always inserts at the front, pushing older levels back",
+      "Pointers to vector elements are forbidden; only iterators are allowed",
+      "`push_back` deletes the first element once the vector reaches a set size",
+      "If `push_back` reallocates, `best` points into the old, freed buffer"
+    ],
+    "answer": 3,
+    "explanation": "Cấp phát lại chuyển phần tử sang buffer mới và giải phóng buffer cũ, làm vô hiệu mọi pointer, reference và iterator. Cách sửa: `reserve` trước, hoặc lưu chỉ số thay vì con trỏ.",
+    "explanationEn": "Reallocation moves the elements to a new buffer and frees the old one, invalidating every pointer, reference and iterator. Fix: `reserve` up front, or store an index instead of a pointer.",
+    "optionExplanations": [
+      "Sai: `push_back` thêm vào cuối.",
+      "Sai: con trỏ tới phần tử là hợp lệ; chúng chỉ mất hiệu lực khi cấp phát lại.",
+      "Sai: vector không bao giờ tự xoá phần tử.",
+      "Đúng: cấp phát lại để lại một dangling pointer."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `push_back` appends at the end.",
+      "Wrong: pointers to elements are fine; they just die on reallocation.",
+      "Wrong: a vector never deletes elements on its own.",
+      "Correct: the reallocation leaves a dangling pointer."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Với `kTickSize = 0.25` và `to_ticks(p) = int64(p / kTickSize + 0.5)` (cho giá dương), `to_ticks(5000.75)` bằng bao nhiêu?",
+    "questionEn": "With `kTickSize = 0.25` and `to_ticks(p) = int64(p / kTickSize + 0.5)` (for positive prices), what is `to_ticks(5000.75)`?",
+    "options": [
+      "20002",
+      "20004",
+      "20003",
+      "5001"
+    ],
+    "optionsEn": [
+      "20002",
+      "20004",
+      "20003",
+      "5001"
+    ],
+    "answer": 2,
+    "explanation": "5000,75 / 0,25 = 20003; cộng 0,5 thành 20003,5; cắt phần thập phân còn 20003.",
+    "explanationEn": "5000.75 / 0.25 = 20003; plus 0.5 is 20003.5; truncation gives 20003.",
+    "optionExplanations": [
+      "Sai: 20002 là tick của 5000,50.",
+      "Sai: phép `+ 0.5` chỉ để làm tròn, không cộng thêm một tick.",
+      "Đúng: 5000,75 chia 0,25 đúng bằng 20003.",
+      "Sai: đó là làm tròn giá tới số nguyên, không phải đổi sang tick."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 20002 is the tick for 5000.50.",
+      "Wrong: the `+ 0.5` only rounds; it does not add a tick.",
+      "Correct: 5000.75 divided by 0.25 is exactly 20003.",
+      "Wrong: that rounds the price to an integer instead of converting to ticks."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Trong benchmark của bài, vòng lặp template chạy 0,32 ns/tick còn vòng lặp virtual chạy 1,24 ns/tick. Giải thích nào đúng nhất?",
+    "questionEn": "In the topic's benchmark the template loop runs at 0.32 ns/tick and the virtual loop at 1.24 ns/tick. Which explanation fits best?",
+    "options": [
+      "Bản template được inline, nên compiler tối ưu được cả vòng lặp",
+      "Mỗi virtual call phải tra vtable trong RAM, luôn là một cache miss",
+      "Object virtual lớn hơn nên vector `ticks` chiếm nhiều bộ nhớ hơn",
+      "Hàm virtual chạy bên trong một exception handler ẩn của C++"
+    ],
+    "optionsEn": [
+      "The template version is inlined, so the compiler optimises the whole loop",
+      "Every virtual call looks up the vtable in RAM, which is always a cache miss",
+      "Virtual objects are bigger, so the `ticks` vector takes more memory",
+      "Virtual functions run inside a hidden C++ exception handler"
+    ],
+    "answer": 0,
+    "explanation": "Khi biết chính xác kiểu, `on_tick` được inline và vòng lặp trở thành code chặt chẽ, có thể vector hoá. Lời gọi gián tiếp chặn inlining nên mỗi tick phải gọi hàm thật.",
+    "explanationEn": "With the exact type known, `on_tick` is inlined and the loop becomes tight, vectorisable code. The indirect call blocks inlining, so every tick pays for a real call.",
+    "optionExplanations": [
+      "Đúng: mất inlining là cái giá chính của virtual call.",
+      "Sai: vtable được dùng liên tục nên nằm sẵn trong cache.",
+      "Sai: `ticks` chứa struct `Tick` thường trong cả hai trường hợp.",
+      "Sai: không có exception handler ẩn nào quanh lời gọi ảo."
+    ],
+    "optionExplanationsEn": [
+      "Correct: lost inlining is the main cost of a virtual call.",
+      "Wrong: the vtable is used constantly, so it stays in cache.",
+      "Wrong: `ticks` holds plain `Tick` structs in both cases.",
+      "Wrong: there is no hidden exception handler around virtual calls."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Một đồng nghiệp viết `MomV s; IStrategy& r = s;` rồi đo vòng lặp gọi `r.on_tick(t)`, và thấy nhanh y như bản template. Lý do khả dĩ nhất?",
+    "questionEn": "A colleague writes `MomV s; IStrategy& r = s;`, benchmarks a loop calling `r.on_tick(t)` and finds it exactly as fast as the template version. Most likely reason?",
+    "options": [
+      "Virtual call trên ARM vốn miễn phí nên không có gì để đo",
+      "Reference luôn nhanh hơn pointer nên bù lại chi phí vtable",
+      "Compiler biết chắc lớp cụ thể nên đã devirtualise lời gọi",
+      "Benchmark chạy quá ngắn để phân biệt được hai phiên bản"
+    ],
+    "optionsEn": [
+      "Virtual calls are free on ARM, so there is nothing to measure",
+      "References are always faster than pointers, cancelling the vtable cost",
+      "The compiler knew the concrete class and devirtualised it",
+      "The benchmark ran too briefly to tell the two versions apart"
+    ],
+    "answer": 2,
+    "explanation": "Khi kiểu động nhìn thấy được lúc biên dịch, compiler thay lời gọi ảo bằng lời gọi trực tiếp và inline nó. Vì thế benchmark trong bài chọn class theo `argc` lúc chạy.",
+    "explanationEn": "When the dynamic type is visible at compile time, the compiler replaces the virtual call with a direct one and inlines it. That is why the topic's benchmark picks the class from `argc` at runtime.",
+    "optionExplanations": [
+      "Sai: benchmark trong bài trên chính máy ARM đó cho thấy chênh lệch ~4 lần.",
+      "Sai: reference và pointer sinh ra cùng một mã máy.",
+      "Đúng: devirtualisation xoá chi phí cần đo.",
+      "Sai: với 20 triệu tick, thời lượng đủ dài để thấy khác biệt."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the topic's benchmark on that same ARM machine shows a ~4× gap.",
+      "Wrong: references and pointers compile to the same machine code.",
+      "Correct: devirtualisation removed the cost being measured.",
+      "Wrong: with 20 million ticks the run is long enough to show a difference."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trên libc++ (buffer chuỗi ngắn 22 ký tự), dòng nào cấp phát heap?",
+    "questionEn": "On libc++ (small-string buffer of 22 characters), which line allocates on the heap?",
+    "options": [
+      "`std::string s = \"ETHUSDT\";`",
+      "`std::string_view v = \"ETHUSDT-PERP-QUARTERLY-2027\";`",
+      "`std::string s = \"ETHUSDT-PERP-QUARTERLY-2027\";`",
+      "`char sym[32] = \"ETHUSDT-PERP-QUARTERLY-2027\";`"
+    ],
+    "optionsEn": [
+      "`std::string s = \"ETHUSDT\";`",
+      "`std::string_view v = \"ETHUSDT-PERP-QUARTERLY-2027\";`",
+      "`std::string s = \"ETHUSDT-PERP-QUARTERLY-2027\";`",
+      "`char sym[32] = \"ETHUSDT-PERP-QUARTERLY-2027\";`"
+    ],
+    "answer": 2,
+    "explanation": "Chuỗi 27 ký tự vượt buffer chuỗi ngắn 22 ký tự nên `std::string` phải cấp phát. `string_view` chỉ trỏ vào literal, mảng `char` nằm trên stack, chuỗi 7 ký tự vừa buffer.",
+    "explanationEn": "A 27-character string exceeds the 22-character small-string buffer, so `std::string` must allocate. A `string_view` only points at the literal, a `char` array is on the stack, and 7 characters fit the buffer.",
+    "optionExplanations": [
+      "Sai: 7 ký tự vừa trong buffer chuỗi ngắn.",
+      "Sai: `string_view` không sở hữu dữ liệu, chỉ trỏ vào literal.",
+      "Đúng: 27 ký tự > 22 nên phải dùng heap.",
+      "Sai: mảng cố định 32 byte nằm ngay trên stack."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 7 characters fit in the small-string buffer.",
+      "Wrong: a `string_view` owns nothing; it just points at the literal.",
+      "Correct: 27 characters > 22, so the heap is needed.",
+      "Wrong: a fixed 32-byte array lives right on the stack."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Mỗi message fill cần một danh sách tạm, tối đa 64 phần tử. Cách nào giữ hot path không cấp phát sau warm-up?",
+    "questionEn": "Each fill message needs a scratch list of at most 64 entries. Which approach keeps the hot path allocation-free after warm-up?",
+    "options": [
+      "Tạo `std::vector<Fill>` cục bộ mới trong handler cho mỗi message",
+      "Dùng `std::list<Fill>` vì list không bao giờ phải cấp phát lại",
+      "Dùng `std::shared_ptr<std::vector<Fill>>` mới cho mỗi message",
+      "Một vector thành viên, `reserve(64)` lúc khởi động, `clear()` mỗi message"
+    ],
+    "optionsEn": [
+      "Create a fresh local `std::vector<Fill>` in the handler for every message",
+      "Use `std::list<Fill>`, because a list never has to reallocate",
+      "Use a new `std::shared_ptr<std::vector<Fill>>` for every message",
+      "A member vector, `reserve(64)` at start-up, `clear()` on each message"
+    ],
+    "answer": 3,
+    "explanation": "`clear()` đặt size về 0 nhưng giữ capacity, nên sau khi reserve thì vector không bao giờ cấp phát nữa. Vector cục bộ mới, list và shared_ptr đều cấp phát cho mỗi message.",
+    "explanationEn": "`clear()` sets the size to 0 but keeps the capacity, so after the reserve the vector never allocates again. A fresh local vector, a list and a shared_ptr all allocate per message.",
+    "optionExplanations": [
+      "Sai: vector mới cấp phát buffer ở lần push đầu tiên của mỗi message.",
+      "Sai: list cấp phát một node cho mỗi phần tử.",
+      "Sai: tạo shared_ptr và vector mới là hai lần cấp phát mỗi message.",
+      "Đúng: tái sử dụng buffer đã reserve."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a new vector allocates its buffer on the first push of every message.",
+      "Wrong: a list allocates one node per element.",
+      "Wrong: a new shared_ptr and vector means allocations on every message.",
+      "Correct: it reuses a reserved buffer."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn cần đo latency của handler trong production, và máy đồng bộ giờ bằng NTP. Nên dùng clock nào?",
+    "questionEn": "You need to measure handler latency in production, and the machine syncs its time with NTP. Which clock should you use?",
+    "options": [
+      "`std::chrono::system_clock`, vì nó khớp với giờ của sàn",
+      "`std::chrono::steady_clock`, vì nó đơn điệu và không bị chỉnh",
+      "`std::chrono::high_resolution_clock`, vì nó luôn chính xác nhất",
+      "`std::time(nullptr)`, vì nó rẻ nhất trong số các cách đo"
+    ],
+    "optionsEn": [
+      "`std::chrono::system_clock`, because it matches the exchange's time",
+      "`std::chrono::steady_clock`, because it is monotonic and never adjusted",
+      "`std::chrono::high_resolution_clock`, because it is always the most precise",
+      "`std::time(nullptr)`, because it is the cheapest way to measure"
+    ],
+    "answer": 1,
+    "explanation": "Khoảng thời gian phải đo bằng clock đơn điệu. `system_clock` có thể nhảy khi NTP chỉnh và cho ra latency âm hoặc khổng lồ; nó dùng cho timestamp theo giờ thực.",
+    "explanationEn": "Durations must be measured with a monotonic clock. `system_clock` can jump when NTP adjusts it and produce negative or huge latencies; it is for wall-clock timestamps.",
+    "optionExplanations": [
+      "Sai: dùng cho timestamp thì được, nhưng nó có thể nhảy giữa hai lần đo.",
+      "Đúng: steady_clock là clock dành cho đo khoảng thời gian.",
+      "Sai: nó chỉ là bí danh của một clock khác, tuỳ nền tảng.",
+      "Sai: độ phân giải chỉ tới giây, vô dụng cho latency."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fine for timestamps, but it can jump between two readings.",
+      "Correct: steady_clock is the clock meant for durations.",
+      "Wrong: it is just an alias of another clock, varying by platform.",
+      "Wrong: one-second resolution is useless for latency."
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "Bạn kẹp một hàm giữa hai lần `steady_clock::now()` trên laptop Apple Silicon, và mọi mẫu đo đều là 0 hoặc 41–42 ns. Đo theo lô thì ra 3 ns mỗi lần gọi. Kết luận nào đúng?",
+    "questionEn": "You bracket a function with two `steady_clock::now()` calls on an Apple Silicon laptop, and every sample is 0 or 41–42 ns. A batch measurement gives 3 ns per call. Which conclusion is right?",
+    "options": [
+      "Hàm có hai đường đi, một đường 0 ns và một đường 41 ns",
+      "Mẫu đo bị lượng tử hoá theo bước ~41,7 ns của bộ đếm 24 MHz",
+      "Đo theo lô sai, vì CPU đã chạy song song các lần gọi trên nhiều core",
+      "Lần gọi `now()` thứ hai bị cache nên trả về cùng giá trị với lần đầu"
+    ],
+    "optionsEn": [
+      "The function has two paths, one taking 0 ns and one taking 41 ns",
+      "Samples are quantised by the ~41.7 ns step of the 24 MHz counter",
+      "The batch number is wrong, since the CPU spread the calls over several cores",
+      "The second `now()` call is cached and returns the same value as the first"
+    ],
+    "answer": 1,
+    "explanation": "1 / 24 MHz ≈ 41,7 ns là bước nhỏ nhất của đồng hồ, nên công việc 3 ns hiện ra là 0 hoặc một bước. Hãy đo theo lô hoặc đo những khúc dài hơn nhiều so với độ phân giải.",
+    "explanationEn": "1 / 24 MHz ≈ 41.7 ns is the clock's smallest step, so 3 ns of work shows up as 0 or one step. Measure in batches, or time chunks much longer than the resolution.",
+    "optionExplanations": [
+      "Sai: hàm EWMA không có nhánh; khoảng cách 41 ns là của đồng hồ.",
+      "Đúng: ta đang đo độ phân giải của clock chứ không phải code.",
+      "Sai: một vòng lặp đơn luồng không tự chạy trên nhiều core.",
+      "Sai: `now()` không bị cache; nó đọc bộ đếm phần cứng mỗi lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the EWMA update has no branches; the 41 ns gap belongs to the clock.",
+      "Correct: we are measuring the clock's resolution, not the code.",
+      "Wrong: a single-threaded loop does not spread itself over cores.",
+      "Wrong: `now()` is not cached; it reads the hardware counter each time."
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "Một `BidSide` rỗng (tick 0,25) nhận: thêm 5 @ 5000,00; thêm 2 @ 5000,50; thêm 1 @ 5000,25; huỷ 2 @ 5000,50. Best bid và khối lượng là gì?",
+    "questionEn": "An empty `BidSide` (tick 0.25) receives: add 5 @ 5000.00; add 2 @ 5000.50; add 1 @ 5000.25; cancel 2 @ 5000.50. What are the best bid and its quantity?",
+    "options": [
+      "5000,50 với qty 0",
+      "5000,00 với qty 5",
+      "5000,25 với qty 3",
+      "5000,25 với qty 1"
+    ],
+    "optionsEn": [
+      "5000.50 with qty 0",
+      "5000.00 with qty 5",
+      "5000.25 with qty 3",
+      "5000.25 with qty 1"
+    ],
+    "answer": 3,
+    "explanation": "Sau khi huỷ, 5000,50 còn 0 nên vòng `while` lùi một tick xuống 5000,25, nơi còn 1. Đó là mức giá cao nhất có khối lượng.",
+    "explanationEn": "After the cancel, 5000.50 holds 0, so the `while` loop steps down one tick to 5000.25, which holds 1. That is the highest price with quantity.",
+    "optionExplanations": [
+      "Sai: mức có khối lượng 0 không thể là best bid.",
+      "Sai: 5000,25 vẫn còn khối lượng và cao hơn 5000,00.",
+      "Sai: khối lượng không cộng dồn giữa các mức giá khác nhau.",
+      "Đúng: mức cao nhất còn khối lượng là 5000,25 với 1."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a level with zero quantity cannot be the best bid.",
+      "Wrong: 5000.25 still has quantity and is higher than 5000.00.",
+      "Wrong: quantities are not summed across different price levels.",
+      "Correct: the highest level with quantity is 5000.25 with 1."
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "`BidSide<4096>` có `base_ = to_ticks(4990.00)` với tick 0,25. Một lệnh ở giá 5001,00 được ghi vào phần tử nào của mảng `levels`?",
+    "questionEn": "`BidSide<4096>` has `base_ = to_ticks(4990.00)` with a 0.25 tick. An order at 5001.00 is written to which index of the `levels` array?",
+    "options": [
+      "44",
+      "11",
+      "176",
+      "20004"
+    ],
+    "optionsEn": [
+      "44",
+      "11",
+      "176",
+      "20004"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ số = tick − base = 20004 − 19960 = 44, tức (5001,00 − 4990,00) / 0,25 = 11 / 0,25 = 44.",
+    "explanationEn": "Index = tick − base = 20004 − 19960 = 44, i.e. (5001.00 − 4990.00) / 0.25 = 11 / 0.25 = 44.",
+    "optionExplanations": [
+      "Đúng: 11 điểm giá bằng 44 tick.",
+      "Sai: 11 là khoảng cách theo điểm giá, chưa chia cho tick size.",
+      "Sai: đó là chia cho tick size hai lần (44 × 4).",
+      "Sai: 20004 là tick tuyệt đối, chưa trừ base."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 11 price points are 44 ticks.",
+      "Wrong: 11 is the distance in price points, not yet divided by the tick size.",
+      "Wrong: that divides by the tick size twice (44 × 4).",
+      "Wrong: 20004 is the absolute tick, before subtracting the base."
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "Khi review, bạn thấy handler này: `void on_trade(const Trade& t) { auto f = std::make_shared<Fill>(t); log_line(\"fill \" + std::to_string(t.qty)); book.apply(*f); }`. Thay đổi nào giúp latency nhiều nhất?",
+    "questionEn": "In review you find this handler: `void on_trade(const Trade& t) { auto f = std::make_shared<Fill>(t); log_line(\"fill \" + std::to_string(t.qty)); book.apply(*f); }`. Which change helps latency the most?",
+    "options": [
+      "Dùng `Fill` trên stack và đẩy giá trị thô sang logger chạy nền",
+      "Đổi `const Trade&` thành `Trade` để tránh một lớp gián tiếp",
+      "Thay `make_shared` bằng `shared_ptr<Fill>(new Fill(t))`",
+      "Đánh dấu `on_trade` là `virtual` để có thể override khi test"
+    ],
+    "optionsEn": [
+      "Use a stack `Fill` and hand raw values to a background logger",
+      "Change `const Trade&` to `Trade` to avoid an indirection",
+      "Replace `make_shared` with `shared_ptr<Fill>(new Fill(t))`",
+      "Mark `on_trade` as `virtual` so tests can override it"
+    ],
+    "answer": 0,
+    "explanation": "Handler cấp phát cho `shared_ptr` và cho chuỗi log mỗi lần chạy. Một `Fill` cục bộ cùng một logger nhận giá trị thô (không định dạng trên hot path) loại bỏ cả hai.",
+    "explanationEn": "The handler allocates for the `shared_ptr` and for the log string on every call. A local `Fill` plus a logger that takes raw values (no formatting on the hot path) removes both.",
+    "optionExplanations": [
+      "Đúng: bỏ được cả hai lần cấp phát trên mỗi trade.",
+      "Sai: truyền theo giá trị chỉ thêm một lần copy, không bỏ được cấp phát nào.",
+      "Sai: cách này còn cấp phát hai lần thay vì một.",
+      "Sai: virtual thêm lời gọi gián tiếp và không bỏ được cấp phát nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it removes both per-trade allocations.",
+      "Wrong: passing by value only adds a copy and removes no allocation.",
+      "Wrong: that allocates twice instead of once.",
+      "Wrong: virtual adds an indirect call and removes no allocation."
+    ]
+  }
+]

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu ĐÚNG về SPSC ring buffer trong bài.",
+      "promptEn": "Pick TWO statements that are true of the SPSC ring buffer in this topic.",
+      "options": [
+        "Producer cần CAS để cập nhật `head_` vì consumer cũng đọc nó",
+        "`try_push` và `try_pop` là wait-free: chúng trả về đầy/rỗng thay vì chờ",
+        "Ring tự cấp phát thêm slot khi producer nhanh hơn consumer",
+        "Mỗi bên đọc lại chỉ số của bên kia chỉ khi hàng trông có vẻ đầy hoặc rỗng",
+        "Có thể an toàn cho hai thread cùng gọi `try_pop` nếu dung lượng đủ lớn"
+      ],
+      "optionsEn": [
+        "The producer needs CAS to update `head_` because the consumer reads it",
+        "`try_push` and `try_pop` are wait-free: they report full/empty instead of waiting",
+        "The ring allocates extra slots when the producer outruns the consumer",
+        "Each side re-reads the other side's index only when the queue looks full or empty",
+        "Two threads may safely call `try_pop` if the capacity is large enough"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Mỗi chỉ số chỉ có một bên ghi nên store thường với release là đủ, không cần CAS. Ring cố định kích thước, và có hai consumer là phá vỡ giả định SPSC bất kể dung lượng.",
+      "explanationEn": "Each index has exactly one writer, so a plain release store is enough — no CAS. The ring has a fixed size, and two consumers break the SPSC assumption whatever the capacity.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "p99 của thread strategy cứ vài giây lại nhảy vọt. Chọn BA thứ đáng kiểm tra đầu tiên.",
+      "promptEn": "The strategy thread's p99 jumps every few seconds. Pick THREE things worth checking first.",
+      "options": [
+        "Ghi log đồng bộ ra đĩa ngay trên hot path",
+        "Thread không được pin nên bị OS di chuyển giữa các core",
+        "Đổi mọi atomic sang `seq_cst` cho chắc ăn",
+        "Một mutex bị tranh chấp giữa strategy và thread khác",
+        "Tăng dung lượng ring lên một triệu slot"
+      ],
+      "optionsEn": [
+        "Synchronous logging to disk right on the hot path",
+        "The thread is not pinned, so the OS migrates it between cores",
+        "Switching every atomic to `seq_cst` to be safe",
+        "A mutex contended between the strategy and another thread",
+        "Raising the ring capacity to one million slots"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Ghi log trên hot path, thread bị di chuyển và lock bị tranh chấp đều tạo ra các cú giật định kỳ. `seq_cst` không sửa được tail, và ring to hơn chỉ hữu ích khi nó thật sự bị đầy.",
+      "explanationEn": "Hot-path logging, thread migration and contended locks all cause periodic spikes. `seq_cst` does not fix the tail, and a bigger ring only helps if it was actually filling up.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Cờ compiler nào của clang/gcc bật ThreadSanitizer để bắt data race?",
+      "promptEn": "Which clang/gcc compiler flag enables ThreadSanitizer to catch data races?",
+      "answer": "-fsanitize=thread",
+      "answerEn": "-fsanitize=thread",
+      "accept": [
+        "-fsanitize=thread",
+        "fsanitize=thread",
+        "--fsanitize=thread",
+        "-fsanitize thread"
+      ],
+      "explanation": "`-fsanitize=thread`. Nó đã bắt ngay bug \"publish trước khi ghi slot\" trong bài; nên chạy nó trong CI cho mọi thành phần đa luồng.",
+      "explanationEn": "`-fsanitize=thread`. It caught the \"publish before writing the slot\" bug in this topic at once; run it in CI for every multi-threaded component.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một hàng đợi lock-free luôn có throughput cao hơn hàng đợi dùng mutex trong mọi benchmark.",
+      "promptEn": "A lock-free queue always has higher throughput than a mutex queue in every benchmark.",
+      "answer": false,
+      "explanation": "Sai. Trong lần đo throughput của bài, hàng đợi mutex nhanh gấp đôi nhờ chèn theo lô. Ưu điểm đáng tin của lock-free là không chặn bên kia, nên tail latency thấp.",
+      "explanationEn": "False. In the topic's throughput run the mutex queue was about twice as fast thanks to batching. Lock-free's dependable edge is never blocking the other side, which keeps tail latency low.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Trên x86, một store với `memory_order_release` được biên dịch thành lệnh store thông thường, không cần lệnh barrier riêng.",
+      "promptEn": "On x86, a `memory_order_release` store compiles to an ordinary store instruction with no separate barrier.",
+      "answer": true,
+      "explanation": "Đúng. Mô hình TSO của x86 đã cho load/store thường ngữ nghĩa acquire/release; đó cũng là lý do bug ordering hay lặn trên x86 rồi lộ ra trên ARM.",
+      "explanationEn": "True. x86's TSO model already gives plain loads and stores acquire/release semantics, which is also why ordering bugs hide on x86 and surface on ARM.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một chương trình có data race nhưng in ra kết quả đúng trong mọi lần test thì có thể coi là an toàn.",
+      "promptEn": "A program with a data race that prints the right result in every test run can be considered safe.",
+      "answer": false,
+      "explanation": "Sai. Data race là undefined behaviour: bộ đếm trong bài in \"đẹp\" đúng 1.000.000 ở `-O2` mà vẫn sai. Nó có thể hỏng khi tải khác, CPU khác hay compiler khác.",
+      "explanationEn": "False. A data race is undefined behaviour: the topic's counter printed a tidy 1,000,000 at `-O2` and was still wrong. It can break under different load, CPU or compiler.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền thứ tự công bố đúng trong `try_push`.",
+      "promptEn": "Fill in the correct publish order in `try_push`.",
+      "text": "Producer ghi [[1]] trước, rồi store `head_` với ordering [[2]]; consumer load `head_` với ordering [[3]] rồi mới đọc slot.",
+      "textEn": "The producer writes [[1]] first, then stores `head_` with [[2]] ordering; the consumer loads `head_` with [[3]] ordering before reading the slot.",
+      "options": [
+        "`relaxed`",
+        "`acquire`",
+        "dữ liệu vào slot",
+        "`release`",
+        "chỉ số `tail_`"
+      ],
+      "optionsEn": [
+        "`relaxed`",
+        "`acquire`",
+        "the slot data",
+        "`release`",
+        "the `tail_` index"
+      ],
+      "answers": [
+        2,
+        3,
+        1
+      ],
+      "explanation": "Ghi dữ liệu → release store `head_` → acquire load `head_` → đọc dữ liệu. Đổi chỗ hai bước đầu chính là bug \"got 533 expected 1557\".",
+      "explanationEn": "Write data → release-store `head_` → acquire-load `head_` → read data. Swapping the first two steps is exactly the \"got 533 expected 1557\" bug.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền cam kết tiến triển phù hợp.",
+      "promptEn": "Fill in the matching progress guarantee.",
+      "text": "Vòng lặp CAS cập nhật giá trị lớn nhất là [[1]] nhưng không phải [[2]]; hàng đợi bảo vệ bằng mutex là [[3]].",
+      "textEn": "A CAS loop that updates a maximum is [[1]] but not [[2]]; a mutex-protected queue is [[3]].",
+      "options": [
+        "wait-free",
+        "deterministic",
+        "lock-free",
+        "blocking",
+        "cache-friendly"
+      ],
+      "optionsEn": [
+        "wait-free",
+        "deterministic",
+        "lock-free",
+        "blocking",
+        "cache-friendly"
+      ],
+      "answers": [
+        2,
+        0,
+        3
+      ],
+      "explanation": "CAS thất bại nghĩa là thread khác đã thành công (lock-free), nhưng một thread có thể thử lại mãi (không wait-free). Người giữ mutex bị dừng thì mọi người chờ (blocking).",
+      "explanationEn": "A failed CAS means another thread succeeded (lock-free), but one thread may retry forever (not wait-free). If a mutex holder is paused, everyone waits (blocking).",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi vấn đề đồng thời với mô tả của nó.",
+      "promptEn": "Match each concurrency problem to its description.",
+      "pairs": [
+        {
+          "left": "Data race",
+          "leftEn": "Data race",
+          "right": "Hai thread chạm cùng vùng nhớ, có ghi, không đồng bộ",
+          "rightEn": "Unsynchronised access to one location, with a write"
+        },
+        {
+          "left": "Deadlock",
+          "leftEn": "Deadlock",
+          "right": "Mỗi thread giữ một khoá và chờ khoá của thread kia",
+          "rightEn": "Each thread holds one lock and waits for the other's"
+        },
+        {
+          "left": "False sharing",
+          "leftEn": "False sharing",
+          "right": "Biến khác nhau nhưng chung cache line, các core giành nhau",
+          "rightEn": "Different variables, one cache line, cores fighting over it"
+        },
+        {
+          "left": "Vấn đề ABA",
+          "leftEn": "ABA problem",
+          "right": "CAS thành công vì giá trị cũ quay lại dù cấu trúc đã đổi",
+          "rightEn": "CAS succeeds because an old value came back after a change"
+        }
+      ],
+      "explanation": "Data race làm sai kết quả, deadlock làm treo, false sharing làm chậm, ABA làm CAS bị lừa.",
+      "explanationEn": "A data race gives wrong results, a deadlock hangs, false sharing slows things down, and ABA fools a CAS.",
+      "id": "d9"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp đúng thứ tự các bước của `try_push` trong SPSC ring.",
+      "promptEn": "Put the steps of the SPSC ring's `try_push` in order.",
+      "items": [
+        {
+          "text": "Load `head_` của chính mình với `relaxed`",
+          "textEn": "Load your own `head_` with `relaxed`"
+        },
+        {
+          "text": "So `head` với bản sao `tail` đã cache để xem hàng có vẻ đầy không",
+          "textEn": "Compare `head` with the cached `tail` to see if the queue looks full"
+        },
+        {
+          "text": "Nếu có vẻ đầy, load lại `tail_` với `acquire`; vẫn đầy thì trả về false",
+          "textEn": "If it looks full, reload `tail_` with `acquire`; still full means return false"
+        },
+        {
+          "text": "Ghi giá trị vào slot `head & (Capacity - 1)`",
+          "textEn": "Write the value into slot `head & (Capacity - 1)`"
+        },
+        {
+          "text": "Store `head + 1` vào `head_` với `release`",
+          "textEn": "Store `head + 1` into `head_` with `release`"
+        }
+      ],
+      "explanation": "Kiểm tra chỗ trống rẻ trước (dùng bản cache), chỉ chạm cache line của consumer khi cần, rồi ghi dữ liệu và cuối cùng mới công bố.",
+      "explanationEn": "Check for room cheaply first (with the cached copy), touch the consumer's cache line only when needed, then write the data and publish last.",
+      "id": "d10"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một đồng nghiệp viết ghi chú thiết kế cho process giao dịch C++. Chọn HAI câu sai.",
+      "promptEn": "A teammate wrote a design note for a C++ trading process. Pick the TWO statements that are wrong.",
+      "context": "Thiết kế luồng cho process `btc-mm`:",
+      "contextEn": "Threading design for the `btc-mm` process:",
+      "statements": [
+        "Feed handler → strategy → gateway nối với nhau bằng các SPSC ring, mỗi ring đúng một bên ghi và một bên đọc.",
+        "Thread logger chờ trên condition variable vì nó không nằm trên hot path.",
+        "Để tiết kiệm CPU, thread strategy gọi `sleep_for(100us)` mỗi khi ring rỗng.",
+        "Ba strategy dùng chung một SPSC ring tới gateway; vì là lock-free nên nhiều bên ghi vẫn an toàn.",
+        "Feed handler và strategy được pin vào hai core cô lập trên cùng một socket."
+      ],
+      "statementsEn": [
+        "Feed handler → strategy → gateway are connected by SPSC rings, each with exactly one writer and one reader.",
+        "The logger thread waits on a condition variable because it is not on the hot path.",
+        "To save CPU, the strategy thread calls `sleep_for(100us)` whenever its ring is empty.",
+        "Three strategies share one SPSC ring to the gateway; it is lock-free, so several writers are safe.",
+        "The feed handler and strategy are pinned to two isolated cores on the same socket."
+      ],
+      "answers": [
+        2,
+        3
+      ],
+      "explanation": "Ngủ 100 µs trên hot path cộng thêm ít nhất chừng đó latency (cộng độ trễ đánh thức) — strategy nên busy-spin. Và SPSC chỉ đúng với MỘT producer; ba strategy cần ba ring riêng hoặc một hàng đợi MPSC.",
+      "explanationEn": "Sleeping 100 µs on the hot path adds at least that much latency (plus wake-up delay) — the strategy should busy-spin. And SPSC is only correct with ONE producer; three strategies need three rings or an MPSC queue.",
+      "id": "d11"
+    },
+    {
+      "type": "spot",
+      "prompt": "Đọc báo cáo benchmark dưới đây. Chọn MỘT câu sai.",
+      "promptEn": "Read the benchmark report below. Pick the ONE statement that is wrong.",
+      "context": "Báo cáo: hàng đợi mutex vs SPSC ring, đo trên laptop dev.",
+      "contextEn": "Report: mutex queue vs SPSC ring, measured on a dev laptop.",
+      "statements": [
+        "Stress test đẩy 10 triệu tick có số thứ tự và kiểm tra thứ tự lẫn số lượng.",
+        "Bản build với `-fsanitize=thread` không báo data race nào.",
+        "Vì throughput của mutex cao hơn, mutex cũng sẽ có p99 thấp hơn khi gửi theo nhịp.",
+        "Số đo trên laptop chỉ là ví dụ; cần đo lại trên core được pin và cô lập.",
+        "Báo cáo ghi p50, p99, p99.9 và max thay vì chỉ trung bình."
+      ],
+      "statementsEn": [
+        "The stress test pushes 10 million sequenced ticks and checks both order and count.",
+        "The `-fsanitize=thread` build reported no data race.",
+        "Since the mutex queue had higher throughput, it will also have the lower p99 when paced.",
+        "Laptop numbers are examples only; re-measure on pinned, isolated cores.",
+        "The report lists p50, p99, p99.9 and max instead of just the mean."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Throughput hết tốc lực và latency từng message theo nhịp là hai chỉ số khác nhau: trong bài, mutex thắng throughput nhưng p99 tệ hơn SPSC hàng trăm lần.",
+      "explanationEn": "Flat-out throughput and paced per-message latency are different metrics: in the topic the mutex won on throughput yet had a p99 hundreds of times worse than SPSC.",
+      "id": "d12"
+    }
+  ]
+}

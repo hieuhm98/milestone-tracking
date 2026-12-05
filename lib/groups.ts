@@ -12,7 +12,7 @@
 // CATEGORIES): technical first, then management/product/business. GROUPS is
 // ordered to match, so every list keeps each category together — and inside a
 // category, easiest first: IT Fundamentals → AWS (associate cert) → DSA →
-// Solutions Architect · DevOps; Product Owner and Project Manager (short role
+// Solutions Architect · DevOps → Quant Developer (builds on all of them); Product Owner and Project Manager (short role
 // intros) → Business Analyst (the full craft) → Software Requirements (textbook
 // depth).
 
@@ -25,7 +25,7 @@ export interface Group {
   descriptionEn: string;
   icon: string;
   /** Tailwind color name used for accents (must exist in the safelist below). */
-  accent: "blue" | "emerald" | "amber" | "rose" | "violet" | "orange" | "cyan" | "indigo";
+  accent: "blue" | "emerald" | "amber" | "rose" | "violet" | "orange" | "cyan" | "indigo" | "teal";
   /** Which of the two course categories it belongs to. */
   category: CategoryId;
 }
@@ -46,8 +46,8 @@ export const CATEGORIES: Category[] = [
     id: "tech",
     label: "Kỹ thuật & Hạ tầng",
     labelEn: "Technical & Infrastructure",
-    description: "Nền tảng IT, AWS, cấu trúc dữ liệu & giải thuật, kiến trúc giải pháp và DevOps.",
-    descriptionEn: "IT fundamentals, AWS, data structures & algorithms, solutions architecture and DevOps.",
+    description: "Nền tảng IT, AWS, cấu trúc dữ liệu & giải thuật, kiến trúc giải pháp, DevOps và Quant Developer.",
+    descriptionEn: "IT fundamentals, AWS, data structures & algorithms, solutions architecture, DevOps and quant development.",
   },
   {
     id: "business",
@@ -121,8 +121,21 @@ export const GROUPS: Group[] = [
     category: "tech",
   },
   {
-    id: "po",
+    id: "quant",
     order: 5,
+    label: "Quant Developer",
+    labelEn: "Quant Developer",
+    description:
+      "Từ Python hiệu năng cao, C++/Rust và hệ thống độ trễ thấp, qua xác suất, thống kê và chuỗi thời gian, tới cấu trúc thị trường, chiến lược định lượng, backtest và vận hành hệ thống giao dịch trên AWS — kết thúc bằng hai dự án portfolio.",
+    descriptionEn:
+      "From high-performance Python, C++/Rust and low-latency systems, through probability, statistics and time series, to market microstructure, quant strategies, backtesting and running a trading system on AWS — ending with two portfolio projects.",
+    icon: "∑",
+    accent: "teal",
+    category: "tech",
+  },
+  {
+    id: "po",
+    order: 6,
     label: "Product Owner",
     labelEn: "Product Owner",
     description:
@@ -135,7 +148,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "pm",
-    order: 6,
+    order: 7,
     label: "Project Manager",
     labelEn: "Project Manager",
     description:
@@ -148,7 +161,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "ba",
-    order: 7,
+    order: 8,
     label: "Business Analyst",
     labelEn: "Business Analyst",
     description:
@@ -161,7 +174,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "req",
-    order: 8,
+    order: 9,
     label: "Software Requirements",
     labelEn: "Software Requirements",
     description:
@@ -226,6 +239,11 @@ export const GROUP_ACCENT: Record<Group["accent"], { badge: string; bar: string;
     bar: "bg-indigo-500",
     text: "text-indigo-600 dark:text-indigo-400",
   },
+  teal: {
+    badge: "bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800",
+    bar: "bg-teal-500",
+    text: "text-teal-600 dark:text-teal-400",
+  },
 };
 
 // Course cover art for the study-path cards: a gradient per accent. Literal
@@ -239,4 +257,5 @@ export const GROUP_COVER: Record<Group["accent"], string> = {
   orange: "from-orange-500 via-orange-600 to-red-600",
   cyan: "from-cyan-500 via-cyan-600 to-blue-700",
   indigo: "from-indigo-500 via-indigo-600 to-violet-700",
+  teal: "from-teal-500 via-teal-600 to-emerald-800",
 };

@@ -52,6 +52,7 @@ export function digestStats(data: ProgressData, now = new Date()): DigestStats {
   Object.values(data.recall).forEach((r) => days.add(dayKey(r.lastAt)));
   Object.values(data.exams).forEach((e) => days.add(dayKey(e.updatedAt)));
   Object.values(data.blitz).forEach((b) => days.add(dayKey(b.updatedAt)));
+  data.warmupLog.forEach((at) => days.add(dayKey(at)));
 
   let streak = 0;
   let cursor = shiftDays(now, -1);
@@ -141,7 +142,7 @@ export function buildDailyDigest({ name, lang, data, link, now = new Date() }: D
     lines.push(vi ? `👉 <a href="${link("/learn")}">Chọn một khoá học để bắt đầu</a>` : `👉 <a href="${link("/learn")}">Pick a course to start</a>`);
   }
 
-  lines.push(vi ? `⚡ <a href="${link("/knowledge-review?quick=1")}">Test nhanh 5 câu</a>` : `⚡ <a href="${link("/knowledge-review?quick=1")}">Quick 5-question test</a>`);
+  lines.push(vi ? `⚡ <a href="${link("/dashboard?quick=1")}">Test nhanh 5 câu</a>` : `⚡ <a href="${link("/dashboard?quick=1")}">Quick 5-question test</a>`);
 
   return lines.join("\n");
 }

@@ -1,352 +1,599 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  ChevronRight,
-  ClipboardCheck,
-  Database,
-  GraduationCap,
-  Languages,
-  PenTool,
-  RotateCcw,
-  Timer,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2, Download, Upload } from "lucide-react";
 import { useLang } from "@/context/lang";
 import { useProgress } from "@/context/progress";
-import { overallStats } from "@/lib/progress";
-import { catalogueOrder, coursesInProgress, summarizeCourses } from "@/lib/courses";
-import { GROUP_COVER } from "@/lib/groups";
-import { type LessonTopic } from "@/lib/lessons";
+import {
+  PASS_PCT,
+  UNKNOWN_COURSE,
+  isCurriculumTopic,
+  isUnchanged,
+  mergeImport,
+  normalize,
+  overallStats,
+  topicStats,
+  type CourseGain,
+  type CourseMerge,
+  type CourseSnapshot,
+  type ExamProgress,
+} from "@/lib/progress";
+import { GROUPS, DEFAULT_GROUP, GROUP_ACCENT } from "@/lib/groups";
 import { cn } from "@/lib/utils";
 import GroupIcon from "@/components/GroupIcon";
-import HubCard from "@/components/HubCard";
+import { PageLoading } from "@/components/learn/PageState";
+import ReviewSession from "@/components/knowledge/ReviewSession";
 
-type Bilingual = { vi: string; en: string };
-
-interface Tool {
-  href: string;
-  icon: LucideIcon;
-  /** Tinted icon tile — literal classes so Tailwind's JIT sees them. */
-  tile: string;
-  title: Bilingual;
-  desc: Bilingual;
+interface StaticTopic {
+  slug: string;
+  group: string;
+  title: string;
+  titleEn?: string;
+  questionCount?: number;
 }
 
-interface ToolGroup {
-  heading: Bilingual;
-  tools: Tool[];
+function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="card">
+      <div className="text-xs text-zinc-500">{label}</div>
+      <div className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mt-1">{value}</div>
+      {hint && <div className="text-xs text-zinc-500 mt-0.5">{hint}</div>}
+    </div>
+  );
 }
 
-const TOOL_GROUPS: ToolGroup[] = [
-  {
-    heading: { vi: "Học", en: "Learn" },
-    tools: [
-      {
-        href: "/learn",
-        icon: GraduationCap,
-        tile: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
-        title: { vi: "Khoá học của tôi", en: "My courses" },
-        desc: {
-          vi: "Bài nhỏ 5–10 phút: khởi động → đọc → kiểm tra.",
-          en: "5–10 minute lessons: warm-up → read → check.",
-        },
-      },
-      {
-        href: "/knowledge",
-        icon: BookOpen,
-        tile: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        title: { vi: "Kiến thức", en: "Knowledge" },
-        desc: {
-          vi: "Đọc trọn bài viết song ngữ của từng chủ đề, kèm quiz.",
-          en: "Read each topic's full bilingual article, with a quiz.",
-        },
-      },
-      {
-        href: "/exam",
-        icon: ClipboardCheck,
-        tile: "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
-        title: { vi: "Thi cuối khoá", en: "Final Test" },
-        desc: {
-          vi: "Đề thi tính giờ cho từng khoá, có điểm đạt.",
-          en: "A timed exam per course, with a pass mark.",
-        },
-      },
-    ],
-  },
-  {
-    heading: { vi: "Ôn tập & luyện tập", en: "Review & practice" },
-    tools: [
-      {
-        href: "/knowledge-review",
-        icon: RotateCcw,
-        tile: "bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",
-        title: { vi: "Ôn tập", en: "Review" },
-        desc: {
-          vi: "Tự chọn chủ đề, kiểu ôn và số câu.",
-          en: "Pick topics, a review mode and how many questions.",
-        },
-      },
-      {
-        href: "/practice/blitz",
-        icon: Timer,
-        tile: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
-        title: { vi: "Blitz — Đấu tốc độ", en: "Blitz — Timed Run" },
-        desc: {
-          vi: "60 giây, điểm nhân theo chuỗi đúng, phá kỷ lục.",
-          en: "60 seconds, a combo multiplier, a record to beat.",
-        },
-      },
-      {
-        href: "/practice/questions",
-        icon: PenTool,
-        tile: "bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
-        title: { vi: "Bài tập thiết kế", en: "Design Exercises" },
-        desc: {
-          vi: "Câu hỏi mở về CSDL, API và kiến trúc AWS.",
-          en: "Open database, API and AWS architecture questions.",
-        },
-      },
-      {
-        href: "/practice/sql",
-        icon: Database,
-        tile: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        title: { vi: "Luyện tập SQL", en: "SQL Practice" },
-        desc: {
-          vi: "Viết và chạy SQL thật trên dữ liệu mẫu.",
-          en: "Write and run real SQL on sample data.",
-        },
-      },
-      {
-        href: "/practice/api",
-        icon: ArrowLeftRight,
-        tile: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
-        title: { vi: "Luyện tập API", en: "API Practice" },
-        desc: {
-          vi: "Gọi thử API cửa hàng sách trong sandbox riêng.",
-          en: "Call a bookstore API in your own sandbox.",
-        },
-      },
-    ],
-  },
-  {
-    heading: { vi: "Khác", en: "More" },
-    tools: [
-      {
-        href: "/progress",
-        icon: BarChart3,
-        tile: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300",
-        title: { vi: "Tiến độ", en: "Progress" },
-        desc: {
-          vi: "Chuỗi ngày học, điểm từng chủ đề, sao lưu.",
-          en: "Study streak, per-topic scores, backups.",
-        },
-      },
-      {
-        href: "/english",
-        icon: Languages,
-        tile: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300",
-        title: { vi: "Học tiếng Anh", en: "Learn English" },
-        desc: {
-          vi: "Từ điển, luyện từ vựng, IELTS Speaking, ngữ pháp.",
-          en: "Dictionary, vocabulary, IELTS Speaking, grammar.",
-        },
-      },
-    ],
-  },
-];
-
-/** The one thing to do next: resume the last course, or start the first one. */
-function NextStep() {
-  const { pick } = useLang();
-  const { progress, ready } = useProgress();
-  const [topics, setTopics] = useState<LessonTopic[] | null>(null);
+/**
+ * Home: the learner's progress at a glance — streak and totals, the Daily
+ * Quick Test, final-test results, per-topic scores, review history and backup.
+ * Deliberately no links to other pages; the sidebar is the navigation.
+ */
+export default function HomePage() {
+  const { t, pick, lang } = useLang();
+  const { progress, ready, writable, lastSyncedAt, replaceAll, reset } = useProgress();
+  const [topics, setTopics] = useState<StaticTopic[]>([]);
+  const [lessonTotal, setLessonTotal] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+  /** A parsed import waiting for the learner to confirm the comparison. */
+  const [pending, setPending] = useState<{ fileName: string; merge: CourseMerge } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    fetch("/api/knowledge")
+      .then((r) => r.json())
+      .then((data: StaticTopic[]) => setTopics(data ?? []))
+      .catch(() => setTopics([]));
+
     fetch("/api/lessons")
       .then((r) => r.json())
-      .then((data: LessonTopic[]) => setTopics(Array.isArray(data) ? data : []))
-      .catch(() => setTopics([]));
+      .then((data: { lessons: unknown[] }[]) =>
+        setLessonTotal(Array.isArray(data) ? data.reduce((n, tp) => n + (tp.lessons?.length ?? 0), 0) : 0)
+      )
+      .catch(() => setLessonTotal(0));
   }, []);
 
-  const current = useMemo(() => {
-    if (!topics) return null;
+  const stats = useMemo(() => overallStats(progress), [progress]);
 
-    return coursesInProgress(catalogueOrder(summarizeCourses(topics, progress)))[0] ?? null;
-  }, [topics, progress]);
+  // Tracks the learner has actually sat, in curriculum order.
+  const examRows = useMemo(
+    () =>
+      GROUPS.map((group) => ({ group, exam: progress.exams[group.id] }))
+        .filter((row): row is { group: (typeof GROUPS)[number]; exam: ExamProgress } =>
+          Boolean(row.exam && row.exam.attempts > 0)
+        ),
+    [progress]
+  );
 
-  // Same height as the loaded card, so nothing below jumps when it arrives.
-  if (!topics || !ready) {
-    return (
-      <div
-        className="h-[156px] sm:h-[120px] rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
-        aria-hidden="true"
-      />
+  // Only topics with something recorded — the full catalogue lives on /knowledge.
+  const startedTopics = useMemo(() => {
+    const known = new Map(topics.map((tp) => [tp.slug, tp]));
+
+    return Object.keys(progress.topics)
+      .filter(isCurriculumTopic)
+      .map((slug) => {
+        const topic = known.get(slug);
+        const stat = topicStats(progress, slug, topic?.questionCount);
+
+        return { slug, topic, stat };
+      })
+      .filter((row) => row.stat.started)
+      .sort((a, b) => (progress.topics[b.slug]?.updatedAt ?? "").localeCompare(progress.topics[a.slug]?.updatedAt ?? ""));
+  }, [progress, topics]);
+
+  /** Progress is keyed by slug; the catalogue is what maps a slug to a course. */
+  const topicGroups = useMemo(
+    () => Object.fromEntries(topics.map((tp) => [tp.slug, tp.group])),
+    [topics]
+  );
+
+  const courseRows = useMemo(() => {
+    if (!pending) return [];
+
+    const order = new Map(GROUPS.map((g, i) => [g.id, i]));
+
+    return [...pending.merge.courses].sort(
+      (a, b) => (order.get(a.course) ?? 99) - (order.get(b.course) ?? 99) || a.course.localeCompare(b.course)
+    );
+  }, [pending]);
+
+  function handleExport() {
+    const now = new Date();
+    const stamp = `${now.toISOString().slice(0, 10)}-${now.toTimeString().slice(0, 5).replace(":", "")}`;
+
+    // `exportedAt` and `app` are provenance only — normalize() ignores unknown
+    // keys, so the file still imports as a plain snapshot.
+    const payload = { app: "milestone-tracking", exportedAt: now.toISOString(), ...progress };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `progress-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Revoking synchronously can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /**
+   * Importing never overwrites blind: the file is compared with what this
+   * browser holds, course by course, and the result is shown for confirmation
+   * before anything is written.
+   */
+  async function handleImport(file: File) {
+    try {
+      const imported = normalize(JSON.parse(await file.text()));
+
+      setNotice(null);
+      setPending({ fileName: file.name, merge: mergeImport(progress, imported, topicGroups) });
+    } catch {
+      setPending(null);
+      setNotice(t("progress.importFailed"));
+    }
+  }
+
+  async function applyImport() {
+    if (!pending) return;
+
+    const { merge } = pending;
+    const grew = merge.courses.filter((c) => !isUnchanged(c.gain)).length;
+
+    setPending(null);
+    await replaceAll(merge.data);
+    setNotice(
+      grew === 0 && merge.newReviews === 0
+        ? pick(
+            "Đã nhập — file không có gì mới so với tiến độ hiện tại.",
+            "Imported — the file held nothing this browser did not already have."
+          )
+        : pick(
+            `Đã nhập tiến độ — ${grew} khoá học được bổ sung, ${merge.newReviews} lượt ôn tập mới.`,
+            `Progress imported — ${grew} course(s) gained progress, ${merge.newReviews} new review session(s).`
+          )
     );
   }
 
-  const quickTest = (
-    <Link
-      href="/knowledge-review?quick=1"
-      className="btn-secondary inline-flex items-center justify-center gap-2 text-sm"
-    >
-      <Zap className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-      {pick("Test nhanh 5 câu", "5-question quick test")}
-    </Link>
-  );
+  function handleReset() {
+    if (window.confirm(t("progress.resetConfirm"))) {
+      setPending(null);
+      void reset();
+    }
+  }
 
-  if (current?.resume) {
-    const { topic, lesson } = current.resume;
+  const dateFmt = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const shortDate = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-GB", { dateStyle: "short" });
+
+  // The three comparison cells share the row below the course name on a narrow
+  // screen and line up as columns from sm up, so the table reflows instead of
+  // scrolling sideways. Each carries its own label for when the header is hidden.
+  const cellClass = "flex-1 min-w-0 sm:flex-none sm:w-24 text-xs sm:text-right";
+
+  function cellLabel(label: string) {
+    return (
+      <span className="block sm:hidden text-[11px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        {label}
+      </span>
+    );
+  }
+
+  /** What the merge adds to a course — nothing here is ever a subtraction. */
+  function gainCell(gain: CourseGain) {
+    const parts: string[] = [];
+
+    if (gain.topics > 0) parts.push(`+${gain.topics} ${pick("chủ đề", "topics")}`);
+
+    if (gain.answered > 0) parts.push(`+${gain.answered} ${pick("câu", "q")}`);
+
+    if (gain.lessonsCompleted > 0) parts.push(`+${gain.lessonsCompleted} ${pick("bài", "lessons")}`);
+
+    // Exam gain is a jump in the best score, not a count, so it reads "+12% thi".
+    if (gain.examBestPct > 0) parts.push(`+${gain.examBestPct}% ${pick("thi", "exam")}`);
 
     return (
-      <section
-        aria-label={pick("Học tiếp", "Continue learning")}
-        className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col sm:flex-row"
-      >
-        <div
-          className={cn(
-            "sm:w-36 h-16 sm:h-auto shrink-0 bg-gradient-to-br flex items-center justify-center text-4xl text-white/90",
-            GROUP_COVER[current.group.accent]
-          )}
-        >
-          <GroupIcon group={current.group.id} />
-        </div>
-        <div className="flex-1 min-w-0 p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4">
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-              {pick("Học tiếp", "Continue learning")} · {pick(current.group.label, current.group.labelEn)}
-            </div>
-            <div className="font-semibold text-lg mt-0.5 truncate">{pick(lesson.title, lesson.titleEn)}</div>
-            <div className="text-sm text-zinc-600 dark:text-zinc-400 truncate">{pick(topic.title, topic.titleEn)}</div>
-            <div className="mt-3 flex items-center gap-3">
-              <div
-                className="h-1.5 flex-1 max-w-xs rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden"
-                role="progressbar"
-                aria-valuenow={current.pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={pick("Tiến độ khoá học", "Course progress")}
-              >
-                <div className="h-full rounded-full bg-blue-500" style={{ width: `${current.pct}%` }} />
-              </div>
-              <span className="text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{current.pct}%</span>
-            </div>
-          </div>
-          <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
-            <Link
-              href={`/learn/${topic.slug}/${lesson.id}`}
-              className="btn-primary inline-flex items-center justify-center gap-2 text-sm"
+      <span className={cellClass}>
+        {cellLabel(pick("Sau khi nhập", "After import"))}
+        {isUnchanged(gain) ? (
+          <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+            {pick("không đổi", "unchanged")}
+          </span>
+        ) : (
+          parts.map((part) => (
+            <span key={part} className="block text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+              {part}
+            </span>
+          ))
+        )}
+      </span>
+    );
+  }
+
+  /** One side of a course comparison: last activity, then what it holds. */
+  function sideCell(label: string, snap: CourseSnapshot | null, active: boolean) {
+    return (
+      <span className={cellClass}>
+        {cellLabel(label)}
+        {!snap || !snap.updatedAt ? (
+          <span className="block text-zinc-500 dark:text-zinc-400">—</span>
+        ) : (
+          <>
+            <span
+              className={cn(
+                "block font-mono",
+                active ? "text-zinc-900 dark:text-zinc-100 font-medium" : "text-zinc-500"
+              )}
             >
-              {pick("Học tiếp", "Resume")}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            {quickTest}
-          </div>
-        </div>
-      </section>
+              {shortDate.format(new Date(snap.updatedAt))}
+            </span>
+            <span className="block text-[11px] text-zinc-500">
+              {snap.topics} {pick("chủ đề", "topics")} · {snap.answered} {pick("câu", "q")}
+            </span>
+          </>
+        )}
+      </span>
     );
   }
 
+  if (!ready) return <PageLoading />;
+
   return (
-    <section className="rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 p-5 flex flex-col md:flex-row md:items-center gap-4">
-      <div className="flex-1 min-w-0">
-        <h2 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100">
-          {pick("Bắt đầu từ đâu?", "Where to start?")}
-        </h2>
-        <p className="text-sm text-zinc-700 dark:text-zinc-300 mt-1">
+    <div className="max-w-4xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold">{pick("Tiến độ học tập", "Your progress")}</h1>
+        <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">
           {pick(
-            "Chọn một khoá học và làm bài nhỏ đầu tiên — chỉ mất 5–10 phút. Mới học IT thì bắt đầu với Nền tảng IT.",
-            "Pick a course and do its first short lesson — it takes 5–10 minutes. New to IT? Start with IT Fundamentals."
+            "Chuỗi ngày học, test nhanh hằng ngày, kết quả thi và điểm từng chủ đề.",
+            "Your study streak, the daily quick test, final-test results and per-topic scores."
           )}
         </p>
       </div>
-      <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-        <Link href="/learn" className="btn-primary inline-flex items-center justify-center gap-2 text-sm">
-          {pick("Chọn khoá học", "Choose a course")}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        {quickTest}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <StatTile
+          label={t("progress.streak")}
+          value={`${stats.streak} ${t("progress.streakDays")}`}
+          hint={`${stats.activeDays} ${t("progress.activeDays")}`}
+        />
+        <StatTile
+          label={pick("Bài nhỏ hoàn thành", "Mini-lessons done")}
+          value={`${stats.lessonsCompleted}${lessonTotal ? `/${lessonTotal}` : ""}`}
+          hint={`${stats.topicsCompleted}/${topics.length || "—"} ${pick("chủ đề", "topics")}`}
+        />
+        <StatTile label={t("progress.questionsAnswered")} value={String(stats.questionsAnswered)} />
+        <StatTile label={t("progress.avgScore")} value={`${stats.avgBestPct}%`} />
       </div>
-    </section>
-  );
-}
 
-export default function HomePage() {
-  const { pick } = useLang();
-  const { progress, ready } = useProgress();
-  const stats = overallStats(progress);
-  const hasProgress =
-    ready && (stats.questionsAnswered > 0 || stats.lessonsCompleted > 0);
+      <section aria-label={t("review.quickTitle")}>
+        <ReviewSession quick />
+      </section>
 
-  const statItems = [
-    { label: pick("Chuỗi ngày học", "Study streak"), value: stats.streak, unit: pick("ngày", "days") },
-    { label: pick("Bài nhỏ hoàn thành", "Lessons done"), value: stats.lessonsCompleted },
-    { label: pick("Câu đã trả lời", "Questions answered"), value: stats.questionsAnswered },
-    { label: pick("Điểm trung bình", "Average score"), value: `${stats.avgBestPct}%` },
-  ];
+      {/* Final tests */}
+      {examRows.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">{t("exam.indexTitle")}</h2>
+          <div className="space-y-2">
+            {examRows.map(({ group, exam }) => {
+              const accent = GROUP_ACCENT[group.accent];
 
-  return (
-    <div className="max-w-5xl space-y-8">
-      <header>
-        <h1 className="text-2xl font-bold">{pick("Nền tảng học IT & tiếng Anh", "IT & English Learning Platform")}</h1>
-        <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1 max-w-2xl">
-          {pick(
-            "Học IT/AWS song ngữ qua các bài nhỏ, ôn tập bằng quiz và thực hành SQL, API, thiết kế hệ thống.",
-            "Learn IT/AWS in short bilingual lessons, review with quizzes, and practise SQL, APIs and system design."
-          )}
-        </p>
-      </header>
-
-      <NextStep />
-
-      {hasProgress && (
-        <section aria-label={pick("Tóm tắt tiến độ", "Progress summary")}>
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {statItems.map((item) => (
-              <div key={item.label} className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3">
-                <dt className="text-xs text-zinc-600 dark:text-zinc-400">{item.label}</dt>
-                <dd className="text-xl font-bold tabular-nums mt-0.5">
-                  {item.value}
-                  {item.unit && <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400"> {item.unit}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Link
-            href="/progress"
-            className="inline-flex items-center gap-1 mt-2 py-1 text-sm text-blue-700 dark:text-blue-400 hover:underline"
-          >
-            {pick("Xem chi tiết tiến độ", "See detailed progress")}
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+              return (
+                <div key={group.id} className="card flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <GroupIcon group={group.id} className={cn("text-lg", accent.text)} />
+                  <span className="flex-1 min-w-0 basis-full sm:basis-auto text-sm font-medium truncate">
+                    {pick(group.label, group.labelEn)}
+                  </span>
+                  {exam.passed && (
+                    <span className="text-[11px] px-1.5 py-0.5 rounded border bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800 shrink-0">
+                      {t("exam.passed")}
+                    </span>
+                  )}
+                  <div
+                    className="h-1.5 flex-1 sm:flex-none sm:w-28 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className={cn(
+                        "h-full rounded-full",
+                        exam.bestPct >= PASS_PCT ? "bg-green-500" : accent.bar
+                      )}
+                      style={{ width: `${exam.bestPct}%` }}
+                    />
+                  </div>
+                  <span className="text-xs text-zinc-500 tabular-nums shrink-0">
+                    {exam.bestPct}% · {exam.attempts} {t("exam.attempts").toLowerCase()}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 
-      {TOOL_GROUPS.map((group) => (
-        <section key={group.heading.en} className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            {pick(group.heading.vi, group.heading.en)}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {group.tools.map((tool) => (
-              <HubCard
-                key={tool.href}
-                href={tool.href}
-                icon={tool.icon}
-                tile={tool.tile}
-                title={pick(tool.title.vi, tool.title.en)}
-                description={pick(tool.desc.vi, tool.desc.en)}
-              />
-            ))}
+      {/* By topic */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t("progress.byTopic")}</h2>
+
+        {startedTopics.length === 0 ? (
+          <p className="card text-sm text-zinc-500">{t("progress.notStarted")}</p>
+        ) : (
+          <div className="space-y-2">
+            {startedTopics.map(({ slug, topic, stat }) => {
+              const group = GROUPS.find((g) => g.id === (topic?.group ?? DEFAULT_GROUP));
+              const accent = GROUP_ACCENT[group?.accent ?? "blue"];
+              // Clamped: a topic that lost questions since the last attempt can
+              // otherwise report over 100% and overrun its own bar.
+              const pct = stat.total > 0 ? Math.min(100, Math.round((stat.answered / stat.total) * 100)) : 0;
+
+              return (
+                <div key={slug} className="card">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <GroupIcon group={group?.id} className="text-base mt-0.5 sm:mt-0 text-zinc-600 dark:text-zinc-300" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                        {topic ? pick(topic.title, topic.titleEn) : slug}
+                      </div>
+                      <div className="mt-1.5 h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden" aria-hidden="true">
+                        <div className={cn("h-full rounded-full transition-all", accent.bar)} style={{ width: `${pct}%` }} />
+                      </div>
+
+                      {/* Too little room for a side column on a phone, so the
+                          same numbers sit under the bar instead. */}
+                      <div className="sm:hidden mt-1.5 flex items-baseline gap-2 text-xs">
+                        <span className="font-mono text-zinc-700 dark:text-zinc-300 shrink-0">
+                          {stat.answered}/{stat.total || "?"}
+                        </span>
+                        <span className="text-zinc-500">
+                          {stat.attempts > 0
+                            ? `${t("progress.best")} ${stat.bestPct}% · ${stat.attempts} ${t("progress.attempts")}`
+                            : "—"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="hidden sm:block text-right shrink-0">
+                      <div className="text-sm font-mono text-zinc-700 dark:text-zinc-300">
+                        {stat.answered}/{stat.total || "?"}
+                      </div>
+                      <div className="text-xs text-zinc-500">
+                        {stat.attempts > 0
+                          ? `${t("progress.best")} ${stat.bestPct}% · ${stat.attempts} ${t("progress.attempts")}`
+                          : "—"}
+                      </div>
+                    </div>
+                    {stat.completed && (
+                      <span className="shrink-0 text-green-600 dark:text-green-400">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span className="sr-only">{pick("Hoàn thành", "Completed")}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </section>
-      ))}
+        )}
+      </section>
+
+      {/* Review history */}
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-semibold">{t("progress.recentSessions")}</h2>
+          {stats.reviewSessions > 0 && (
+            <span className="text-xs text-zinc-500">
+              {stats.reviewSessions} · {t("progress.reviewAccuracy")} {stats.reviewAccuracy}%
+            </span>
+          )}
+        </div>
+
+        {progress.reviews.length === 0 ? (
+          <p className="card text-sm text-zinc-500">{t("progress.noSessions")}</p>
+        ) : (
+          // Spelled out rather than `.card`: its p-5 beats any p-0 utility, and
+          // the rows need to own their own padding for the divider to reach.
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden divide-y divide-zinc-200 dark:divide-zinc-800">
+            {progress.reviews.slice(0, 15).map((r) => {
+              const pct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
+
+              return (
+                <div
+                  key={r.at}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 sm:px-4 py-2.5 text-sm"
+                >
+                  <span className="order-1 text-xs text-zinc-500 font-mono shrink-0 sm:w-40">
+                    {dateFmt.format(new Date(r.at))}
+                  </span>
+                  <span className="order-4 sm:order-2 flex flex-wrap gap-x-2 gap-y-0.5 w-full sm:w-auto sm:flex-1 min-w-0">
+                    {r.groups.map((id) => {
+                      const g = GROUPS.find((x) => x.id === id);
+
+                      return (
+                        <span key={id} className="text-xs text-zinc-500">
+                          {g ? <><GroupIcon group={g.id} className="inline mr-1 -mt-0.5" />{pick(g.label, g.labelEn)}</> : id}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span className="order-2 sm:order-3 ml-auto sm:ml-0 font-mono text-zinc-700 dark:text-zinc-300 shrink-0">
+                    {r.correct}/{r.total}
+                  </span>
+                  <span
+                    className={cn(
+                      "order-3 sm:order-4 text-xs font-medium shrink-0 w-10 text-right",
+                      pct >= 80
+                        ? "text-green-600 dark:text-green-400"
+                        : pct >= 50
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-red-600 dark:text-red-400"
+                    )}
+                  >
+                    {pct}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Storage + backup */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t("progress.storage")}</h2>
+
+        <div className="card space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                "text-xs px-2 py-0.5 rounded border",
+                writable
+                  ? "bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800"
+                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
+              )}
+            >
+              {writable ? t("progress.storageSynced") : t("progress.storageLocal")}
+            </span>
+            {writable && lastSyncedAt && (
+              <span className="text-xs text-zinc-500">
+                {t("progress.lastSynced")}: {dateFmt.format(new Date(lastSyncedAt))}
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs text-zinc-500 leading-relaxed">
+            {writable ? t("progress.storageSyncedHint") : t("progress.storageLocalHint")}
+          </p>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button type="button" onClick={handleExport} className="btn-secondary inline-flex items-center gap-2 text-sm">
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {t("progress.export")}
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="btn-secondary inline-flex items-center gap-2 text-sm"
+            >
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              {t("progress.import")}
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="sm:ml-auto text-sm font-medium px-4 py-2 rounded-lg border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+            >
+              {t("progress.reset")}
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+
+                if (file) void handleImport(file);
+
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          {pending && (
+            <div className="rounded-lg border border-blue-300 dark:border-blue-900 bg-blue-50/60 dark:bg-blue-950/30 p-3 space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {pick("So sánh theo khoá học", "Course-by-course comparison")}
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                  {pick(
+                    `Đang so sánh “${pending.fileName}” với tiến độ trên máy này, theo từng khoá học. Hai bên được gộp lại — luôn giữ phần tiến độ nhiều hơn, nên nhập file không bao giờ làm mất bài đã làm. Câu đã trả lời ở hai bên được cộng gộp, điểm cao nhất và số bài đã hoàn thành không bao giờ giảm; chỉ điểm của lần làm gần nhất là lấy theo bên mới hơn.`,
+                    `Comparing “${pending.fileName}” with the progress in this browser, course by course. The two are merged — the bigger progress always wins, so importing can never lose work. Answers from both sides are combined, best scores and completed lessons never go down, and only the most recent sitting's score follows recency.`
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden divide-y divide-zinc-200 dark:divide-zinc-800">
+                <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 text-[11px] text-zinc-500 bg-zinc-50 dark:bg-zinc-800/50">
+                  <span className="flex-1 min-w-0">{pick("Khoá học", "Course")}</span>
+                  <span className="w-24 shrink-0 text-right">{pick("Máy này", "This browser")}</span>
+                  <span className="w-24 shrink-0 text-right">{pick("Trong file", "In the file")}</span>
+                  <span className="w-24 shrink-0 text-right">{pick("Sau khi nhập", "After import")}</span>
+                </div>
+
+                {courseRows.length === 0 ? (
+                  <div className="px-3 py-2 text-xs text-zinc-500">
+                    {pick("Không có tiến độ nào để so sánh.", "There is no progress to compare.")}
+                  </div>
+                ) : (
+                  courseRows.map((row) => {
+                    const group = GROUPS.find((g) => g.id === row.course);
+
+                    return (
+                      <div
+                        key={row.course}
+                        className="flex flex-wrap items-start gap-x-3 gap-y-1.5 px-3 py-2.5 sm:items-center sm:py-2"
+                      >
+                        <span className="w-full sm:w-auto sm:flex-1 min-w-0 truncate text-sm font-medium sm:font-normal text-zinc-800 dark:text-zinc-200">
+                          {group
+                            ? <><GroupIcon group={group.id} className="inline mr-1.5 -mt-0.5" />{pick(group.label, group.labelEn)}</>
+                            : row.course === UNKNOWN_COURSE
+                              ? pick("Chủ đề ngoài danh mục", "Topics outside the catalogue")
+                              : row.course}
+                        </span>
+                        {sideCell(pick("Máy này", "This browser"), row.local, row.ahead !== "imported")}
+                        {sideCell(pick("Trong file", "In the file"), row.imported, row.ahead === "imported")}
+                        {gainCell(row.gain)}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {pending.merge.newReviews > 0 && (
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  + {pending.merge.newReviews}{" "}
+                  {pick("lượt ôn tập mới từ file", "new review session(s) from the file")}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => void applyImport()} className="btn-primary text-sm">
+                  {pick("Áp dụng", "Apply")}
+                </button>
+                <button type="button" onClick={() => setPending(null)} className="btn-secondary text-sm">
+                  {pick("Huỷ", "Cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <p role="status" aria-live="polite" className="text-xs text-zinc-600 dark:text-zinc-400 empty:hidden">
+            {notice}
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

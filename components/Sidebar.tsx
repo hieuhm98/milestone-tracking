@@ -5,12 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
-  BarChart3,
   BookA,
   BookOpen,
   ChevronsLeft,
   ChevronsRight,
-  ClipboardCheck,
   Columns2,
   Database,
   Dumbbell,
@@ -24,14 +22,11 @@ import {
   PenLine,
   FileText,
   PenTool,
-  RotateCcw,
   ShoppingCart,
   Sun,
-  Timer,
   Trophy,
   Users,
   X,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { useLang } from "@/context/lang";
@@ -52,6 +47,8 @@ interface NavItem {
   icon: LucideIcon;
   /** Only highlight on this exact URL — used for section home pages. */
   exact?: boolean;
+  /** Other paths this link owns (a final test lives under /exam/… but is reached from Knowledge). */
+  also?: string[];
 }
 
 interface NavGroup {
@@ -73,16 +70,12 @@ const SECTION_NAV: Record<SectionId, NavGroup[]> = {
       heading: "nav.sectionKnowledge",
       items: [
         { href: "/learn", label: "nav.learn", icon: GraduationCap },
-        { href: "/knowledge", label: "nav.knowledge", icon: BookOpen },
-        { href: "/knowledge-review", label: "nav.review", icon: RotateCcw },
-        { href: "/exam", label: "nav.exam", icon: ClipboardCheck },
-        { href: "/progress", label: "nav.progress", icon: BarChart3 },
+        { href: "/knowledge", label: "nav.knowledge", icon: BookOpen, also: ["/exam"] },
       ],
     },
     {
       heading: "nav.sectionPractice",
       items: [
-        { href: "/practice/blitz", label: "nav.blitz", icon: Timer },
         { href: "/practice/questions", label: "nav.exercises", icon: PenTool },
         { href: "/practice/sql", label: "nav.sqlPractice", icon: Database },
         { href: "/practice/sql/challenges", label: "nav.sqlChallenges", icon: Trophy },
@@ -118,6 +111,8 @@ function navGroups(section: SectionId, isAdmin: boolean): NavGroup[] {
 
 function matches(item: NavItem, pathname: string): boolean {
   if (pathname === item.href) return true;
+
+  if (item.also?.some((path) => pathname === path || pathname.startsWith(path + "/"))) return true;
 
   return !item.exact && pathname.startsWith(item.href + "/");
 }
@@ -217,17 +212,6 @@ function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void
             </div>
           ))}
 
-          {section === "it" && (
-            <Link
-              href="/knowledge-review?quick=1"
-              onClick={onNavigate}
-              title={t("nav.quickTest")}
-              aria-label={t("nav.quickTest")}
-              className={cn(iconLink, "mt-1.5 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25")}
-            >
-              <Zap className="h-[18px] w-[18px]" aria-hidden="true" />
-            </Link>
-          )}
         </nav>
 
         {/* Language, side-by-side mode and theme stay reachable when minimised. */}
@@ -408,17 +392,6 @@ function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void
           </div>
         ))}
 
-        {/* Daily Quick Test — prominent shortcut, IT only. */}
-        {section === "it" && (
-          <Link
-            href="/knowledge-review?quick=1"
-            onClick={onNavigate}
-            className="flex items-center gap-3 px-3 py-2 mt-1 rounded-lg text-sm font-medium bg-blue-50 dark:bg-blue-600/15 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-600/25 transition-colors"
-          >
-            <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t("nav.quickTest")}
-          </Link>
-        )}
       </nav>
 
       {/* Sits at the bottom on a tall screen, after the links on a short one. */}

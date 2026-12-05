@@ -243,7 +243,7 @@ export default function ExamRunner({ group, topics }: Props) {
     return (
       <div className="max-w-3xl space-y-6">
         <div>
-          <Link href="/exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
+          <Link href="/knowledge?tab=exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
             {t("exam.backToTracks")}
           </Link>
           <div className="flex items-start gap-3 mt-2">
@@ -557,7 +557,7 @@ export default function ExamRunner({ group, topics }: Props) {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <Link href="/exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
+        <Link href="/knowledge?tab=exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
           {t("exam.backToTracks")}
         </Link>
         <h1 className="text-2xl font-bold mt-2">

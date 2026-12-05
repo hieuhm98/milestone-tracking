@@ -64,9 +64,9 @@ function deal(drills: Drill[]): Drill[] {
  * the formats the four-option quiz cannot ask.
  *
  * Untimed, one drill at a time, with the explanation after every answer. It
- * reuses the Blitz cards so the two read as one interface, and writes only to
- * the recall store (`${slug}#d…`, the same keys Blitz uses), never the quiz
- * score.
+ * uses the drill cards in `components/blitz/` (built for the since-removed
+ * Blitz run) and writes only to the recall store (`${slug}#d…`), never the
+ * quiz score.
  */
 export default function PracticeBlock({ slug }: Props) {
   const { lang, t, pick } = useLang();

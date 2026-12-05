@@ -20,6 +20,8 @@ export const STORAGE_KEY = "progress:v1";
 export const SEED_URL = "/progress.json";
 /** Reviews are unbounded over time; keep the snapshot small. */
 export const MAX_REVIEWS = 200;
+/** A warm-up is at most once per course per day, so this is well over a year. */
+export const MAX_WARMUP_LOG = 1000;
 
 /** One topic's quiz state. `answers` maps question id → chosen option index. */
 export interface TopicProgress {
@@ -143,6 +145,12 @@ export interface ProgressData {
    * The warm-up runs once per course per local day (see `warmupDoneToday`).
    */
   warmups: Record<string, string>;
+  /**
+   * Every finished warm-up (ISO, newest first, capped at MAX_WARMUP_LOG). Kept
+   * as a history rather than read off `warmups` or lesson timestamps, which only
+   * hold the latest time and would drop past days from the study streak.
+   */
+  warmupLog: string[];
 }
 
 /** A check test at or above this score marks the mini-lesson complete. */
@@ -160,6 +168,7 @@ export function emptyProgress(): ProgressData {
     blitz: {},
     sqlChallenges: {},
     warmups: {},
+    warmupLog: [],
   };
 }
 
@@ -329,6 +338,15 @@ export function normalize(raw: unknown): ProgressData {
     }
   }
 
+  const warmupLog = Array.isArray(raw.warmupLog)
+    ? unionLog(
+        raw.warmupLog
+          .filter((v): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v)))
+          .map((v) => isoOr(v, epoch)),
+        []
+      )
+    : [];
+
   return {
     version: PROGRESS_VERSION,
     updatedAt: isoOr(raw.updatedAt, epoch),
@@ -340,6 +358,7 @@ export function normalize(raw: unknown): ProgressData {
     blitz,
     sqlChallenges,
     warmups,
+    warmupLog,
   };
 }
 
@@ -415,6 +434,7 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
     blitz,
     sqlChallenges: union(a.sqlChallenges, b.sqlChallenges, mergeSqlChallenge),
     warmups: union(a.warmups, b.warmups, laterIso),
+    warmupLog: unionLog(a.warmupLog, b.warmupLog),
   };
 }
 
@@ -614,6 +634,13 @@ function union<T>(a: Record<string, T>, b: Record<string, T>, reconcile: (x: T, 
   }
 
   return out;
+}
+
+/** Two timestamp logs combined: de-duplicated, newest first, capped. */
+function unionLog(a: string[], b: string[]): string[] {
+  return Array.from(new Set([...a, ...b]))
+    .sort((x, y) => y.localeCompare(x))
+    .slice(0, MAX_WARMUP_LOG);
 }
 
 /** The later of two ISO timestamps. */
@@ -860,6 +887,7 @@ export function mergeImport(local: ProgressData, imported: ProgressData, groups:
     blitz: union(local.blitz, imported.blitz, (x, y) => mergeBlitz(x, y)),
     sqlChallenges: union(local.sqlChallenges, imported.sqlChallenges, mergeSqlChallenge),
     warmups: union(local.warmups, imported.warmups, laterIso),
+    warmupLog: unionLog(local.warmupLog, imported.warmupLog),
   };
 
   return { data, courses: diffCourses(local, imported, data, groups), newReviews: added.length };
@@ -966,62 +994,6 @@ export function recordExam(prev: ProgressData, group: string, result: ExamResult
   };
 }
 
-/** One finished Blitz run. */
-export interface BlitzResult {
-  /** How long the clock was set to, in seconds — part of the record's key. */
-  seconds: number;
-  score: number;
-  answered: number;
-  correct: number;
-  bestCombo: number;
-  /** Per-question outcomes, so a run also sharpens the review ranking. */
-  answers: AnsweredQuestion[];
-}
-
-/**
- * Record a finished Blitz run.
- *
- * Like an exam sitting, a run is also logged as a review entry — it feeds the
- * study streak and the review-accuracy figure, because from the progress
- * store's point of view that is exactly what it is: a review session that
- * happened to be timed and scored.
- *
- * A run with nothing answered (started, then abandoned before the first answer)
- * still counts as a run but cannot lower any best, since every best is a max.
- */
-export function recordBlitz(prev: ProgressData, group: string, result: BlitzResult): ProgressData {
-  const now = new Date().toISOString();
-  const key = blitzKey(group, result.seconds);
-  const existing = prev.blitz[key];
-
-  const record: BlitzProgress = {
-    runs: (existing?.runs ?? 0) + 1,
-    bestScore: Math.max(existing?.bestScore ?? 0, result.score),
-    bestCombo: Math.max(existing?.bestCombo ?? 0, result.bestCombo),
-    bestCorrect: Math.max(existing?.bestCorrect ?? 0, result.correct),
-    lastScore: result.score,
-    lastCorrect: result.correct,
-    lastAnswered: result.answered,
-    updatedAt: now,
-  };
-
-  const reviews =
-    result.answered > 0
-      ? [{ at: now, total: result.answered, correct: result.correct, groups: [group] }, ...prev.reviews].slice(
-          0,
-          MAX_REVIEWS
-        )
-      : prev.reviews;
-
-  return {
-    ...prev,
-    updatedAt: now,
-    reviews,
-    recall: applyRecall(prev.recall, result.answers, now),
-    blitz: { ...prev.blitz, [key]: record },
-  };
-}
-
 /**
  * Record a graded SQL challenge submission. An accepted one marks the challenge
  * solved (the first solve date sticks); a rejected one only counts the attempt.
@@ -1041,11 +1013,6 @@ export function recordSqlChallenge(prev: ProgressData, id: string, accepted: boo
       },
     },
   };
-}
-
-/** The best score posted on a track at a given duration, or 0. */
-export function blitzBest(data: ProgressData, group: string, seconds: number): BlitzProgress | undefined {
-  return data.blitz[blitzKey(group, seconds)];
 }
 
 export function recordReview(
@@ -1120,6 +1087,8 @@ export function recordLessonPhase(
     lessons: { ...prev.lessons, [key]: lesson },
     recall: applyRecall(prev.recall, answered, now),
     warmups: phase === "warmup" && course ? { ...prev.warmups, [course]: now } : prev.warmups,
+    // A finished warm-up is a study day in its own right (see `warmupLog`).
+    warmupLog: phase === "warmup" ? unionLog([now], prev.warmupLog) : prev.warmupLog,
   };
 }
 
@@ -1287,6 +1256,7 @@ export function overallStats(data: ProgressData): OverallStats {
   lessons.forEach((l) => days.add(dayKey(l.updatedAt)));
   exams.forEach((e) => days.add(dayKey(e.updatedAt)));
   blitz.forEach((b) => days.add(dayKey(b.updatedAt)));
+  data.warmupLog.forEach((at) => days.add(dayKey(at)));
 
   // Walk back from today (or yesterday, so an evening-only habit isn't punished
   // before the day is over) counting consecutive active days.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, Minus, X } from "lucide-react";
+import { Check, Minus, X, Zap } from "lucide-react";
 import { useLang } from "@/context/lang";
 import { useProgress } from "@/context/progress";
 import BilingualPair from "@/components/BilingualPair";
@@ -23,7 +23,22 @@ type SessionQuestion = Question & { topic_slug: string };
 
 type AnswerMap = Record<number, number | null>;
 
-export default function ReviewSession() {
+interface Props {
+  /**
+   * The Daily Quick Test on the home page: no topic picker — a start card that
+   * draws 5 "smart" questions from every course. `?quick=1` auto-starts it.
+   */
+  quick?: boolean;
+}
+
+/** Local calendar day (YYYY-MM-DD). */
+function localDay(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export default function ReviewSession({ quick = false }: Props) {
   const { t, pick, lang, dual } = useLang();
   const { progress, update } = useProgress();
   const [topics, setTopics] = useState<ReviewTopic[]>([]);
@@ -41,9 +56,7 @@ export default function ReviewSession() {
 
   // Load topics + the question index; detect ?quick=1 (without useSearchParams, to avoid Suspense).
   useEffect(() => {
-    const quick = new URLSearchParams(window.location.search).get("quick") === "1";
-
-    setAutoQuick(quick);
+    setAutoQuick(quick && new URLSearchParams(window.location.search).get("quick") === "1");
     setLoading(true);
     setLoadError(false);
 
@@ -61,6 +74,7 @@ export default function ReviewSession() {
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
   // Draw the keys locally (the index carries answer indices, so past mistakes
@@ -112,7 +126,7 @@ export default function ReviewSession() {
   const correctCount = localized.filter((q, i) => answers[i] === q.answer).length;
 
   // Finishing a session is what the progress store logs — it feeds the daily
-  // streak and the review accuracy on /progress.
+  // streak and the review accuracy on the home page.
   function finishSession() {
     setShowResults(true);
 
@@ -146,18 +160,54 @@ export default function ReviewSession() {
     setStarted(false);
   }
 
-  if (loading || building) return <PageLoading />;
+  if (loading || building) return <PageLoading className={quick ? "min-h-[6rem]" : undefined} />;
 
   if (loadError) return <PageError onRetry={() => setAttempt((n) => n + 1)} />;
 
   // ---- Setup screen ----
+  if (!started && quick) {
+    const today = localDay(new Date());
+    const doneToday = progress.reviews.filter((r) => localDay(new Date(r.at)) === today);
+    const last = doneToday[0];
+
+    return (
+      <div className="card bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/60 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <Zap className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
+            <h2 className="font-semibold text-blue-800 dark:text-blue-200">{t("review.quickTitle")}</h2>
+          </div>
+          <p className="text-xs text-blue-700/80 dark:text-blue-300/70 mt-1">
+            {last
+              ? pick(
+                  `Hôm nay bạn đã làm ${doneToday.length} lượt, lần gần nhất ${last.correct}/${last.total}. Làm thêm nếu muốn.`,
+                  `Done ${doneToday.length} time(s) today, last score ${last.correct}/${last.total}. Go again if you like.`
+                )
+              : pick(
+                  "5 câu từ mọi khoá học, ưu tiên câu mới và câu bạn hay sai.",
+                  "5 questions from every course, new and weak ones first."
+                )}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => buildSession({ slugs: topics.map((tp) => tp.slug), mode: "smart", count: QUICK_COUNT })}
+          disabled={topics.length === 0}
+          className="btn-primary text-sm px-4 py-2 shrink-0"
+        >
+          {t("review.quickStart")}
+        </button>
+      </div>
+    );
+  }
+
   if (!started) return <ReviewSetup topics={topics} index={index} onStart={buildSession} />;
 
   // ---- Results screen ----
   if (showResults) {
     return (
       <div className={cn("space-y-6", dual ? "max-w-5xl" : "max-w-2xl")}>
-        <h1 className="text-xl font-bold">{pick("Kết quả ôn tập", "Review results")}</h1>
+        <h2 className="text-xl font-bold">{pick("Kết quả ôn tập", "Review results")}</h2>
 
         <div className="card">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -312,7 +362,7 @@ export default function ReviewSession() {
   return (
     <div className={cn("space-y-4", dual ? "max-w-5xl" : "max-w-2xl")}>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">{t("review.title")}</h1>
+        <h2 className="text-xl font-bold">{quick ? t("review.quickTitle") : t("review.title")}</h2>
         <button type="button" onClick={exitSession} className="inline-block py-2 -my-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">{t("review.exit")}</button>
       </div>
 

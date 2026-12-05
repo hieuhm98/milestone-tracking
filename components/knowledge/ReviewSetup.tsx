@@ -9,7 +9,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Zap } from "lucide-react";
 import { useLang } from "@/context/lang";
 import { useProgress } from "@/context/progress";
-import { GROUPS, DEFAULT_GROUP, GROUP_ACCENT, type Group } from "@/lib/groups";
+import { GROUPS, DEFAULT_GROUP, GROUP_ACCENT, byCategory, type Group } from "@/lib/groups";
+import CategoryHeading from "@/components/CategoryHeading";
 import {
   MAX_SESSION,
   REVIEW_MODES,
@@ -244,39 +245,12 @@ export default function ReviewSetup({
 
   return (
     <div className="max-w-6xl space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">{t("review.title")}</h1>
-        <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">
-          {pick(
-            "Chọn chủ đề, chọn kiểu ôn và số câu, rồi bấm Bắt đầu.",
-            "Pick your topics, choose how to review and how many questions, then press Start."
-          )}
-        </p>
-      </div>
-
-      {/* Daily Quick Test */}
-      <div className="card bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/60 flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-blue-600 dark:text-blue-300" aria-hidden="true" />
-            <h2 className="font-semibold text-blue-800 dark:text-blue-200">{t("review.quickTitle")}</h2>
-          </div>
-          <p className="text-xs text-blue-600/80 dark:text-blue-300/70 mt-1">
-            {pick(
-              "5 câu từ mọi khoá học, ưu tiên câu mới và câu bạn hay sai. Mỗi khoá bên dưới cũng có nút “5 câu” riêng.",
-              "5 questions from every course, new and weak ones first. Each track below has its own “5 questions” button too."
-            )}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => quickTest(topics.map((tp) => tp.slug))}
-          disabled={topics.length === 0}
-          className="btn-primary text-sm px-4 py-2 shrink-0"
-        >
-          {t("review.quickStart")}
-        </button>
-      </div>
+      <p className="text-zinc-600 dark:text-zinc-400 text-sm">
+        {pick(
+          "Chọn chủ đề, chọn kiểu ôn và số câu, rồi bấm Bắt đầu. Mỗi khoá cũng có nút “5 câu” để test nhanh.",
+          "Pick your topics, choose how to review and how many questions, then press Start. Each track also has a “5 questions” quick-test button."
+        )}
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         {/* Topic picker */}
@@ -347,25 +321,36 @@ export default function ReviewSetup({
             </div>
           )}
 
-          {tracks.map(({ group, topics: all }) => {
-            const shown = visibleByTrack.get(group.id) ?? [];
+          {byCategory(tracks, (tr) => tr.group.id).map(({ category, items }) => {
+            const anyShown = items.some(({ group }) => !narrowing || (visibleByTrack.get(group.id) ?? []).length > 0);
 
-            if (narrowing && shown.length === 0) return null;
+            if (!anyShown) return null;
 
             return (
-              <TrackSection
-                key={group.id}
-                group={group}
-                all={all}
-                shown={shown}
-                // Searching or filtering opens every track that still has matches.
-                expanded={narrowing || open.has(group.id)}
-                onToggleOpen={() => toggleOpen(group.id)}
-                selected={selected}
-                mastery={mastery}
-                onSetMany={setMany}
-                onQuick={() => quickTest(all.map((tp) => tp.slug))}
-              />
+              <div key={category.id} className="space-y-3">
+                <CategoryHeading category={category} count={items.length} className="pt-2" />
+                {items.map(({ group, topics: all }) => {
+                  const shown = visibleByTrack.get(group.id) ?? [];
+
+                  if (narrowing && shown.length === 0) return null;
+
+                  return (
+                    <TrackSection
+                      key={group.id}
+                      group={group}
+                      all={all}
+                      shown={shown}
+                      // Searching or filtering opens every track that still has matches.
+                      expanded={narrowing || open.has(group.id)}
+                      onToggleOpen={() => toggleOpen(group.id)}
+                      selected={selected}
+                      mastery={mastery}
+                      onSetMany={setMany}
+                      onQuick={() => quickTest(all.map((tp) => tp.slug))}
+                    />
+                  );
+                })}
+              </div>
             );
           })}
         </section>

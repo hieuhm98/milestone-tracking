@@ -99,29 +99,6 @@ export function summarizeCourses(topics: LessonTopic[], progress: ProgressData):
     .filter((course) => course.lessonCount > 0);
 }
 
-/**
- * Catalogue order: courses under way first (most recently studied first), then
- * untouched ones, then finished ones — each group in track order.
- */
-export function catalogueOrder(courses: CourseSummary[]): CourseSummary[] {
-  const weight: Record<CourseStatus, number> = { "in-progress": 0, "not-started": 1, completed: 2 };
-
-  return courses
-    .map((course, index) => ({ course, index }))
-    .sort((a, b) => {
-      if (a.course.status !== b.course.status) return weight[a.course.status] - weight[b.course.status];
-
-      if (a.course.status === "in-progress") {
-        const byRecency = (b.course.lastActive ?? "").localeCompare(a.course.lastActive ?? "");
-
-        if (byRecency !== 0) return byRecency;
-      }
-
-      return a.index - b.index;
-    })
-    .map(({ course }) => course);
-}
-
 /** Courses the learner has started but not finished, most recently studied first. */
 export function coursesInProgress(courses: CourseSummary[]): CourseSummary[] {
   return courses

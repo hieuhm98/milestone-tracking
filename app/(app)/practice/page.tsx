@@ -1,20 +1,10 @@
 "use client";
 
-import { ArrowLeftRight, Database, PenTool, ShoppingCart, Timer, Trophy } from "lucide-react";
+import { ArrowLeftRight, Database, PenTool, ShoppingCart, Trophy } from "lucide-react";
 import { useLang } from "@/context/lang";
 import HubCard from "@/components/HubCard";
 
 const CARDS = [
-  {
-    href: "/practice/blitz",
-    icon: Timer,
-    tile: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300",
-    title: { vi: "Blitz — Đấu tốc độ", en: "Blitz — Timed Run" },
-    desc: {
-      vi: "60 giây, điểm nhân theo chuỗi đúng, và một kỷ lục để phá. Gồm cả dạng chọn nhiều đáp án, tự gõ tên dịch vụ, ghép cặp và sắp thứ tự.",
-      en: "60 seconds, a multiplier that compounds while you're right, and a record to beat. Includes choose‑several, type‑the‑service, matching and ordering.",
-    },
-  },
   {
     href: "/practice/questions",
     icon: PenTool,
@@ -76,8 +66,8 @@ export default function PracticeHomePage() {
         <h1 className="text-2xl font-bold">{pick("Luyện tập", "Practice")}</h1>
         <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">
           {pick(
-            "Rèn kỹ năng thực hành: đấu tốc độ có tính giờ, bài tập thiết kế, viết SQL và gọi API.",
-            "Sharpen hands‑on skills: the timed blitz, design exercises, SQL queries and API calls."
+            "Rèn kỹ năng thực hành: bài tập thiết kế, viết SQL và gọi API.",
+            "Sharpen hands‑on skills: design exercises, SQL queries and API calls."
           )}
         </p>
       </div>

@@ -6,9 +6,10 @@ import { useLang } from "@/context/lang";
 import { useProgress } from "@/context/progress";
 import CourseCard from "@/components/learn/CourseCard";
 import GroupIcon from "@/components/GroupIcon";
+import CategoryHeading from "@/components/CategoryHeading";
 import { PageError, PageLoading } from "@/components/learn/PageState";
-import { catalogueOrder, coursesInProgress, summarizeCourses } from "@/lib/courses";
-import { GROUP_COVER } from "@/lib/groups";
+import { coursesInProgress, summarizeCourses } from "@/lib/courses";
+import { GROUP_COVER, byCategory } from "@/lib/groups";
 import { type LessonTopic } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +39,9 @@ export default function StudyPathPage() {
       .finally(() => setLoading(false));
   }, [attempt]);
 
-  const courses = useMemo(() => catalogueOrder(summarizeCourses(topics, progress)), [topics, progress]);
+  // Curriculum order — by category, easiest course first (see lib/groups.ts).
+  // "Continue learning" above the list is what surfaces the course under way.
+  const courses = useMemo(() => summarizeCourses(topics, progress), [topics, progress]);
   const active = useMemo(() => coursesInProgress(courses), [courses]);
 
   if (loading || !ready) return <PageLoading />;
@@ -162,9 +165,16 @@ export default function StudyPathPage() {
         </div>
 
         {shown.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((course) => (
-              <CourseCard key={course.group.id} course={course} />
+          <div className="space-y-8">
+            {byCategory(shown, (course) => course.group.id).map(({ category, items }) => (
+              <div key={category.id} className="space-y-3">
+                <CategoryHeading category={category} count={items.length} />
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {items.map((course) => (
+                    <CourseCard key={course.group.id} course={course} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         ) : (

@@ -1,4 +1,4 @@
-// Content groups. Each knowledge topic belongs to a group via its meta.json
+// Content groups (courses). Each knowledge topic belongs to a group via its meta.json
 // `group` field. Groups are rendered as sections on the Knowledge page and can
 // be used to scope the Daily Quick Test.
 //
@@ -7,6 +7,14 @@
 // topics. It is now split four ways: shared IT groundwork, then one track per
 // role. Topics that are genuinely cross-role (Agile, Scrum, the SDLC models)
 // live in `it-fundamentals`, with role-specific spin-offs in each role track.
+//
+// Since 2026-12-05 the courses are also split into two categories (see
+// CATEGORIES): technical first, then management/product/business. GROUPS is
+// ordered to match, so every list keeps each category together — and inside a
+// category, easiest first: IT Fundamentals → AWS (associate cert) → DSA →
+// Solutions Architect · DevOps; Product Owner and Project Manager (short role
+// intros) → Business Analyst (the full craft) → Software Requirements (textbook
+// depth).
 
 export interface Group {
   id: string;
@@ -18,6 +26,47 @@ export interface Group {
   icon: string;
   /** Tailwind color name used for accents (must exist in the safelist below). */
   accent: "blue" | "emerald" | "amber" | "rose" | "violet" | "orange" | "cyan" | "indigo";
+  /** Which of the two course categories it belongs to. */
+  category: CategoryId;
+}
+
+export type CategoryId = "tech" | "business";
+
+export interface Category {
+  id: CategoryId;
+  label: string;
+  labelEn: string;
+  description: string;
+  descriptionEn: string;
+}
+
+/** The two halves of the IT catalogue, in display order. */
+export const CATEGORIES: Category[] = [
+  {
+    id: "tech",
+    label: "Kỹ thuật & Hạ tầng",
+    labelEn: "Technical & Infrastructure",
+    description: "Nền tảng IT, AWS, cấu trúc dữ liệu & giải thuật, kiến trúc giải pháp và DevOps.",
+    descriptionEn: "IT fundamentals, AWS, data structures & algorithms, solutions architecture and DevOps.",
+  },
+  {
+    id: "business",
+    label: "Quản lý, Sản phẩm & Kinh doanh",
+    labelEn: "Management, Product & Business",
+    description: "Product Owner, Project Manager, Business Analyst và kỹ nghệ yêu cầu phần mềm.",
+    descriptionEn: "Product ownership, project management, business analysis and software requirements.",
+  },
+];
+
+/**
+ * Split anything keyed by group into the two categories, in CATEGORIES order,
+ * dropping a category with nothing in it. Item order inside a category is kept.
+ */
+export function byCategory<T>(items: T[], groupOf: (item: T) => string | undefined): { category: Category; items: T[] }[] {
+  return CATEGORIES.map((category) => ({
+    category,
+    items: items.filter((item) => (getGroup(groupOf(item)) ?? getGroup(DEFAULT_GROUP))?.category === category.id),
+  })).filter((section) => section.items.length > 0);
 }
 
 export const GROUPS: Group[] = [
@@ -32,68 +81,22 @@ export const GROUPS: Group[] = [
       "The technical groundwork every BA, PO, and PM needs: networking, the web, APIs, data, architecture, and the development process — ending with a hands-on build of a to-do website with login (React, Express, SQL), tested with Chrome DevTools.",
     icon: "◉",
     accent: "blue",
-  },
-  {
-    id: "ba",
-    order: 2,
-    label: "Business Analyst",
-    labelEn: "Business Analyst",
-    description:
-      "Nghề BA từ định hướng nghề nghiệp tới kỹ thuật cốt lõi: khơi gợi yêu cầu, đặc tả, mô hình hoá, tài liệu và công cụ.",
-    descriptionEn:
-      "The BA craft from career orientation to core technique: elicitation, specification, modeling, documentation, and tooling.",
-    icon: "◈",
-    accent: "emerald",
-  },
-  {
-    id: "po",
-    order: 3,
-    label: "Product Owner",
-    labelEn: "Product Owner",
-    description:
-      "Vai trò Product Owner: tầm nhìn sản phẩm, backlog, ưu tiên hoá, khám phá và đo lường giá trị.",
-    descriptionEn:
-      "The Product Owner role: product vision, backlog, prioritization, discovery, and measuring value.",
-    icon: "◐",
-    accent: "amber",
-  },
-  {
-    id: "pm",
-    order: 4,
-    label: "Project Manager",
-    labelEn: "Project Manager",
-    description:
-      "Vai trò Project Manager: vòng đời dự án, lập kế hoạch, ước tính, phạm vi, rủi ro, đội ngũ và giao tiếp.",
-    descriptionEn:
-      "The Project Manager role: project life cycle, planning, estimation, scope, risk, teams, and communication.",
-    icon: "◇",
-    accent: "rose",
-  },
-  {
-    id: "req",
-    order: 5,
-    label: "Software Requirements",
-    labelEn: "Software Requirements",
-    description:
-      "Khoá kỹ nghệ yêu cầu dựa trên sách Software Requirements, 3rd Edition (Karl Wiegers & Joy Beatty).",
-    descriptionEn:
-      "Requirements-engineering track based on Software Requirements, 3rd Edition (Karl Wiegers & Joy Beatty).",
-    icon: "◆",
-    accent: "violet",
+    category: "tech",
   },
   {
     id: "dev",
-    order: 6,
+    order: 2,
     label: "Developer · AWS",
     labelEn: "Developer · AWS",
     description: "Lộ trình AWS Certified Solutions Architect – Associate (SAA-C03).",
     descriptionEn: "AWS Certified Solutions Architect – Associate (SAA-C03) learning track.",
     icon: "☁",
     accent: "orange",
+    category: "tech",
   },
   {
     id: "dsa",
-    order: 7,
+    order: 3,
     label: "Cấu trúc dữ liệu & Giải thuật",
     labelEn: "Data Structures & Algorithms",
     description:
@@ -102,10 +105,11 @@ export const GROUPS: Group[] = [
       "Big O, problem-solving patterns, recursion, searching & sorting, linked lists, trees, heaps, hash tables, graphs, and dynamic programming — in JavaScript.",
     icon: "⌬",
     accent: "cyan",
+    category: "tech",
   },
   {
     id: "sa",
-    order: 8,
+    order: 4,
     label: "Solutions Architect · DevOps",
     labelEn: "Solutions Architect · DevOps",
     description:
@@ -114,6 +118,59 @@ export const GROUPS: Group[] = [
       "The Solutions Architect path: Linux, networking, Docker, Kubernetes, nginx, Redis, message queues, CI/CD, IaC, observability, security, microservices, and system design.",
     icon: "⛭",
     accent: "indigo",
+    category: "tech",
+  },
+  {
+    id: "po",
+    order: 5,
+    label: "Product Owner",
+    labelEn: "Product Owner",
+    description:
+      "Vai trò Product Owner: tầm nhìn sản phẩm, backlog, ưu tiên hoá, khám phá và đo lường giá trị.",
+    descriptionEn:
+      "The Product Owner role: product vision, backlog, prioritization, discovery, and measuring value.",
+    icon: "◐",
+    accent: "amber",
+    category: "business",
+  },
+  {
+    id: "pm",
+    order: 6,
+    label: "Project Manager",
+    labelEn: "Project Manager",
+    description:
+      "Vai trò Project Manager: vòng đời dự án, lập kế hoạch, ước tính, phạm vi, rủi ro, đội ngũ và giao tiếp.",
+    descriptionEn:
+      "The Project Manager role: project life cycle, planning, estimation, scope, risk, teams, and communication.",
+    icon: "◇",
+    accent: "rose",
+    category: "business",
+  },
+  {
+    id: "ba",
+    order: 7,
+    label: "Business Analyst",
+    labelEn: "Business Analyst",
+    description:
+      "Nghề BA từ định hướng nghề nghiệp tới kỹ thuật cốt lõi: khơi gợi yêu cầu, đặc tả, mô hình hoá, tài liệu và công cụ.",
+    descriptionEn:
+      "The BA craft from career orientation to core technique: elicitation, specification, modeling, documentation, and tooling.",
+    icon: "◈",
+    accent: "emerald",
+    category: "business",
+  },
+  {
+    id: "req",
+    order: 8,
+    label: "Software Requirements",
+    labelEn: "Software Requirements",
+    description:
+      "Khoá kỹ nghệ yêu cầu dựa trên sách Software Requirements, 3rd Edition (Karl Wiegers & Joy Beatty).",
+    descriptionEn:
+      "Requirements-engineering track based on Software Requirements, 3rd Edition (Karl Wiegers & Joy Beatty).",
+    icon: "◆",
+    accent: "violet",
+    category: "business",
   },
 ];
 

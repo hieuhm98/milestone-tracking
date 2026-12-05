@@ -33,6 +33,19 @@ const nextConfig = {
       { source: "/sql-practice", destination: "/practice/sql", permanent: true },
       // English practice moved out of IT practice into the English section.
       { source: "/practice/english", destination: "/english/practice", permanent: true },
+      // 2026-12-05: Progress folded into Home; Review and the Final Test became
+      // tabs of the Knowledge page; Blitz was removed; the Daily Quick Test
+      // moved to Home. Not permanent, so browsers don't cache them for good.
+      {
+        source: "/knowledge-review",
+        has: [{ type: "query", key: "quick" }],
+        destination: "/dashboard?quick=1",
+        permanent: false,
+      },
+      { source: "/knowledge-review", destination: "/knowledge?tab=review", permanent: false },
+      { source: "/exam", destination: "/knowledge?tab=exam", permanent: false },
+      { source: "/progress", destination: "/dashboard", permanent: false },
+      { source: "/practice/blitz", destination: "/knowledge?tab=review", permanent: false },
     ];
   },
 };

@@ -43,7 +43,7 @@ export default function ExamPage({ params }: { params: { group: string } }) {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {pick("Không tìm thấy khoá thi này.", "This exam track does not exist.")}
         </p>
-        <Link href="/exam" className="inline-block py-2 text-sm text-blue-600 dark:text-blue-400 hover:underline">
+        <Link href="/knowledge?tab=exam" className="inline-block py-2 text-sm text-blue-600 dark:text-blue-400 hover:underline">
           {t("exam.backToTracks")}
         </Link>
       </div>

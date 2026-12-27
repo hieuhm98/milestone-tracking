@@ -158,6 +158,21 @@ LIMIT 3;
 
 **Analogy:** `WHERE` is the filter button in Excel. Only rows that pass the condition come through.
 
+```predict
+{
+  "question": "In the users table, Le Dung's email is NULL. What does this query return?",
+  "code": "SELECT name FROM users WHERE email = NULL;",
+  "options": [
+    "One row: Le Dung",
+    "No rows",
+    "All five customers",
+    "A syntax error"
+  ],
+  "answer": 1,
+  "explanation": "NULL means 'unknown', so = NULL is never true, not even for a NULL cell. To find Le Dung you must write WHERE email IS NULL."
+}
+```
+
 ```sql
 -- Comparison
 WHERE age = 25
@@ -320,6 +335,20 @@ LEFT JOIN users ON orders.user_id = users.id;
 
 Le Dung and Pham Hoa do not appear: they have no orders, so there is nothing to match.
 
+```predict
+{
+  "question": "users has 5 customers and orders has 6 orders; 2 customers have never ordered. How many rows does this query return?",
+  "code": "SELECT users.name, orders.id\nFROM users\nLEFT JOIN orders ON orders.user_id = users.id;",
+  "options": [
+    "5",
+    "6",
+    "8"
+  ],
+  "answer": 2,
+  "explanation": "LEFT JOIN keeps every customer from the left table. The 6 orders give 6 rows, plus 2 customers without orders (their order columns are NULL): 8."
+}
+```
+
 ### LEFT JOIN: keep everyone from the left table
 
 "Show every customer and their orders, including customers who never ordered":
@@ -403,6 +432,18 @@ GROUP BY user_id;
 | 1 | 2 | 370000 |
 | 2 | 2 | 1200000 |
 | 3 | 2 | 530000 |
+
+```bughunt
+{
+  "question": "This query should find customers whose orders total more than 500000, but the database rejects it. Pick the faulty line.",
+  "code": "SELECT user_id,\n       SUM(amount) AS total\nFROM orders\nWHERE SUM(amount) > 500000\nGROUP BY user_id;",
+  "bugs": [
+    4
+  ],
+  "explanation": "WHERE filters single rows before grouping, when no totals exist yet. A condition on SUM belongs in HAVING, after GROUP BY.",
+  "fix": "GROUP BY user_id\nHAVING SUM(amount) > 500000;"
+}
+```
 
 ### HAVING: filter the groups
 

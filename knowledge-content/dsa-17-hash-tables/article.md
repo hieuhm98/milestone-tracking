@@ -101,6 +101,22 @@ hash("orangered", 10); // 7
 hash("cyan", 10);      // 3
 ```
 
+Đoán trước khi đọc tiếp:
+
+```predict
+{
+  "question": "\"listen\" và \"silent\" gồm cùng các chữ cái. Hàm hash ở trên cho kết quả thế nào?",
+  "code": "hash(\"listen\", 10);\nhash(\"silent\", 10);",
+  "options": [
+    "Hai chỉ số khác nhau, vì thứ tự chữ cái khác nhau",
+    "Cùng một chỉ số",
+    "Một số âm cho cả hai"
+  ],
+  "answer": 1,
+  "explanation": "Hàm chỉ cộng các giá trị chữ cái rồi lấy dư, mà phép cộng không phụ thuộc thứ tự. Cả hai đều ra 9."
+}
+```
+
 Trace của `hash("pink", 10)`:
 
 ```text
@@ -205,6 +221,61 @@ So sánh với chaining:
 | Xoá | Chỉ cần gỡ khỏi bucket | Cần một dấu **tombstone** (bia mộ) |
 
 Vì sao cần tombstone: nếu bạn đơn giản làm trống ô 5 (salmon), lần `get("tomato")` sau đó sẽ dừng ở ô trống 5 và báo sai là "không tìm thấy". Tombstone nghĩa là "đã xoá, cứ dò tiếp".
+
+Theo dõi một lần get sau khi đã xoá salmon:
+
+```flow
+{
+  "title": "get(\"tomato\") với tombstone",
+  "actors": [
+    "get()",
+    "ô 4",
+    "ô 5",
+    "ô 6"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 0,
+      "label": "hash(\"tomato\") = 4",
+      "note": "Việc tìm bắt đầu từ chỉ số băm được."
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": "đọc ô 4"
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "darkblue",
+      "note": "Khác khoá, đi tiếp sang ô kế."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "đọc ô 5"
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "tombstone",
+      "note": "Ô từng chứa salmon. Dấu này nghĩa là đã xoá, hãy dò tiếp."
+    },
+    {
+      "from": 0,
+      "to": 3,
+      "label": "đọc ô 6"
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "label": "tomato: #ff6347",
+      "note": "Đúng khoá nên trả về giá trị. Nếu ô 5 để trống, việc dò đã dừng sớm."
+    }
+  ]
+}
+```
 
 ---
 
@@ -338,6 +409,20 @@ good hash                          terrible hash
 Trường hợp xấu nhất còn xảy ra qua các cuộc tấn công **hash flooding** (các key được chế tạo để xung đột), vì thế các runtime dùng hàm băm có seed ngẫu nhiên.
 
 Cũng lưu ý rằng băm một key dài `k` tốn O(k); nói "O(1)" là đang coi kích thước key là hằng số.
+
+Trước khi đọc về resize, hãy soát đoạn này:
+
+```bughunt
+{
+  "question": "Sau khi resize, get() trả về undefined cho nhiều khoá đã lưu. Dòng nào sai?",
+  "code": "resize() {\n  const oldMap = this.keyMap;\n  this.keyMap = new Array(oldMap.length * 2 + 1);\n\n  oldMap.forEach((bucket, index) => {\n    this.keyMap[index] = bucket;\n  });\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "Chỉ số phụ thuộc vào % this.keyMap.length. Chép bucket sang đúng vị trí cũ thì get() lại tìm ở chỉ số mới; phải băm lại từng khoá.",
+  "fix": "for (const [k, v] of bucket ?? []) this.set(k, v);"
+}
+```
 
 ---
 

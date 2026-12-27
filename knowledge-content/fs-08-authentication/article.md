@@ -42,6 +42,32 @@ App mẫu dùng **JWT đặt bên trong một cookie HttpOnly**. Cookie là mẩ
 từng website và tự động gửi kèm mọi request tới website đó. Server kiểm tra token bằng `JWT_SECRET`
 trong file `.env`, không cần bảng session nào.
 
+```scenario
+{
+  "situation": "Một app nội bộ về lương chạy trên 3 server. Yêu cầu: khi nhân viên nghỉ việc, admin phải cắt quyền truy cập của họ ngay lập tức. Bạn chọn cách giữ đăng nhập nào?",
+  "choices": [
+    {
+      "label": "Session phía server, lưu trong một kho chung như Redis",
+      "outcome": "Xóa session của người đó là request kế tiếp bị từ chối, ở cả 3 server.",
+      "tradeoff": "Thêm một thành phần phải vận hành, và mỗi request phải tra kho session.",
+      "verdict": "best"
+    },
+    {
+      "label": "JWT sống 15 phút kèm refresh token thu hồi được",
+      "outcome": "Sau khi thu hồi, người đó vẫn vào được tối đa 15 phút cho đến khi access token hết hạn.",
+      "tradeoff": "Phức tạp hơn và chỉ đạt nếu nghiệp vụ chấp nhận độ trễ đó.",
+      "verdict": "ok"
+    },
+    {
+      "label": "JWT thuần, hạn 7 ngày, khi đăng xuất thì xóa cookie",
+      "outcome": "Admin không xóa được cookie trên máy người khác; token còn dùng được tới 7 ngày.",
+      "tradeoff": "Đơn giản nhất, nhưng không đáp ứng yêu cầu.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 **BA cần gì ở đây?** "Đăng xuất khỏi mọi thiết bị" hay "admin đá một user ra ngay lập tức" rất dễ với
 session phía server nhưng tốn công với JWT thuần. Nếu nghiệp vụ cần, hãy nói sớm.
 
@@ -200,6 +226,18 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 . eyJzdWIiOjEsImVtYWlsIjoi... . G6SH5hjE7Qt
 | `iat` | issued at, thời điểm cấp (số giây từ 1970) | lúc đăng nhập |
 | `exp` | expires at, thời điểm hết hạn | `iat` + 604.800 giây = 7 ngày (`expiresIn: '7d'`) |
 
+```bughunt
+{
+  "question": "Một lập trình viên viết lại signToken. Chọn dòng gây lộ dữ liệu.",
+  "code": "function signToken(user) {\n  return jwt.sign(\n    { sub: user.id, password: user.password },\n    process.env.JWT_SECRET,\n    { expiresIn: '7d' }\n  );\n}",
+  "bugs": [
+    3
+  ],
+  "explanation": "Payload của JWT chỉ được mã hóa base64url, không được mã hóa bí mật. Ai cầm token cũng đọc được mật khẩu. Chữ ký chỉ chống sửa đổi, không che nội dung.",
+  "fix": "    { sub: user.id, email: user.email },"
+}
+```
+
 Hai điều cần nhớ:
 
 1. **Payload chỉ được encode, không được mã hóa.** Ai có token cũng đọc được (dán vào jwt.io, hoặc giải
@@ -295,6 +333,19 @@ sẽ mất.
 
 ```http
 Set-Cookie: token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax
+```
+
+```predict
+{
+  "question": "Trước khi đăng xuất, bạn copy giá trị cookie token. Sau khi đăng xuất, bạn gửi lại token đó tới GET /api/auth/me. App mẫu trả về gì?",
+  "options": [
+    "401, vì server đã hủy token khi đăng xuất",
+    "200, token vẫn được chấp nhận",
+    "403, vì phiên đã đóng"
+  ],
+  "answer": 1,
+  "explanation": "Đăng xuất chỉ bảo trình duyệt xóa cookie. Server không lưu danh sách token, nên bản copy vẫn hợp lệ cho đến thời điểm exp."
+}
 ```
 
 Trình duyệt xóa cookie và `App` hiện form đăng nhập. Nhưng đây chính là cái giá của thiết kế stateless ở

@@ -24,12 +24,119 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const CONTENT_DIR = path.join(process.cwd(), "knowledge-content");
-const KNOWN_GROUPS = new Set(["it-fundamentals", "ba", "po", "pm", "req", "dev", "dsa", "sa", "quant"]);
+const KNOWN_GROUPS = new Set(["it-fundamentals", "ba", "po", "pm", "req", "dev", "dsa", "sa", "rust", "quant"]);
 const prefix = process.argv[2] ?? "";
 const DRILL_TYPES = new Set(["multi", "recall", "match", "order", "truefalse", "fill", "spot"]);
 /** `[[1]]`, `[[2]]`… mark the blanks of a fill drill. Mirrors BLANK_RE in lib/drills.ts. */
 const BLANK_RE = /\[\[(\d)\]\]/g;
 const VOCAB_POS = new Set(["n", "v", "adj", "adv", "prep", "conj", "phrase"]);
+
+// Interactive blocks in articles. Mirrors `parseBlock` in lib/interactive.ts.
+const BLOCK_RE = /^```(flow|viz|predict|scenario|bughunt|playground)[ \t]*\r?\n([\s\S]*?)^```[ \t]*\r?$/gm;
+const VIZ_ALGOS = new Set(
+  ("bubble-sort selection-sort insertion-sort merge-sort quick-sort linear-search binary-search " +
+    "stack queue bst-insert tree-bfs tree-preorder tree-inorder tree-postorder").split(" ")
+);
+
+/** Why a block is malformed, or null when it is fine. */
+function blockProblem(kind, source) {
+  if (kind === "playground") {
+    if (!source.trim()) return "is empty";
+
+    try {
+      new Function(source);
+    } catch (err) {
+      return `is not valid JavaScript (${err.message})`;
+    }
+
+    return null;
+  }
+
+  let b;
+
+  try {
+    b = JSON.parse(source);
+  } catch (err) {
+    return `is not valid JSON (${err.message})`;
+  }
+
+  const text = (v) => typeof v === "string" && v.trim() !== "";
+  const index = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+
+  if (kind === "flow") {
+    if (!text(b.title)) return "needs a title";
+
+    if (!Array.isArray(b.actors) || b.actors.length < 2 || b.actors.length > 5 || !b.actors.every(text)) return "needs 2–5 actors";
+
+    if (new Set(b.actors).size !== b.actors.length) return "has two actors with the same name";
+
+    if (!Array.isArray(b.steps) || b.steps.length < 3) return "needs at least 3 steps";
+
+    const bad = b.steps.findIndex((s) => !index(s?.from, b.actors.length) || !index(s?.to, b.actors.length) || !text(s?.label));
+
+    return bad === -1 ? null : `step ${bad + 1} needs from/to (actor indices) and a label`;
+  }
+
+  if (kind === "viz") {
+    if (!VIZ_ALGOS.has(b.algo)) return `unknown algo "${b.algo}"`;
+
+    if (b.algo === "stack" || b.algo === "queue") {
+      const ok = Array.isArray(b.ops) && b.ops.length > 0 && b.ops.every((op) => /^(push|enqueue) -?\d+$|^(pop|dequeue)$/.test(op));
+
+      return ok ? null : 'needs ops like "push 4" / "pop"';
+    }
+
+    if (!Array.isArray(b.data) || b.data.length < 3 || b.data.length > 12 || !b.data.every(Number.isInteger)) {
+      return "needs data: 3–12 integers";
+    }
+
+    return b.algo.endsWith("-search") && !Number.isInteger(b.target) ? "needs an integer target" : null;
+  }
+
+  if (kind === "predict") {
+    if (!text(b.question) || !text(b.explanation)) return "needs a question and an explanation";
+
+    if (!Array.isArray(b.options) || b.options.length < 2 || !b.options.every(text)) return "needs at least 2 options";
+
+    return index(b.answer, b.options.length) ? null : "answer is out of range";
+  }
+
+  if (kind === "scenario") {
+    if (!text(b.situation)) return "needs a situation";
+
+    if (!Array.isArray(b.choices) || b.choices.length < 2) return "needs at least 2 choices";
+
+    const bad = b.choices.some((c) => !text(c?.label) || !text(c?.outcome) || !text(c?.tradeoff) || !["best", "ok", "bad"].includes(c?.verdict));
+
+    if (bad) return "every choice needs label, outcome, tradeoff and verdict (best/ok/bad)";
+
+    return b.choices.some((c) => c.verdict === "best") ? null : 'needs one "best" choice';
+  }
+
+  if (!text(b.question) || !text(b.code) || !text(b.explanation)) return "needs question, code and explanation";
+
+  const lines = b.code.split("\n").length;
+  const ok = Array.isArray(b.bugs) && b.bugs.length > 0 && b.bugs.every((n) => index(n - 1, lines));
+
+  return ok ? null : "bugs must be 1-based line numbers inside the code";
+}
+
+/** Checks every block and returns "section:kind" for each, to compare the two languages. */
+function checkBlocks(slug, file, markdown) {
+  const found = [];
+
+  for (const match of markdown.matchAll(BLOCK_RE)) {
+    const [, kind, source] = match;
+    const section = countSections(markdown.slice(0, match.index));
+    const problem = blockProblem(kind, source);
+
+    if (problem) fail(slug, `${file} section ${section}: \`${kind}\` block ${problem}`);
+
+    found.push(`${section}:${kind}`);
+  }
+
+  return found.join(" ");
+}
 
 /** Mirrors `normalizeAnswer` in lib/drills.ts — keep the two in step. */
 const SUPERSCRIPTS = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n" };
@@ -64,6 +171,8 @@ let topicsWithDrills = 0;
 let totalDrills = 0;
 let topicsWithVocab = 0;
 let totalVocab = 0;
+let topicsWithBlocks = 0;
+let totalBlocks = 0;
 
 for (const slug of slugs) {
   const dir = path.join(CONTENT_DIR, slug);
@@ -86,18 +195,35 @@ for (const slug of slugs) {
   // ---------------------------------------------------------------- articles
   let viSections = 0;
   let enSections = 0;
+  let viBlocks = "";
+  let topicBlocks = 0;
 
   if (!existsSync(at("article.md"))) {
     fail(slug, "article.md is missing");
   } else {
-    viSections = countSections(readFileSync(at("article.md"), "utf-8"));
+    const markdown = readFileSync(at("article.md"), "utf-8");
+
+    viSections = countSections(markdown);
+    viBlocks = checkBlocks(slug, "article.md", markdown);
+    topicBlocks = viBlocks ? viBlocks.split(" ").length : 0;
+    totalBlocks += topicBlocks;
+
+    if (topicBlocks) topicsWithBlocks += 1;
     if (viSections === 0) fail(slug, "article.md has no `## ` sections");
   }
 
   if (!existsSync(at("article.en.md"))) {
     fail(slug, "article.en.md is missing");
   } else {
-    enSections = countSections(readFileSync(at("article.en.md"), "utf-8"));
+    const markdown = readFileSync(at("article.en.md"), "utf-8");
+
+    enSections = countSections(markdown);
+
+    const enBlocks = checkBlocks(slug, "article.en.md", markdown);
+
+    if (enBlocks !== viBlocks) {
+      fail(slug, `interactive blocks differ (section:kind) — article.md [${viBlocks}], article.en.md [${enBlocks}]`);
+    }
   }
 
   if (viSections && enSections && viSections !== enSections) {
@@ -570,7 +696,8 @@ console.log(
   `Checked ${slugs.length} topic(s): ${totalQuestions} questions, ` +
     `${topicsWithLessons} with lessons (${totalLessons} mini-lessons), ` +
     `${topicsWithDrills} with drills (${totalDrills} drills), ` +
-    `${topicsWithVocab} with vocabulary (${totalVocab} words).`
+    `${topicsWithVocab} with vocabulary (${totalVocab} words), ` +
+    `${topicsWithBlocks} with interactive blocks (${totalBlocks}).`
 );
 
 if (problems.length > 0) {

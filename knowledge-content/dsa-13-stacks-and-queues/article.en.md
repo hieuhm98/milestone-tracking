@@ -34,6 +34,22 @@ push(10), push(2), push(22), push(7)
 pop() -> 7        pop() -> 22        peek() -> 2 (not removed)
 ```
 
+Step through the operations to see what goes in and comes out:
+
+```viz
+{
+  "algo": "stack",
+  "ops": [
+    "push 10",
+    "push 2",
+    "push 22",
+    "push 7",
+    "pop",
+    "pop"
+  ]
+}
+```
+
 Besides `push`, `pop` (returns `null`/`undefined` when empty) and `peek`, most stacks expose `isEmpty()` or `size`. A stack reverses order: push `a, b, c` and popping everything yields `c, b, a`. Whenever a problem needs "the most recent unfinished thing", think stack.
 
 ---
@@ -351,6 +367,40 @@ The classic bug is forgetting to reset `last` when the final node leaves. `last`
 
 Searching a queue for a value, or reaching the k-th item, is **O(n)** for every implementation; space is **O(n)**.
 
+Pick an implementation for a real queue:
+
+```scenario
+{
+  "situation": "A worker processes jobs in arrival order. At peak about 200,000 jobs are waiting. How do you implement the queue?",
+  "choices": [
+    {
+      "label": "A linked list with first and last pointers",
+      "outcome": "enqueue and dequeue are both O(1); the queue is never shifted or copied as a whole.",
+      "tradeoff": "One extra object per job, and a class you must write and test.",
+      "verdict": "best"
+    },
+    {
+      "label": "An array with a head index, compacted now and then",
+      "outcome": "Fast with little code; dequeue just advances head.",
+      "tradeoff": "Finished jobs keep their memory until compaction, and that compaction costs O(n).",
+      "verdict": "ok"
+    },
+    {
+      "label": "An array with push and shift",
+      "outcome": "Fine in a small test, then crawls when the queue is long because each shift may move every element.",
+      "tradeoff": "The shortest code, paid for with O(n) dequeue.",
+      "verdict": "bad"
+    },
+    {
+      "label": "An array with push and pop",
+      "outcome": "Fast, but the newest job runs first and old jobs may wait forever.",
+      "tradeoff": "O(1), but that is a stack, not a queue.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 The most important algorithmic use is **BFS**. Because a queue is FIFO, nodes are processed in order of distance from the start, so the first time BFS reaches the target it has found the **fewest hops** in an unweighted graph:
 
 ```js
@@ -508,6 +558,20 @@ enqueue 4         inbox [4]         outbox [3, 2]
 dequeue()         outbox not empty -> pop -> 2
 dequeue()         pop -> 3
 dequeue()         outbox empty -> move: outbox [4] -> pop -> 4
+```
+
+Review a shortened version:
+
+```bughunt
+{
+  "question": "After enqueue 1, 2, then dequeue, then enqueue 3, the next dequeue returns 3 instead of 2. Which line is wrong?",
+  "code": "class TwoStackQueue {\n  inbox = [];\n  outbox = [];\n\n  enqueue(value) { this.inbox.push(value); }\n\n  dequeue() {\n    while (this.inbox.length > 0) {\n      this.outbox.push(this.inbox.pop());\n    }\n\n    return this.outbox.pop();\n  }\n}",
+  "bugs": [
+    8
+  ],
+  "explanation": "The loop moves inbox to outbox even while older items are still there, so 3 lands on top of 2 and leaves first. Transfer only when outbox is empty.",
+  "fix": "if (!this.outbox.length) while (this.inbox.length) {"
+}
 ```
 
 **Cost:** a single `dequeue` can be O(n) when it triggers a transfer, but each element is pushed onto the inbox once, moved once, and popped once. Over any sequence of `m` operations the total work is O(m), so enqueue and dequeue are **amortized O(1)**. Space is O(n).

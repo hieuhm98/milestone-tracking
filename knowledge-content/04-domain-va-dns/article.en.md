@@ -99,6 +99,20 @@ https://shop.example.com:443/products/detail?id=123&lang=vi#reviews
 scheme (protocol)
 ```
 
+```predict
+{
+  "question": "You open the address below. Which part is NOT sent to the server?",
+  "code": "https://shop.example.com/products?id=5#reviews",
+  "options": [
+    "/products",
+    "?id=5",
+    "#reviews"
+  ],
+  "answer": 2,
+  "explanation": "Everything after # (the fragment) stays in the browser, which uses it to scroll within the page. The path and query are both part of the request."
+}
+```
+
 | Component | Role |
 |-----------|---------|
 | **Scheme** | The access protocol: `http`, `https`, `ftp`, `mailto`, `file` |
@@ -271,6 +285,75 @@ DNS (Domain Name System) is a global hierarchical system for resolving domains i
 11. Browser connects to 93.184.216.34
 ```
 
+```flow
+{
+  "title": "Resolving www.example.com with an empty cache",
+  "actors": [
+    "Browser",
+    "Resolver",
+    "Root",
+    ".com TLD",
+    "Authoritative"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "IP of www.example.com?",
+      "note": "The browser asks one place and waits for the final answer."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Who handles .com?",
+      "note": "The resolver starts at the top of the hierarchy."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Ask the .com TLD servers",
+      "note": "Root does not know the IP, only who to ask next."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Who handles example.com?",
+      "note": "The question narrows by one level."
+    },
+    {
+      "from": 3,
+      "to": 1,
+      "label": "Ask example.com's nameserver",
+      "note": "This comes from the domain's NS records."
+    },
+    {
+      "from": 1,
+      "to": 4,
+      "label": "IP of www.example.com?",
+      "note": "Now asking the holder of the real records."
+    },
+    {
+      "from": 4,
+      "to": 1,
+      "label": "93.184.216.34",
+      "note": "The answer carries a TTL (the IP is only an illustration)."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Cache it for the TTL",
+      "note": "The next asker is answered at once, without the whole walk."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "93.184.216.34",
+      "note": "The browser connects to this IP."
+    }
+  ]
+}
+```
+
 A "miss" means the answer was not in the cache. The full walk is rare: resolvers answer most lookups from their cache in a few milliseconds. (The IP above is only an illustration.)
 
 ### DNS Record Types
@@ -299,6 +382,38 @@ Every DNS record has a **TTL** — the time (in seconds) the result is cached.
 - TTL 3600 = cached for 1 hour.
 - Low TTL: DNS changes take effect quickly (within minutes) but consume more server resources.
 - High TTL: saves resources but changes take longer to propagate.
+
+```scenario
+{
+  "situation": "In three days the team moves the website to a new server with a different IP. The A record's TTL is 86400 (1 day). Which plan do you pick?",
+  "choices": [
+    {
+      "label": "Lower the TTL to 300 at least a day ahead, then change the IP and keep the old server running for a while",
+      "outcome": "By switch time the cached copies carry the short TTL, so almost everyone moves to the new server within minutes.",
+      "tradeoff": "Needs planning ahead, a few more DNS queries and some extra cost for the old server.",
+      "verdict": "best"
+    },
+    {
+      "label": "Keep the TTL, change the IP and run both servers side by side for at least 2 days",
+      "outcome": "Nobody hits a dead site, but users are split between two servers until old caches expire.",
+      "tradeoff": "You pay for two servers and have to keep their data in step.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Change the IP and lower the TTL to 300 at the same moment",
+      "outcome": "Resolvers that already cached the record keep the old IP with the old TTL, up to a day.",
+      "tradeoff": "The new TTL only applies to lookups made afterwards.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Change the IP and shut the old server down at once",
+      "outcome": "Anyone still holding the old IP in cache finds the site unreachable.",
+      "tradeoff": "Saves a little server money in exchange for downtime for some users.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Practical note**: When switching hosting, DNS changes can take 24–48 hours to "propagate" globally because of the old TTL.
 

@@ -357,6 +357,29 @@ c.increment(); // 2
 c.value();     // 2
 ```
 
+Chạy thử, rồi đổi var thành let ở vòng lặp đầu và xem kết quả khác đi:
+
+```playground
+function makeCounter() {
+  let count = 0;
+
+  return () => ++count;
+}
+
+const first = makeCounter();
+const second = makeCounter();
+
+console.log(first(), first(), second());
+
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log("var", i), 0);
+}
+
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log("let", j), 0);
+}
+```
+
 ---
 
 ## 8. Điều kiện và Vòng lặp
@@ -582,6 +605,23 @@ getData(function(a) {
 });
 ```
 
+Đoán thứ tự in trước khi học tiếp về Promise:
+
+```predict
+{
+  "question": "Đoạn code in ra theo thứ tự nào?",
+  "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");",
+  "options": [
+    "A, B, C, D",
+    "A, D, B, C",
+    "A, D, C, B",
+    "A, C, D, B"
+  ],
+  "answer": 2,
+  "explanation": "Code đồng bộ chạy hết trước (A, D). Sau đó callback của Promise (microtask) luôn được xử lý trước callback của setTimeout, dù thời gian chờ là 0: C rồi mới B."
+}
+```
+
 ### Promise
 
 ```js
@@ -696,6 +736,20 @@ async function apiCall(url, options = {}) {
     if (err.name === "AbortError") return; // request bị hủy
     throw err;
   }
+}
+```
+
+Soát một hàm gọi API:
+
+```bughunt
+{
+  "question": "API trả về danh sách sản phẩm hợp lệ nhưng hàm luôn trả về 0. Dòng nào sai?",
+  "code": "async function countProducts() {\n  try {\n    const res = await fetch(\"/api/products\");\n    if (!res.ok) return 0;\n\n    const data = res.json();\n\n    return data.items.length;\n  } catch (err) {\n    return 0;\n  }\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "res.json() trả về một Promise. Thiếu await nên data.items là undefined, đọc .length ném TypeError và catch nuốt lỗi rồi trả về 0.",
+  "fix": "const data = await res.json();"
 }
 ```
 

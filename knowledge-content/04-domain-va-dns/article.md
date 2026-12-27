@@ -99,6 +99,20 @@ https://shop.example.com:443/products/detail?id=123&lang=vi#reviews
 scheme (giao thức)
 ```
 
+```predict
+{
+  "question": "Bạn mở địa chỉ dưới đây. Phần nào KHÔNG được gửi lên server?",
+  "code": "https://shop.example.com/products?id=5#reviews",
+  "options": [
+    "/products",
+    "?id=5",
+    "#reviews"
+  ],
+  "answer": 2,
+  "explanation": "Phần sau dấu # (fragment) được trình duyệt giữ lại để cuộn tới đúng chỗ trong trang. Path và query đều nằm trong request gửi lên server."
+}
+```
+
 | Thành phần | Vai trò |
 |-----------|---------|
 | **Scheme** | Giao thức truy cập: `http`, `https`, `ftp`, `mailto`, `file` |
@@ -271,6 +285,75 @@ DNS (Domain Name System) là hệ thống phân cấp toàn cầu để phân gi
 11. Browser kết nối đến 93.184.216.34
 ```
 
+```flow
+{
+  "title": "Phân giải www.example.com khi chưa có cache",
+  "actors": [
+    "Trình duyệt",
+    "Resolver",
+    "Root",
+    "TLD .com",
+    "Authoritative"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "IP của www.example.com?",
+      "note": "Trình duyệt chỉ hỏi một nơi và chờ câu trả lời cuối cùng."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Ai quản lý .com?",
+      "note": "Resolver bắt đầu từ trên cùng của hệ thống phân cấp."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Hỏi server TLD .com",
+      "note": "Root không biết IP, chỉ biết nên hỏi ai tiếp."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Ai quản lý example.com?",
+      "note": "Câu hỏi hẹp dần xuống một cấp."
+    },
+    {
+      "from": 3,
+      "to": 1,
+      "label": "Hỏi nameserver của example.com",
+      "note": "Đây chính là thông tin từ bản ghi NS của domain."
+    },
+    {
+      "from": 1,
+      "to": 4,
+      "label": "IP của www.example.com?",
+      "note": "Đến nơi giữ bản ghi gốc."
+    },
+    {
+      "from": 4,
+      "to": 1,
+      "label": "93.184.216.34",
+      "note": "Câu trả lời đi kèm TTL (IP chỉ để minh họa)."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Lưu cache theo TTL",
+      "note": "Người hỏi sau sẽ được trả lời ngay, không phải đi lại cả chuỗi."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "93.184.216.34",
+      "note": "Trình duyệt kết nối tới IP này."
+    }
+  ]
+}
+```
+
 "Miss" nghĩa là câu trả lời không có trong cache. Việc đi hết cả chuỗi là hiếm: resolver trả lời phần lớn truy vấn ngay từ cache trong vài mili giây. (IP ở trên chỉ mang tính minh hoạ.)
 
 ### DNS Record Types
@@ -299,6 +382,38 @@ Mỗi DNS record có **TTL** — thời gian (giây) mà kết quả được ca
 - TTL 3600 = cache 1 giờ.
 - TTL thấp: thay đổi DNS áp dụng nhanh (vài phút) nhưng tốn tài nguyên server.
 - TTL cao: tiết kiệm tài nguyên nhưng thay đổi mất nhiều thời gian lan truyền.
+
+```scenario
+{
+  "situation": "Ba ngày nữa nhóm sẽ chuyển website sang server mới có IP khác. Bản ghi A hiện có TTL 86400 (1 ngày). Bạn chọn kế hoạch nào?",
+  "choices": [
+    {
+      "label": "Hạ TTL xuống 300 trước ít nhất 1 ngày, rồi đổi IP và giữ server cũ chạy thêm một thời gian",
+      "outcome": "Khi đổi IP, cache cũ đã mang TTL ngắn nên gần như mọi người chuyển sang server mới trong vài phút.",
+      "tradeoff": "Phải lên kế hoạch sớm, tốn thêm vài truy vấn DNS và tiền server cũ.",
+      "verdict": "best"
+    },
+    {
+      "label": "Giữ nguyên TTL, đổi IP và chạy song song hai server ít nhất 2 ngày",
+      "outcome": "Không ai gặp trang chết, nhưng người dùng bị chia giữa hai server cho đến khi cache cũ hết hạn.",
+      "tradeoff": "Phải trả tiền hai server và lo đồng bộ dữ liệu giữa chúng.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Đổi IP rồi hạ TTL xuống 300 cùng lúc",
+      "outcome": "Resolver đã cache vẫn giữ IP cũ với TTL cũ, có thể tới 1 ngày.",
+      "tradeoff": "TTL mới chỉ có tác dụng với những lần tra cứu sau đó.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Đổi IP và tắt ngay server cũ để khỏi nhầm",
+      "outcome": "Ai còn giữ IP cũ trong cache sẽ thấy trang không truy cập được.",
+      "tradeoff": "Tiết kiệm một ít tiền server, đổi lại là downtime với một phần người dùng.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Lưu ý thực tế**: Khi chuyển hosting, thay đổi DNS có thể mất 24–48 giờ để "propagate" (lan truyền) toàn cầu do TTL cũ.
 

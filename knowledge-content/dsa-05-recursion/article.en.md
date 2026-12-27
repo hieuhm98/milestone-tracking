@@ -98,6 +98,23 @@ countDown(3); // 3, 2, 1, "All done!"
 
 Note the base case uses `num <= 0`, not `num === 0`: a defensive base case also stops for inputs like `-5` or `2.5` that would jump past an exact match.
 
+Make a guess before moving on:
+
+```predict
+{
+  "question": "console.log sits after the recursive call. What does the code print, and in which order?",
+  "code": "function count(n) {\n  if (n === 0) return;\n\n  count(n - 1);\n  console.log(n);\n}\n\ncount(3);",
+  "options": [
+    "3, 2, 1",
+    "1, 2, 3",
+    "3, 2, 1, 0",
+    "Only 1"
+  ],
+  "answer": 1,
+  "explanation": "Each call waits for count(n - 1) to finish before it reaches the log. count(1) prints first, then the stack unwinds: 1, 2, 3."
+}
+```
+
 ---
 
 ## 4. Returning values: the all-important `return`
@@ -158,6 +175,63 @@ The call stack at its deepest point during `factorial(5)`:
 ```
 
 Five frames are alive at once. That number, the **maximum recursion depth**, is exactly what determines a recursive function's memory use.
+
+Replay the pushes and pops one at a time:
+
+```flow
+{
+  "title": "factorial(3) on the call stack",
+  "actors": [
+    "Caller",
+    "factorial(3)",
+    "factorial(2)",
+    "factorial(1)"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "factorial(3)",
+      "note": "The first frame is pushed onto the stack."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "factorial(2)",
+      "note": "factorial(3) pauses: it still has to multiply 3 by the result."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "factorial(1)",
+      "note": "factorial(2) pauses too. Three frames are now alive."
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "label": "base case",
+      "note": "num <= 1, so no further call is made."
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": "return 1",
+      "note": "The top frame is popped and factorial(2) resumes."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "return 2 * 1 = 2"
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "return 3 * 2 = 6",
+      "note": "No recursive frame is left on the stack."
+    }
+  ]
+}
+```
 
 ---
 
@@ -243,6 +317,20 @@ collectOddValues([1, 2, 3, 4, 5]); // [1, 3, 5]
 ```
 
 The closure gives every helper call access to the same `result`. The outer function is called once; only the helper recurses.
+
+Review a similar helper:
+
+```bughunt
+{
+  "question": "collectEven([1, 2, 3, 4]) returns undefined. Which line causes it?",
+  "code": "function collectEven(arr) {\n  function helper(items, result) {\n    if (items.length === 0) return result;\n\n    if (items[0] % 2 === 0) result.push(items[0]);\n\n    helper(items.slice(1), result);\n  }\n\n  return helper(arr, []);\n}",
+  "bugs": [
+    7
+  ],
+  "explanation": "The recursive call is missing return. The base case does return result, but the frame above throws it away, so the outermost call gets undefined.",
+  "fix": "return helper(items.slice(1), result);"
+}
+```
 
 ---
 

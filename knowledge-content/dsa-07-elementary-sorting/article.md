@@ -125,6 +125,21 @@ pass 3: [1, 2 | 3, 4, 5]      3 settles
 pass 4: [1 | 2, 3, 4, 5]      no swaps -> the array is sorted, stop
 ```
 
+Chạy lại ví dụ này từng phép so sánh:
+
+```viz
+{
+  "algo": "bubble-sort",
+  "data": [
+    5,
+    3,
+    4,
+    1,
+    2
+  ]
+}
+```
+
 Vùng đã sắp xếp lớn dần từ **bên phải**. Pseudocode:
 
 1. Lặp `i` từ cuối mảng về đầu mảng.
@@ -206,6 +221,23 @@ function selectionSort(arr) {
 ```
 
 Vòng lặp ngoài dừng ở `arr.length - 2`: khi `n - 1` phần tử đã đúng chỗ thì phần tử cuối cùng chắc chắn cũng đúng chỗ.
+
+Đoán trước khi đọc phần độ phức tạp:
+
+```predict
+{
+  "question": "Mảng đã xếp sẵn. selectionSort thực hiện bao nhiêu phép so sánh arr[j] < arr[minIdx]?",
+  "code": "selectionSort([1, 2, 3, 4, 5]);",
+  "options": [
+    "0",
+    "4",
+    "5",
+    "10"
+  ],
+  "answer": 3,
+  "explanation": "Nó vẫn phải quét hết phần chưa xếp để chắc chắn đâu là số nhỏ nhất: 4 + 3 + 2 + 1 = 10 phép so sánh, dù không đổi chỗ lần nào."
+}
+```
 
 ---
 
@@ -329,6 +361,40 @@ Cả ba đều có thời gian trung bình bậc hai. Với n = 100.000, đó l�
 - **Mảng nhỏ**: với vài chục phần tử, chi phí thấp của nó thắng các thuật toán đệ quy O(n log n). Các thuật toán lai chuyển sang insertion sort cho các đoạn nhỏ: TimSort (V8, Python, Java cho object) dùng binary insertion sort để tạo các run ngắn, và nhiều cài đặt quick sort cũng chuyển sang insertion sort khi đoạn con nhỏ hơn một ngưỡng.
 - **Dữ liệu gần như đã sắp xếp**: log gần đúng thứ tự thời gian, danh sách vừa được thêm một phần tử mới.
 - **Dữ liệu dạng luồng** (streaming): giữ một danh sách nhỏ luôn được sắp xếp khi giá trị liên tục đến.
+
+Chọn cách làm cho tình huống sau:
+
+```scenario
+{
+  "situation": "Danh sách 5.000 tin nhắn đã xếp theo thời gian. Một tin đến trễ, đúng ra phải nằm trước tin cuối vài vị trí. Bạn giữ danh sách có thứ tự bằng cách nào?",
+  "choices": [
+    {
+      "label": "Chèn nó bằng một bước của insertion sort",
+      "outcome": "Chỉ dịch vài tin nhắn mới hơn rồi đặt tin vào chỗ trống.",
+      "tradeoff": "Tốn O(k) với k tin mới hơn; phải tự viết vài dòng code.",
+      "verdict": "best"
+    },
+    {
+      "label": "push rồi gọi sort có sẵn với comparator",
+      "outcome": "Đúng và ngắn gọn, TimSort xử lý tốt dữ liệu gần xếp sẵn.",
+      "tradeoff": "Vẫn phải duyệt cả 5.000 phần tử cho một tin mới.",
+      "verdict": "ok"
+    },
+    {
+      "label": "push rồi chạy bubble sort có thoát sớm",
+      "outcome": "Mỗi lượt chỉ đưa tin trễ lùi được một vị trí, nên cần nhiều lượt trên toàn danh sách.",
+      "tradeoff": "Code quen thuộc, nhưng chi phí cỡ O(n · k).",
+      "verdict": "bad"
+    },
+    {
+      "label": "push rồi chạy selection sort",
+      "outcome": "Quét lại toàn bộ cho từng vị trí: khoảng 12,5 triệu phép so sánh cho một tin nhắn.",
+      "tradeoff": "Ít lần đổi chỗ, nhưng không tận dụng được việc dữ liệu đã gần đúng thứ tự.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Selection sort** chủ yếu dùng để dạy học; lợi thế duy nhất của nó là số lần swap tối thiểu.
 

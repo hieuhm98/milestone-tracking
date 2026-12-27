@@ -125,6 +125,21 @@ pass 3: [1, 2 | 3, 4, 5]      3 settles
 pass 4: [1 | 2, 3, 4, 5]      no swaps -> the array is sorted, stop
 ```
 
+Replay this example one comparison at a time:
+
+```viz
+{
+  "algo": "bubble-sort",
+  "data": [
+    5,
+    3,
+    4,
+    1,
+    2
+  ]
+}
+```
+
 The sorted region grows from the **right**. Pseudocode:
 
 1. Loop `i` from the end of the array towards the beginning.
@@ -206,6 +221,23 @@ function selectionSort(arr) {
 ```
 
 The outer loop stops at `arr.length - 2`: once `n - 1` elements are in place, the last one must be too.
+
+Predict before reading about complexity:
+
+```predict
+{
+  "question": "The array is already sorted. How many arr[j] < arr[minIdx] comparisons does selectionSort make?",
+  "code": "selectionSort([1, 2, 3, 4, 5]);",
+  "options": [
+    "0",
+    "4",
+    "5",
+    "10"
+  ],
+  "answer": 3,
+  "explanation": "It still has to scan the whole unsorted part to be sure which value is smallest: 4 + 3 + 2 + 1 = 10 comparisons, although it never swaps."
+}
+```
 
 ---
 
@@ -329,6 +361,40 @@ All three have quadratic average time. At n = 100,000 that is on the order of 5 
 - **Small arrays**: for a few dozen elements its low overhead beats recursive O(n log n) sorts. Hybrid sorts switch to insertion sort for small pieces: TimSort (V8, Python, Java objects) uses binary insertion sort to build short runs, and many quick sort implementations fall back to it below a small threshold.
 - **Nearly sorted data**: logs that are almost in timestamp order, a list after one new item was appended.
 - **Streaming data**: keeping a small sorted list up to date as values arrive.
+
+Choose an approach for this case:
+
+```scenario
+{
+  "situation": "A list of 5,000 messages is sorted by timestamp. One arrives late and belongs a few places before the end. How do you keep the list in order?",
+  "choices": [
+    {
+      "label": "Insert it with one insertion sort step",
+      "outcome": "Only the few newer messages shift, then it drops into the gap.",
+      "tradeoff": "Costs O(k) for k newer messages; you write a few lines yourself.",
+      "verdict": "best"
+    },
+    {
+      "label": "push, then call the built-in sort with a comparator",
+      "outcome": "Correct and short; TimSort handles nearly sorted data well.",
+      "tradeoff": "Still walks all 5,000 items for a single new message.",
+      "verdict": "ok"
+    },
+    {
+      "label": "push, then run bubble sort with early exit",
+      "outcome": "Each pass moves the late message only one place, so it takes several passes over the whole list.",
+      "tradeoff": "Familiar code, but the cost is about O(n · k).",
+      "verdict": "bad"
+    },
+    {
+      "label": "push, then run selection sort",
+      "outcome": "Rescans for every position: about 12.5 million comparisons for one message.",
+      "tradeoff": "Few swaps, but it gains nothing from the data being almost in order.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Selection sort** is mostly a teaching tool; its only edge is the minimal number of swaps.
 

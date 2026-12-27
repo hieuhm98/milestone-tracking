@@ -54,6 +54,18 @@ Có nhiều cách thiết kế API. **REST** (Representational State Transfer) l
 
 URL nói **cái gì** (`/api/products` = mọi sản phẩm, `/api/products/5` = sản phẩm số 5); method nói **làm gì**.
 
+```bughunt
+{
+  "question": "Bản thiết kế API này xóa sản phẩm sai cách. Chọn dòng có lỗi.",
+  "code": "GET    /api/products\nGET    /api/products/5\nPOST   /api/products\nGET    /api/products/5/delete\nPATCH  /api/products/5",
+  "bugs": [
+    4
+  ],
+  "explanation": "GET chỉ được dùng để đọc. Trình duyệt, công cụ crawl hay cơ chế tải trước có thể tự gọi URL GET, và sản phẩm bị xóa ngoài ý muốn. Hành động cũng nên nằm ở method, không nằm trong URL.",
+  "fix": "DELETE /api/products/5"
+}
+```
+
 **PUT và PATCH, qua ví dụ:** một sản phẩm có tên, giá và màu. Với **PATCH**, bạn chỉ gửi `price`, các trường khác giữ nguyên. Với **PUT**, bạn gửi cả sản phẩm; trường nào bỏ trống có thể bị xóa hoặc đặt lại.
 
 ---
@@ -154,6 +166,21 @@ Mỗi response mang một **mã trạng thái** 3 chữ số cho biết request 
 
 Hình dung: chữ số đầu tiên giống màu đèn giao thông — nó cho bạn biết tình hình chung trước khi đọc chi tiết.
 
+```predict
+{
+  "question": "Một thực tập sinh đã đăng nhập thành công, rồi gọi request dưới đây. Chỉ admin mới được xóa người dùng. Server nên trả mã nào?",
+  "code": "DELETE /api/users/7",
+  "options": [
+    "401 Unauthorized",
+    "403 Forbidden",
+    "400 Bad Request",
+    "500 Internal Server Error"
+  ],
+  "answer": 1,
+  "explanation": "Server biết người gọi là ai nhưng người đó không đủ quyền, nên là 403. 401 dành cho trường hợp chưa đăng nhập hoặc token sai."
+}
+```
+
 | Nhóm | Ý nghĩa chung | Mã thường gặp |
 |------|---------------|---------------|
 | **2xx** | Thành công | `200 OK`, `201 Created`, `204 No Content` |
@@ -222,6 +249,55 @@ Quy tắc "client gọi trước" vẫn đúng: Callback URL là một endpoint 
 | Độ trễ | Có (theo chu kỳ hỏi) | Gần như tức thì |
 | Hiệu quả | Tốn request thừa | Rất hiệu quả |
 | Ví dụ | App liên tục refresh trạng thái | VNPAY gọi webhook báo "đã thanh toán" |
+
+```flow
+{
+  "title": "Thanh toán rồi nhận kết quả qua webhook",
+  "actors": [
+    "Khách",
+    "Server shop",
+    "VNPAY"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Bấm Thanh toán",
+      "note": "Khách là client của shop."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Tạo giao dịch + Callback URL",
+      "note": "Shop cho VNPAY biết cần gọi lại địa chỉ nào."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "Xác nhận trả tiền",
+      "note": "Việc này diễn ra trên trang hoặc app của bên thanh toán."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Webhook: paid",
+      "note": "Lần này VNPAY là client, server shop là bên nhận."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Đánh dấu đơn đã trả",
+      "note": "Server nên kiểm tra chữ ký và không xử lý trùng nếu webhook gửi lại."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "200 OK",
+      "note": "Báo đã nhận; nếu không, bên gửi có thể thử lại."
+    }
+  ]
+}
+```
 
 Khi viết yêu cầu tích hợp, BA nên hỏi: *"Hệ thống này có hỗ trợ webhook không, hay phải polling?"* Và: *"Nếu bên mình đang sập lúc webhook tới, bên kia có gửi lại không?"*
 

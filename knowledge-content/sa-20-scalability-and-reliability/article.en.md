@@ -82,6 +82,19 @@ upstream api {
 }
 ```
 
+```predict
+{
+  "question": "The load balancer's health check calls an endpoint that also runs a database query. The database stalls for 30 seconds, beyond the check timeout. What does the balancer see?",
+  "options": [
+    "Every instance is marked unhealthy at once, although the processes are fine",
+    "Only the instance holding the database connection is removed",
+    "Nothing changes, because the fault is in the database, not the app"
+  ],
+  "answer": 0,
+  "explanation": "All instances depend on the same database, so they fail together. The balancer may remove the whole fleet and turn a partial outage into a total one."
+}
+```
+
 **Shallow vs deep checks** is the classic trap. A deep check that also verifies the database looks thorough, but when the database blips, *every* instance fails its check at once and the LB removes the whole fleet — turning a partial outage into a total one. Keep the LB health check about "can this process serve traffic", and report dependency health through metrics and degraded responses. (AWS ALB, for this reason, fails open: if every target in a group is unhealthy it routes to all of them.)
 
 **Connection draining.** When an instance is removed (scale-in, deploy), the LB should stop sending new requests but let in-flight ones finish — ALB's *deregistration delay* defaults to 300 seconds. The app must cooperate: on `SIGTERM`, fail the readiness check, finish current work, then exit.
@@ -207,6 +220,36 @@ async function withRetry(fn, { attempts = 4, baseMs = 100, capMs = 5000 } = {}) 
 }
 ```
 
+The code below simulates three layers that all retry: try `TRIES = 5`, or set `api = service` and `client = service` to retry at one layer only.
+
+```playground
+const TRIES = 3; // tries per layer
+let dbCalls = 0;
+
+function withRetry(fn) {
+  return async () => {
+    for (let i = 1; ; i++) {
+      try {
+        return await fn();
+      } catch (err) {
+        if (i >= TRIES) throw err;
+      }
+    }
+  };
+}
+
+async function db() {
+  dbCalls++;
+  throw new Error('DB is overloaded');
+}
+
+const service = withRetry(db);
+const api = withRetry(service);
+const client = withRetry(api);
+
+client().catch(() => console.log('DB calls for one click:', dbCalls));
+```
+
 A **retry budget** (e.g. retries may add at most 10% extra load) and a **circuit breaker** that stops calling a failing dependency complete the picture — circuit breakers and bulkheads are covered with microservices (topic 18).
 
 **Graceful degradation** means deciding in advance what the product does with a dependency gone: show the product page without personalised recommendations, serve cached prices marked "may be out of date", accept orders into a queue and confirm by email later, switch search to read-only. Classify features as *critical* (checkout) vs *optional* (reviews, recommendations) and make optional ones fail fast and quietly. Serving stale cached data is a common fallback — cache design itself is topic 10.
@@ -269,6 +312,32 @@ Latency explodes past the "knee" around 70–80%. That is why autoscaling target
 5. **Re-validate** after every major release — performance regressions silently eat capacity.
 
 Worked example: peak 6,000 RPS, one instance sustains 500 RPS at target p99, run at 60% → 300 RPS each → 20 instances. Survive one of 3 AZs → the other two must carry it → 30 instances, 10 per AZ.
+
+```scenario
+{
+  "situation": "A flash sale starts at exactly 12:00 and traffic is expected to grow 8x within a minute. A new instance needs 5 minutes to boot and warm up.",
+  "choices": [
+    {
+      "label": "Pre-scale before the start using load-test figures, plus load shedding that protects checkout",
+      "outcome": "Capacity is there in the first minute; if the forecast is short, minor requests are rejected fast instead of everything collapsing.",
+      "tradeoff": "You pay for early capacity and must do the load tests and classify requests.",
+      "verdict": "best"
+    },
+    {
+      "label": "Run 8x the capacity all year round",
+      "outcome": "The sale goes fine, but almost every machine idles on normal days.",
+      "tradeoff": "Simple and stable, at a very high cost.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Leave it to CPU target tracking",
+      "outcome": "New instances are ready after 5 minutes or more; in the first minutes requests pile up and time out.",
+      "tradeoff": "No preparation needed, but it fails at the moment that matters most.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Autoscaling** policies: *target tracking* (keep CPU or RPS-per-target near a value), *step* (add N when a threshold is crossed), *scheduled* (scale before a known event), and *predictive* (forecast from history). Autoscaling handles gradual change; it does **not** handle a spike that arrives faster than instances boot — for that you need pre-warming, headroom and load shedding. Always set a max (a bug or attack should not scale your bill to infinity) and scale in more slowly than you scale out. (Kubernetes HPA and cluster autoscaler are in topic 7.)
 

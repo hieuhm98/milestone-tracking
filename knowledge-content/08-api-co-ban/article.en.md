@@ -54,6 +54,18 @@ What each method means: **GET** "show me" (only reads, changes nothing), **POST*
 
 The URL says **which thing** (`/api/products` = all products, `/api/products/5` = product 5); the method says **what to do**.
 
+```bughunt
+{
+  "question": "This API design deletes a product the wrong way. Pick the faulty line.",
+  "code": "GET    /api/products\nGET    /api/products/5\nPOST   /api/products\nGET    /api/products/5/delete\nPATCH  /api/products/5",
+  "bugs": [
+    4
+  ],
+  "explanation": "GET must only read. Browsers, crawlers or prefetching may call a GET URL on their own and delete the product by accident. The action also belongs in the method, not in the URL.",
+  "fix": "DELETE /api/products/5"
+}
+```
+
 **PUT vs PATCH, with an example:** a product has a name, a price and a colour. With **PATCH** you send only `price` and the other fields stay as they were. With **PUT** you send the whole product; anything you leave out may be wiped or reset.
 
 ---
@@ -154,6 +166,21 @@ Every response carries a 3-digit **status code** telling you whether the request
 
 Analogy: the first digit is like the colour of a traffic light — it tells you the general situation before you read the details.
 
+```predict
+{
+  "question": "An intern is logged in successfully and sends the request below. Only admins may delete users. Which status should the server return?",
+  "code": "DELETE /api/users/7",
+  "options": [
+    "401 Unauthorized",
+    "403 Forbidden",
+    "400 Bad Request",
+    "500 Internal Server Error"
+  ],
+  "answer": 1,
+  "explanation": "The server knows who is calling, but that person lacks permission, so 403. 401 is for not being logged in or having a bad token."
+}
+```
+
 | Group | General meaning | Common codes |
 |-------|-----------------|--------------|
 | **2xx** | Success | `200 OK`, `201 Created`, `204 No Content` |
@@ -222,6 +249,55 @@ The rule "the client calls first" still holds: the Callback URL is a small endpo
 | Latency | Yes (based on poll interval) | Nearly instant |
 | Efficiency | Many wasted requests | Very efficient |
 | Example | An app constantly refreshing status | VNPAY calls a webhook to report "paid" |
+
+```flow
+{
+  "title": "Paying, then getting the result by webhook",
+  "actors": [
+    "Customer",
+    "Shop server",
+    "VNPAY"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Tap Pay",
+      "note": "The customer is the shop's client."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Create payment + Callback URL",
+      "note": "The shop tells VNPAY which address to call back."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "Confirm the payment",
+      "note": "This happens on the payment provider's page or app."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Webhook: paid",
+      "note": "This time VNPAY is the client and the shop server receives."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Mark the order as paid",
+      "note": "The server should verify the signature and not process a resent webhook twice."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "200 OK",
+      "note": "Acknowledges receipt; otherwise the sender may retry."
+    }
+  ]
+}
+```
 
 When writing integration requirements, a BA should ask: *"Does this system support webhooks, or must we poll?"* And: *"If we are down when it arrives, does the provider retry?"*
 

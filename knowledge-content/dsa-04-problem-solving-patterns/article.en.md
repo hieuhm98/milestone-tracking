@@ -132,6 +132,20 @@ arr = [-4, -3, -2, -1, 0, 1, 2, 5]
 
 **Why it is safe to discard:** if `arr[left] + arr[right] > 0`, then `arr[right]` is too big even with the *smallest* remaining value, so it can never be part of an answer — drop it. The mirror argument drops `arr[left]` when the sum is negative. Each step removes one candidate, so there are at most n − 1 steps.
 
+Review a two-pointer variant:
+
+```bughunt
+{
+  "question": "The function must return the indices of two different elements that add up to target. Which line is wrong?",
+  "code": "function pairWithSum(sorted, target) {\n  let left = 0;\n  let right = sorted.length - 1;\n\n  while (left <= right) {\n    const sum = sorted[left] + sorted[right];\n\n    if (sum === target) return [left, right];\n    if (sum < target) left++;\n    else right--;\n  }\n\n  return null;\n}",
+  "bugs": [
+    5
+  ],
+  "explanation": "With <= the two pointers may meet and one element is used twice: pairWithSum([1, 3, 9], 6) returns [1, 1] because 3 + 3 = 6.",
+  "fix": "while (left < right) {"
+}
+```
+
 ---
 
 ## 5. More pointer layouts
@@ -219,6 +233,23 @@ arr = [1, 2, 5, 2, 8, 1, 5], k = 2
  1  2  5 [2  8] 1  5    7 - 5 + 8 = 10   <- max
  1  2  5  2 [8  1] 5    10 - 2 + 1 = 9
  1  2  5  2  8 [1  5]   9 - 8 + 5 = 6
+```
+
+Predict what this differently initialised version returns:
+
+```predict
+{
+  "question": "What does the last line print?",
+  "code": "function maxSum(arr, k) {\n  let best = 0;\n\n  for (let i = 0; i + k <= arr.length; i++) {\n    let sum = 0;\n\n    for (let j = i; j < i + k; j++) sum += arr[j];\n\n    best = Math.max(best, sum);\n  }\n\n  return best;\n}\n\nconsole.log(maxSum([-3, -1, -4, -2], 2));",
+  "options": [
+    "-4",
+    "0",
+    "-1",
+    "-6"
+  ],
+  "answer": 1,
+  "explanation": "The windows sum to -4, -5 and -6, all below 0, so best keeps its initial 0, a sum that no window has. The correct answer is -4."
+}
 ```
 
 Note `maxSum` starts at the first window's sum, not at 0 — starting at 0 would give the wrong answer for an all-negative array.
@@ -376,6 +407,40 @@ Read the problem for **signals**:
 | "Contiguous", "consecutive", "substring", "subarray" of length k or with a condition | Sliding window |
 | Sorted data + "find", or "halve the problem" | Binary search / divide and conquer |
 | Problem splits into independent halves | Divide and conquer (recursion) |
+
+Apply the signals to a concrete problem:
+
+```scenario
+{
+  "situation": "You have the (non-negative) spend for 100,000 days and a budget. Find the longest run of consecutive days whose total stays within the budget.",
+  "choices": [
+    {
+      "label": "A variable-size sliding window",
+      "outcome": "One pass: extend the right edge, shrink from the left when the total is over budget.",
+      "tradeoff": "O(n) time, O(1) space; correct only because no value is negative.",
+      "verdict": "best"
+    },
+    {
+      "label": "Prefix sums, then binary search the end for each start day",
+      "outcome": "Gives the right answer and is fast enough.",
+      "tradeoff": "O(n log n) time and O(n) extra memory.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Sort the spend and add up from the cheapest day",
+      "outcome": "Reports more days than is true, because the chosen days are no longer consecutive.",
+      "tradeoff": "Fast, but it answers a different question.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Try every start day and add until over budget",
+      "outcome": "Correct, but may need about 5 × 10⁹ additions when the budget is large.",
+      "tradeoff": "O(1) space, O(n²) time.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

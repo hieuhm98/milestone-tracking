@@ -82,6 +82,19 @@ upstream api {
 }
 ```
 
+```predict
+{
+  "question": "Health check của load balancer gọi một endpoint có chạy thử query database. Database chậm 30 giây, quá timeout của health check. Load balancer sẽ thấy gì?",
+  "options": [
+    "Mọi instance cùng bị đánh dấu unhealthy dù tiến trình vẫn ổn",
+    "Chỉ instance đang giữ kết nối database bị loại",
+    "Không có gì đổi, vì lỗi nằm ở database chứ không ở app"
+  ],
+  "answer": 0,
+  "explanation": "Mọi instance phụ thuộc cùng một database nên cùng fail một lúc. Load balancer có thể loại cả đội hình và biến lỗi một phần thành sập toàn bộ."
+}
+```
+
 **Check nông vs check sâu** (shallow vs deep) là cái bẫy kinh điển. Một deep check kiểm tra luôn cả database trông rất kỹ, nhưng khi database chập chờn, *mọi* instance cùng fail check một lúc và LB gỡ bỏ toàn bộ fleet — biến sự cố một phần thành sập toàn phần. Hãy để health check của LB chỉ trả lời "process này có phục vụ được traffic không", còn sức khoẻ dependency thì báo qua metric và phản hồi suy giảm. (Vì lý do này, AWS ALB "fail open": nếu mọi target trong group đều unhealthy, nó gửi traffic tới tất cả.)
 
 **Connection draining.** Khi một instance bị gỡ (scale-in, deploy), LB phải ngừng gửi request mới nhưng để request đang chạy hoàn tất — *deregistration delay* của ALB mặc định là 300 giây. App cũng phải phối hợp: nhận `SIGTERM` thì fail readiness check, làm xong việc đang dở, rồi thoát.
@@ -207,6 +220,36 @@ async function withRetry(fn, { attempts = 4, baseMs = 100, capMs = 5000 } = {}) 
 }
 ```
 
+Đoạn sau mô phỏng ba tầng cùng retry: thử đổi `TRIES` thành 5, hoặc đặt `api = service` và `client = service` để chỉ retry ở một tầng.
+
+```playground
+const TRIES = 3; // tries per layer
+let dbCalls = 0;
+
+function withRetry(fn) {
+  return async () => {
+    for (let i = 1; ; i++) {
+      try {
+        return await fn();
+      } catch (err) {
+        if (i >= TRIES) throw err;
+      }
+    }
+  };
+}
+
+async function db() {
+  dbCalls++;
+  throw new Error('DB is overloaded');
+}
+
+const service = withRetry(db);
+const api = withRetry(service);
+const client = withRetry(api);
+
+client().catch(() => console.log('DB calls for one click:', dbCalls));
+```
+
 **Retry budget** (ví dụ retry chỉ được thêm tối đa 10% tải) và **circuit breaker** ngừng gọi dependency đang hỏng sẽ hoàn thiện bức tranh — circuit breaker và bulkhead được trình bày ở bài microservices (18).
 
 **Suy giảm có kiểm soát** (graceful degradation) nghĩa là quyết định trước sản phẩm sẽ làm gì khi mất một dependency: hiện trang sản phẩm mà không có gợi ý cá nhân hoá, hiện giá từ cache kèm ghi chú "có thể chưa cập nhật", nhận đơn vào queue rồi xác nhận qua email sau, chuyển tìm kiếm sang chế độ chỉ đọc. Phân loại tính năng *thiết yếu* (checkout) và *tuỳ chọn* (review, gợi ý), và cho các tính năng tuỳ chọn fail nhanh, lặng lẽ. Trả dữ liệu cũ từ cache là fallback phổ biến — còn thiết kế cache là bài 10.
@@ -269,6 +312,32 @@ Load shedding tốt thì:
 5. **Kiểm tra lại** sau mỗi release lớn — suy giảm hiệu năng âm thầm ăn mất năng lực.
 
 Ví dụ: peak 6.000 RPS, một instance chịu 500 RPS ở p99 mục tiêu, chạy ở 60% → 300 RPS mỗi instance → 20 instance. Muốn chịu mất một trong 3 AZ → hai AZ còn lại phải gánh hết → 30 instance, mỗi AZ 10.
+
+```scenario
+{
+  "situation": "Flash sale bắt đầu đúng 12:00, traffic dự kiến tăng 8 lần trong 1 phút. Instance mới cần 5 phút để khởi động và làm nóng.",
+  "choices": [
+    {
+      "label": "Scale sẵn trước giờ G theo kết quả load test, kèm load shedding ưu tiên checkout",
+      "outcome": "Đủ máy ngay phút đầu; nếu dự báo thiếu, request ít quan trọng bị từ chối nhanh thay vì cả hệ thống sập.",
+      "tradeoff": "Trả tiền cho máy chạy sớm, và phải tốn công load test và phân loại request.",
+      "verdict": "best"
+    },
+    {
+      "label": "Luôn chạy số máy gấp 8 lần quanh năm",
+      "outcome": "Chịu được đợt sale, nhưng gần như toàn bộ máy ngồi không trong ngày thường.",
+      "tradeoff": "Đơn giản và ổn định, đổi lại chi phí rất lớn.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Để target tracking theo CPU tự xử lý",
+      "outcome": "Máy mới sẵn sàng sau khoảng 5 phút trở lên; những phút đầu request dồn lại và timeout.",
+      "tradeoff": "Không phải chuẩn bị gì, nhưng thất bại đúng lúc quan trọng nhất.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Autoscaling** có các kiểu policy: *target tracking* (giữ CPU hoặc RPS mỗi target quanh một giá trị), *step* (thêm N khi vượt ngưỡng), *scheduled* (scale trước một sự kiện đã biết), và *predictive* (dự báo từ lịch sử). Autoscaling xử lý thay đổi từ từ; nó **không** xử lý được đợt tăng vọt đến nhanh hơn thời gian instance khởi động — cho trường hợp đó cần pre-warm, headroom và load shedding. Luôn đặt giới hạn max (một bug hay một cuộc tấn công không nên scale hoá đơn tới vô cực) và scale-in chậm hơn scale-out. (Kubernetes HPA và cluster autoscaler ở bài 7.)
 

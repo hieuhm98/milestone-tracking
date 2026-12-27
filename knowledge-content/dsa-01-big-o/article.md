@@ -208,6 +208,23 @@ function logAtMost5(n) {
 // Never more than 5 iterations -> O(1)
 ```
 
+Thử đoán trước khi đọc tiếp:
+
+```predict
+{
+  "question": "Vòng trong bắt đầu từ i + 1 nên ngắn dần. Thời gian chạy tăng theo lớp nào?",
+  "code": "function pairs(n) {\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      console.log(i, j);\n    }\n  }\n}",
+  "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n²)",
+    "O(n² / 2), một lớp nhanh hơn O(n²)"
+  ],
+  "answer": 2,
+  "explanation": "Thân vòng lặp chạy n(n-1)/2 = 0.5n² - 0.5n lần. Bỏ hằng số 0.5 và số hạng nhỏ hơn thì còn O(n²); chia đôi khối lượng không đổi được lớp độ phức tạp."
+}
+```
+
 ---
 
 ## 7. Các lớp độ phức tạp thường gặp
@@ -394,6 +411,40 @@ call stack at the deepest point of sumTo(3)
 
 Thời gian và không gian thường đánh đổi cho nhau: lưu kết quả vào hash map (tốn thêm bộ nhớ) có thể biến một phép tìm kiếm O(n²) thành O(n) thời gian.
 
+Hãy tự chọn một đánh đổi:
+
+```scenario
+{
+  "situation": "Một job phải đánh dấu trong 50.000 đơn hàng mới những đơn có mã khách nằm trong danh sách chặn gồm 200.000 mã (một mảng chưa sắp xếp). Bạn làm thế nào?",
+  "choices": [
+    {
+      "label": "Gọi blocked.includes(id) cho từng đơn",
+      "outcome": "Code ngắn nhất, nhưng trường hợp xấu cần khoảng 10¹⁰ phép so sánh.",
+      "tradeoff": "Không tốn thêm bộ nhớ, đổi lại thời gian O(a · b).",
+      "verdict": "bad"
+    },
+    {
+      "label": "Dựng một Set từ danh sách chặn một lần rồi tra cứu",
+      "outcome": "Mỗi đơn chỉ tra một lần, job chạy xong gần như ngay.",
+      "tradeoff": "Thời gian O(a + b), thêm bộ nhớ O(b) cho Set.",
+      "verdict": "best"
+    },
+    {
+      "label": "Sắp xếp danh sách chặn rồi tìm nhị phân cho từng đơn",
+      "outcome": "Đủ nhanh: mỗi đơn khoảng 18 phép so sánh.",
+      "tradeoff": "O(b log b + a log b) và phải tự viết hoặc bảo trì hàm tìm nhị phân.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Giữ includes nhưng lưu lại kết quả của các mã đã kiểm tra",
+      "outcome": "Chỉ giúp khi mã khách lặp lại; 50.000 mã khác nhau thì vẫn chậm như cũ.",
+      "tradeoff": "Tốn thêm bộ nhớ mà trường hợp xấu vẫn là O(a · b).",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ---
 
 ## 12. Best, average, worst case và chi phí ẩn
@@ -434,6 +485,20 @@ function hasDuplicateFast(arr) {
   return false;
 }
 // O(n) time, O(n) space
+```
+
+Tìm dòng làm hỏng độ phức tạp:
+
+```bughunt
+{
+  "question": "Hàm này được mong đợi chạy O(n) nhưng thực tế là O(n²). Dòng nào gây ra?",
+  "code": "function countBelow(values, limit) {\n  let result = [];\n\n  for (const value of values) {\n    if (value < limit) {\n      result = result.concat(value);\n    }\n  }\n\n  return result.length;\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "concat tạo một mảng mới và sao chép toàn bộ result mỗi lần. Nếu mọi phần tử đều thoả điều kiện, số phần tử bị chép là 0 + 1 + ... + (n-1), tức O(n²).",
+  "fix": "result.push(value);"
+}
 ```
 
 Các built-in có O(n) ẩn: `includes`, `indexOf`, `slice`, `concat`, spread `[...arr]`, `shift`/`unshift`, `Object.keys`, và việc nối chuỗi lặp đi lặp lại trong vòng lặp.

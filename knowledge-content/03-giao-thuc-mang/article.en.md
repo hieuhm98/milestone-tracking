@@ -92,6 +92,19 @@ UDP sends data **without requiring acknowledgment**:
 
 ### Why would anyone want unreliable delivery?
 
+```predict
+{
+  "question": "During a video call, one packet of audio is lost on the way. Which handling keeps the call smoothest?",
+  "options": [
+    "Pause playback and resend that packet until it arrives",
+    "Skip that packet and carry on with what comes next",
+    "Close the connection and reopen it to resynchronise"
+  ],
+  "answer": 1,
+  "explanation": "Audio that arrives half a second late is useless. UDP skips the lost packet, so you hear only a tiny glitch; TCP would wait for the resend and freeze the call."
+}
+```
+
 In a live video call, a piece of audio that arrives half a second late is useless — the conversation has moved on. TCP would pause everything to resend the lost piece, making the whole call freeze. UDP just skips it: you may see a tiny glitch, but the call keeps going. For a bank transfer or a file download, though, one missing byte would corrupt the result, so TCP is the right choice.
 
 | | TCP | UDP |
@@ -161,6 +174,19 @@ HTTPS = HTTP + **TLS/SSL encryption**. Data is encrypted before transmission, pr
 
 - **TLS** (Transport Layer Security) is the modern name; **SSL** is its older predecessor. People still say "SSL certificate" out of habit.
 - By default, HTTP uses port 80 and HTTPS uses port 443 (ports are covered in the "Port & Socket" topic).
+
+```predict
+{
+  "question": "A page at paypa1-login.com shows a padlock in the browser. What does that padlock tell you?",
+  "options": [
+    "The site has been confirmed to be the real PayPal",
+    "The site has been checked and is not a scam",
+    "The connection is encrypted and the certificate matches this exact domain"
+  ],
+  "answer": 2,
+  "explanation": "The padlock only says the traffic is encrypted to the domain shown. A scammer can get a certificate for their own look-alike domain, so read the domain name carefully."
+}
+```
 
 > **Common misconception:** "The padlock means the website is safe and honest." No — it only means the connection is **encrypted** and the domain name matches the certificate. A scam site can have a padlock too. Always check the domain name itself.
 
@@ -264,6 +290,67 @@ You type URL
    |
    v
  [HTTP] GET / -> 200 OK + page
+```
+
+```flow
+{
+  "title": "Opening https://shop.example.com",
+  "actors": [
+    "Browser",
+    "DNS resolver",
+    "Web server"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "What is the IP of the shop?",
+      "note": "Usually over UDP, port 53. A cached answer skips this step."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "It is 203.0.113.10",
+      "note": "The browser now knows where to connect."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "SYN (port 443)",
+      "note": "The opening message of the TCP 3-way handshake."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "SYN-ACK",
+      "note": "The server agrees and confirms it heard you."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "ACK",
+      "note": "The TCP connection is ready."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "TLS: agree on encryption keys",
+      "note": "The browser checks the certificate; from here on data is encrypted."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET /",
+      "note": "The HTTP request, with headers such as language and cookies."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "200 OK + HTML",
+      "note": "TCP makes sure every piece arrives, in order."
+    }
+  ]
+}
 ```
 
 Where it can go wrong tells you where to look: a DNS error ("server not found") means the name could not be translated; a timeout means the connection could not be made; a 4xx/5xx code means the connection worked but the request or the server had a problem.

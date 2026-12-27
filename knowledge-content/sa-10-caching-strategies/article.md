@@ -131,6 +131,18 @@ Cách chọn:
 | **Key có phiên bản** | Đưa version vào key (`product:v7:42`) hoặc tăng bộ đếm namespace, key cũ đơn giản là không bao giờ được đọc nữa | Invalidation hàng loạt, đổi schema, deploy |
 | **Tag / surrogate key** | Gắn tag cho response (`product-42`) và purge theo tag | Trang CDN nhúng nhiều đối tượng |
 
+```bughunt
+{
+  "question": "Hàm cập nhật giá này có thể để giá cũ nằm lại trong cache. Chọn dòng gây ra lỗi.",
+  "code": "async function updatePrice(id, price) {\n  const key = `product:v1:${id}`;\n\n  await redis.del(key);\n  await db.products.update(id, { price });\n}",
+  "bugs": [
+    4
+  ],
+  "explanation": "Key bị xóa trước khi database commit. Một request đọc xen vào giữa sẽ miss, đọc giá cũ và ghi lại vào cache đến hết TTL. Hãy xóa sau khi commit.",
+  "fix": "await db.products.update(id, { price });\nawait redis.del(key);"
+}
+```
+
 Vì sao **xoá** thay vì **ghi đè** giá trị mới khi ghi? Hai writer đồng thời có thể commit vào DB theo một thứ tự nhưng cập nhật cache theo thứ tự ngược lại, để lại giá trị cũ hơn trong cache tới khi hết TTL. Xoá thì idempotent: lần đọc tiếp theo sẽ nạp lại đúng thứ DB đang có.
 
 Thứ tự cũng quan trọng. Xoá **sau** khi DB commit; nếu xoá trước, một reader đồng thời có thể nạp lại dòng cũ trước khi lệnh ghi của bạn hoàn tất. Nếu chính lệnh xoá thất bại (mạng chập chờn), TTL là lưới an toàn — hoặc retry lệnh xoá qua outbox hay CDC consumer để chắc chắn nó xảy ra.
@@ -209,6 +221,43 @@ async function getWithCoalescing(key, load, ttlSeconds) {
 }
 ```
 
+Chạy thử, rồi comment dòng `inFlight.has` để xem 1.000 request đồng thời đánh vào database ra sao.
+
+```playground
+let dbQueries = 0;
+
+function queryDb() {
+  dbQueries++;
+
+  return new Promise((resolve) => setTimeout(() => resolve('feed'), 100));
+}
+
+const cache = new Map();
+const inFlight = new Map();
+
+async function get(key) {
+  if (cache.has(key)) return cache.get(key);
+
+  // Comment out the next line to watch a stampede
+  if (inFlight.has(key)) return inFlight.get(key);
+
+  const promise = queryDb().then((value) => {
+    cache.set(key, value);
+    inFlight.delete(key);
+
+    return value;
+  });
+
+  inFlight.set(key, promise);
+
+  return promise;
+}
+
+const requests = Array.from({ length: 1000 }, () => get('home:feed'));
+
+Promise.all(requests).then(() => console.log('DB queries:', dbQueries));
+```
+
 Coalescing chỉ bảo vệ trong phạm vi một instance; với 50 instance bạn vẫn có thể có 50 lần dựng lại — lúc đó cần lock (`SET lock:key token NX PX 10000`) hoặc stale-while-revalidate. Lock bắt buộc có thời hạn để một holder bị crash không chặn việc dựng lại mãi mãi — các lưu ý về lock nằm ở chủ đề Redis.
 
 ---
@@ -249,6 +298,20 @@ Cách ghép phổ biến là **hai tầng**: L1 in-process nhỏ với TTL vài 
 ## 11. HTTP caching header
 
 HTTP caching (RFC 9111) là cache rẻ nhất bạn có: trình duyệt hoặc CDN làm hết việc. Origin điều khiển nó bằng response header.
+
+```predict
+{
+  "question": "Response có header dưới đây. Trình duyệt sẽ làm gì ở lần dùng tiếp theo?",
+  "code": "Cache-Control: no-cache",
+  "options": [
+    "Không lưu gì, tải lại toàn bộ từ đầu",
+    "Dùng bản đã lưu mà không hỏi server",
+    "Có lưu, nhưng hỏi server xác nhận trước khi dùng"
+  ],
+  "answer": 2,
+  "explanation": "no-cache cho phép lưu nhưng bắt buộc revalidate; nếu nội dung không đổi, server trả 304 không kèm body. Muốn cấm lưu hẳn thì dùng no-store."
+}
+```
 
 | Directive | Ý nghĩa |
 |---|---|

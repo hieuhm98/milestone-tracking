@@ -3,6 +3,7 @@
 import ArticleRenderer from "./ArticleRenderer";
 import type { Accent } from "./articleTokens";
 import BilingualPair from "@/components/BilingualPair";
+import { BlockLang } from "@/components/interactive/shared";
 import { splitArticle } from "@/lib/lessons";
 
 interface Props {
@@ -32,13 +33,20 @@ export default function BilingualArticle({ vi, en, sections, accent }: Props) {
 
   const showPreamble = sections === undefined && (viDoc.preamble || enDoc.preamble);
 
+  // Each column tells its interactive blocks which language they are written in.
+  const column = (lang: "vi" | "en", content: string) => (
+    <BlockLang.Provider value={lang}>
+      <ArticleRenderer content={content} accent={accent} />
+    </BlockLang.Provider>
+  );
+
   return (
     <div className="space-y-6">
       {showPreamble && (
         <BilingualPair
           labels
-          en={<ArticleRenderer content={enDoc.preamble || viDoc.preamble} accent={accent} />}
-          vi={<ArticleRenderer content={viDoc.preamble || enDoc.preamble} accent={accent} />}
+          en={column("en", enDoc.preamble || viDoc.preamble)}
+          vi={column("vi", viDoc.preamble || enDoc.preamble)}
         />
       )}
 
@@ -55,8 +63,8 @@ export default function BilingualArticle({ vi, en, sections, accent }: Props) {
           >
             <BilingualPair
               labels={row === 0 && !showPreamble}
-              en={<ArticleRenderer content={enSection} accent={accent} />}
-              vi={<ArticleRenderer content={viSection} accent={accent} />}
+              en={column("en", enSection)}
+              vi={column("vi", viSection)}
             />
           </div>
         );

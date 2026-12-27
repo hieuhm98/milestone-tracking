@@ -208,6 +208,23 @@ function logAtMost5(n) {
 // Never more than 5 iterations -> O(1)
 ```
 
+Try a prediction before reading on:
+
+```predict
+{
+  "question": "The inner loop starts at i + 1, so it keeps getting shorter. Which class does the running time grow in?",
+  "code": "function pairs(n) {\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      console.log(i, j);\n    }\n  }\n}",
+  "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n²)",
+    "O(n² / 2), a faster class than O(n²)"
+  ],
+  "answer": 2,
+  "explanation": "The body runs n(n-1)/2 = 0.5n² - 0.5n times. Drop the constant 0.5 and the smaller term and O(n²) remains; halving the work does not change the class."
+}
+```
+
 ---
 
 ## 7. Common complexity classes
@@ -394,6 +411,40 @@ call stack at the deepest point of sumTo(3)
 
 Time and space often trade off: storing results in a hash map (more space) can turn an O(n²) search into O(n) time.
 
+Now make the trade-off yourself:
+
+```scenario
+{
+  "situation": "A job must flag which of 50,000 new orders have a customer id in a block list of 200,000 ids (an unsorted array). What do you do?",
+  "choices": [
+    {
+      "label": "Call blocked.includes(id) for each order",
+      "outcome": "The shortest code, but the worst case needs about 10¹⁰ comparisons.",
+      "tradeoff": "No extra memory, paid for with O(a · b) time.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Build a Set from the block list once, then look up",
+      "outcome": "One lookup per order; the job finishes almost at once.",
+      "tradeoff": "O(a + b) time, plus O(b) memory for the Set.",
+      "verdict": "best"
+    },
+    {
+      "label": "Sort the block list, then binary search for each order",
+      "outcome": "Fast enough: about 18 comparisons per order.",
+      "tradeoff": "O(b log b + a log b), and you must write and maintain a binary search.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Keep includes but cache the result for ids already checked",
+      "outcome": "Helps only when ids repeat; with 50,000 different ids it is as slow as before.",
+      "tradeoff": "Extra memory while the worst case stays O(a · b).",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ---
 
 ## 12. Best, average, worst case and hidden costs
@@ -434,6 +485,20 @@ function hasDuplicateFast(arr) {
   return false;
 }
 // O(n) time, O(n) space
+```
+
+Find the line that ruins the complexity:
+
+```bughunt
+{
+  "question": "This function is meant to run in O(n) but is really O(n²). Which line causes it?",
+  "code": "function countBelow(values, limit) {\n  let result = [];\n\n  for (const value of values) {\n    if (value < limit) {\n      result = result.concat(value);\n    }\n  }\n\n  return result.length;\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "concat creates a new array and copies all of result every time. If every value qualifies, the items copied add up to 0 + 1 + ... + (n-1), which is O(n²).",
+  "fix": "result.push(value);"
+}
 ```
 
 Built-ins with a hidden O(n): `includes`, `indexOf`, `slice`, `concat`, spread `[...arr]`, `shift`/`unshift`, `Object.keys`, and repeated string concatenation in a loop.

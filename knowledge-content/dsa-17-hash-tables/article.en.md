@@ -101,6 +101,22 @@ hash("orangered", 10); // 7
 hash("cyan", 10);      // 3
 ```
 
+Predict before reading on:
+
+```predict
+{
+  "question": "\"listen\" and \"silent\" use the same letters. What does the hash function above give?",
+  "code": "hash(\"listen\", 10);\nhash(\"silent\", 10);",
+  "options": [
+    "Two different indices, because the letter order differs",
+    "The same index",
+    "A negative number for both"
+  ],
+  "answer": 1,
+  "explanation": "The function only adds the letter values and takes the remainder, and addition ignores order. Both give 9."
+}
+```
+
 Trace for `hash("pink", 10)`:
 
 ```text
@@ -205,6 +221,61 @@ Trade-offs versus chaining:
 | Deletion | Just remove from bucket | Needs a **tombstone** marker |
 
 Why tombstones: if you simply empty slot 5 (salmon), a later `get("tomato")` stops at the empty slot 5 and wrongly reports "not found". A tombstone says "deleted, keep probing".
+
+Follow a get after salmon has been deleted:
+
+```flow
+{
+  "title": "get(\"tomato\") past a tombstone",
+  "actors": [
+    "get()",
+    "slot 4",
+    "slot 5",
+    "slot 6"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 0,
+      "label": "hash(\"tomato\") = 4",
+      "note": "The search starts at the hashed index."
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": "read slot 4"
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "darkblue",
+      "note": "Not the key, so move to the next slot."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "read slot 5"
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "tombstone",
+      "note": "This slot held salmon. The marker means deleted, keep probing."
+    },
+    {
+      "from": 0,
+      "to": 3,
+      "label": "read slot 6"
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "label": "tomato: #ff6347",
+      "note": "The key matches, so return the value. An empty slot 5 would have ended the search early."
+    }
+  ]
+}
+```
 
 ---
 
@@ -338,6 +409,20 @@ good hash                          terrible hash
 Worst cases also occur through **hash flooding** attacks (keys crafted to collide), which is why runtimes use seeded hash functions.
 
 Note also that hashing a key of length `k` costs O(k); "O(1)" treats key size as a constant.
+
+Before reading about resizing, review this:
+
+```bughunt
+{
+  "question": "After this resize, get() returns undefined for many stored keys. Which line is wrong?",
+  "code": "resize() {\n  const oldMap = this.keyMap;\n  this.keyMap = new Array(oldMap.length * 2 + 1);\n\n  oldMap.forEach((bucket, index) => {\n    this.keyMap[index] = bucket;\n  });\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "The index depends on % this.keyMap.length. Copying buckets to their old positions leaves get() looking at the new index; every key must be rehashed.",
+  "fix": "for (const [k, v] of bucket ?? []) this.set(k, v);"
+}
+```
 
 ---
 

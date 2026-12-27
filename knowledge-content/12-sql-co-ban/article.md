@@ -158,6 +158,21 @@ LIMIT 3;
 
 **Ví von:** `WHERE` chính là nút lọc (filter) trong Excel. Chỉ những dòng thỏa điều kiện mới được giữ lại.
 
+```predict
+{
+  "question": "Trong bảng users, email của Le Dung là NULL. Câu lệnh sau trả về gì?",
+  "code": "SELECT name FROM users WHERE email = NULL;",
+  "options": [
+    "Một dòng: Le Dung",
+    "Không có dòng nào",
+    "Cả năm khách hàng",
+    "Báo lỗi cú pháp"
+  ],
+  "answer": 1,
+  "explanation": "NULL nghĩa là 'không biết', nên so sánh = NULL không bao giờ đúng, kể cả với ô đang là NULL. Muốn tìm Le Dung phải viết WHERE email IS NULL."
+}
+```
+
 ```sql
 -- So sánh
 WHERE age = 25
@@ -320,6 +335,20 @@ LEFT JOIN users ON orders.user_id = users.id;
 
 Le Dung và Pham Hoa không xuất hiện: họ không có đơn nào nên không có gì để ghép.
 
+```predict
+{
+  "question": "Bảng users có 5 khách, bảng orders có 6 đơn, trong đó 2 khách chưa đặt đơn nào. Câu lệnh sau trả về bao nhiêu dòng?",
+  "code": "SELECT users.name, orders.id\nFROM users\nLEFT JOIN orders ON orders.user_id = users.id;",
+  "options": [
+    "5",
+    "6",
+    "8"
+  ],
+  "answer": 2,
+  "explanation": "LEFT JOIN giữ mọi khách ở bảng bên trái. 6 đơn cho 6 dòng, cộng 2 khách chưa đặt đơn (các cột của orders là NULL), tổng là 8."
+}
+```
+
 ### LEFT JOIN: giữ lại mọi dòng của bảng bên trái
 
 "Hiện mọi khách hàng và đơn của họ, kể cả khách chưa từng đặt":
@@ -403,6 +432,18 @@ GROUP BY user_id;
 | 1 | 2 | 370000 |
 | 2 | 2 | 1200000 |
 | 3 | 2 | 530000 |
+
+```bughunt
+{
+  "question": "Câu lệnh này muốn tìm khách có tổng tiền đơn hàng trên 500000, nhưng database báo lỗi. Chọn dòng sai.",
+  "code": "SELECT user_id,\n       SUM(amount) AS total\nFROM orders\nWHERE SUM(amount) > 500000\nGROUP BY user_id;",
+  "bugs": [
+    4
+  ],
+  "explanation": "WHERE lọc từng dòng trước khi gom nhóm, lúc đó chưa có tổng nào cả. Điều kiện trên kết quả của SUM phải đặt ở HAVING, sau GROUP BY.",
+  "fix": "GROUP BY user_id\nHAVING SUM(amount) > 500000;"
+}
+```
 
 ### HAVING: lọc các nhóm
 

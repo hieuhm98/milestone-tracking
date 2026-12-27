@@ -34,6 +34,22 @@ push(10), push(2), push(22), push(7)
 pop() -> 7        pop() -> 22        peek() -> 2 (not removed)
 ```
 
+Bấm từng thao tác để thấy thứ tự vào và ra:
+
+```viz
+{
+  "algo": "stack",
+  "ops": [
+    "push 10",
+    "push 2",
+    "push 22",
+    "push 7",
+    "pop",
+    "pop"
+  ]
+}
+```
+
 Ngoài `push`, `pop` (trả về `null`/`undefined` khi rỗng) và `peek`, hầu hết stack còn có `isEmpty()` hoặc `size`. Stack đảo ngược thứ tự: push `a, b, c` rồi pop hết sẽ được `c, b, a`. Hễ bài toán cần "việc dang dở gần đây nhất", hãy nghĩ tới stack.
 
 ---
@@ -351,6 +367,40 @@ Bug kinh điển là quên reset `last` khi node cuối cùng rời queue. Khi �
 
 Tìm một giá trị trong queue, hay lấy phần tử thứ k, là **O(n)** với mọi cách hiện thực; bộ nhớ là **O(n)**.
 
+Chọn cách hiện thực cho một hàng đợi thật:
+
+```scenario
+{
+  "situation": "Một worker xử lý job theo đúng thứ tự đến. Giờ cao điểm có khoảng 200.000 job đang chờ. Bạn hiện thực hàng đợi thế nào?",
+  "choices": [
+    {
+      "label": "Linked list có con trỏ first và last",
+      "outcome": "enqueue và dequeue đều O(1), không bao giờ phải dịch hay sao chép cả hàng.",
+      "tradeoff": "Thêm một object cho mỗi job và phải tự viết, tự test class.",
+      "verdict": "best"
+    },
+    {
+      "label": "Mảng kèm chỉ số head, thỉnh thoảng nén lại",
+      "outcome": "Nhanh và ít code; dequeue chỉ tăng head.",
+      "tradeoff": "Các job đã xong vẫn chiếm bộ nhớ cho đến khi nén, và lần nén đó tốn O(n).",
+      "verdict": "ok"
+    },
+    {
+      "label": "Mảng với push và shift",
+      "outcome": "Chạy tốt khi thử ít job, rồi chậm hẳn khi hàng dài vì mỗi shift có thể phải dồn mọi phần tử.",
+      "tradeoff": "Code ngắn nhất, đổi lại dequeue O(n).",
+      "verdict": "bad"
+    },
+    {
+      "label": "Mảng với push và pop",
+      "outcome": "Nhanh nhưng job mới nhất chạy trước, job cũ có thể chờ mãi.",
+      "tradeoff": "O(1), nhưng đó là stack chứ không phải queue.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 Ứng dụng thuật toán quan trọng nhất là **BFS**. Vì queue là FIFO, các node được xử lý theo thứ tự khoảng cách từ điểm xuất phát, nên lần đầu tiên BFS chạm tới đích cũng là lúc nó tìm được **số bước ít nhất** trong đồ thị không trọng số:
 
 ```js
@@ -508,6 +558,20 @@ enqueue 4         inbox [4]         outbox [3, 2]
 dequeue()         outbox not empty -> pop -> 2
 dequeue()         pop -> 3
 dequeue()         outbox empty -> move: outbox [4] -> pop -> 4
+```
+
+Soát một phiên bản rút gọn:
+
+```bughunt
+{
+  "question": "Sau khi enqueue 1, 2, dequeue, enqueue 3, lần dequeue tiếp theo trả về 3 thay vì 2. Dòng nào sai?",
+  "code": "class TwoStackQueue {\n  inbox = [];\n  outbox = [];\n\n  enqueue(value) { this.inbox.push(value); }\n\n  dequeue() {\n    while (this.inbox.length > 0) {\n      this.outbox.push(this.inbox.pop());\n    }\n\n    return this.outbox.pop();\n  }\n}",
+  "bugs": [
+    8
+  ],
+  "explanation": "Vòng lặp chuyển inbox sang outbox cả khi outbox còn phần tử cũ, nên số 3 nằm đè lên số 2 và ra trước. Chỉ được chuyển khi outbox rỗng.",
+  "fix": "if (!this.outbox.length) while (this.inbox.length) {"
+}
 ```
 
 **Chi phí:** một lần `dequeue` riêng lẻ có thể tốn O(n) khi nó kích hoạt việc chuyển phần tử, nhưng mỗi phần tử chỉ được push vào inbox một lần, chuyển sang outbox một lần và pop ra một lần. Với bất kỳ chuỗi `m` thao tác nào, tổng công việc là O(m), nên enqueue và dequeue đều **O(1) amortized**. Bộ nhớ O(n).

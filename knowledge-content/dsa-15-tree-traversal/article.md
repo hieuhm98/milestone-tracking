@@ -85,6 +85,22 @@ step  dequeue  result                  queue (front ... back)
 6     20       [10, 6, 15, 3, 8, 20]   []
 ```
 
+Xem BFS thăm cây ví dụ từng nút:
+
+```viz
+{
+  "algo": "tree-bfs",
+  "data": [
+    10,
+    6,
+    15,
+    3,
+    8,
+    20
+  ]
+}
+```
+
 ---
 
 ## 4. Cài đặt BFS bằng JavaScript
@@ -282,6 +298,23 @@ Với biểu thức `(3 + 4) * 2`, ba thứ tự DFS cho ra ba cách viết kinh
     3   4
 ```
 
+Đoán trước khi đọc phần DFS dạng lặp:
+
+```predict
+{
+  "question": "Trên cây ví dụ, vòng lặp này push con trái trước rồi mới push con phải. Kết quả là gì?",
+  "code": "const stack = [root];\nconst result = [];\n\nwhile (stack.length > 0) {\n  const node = stack.pop();\n  result.push(node.value);\n\n  if (node.left) stack.push(node.left);\n\n  if (node.right) stack.push(node.right);\n}",
+  "options": [
+    "[10, 6, 3, 8, 15, 20]",
+    "[10, 15, 20, 6, 8, 3]",
+    "[10, 6, 15, 3, 8, 20]",
+    "[3, 8, 6, 20, 15, 10]"
+  ],
+  "answer": 1,
+  "explanation": "Stack lấy phần tử vào sau cùng trước, nên con phải được xử lý trước: thứ tự là Nút, Phải, Trái. Muốn pre-order chuẩn thì push phải trước, trái sau."
+}
+```
+
 ---
 
 ## 9. DFS dạng lặp với stack tường minh
@@ -428,6 +461,40 @@ Với cây hoàn hảo khoảng một triệu node, BFS phải giữ khoảng 50
 | Kết quả theo tầng, node khớp nông nhất, độ sâu nhỏ nhất | **BFS** | Thăm theo thứ tự độ sâu |
 | Chỉ cần thăm hết trên cây rộng, cân bằng | **DFS** | Bộ nhớ O(log n) thay vì O(n) |
 | Duyệt cây rất sâu hoặc lệch | **BFS** hoặc **DFS dạng lặp** | Tránh tràn call stack |
+
+Chọn cách duyệt cho bài sau:
+
+```scenario
+{
+  "situation": "Cần tính tổng dung lượng của mọi thư mục trong một cây thư mục do người dùng tải lên. Cây có thể lồng sâu tới 50.000 cấp.",
+  "choices": [
+    {
+      "label": "Post-order dạng lặp với stack tự quản lý",
+      "outcome": "Con được cộng xong trước cha, và độ sâu chỉ tốn bộ nhớ heap.",
+      "tradeoff": "Code dài và khó đọc hơn bản đệ quy.",
+      "verdict": "best"
+    },
+    {
+      "label": "Post-order đệ quy",
+      "outcome": "Rõ ràng, đúng với cây nông, nhưng cây quá sâu sẽ ném RangeError.",
+      "tradeoff": "Đơn giản nhất, đổi lại phụ thuộc giới hạn call stack.",
+      "verdict": "ok"
+    },
+    {
+      "label": "BFS ghi lại thứ tự, rồi cộng theo thứ tự ngược",
+      "outcome": "Đúng và không sợ cây sâu, vì con luôn đứng sau cha trong thứ tự BFS.",
+      "tradeoff": "Phải giữ danh sách mọi nút: O(n) bộ nhớ.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Pre-order: cộng ngay khi vừa đến thư mục",
+      "outcome": "Lúc đó chưa biết dung lượng thư mục con nên tổng bị thiếu.",
+      "tradeoff": "Một lượt duyệt đơn giản nhưng sai kết quả.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 Hai ý tưởng này sẽ quay lại ở phần đồ thị (bài 18): BFS với queue, DFS với stack, cộng thêm một tập `visited` vì đồ thị có thể có chu trình — cây thì không.
 

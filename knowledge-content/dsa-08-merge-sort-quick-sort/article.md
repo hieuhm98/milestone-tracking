@@ -118,6 +118,24 @@ merge:       [3, 8]   [4, 5]     [6, 7]   [1, 2]
                   [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
+Xem thứ tự các lần trộn thực sự diễn ra:
+
+```viz
+{
+  "algo": "merge-sort",
+  "data": [
+    8,
+    3,
+    5,
+    4,
+    7,
+    6,
+    1,
+    2
+  ]
+}
+```
+
 Base case phải là `arr.length <= 1`. Nếu chỉ viết `arr.length === 0`, mảng một phần tử bị chia thành `[]` và `[x]`, rồi `mergeSort([x])` tự gọi lại chính nó mãi cho đến khi tràn stack.
 
 Phiên bản này **trả về một mảng mới** và không đụng vào mảng đầu vào (trừ trường hợp input có 0 hoặc 1 phần tử thì trả về chính tham chiếu đó).
@@ -179,6 +197,25 @@ result: [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
 Khác merge sort, quick sort chạy **tại chỗ** (in place): nó chỉ hoán đổi các phần tử bên trong mảng gốc.
+
+Theo dõi chốt đi vào đúng chỗ qua từng lượt:
+
+```viz
+{
+  "algo": "quick-sort",
+  "title": "Quick sort, chốt là phần tử đầu",
+  "data": [
+    5,
+    2,
+    1,
+    8,
+    4,
+    7,
+    6,
+    3
+  ]
+}
+```
 
 ---
 
@@ -248,6 +285,23 @@ quickSort([5, 2, 1, 8, 4, 7, 6, 3]); // [1, 2, 3, 4, 5, 6, 7, 8]
 - Base case là đoạn có **ít hơn 2 phần tử**. Nếu thiếu điều kiện `left < right`, lời gọi `quickSort(arr, 0, -1)` sẽ đệ quy mãi và ném lỗi `RangeError: Maximum call stack size exceeded`.
 - Pivot được **loại ra** khỏi cả hai lời gọi đệ quy — nó đã nằm đúng chỗ.
 - Hàm **sửa trực tiếp** (mutate) mảng đầu vào và trả về chính tham chiếu mảng đó.
+
+Đoán trước khi đọc phần độ phức tạp:
+
+```predict
+{
+  "question": "Mảng đã xếp sẵn. quickSort ở trên (chốt là phần tử đầu) so sánh arr[i] < pivotValue bao nhiêu lần?",
+  "code": "quickSort([1, 2, 3, 4, 5, 6, 7, 8]);",
+  "options": [
+    "7",
+    "13",
+    "28",
+    "64"
+  ],
+  "answer": 2,
+  "explanation": "Chốt luôn là số nhỏ nhất nên mỗi lần chia chỉ tách được đúng một phần tử: 7 + 6 + ... + 1 = 28. Đầu vào đã xếp sẵn lại là trường hợp xấu nhất O(n²)."
+}
+```
 
 ---
 

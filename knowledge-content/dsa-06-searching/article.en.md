@@ -76,6 +76,28 @@ step 4: L=8  R=8  mid=8  arr[8]=15 = 15  -> return 8
 
 Four comparisons instead of the nine linear search would need.
 
+Step through it and watch the search range shrink:
+
+```viz
+{
+  "algo": "binary-search",
+  "title": "Binary search for 23",
+  "data": [
+    2,
+    5,
+    8,
+    12,
+    16,
+    23,
+    38,
+    56,
+    72,
+    91
+  ],
+  "target": 23
+}
+```
+
 ---
 
 ## 4. Iterative binary search
@@ -137,6 +159,20 @@ Two consistent templates — pick one and never mix them:
 | Inclusive `[left, right]` | `arr.length - 1` | `left <= right` | `right = mid - 1` |
 | Half-open `[left, right)` | `arr.length` | `left < right` | `right = mid` |
 
+Put the two templates to use:
+
+```bughunt
+{
+  "question": "findIndex([2, 5, 8], 8) returns -1. Which line is wrong?",
+  "code": "function findIndex(sorted, target) {\n  let [left, right] = [0, sorted.length - 1];\n\n  while (left < right) {\n    const mid = Math.floor((left + right) / 2);\n\n    if (sorted[mid] === target) return mid;\n\n    if (sorted[mid] < target) left = mid + 1;\n    else right = mid - 1;\n  }\n\n  return -1;\n}",
+  "bugs": [
+    4
+  ],
+  "explanation": "right is the last valid index (an inclusive range), so the loop must run while left <= right. Here left = right = 2 after the first step and the loop stops without checking 8.",
+  "fix": "while (left <= right) {"
+}
+```
+
 In JavaScript numbers are exact up to 2⁵³, so `(left + right) / 2` cannot overflow; in Java or C++ write `left + (right - left) / 2`. **Always test** an empty array, one and two elements, and targets below, above, first and last.
 
 ---
@@ -171,6 +207,23 @@ Pass **indices**, not `arr.slice(...)`: slicing copies half the array on each ca
 | 1,000,000,000 | 30 |
 
 Doubling the data adds just **one** step. Both versions are O(1) in the best case (target at the first `mid`) and O(log n) on average and worst. Space is **O(1)** iterative, **O(log n)** recursive (call stack).
+
+Before reading about the variants, predict:
+
+```predict
+{
+  "question": "The array holds three 4s. Which index does binarySearch (the iterative version from section 4) return?",
+  "code": "binarySearch([2, 4, 4, 4, 7], 4);",
+  "options": [
+    "1",
+    "2",
+    "3",
+    "-1"
+  ],
+  "answer": 1,
+  "explanation": "The first mid is 2 and arr[2] already equals 4, so the function returns at once. It stops at whichever match it hits, not necessarily the first one."
+}
+```
 
 ---
 

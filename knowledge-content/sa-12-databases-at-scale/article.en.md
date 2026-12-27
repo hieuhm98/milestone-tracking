@@ -110,6 +110,19 @@ A seq scan is correct when a query returns a large share of the table. The most 
 
 The **write-ahead log (WAL)** is appended and flushed before data pages change; after a crash it is replayed, and the same stream feeds replication. **MVCC** keeps row versions so readers and writers do not block each other; the cost is cleanup (`VACUUM` in PostgreSQL), which long-running transactions block.
 
+```bughunt
+{
+  "question": "Two withdrawals run at the same time on one account. Pick the two lines that let one withdrawal get lost.",
+  "code": "async function withdraw(id, amount) {\n  const row = await getAccount(id);\n\n  if (row.balance >= amount) {\n    const next = row.balance - amount;\n    await setBalance(id, next);\n  }\n}",
+  "bugs": [
+    2,
+    6
+  ],
+  "explanation": "Line 2 reads the balance without a lock, and line 6 overwrites it with a value computed from a possibly stale one. Both requests read 500 and both write 400. Subtract in one atomic statement, or lock the row.",
+  "fix": "UPDATE accounts SET balance = balance - $2\nWHERE id = $1 AND balance >= $2;"
+}
+```
+
 The classic race is read-modify-write: two requests read balance 500 and both write 400. Fixes:
 
 ```sql
@@ -182,6 +195,32 @@ Route reads to followers, writes to the leader. Async followers lag: usually mil
 t=0 ms   user renames profile   -> leader commits "Lan"
 t=5 ms   page reload hits replica -> still "Linh"   (stale)
 t=40 ms  replica replays WAL    -> "Lan"
+```
+
+```scenario
+{
+  "situation": "The app reads from asynchronous replicas. A user changes their display name, the reloaded page still shows the old one, and they press Save again and again. Most other reads need not be instantly fresh.",
+  "choices": [
+    {
+      "label": "After a write, read that user's own data from the leader for a few seconds",
+      "outcome": "The person who edited sees the change at once; all other reads still use replicas.",
+      "tradeoff": "The app must remember who just wrote, and the window has to exceed typical lag.",
+      "verdict": "best"
+    },
+    {
+      "label": "Make replication synchronous and wait until replicas have applied each commit",
+      "outcome": "Reads from those replicas see fresh data, but every write gets slower.",
+      "tradeoff": "One slow or dead replica can stall writes.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Send every read back to the leader",
+      "outcome": "No more stale data, but the leader carries all read load and the replicas sit idle.",
+      "tradeoff": "A quick fix that throws away all your read scaling.",
+      "verdict": "bad"
+    }
+  ]
+}
 ```
 
 | Guarantee | Implementation |
@@ -274,6 +313,19 @@ The C in CAP is not the C in ACID. Many systems make the choice per request (Cas
 ---
 
 ## 12. Connection pooling
+
+```predict
+{
+  "question": "PostgreSQL keeps its default max_connections. 400 pods each open 10 connections straight to the database, with no pooler. What happens?",
+  "options": [
+    "The database accepts all 4,000 and just runs a bit slower",
+    "Most connections are refused with a too-many-clients error",
+    "Extra connections queue inside PostgreSQL until a slot frees up"
+  ],
+  "answer": 1,
+  "explanation": "The default allows about 100 connections; the rest get 'sorry, too many clients already'. Raising it to 4,000 costs a lot of memory, so use a pooler such as PgBouncer or RDS Proxy."
+}
+```
 
 PostgreSQL runs a **process per connection** (several MB each), `max_connections` defaults to **100**; MySQL defaults to 151. Thousands of connections make the database slower, not faster.
 

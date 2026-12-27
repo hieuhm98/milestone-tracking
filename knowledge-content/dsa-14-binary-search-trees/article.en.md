@@ -223,6 +223,23 @@ Trace — insert 13 into the tree from section 5:
      3   8  13   20
 ```
 
+Insert the values one by one and watch each path from the root:
+
+```viz
+{
+  "algo": "bst-insert",
+  "data": [
+    10,
+    6,
+    15,
+    3,
+    8,
+    20,
+    13
+  ]
+}
+```
+
 The recursive version returns the (possibly new) subtree root and **assigns** it back to the parent's pointer:
 
 ```js
@@ -297,6 +314,23 @@ min() {
 
 `max()` is the mirror image, following `right`. All three are **O(h) time, O(1) space**.
 
+Predict before reading the Big O section:
+
+```predict
+{
+  "question": "How many nodes does find(7) visit?",
+  "code": "const tree = new BinarySearchTree();\n\nfor (const n of [1, 2, 3, 4, 5, 6, 7]) {\n  tree.insert(n);\n}\n\ntree.find(7);",
+  "options": [
+    "1",
+    "3",
+    "6",
+    "7"
+  ],
+  "answer": 3,
+  "explanation": "Inserting in ascending order sends every new node to the right, so the tree is one straight chain. find(7) visits all 7 nodes; a balanced tree needs at most 3."
+}
+```
+
 ---
 
 ## 9. Big O: best case vs worst case
@@ -366,6 +400,40 @@ A related trick: from a **sorted array** you can build a perfectly balanced BST 
 | Range query / next larger key | O(log n + k) | O(n) | O(log n + k) |
 
 Choose a BST when you need **order** (sorted iteration, floor/ceiling, ranges) **and** frequent inserts and deletes. If you only need "is it there?", a hash table wins.
+
+Choose a data structure for this one:
+
+```scenario
+{
+  "situation": "A booking system stores hundreds of thousands of timestamps. New ones mostly arrive in increasing order, cancellations hit the middle, and it keeps asking which bookings fall in the next hour.",
+  "choices": [
+    {
+      "label": "A self-balancing BST (red-black, for example)",
+      "outcome": "O(log n) insert and cancel, O(log n + k) range query, even with ordered arrivals.",
+      "tradeoff": "Not built into JavaScript; you need a library.",
+      "verdict": "best"
+    },
+    {
+      "label": "A plain BST",
+      "outcome": "Increasing timestamps stretch it into nearly a chain, pushing every operation towards O(n).",
+      "tradeoff": "Easy to write, but this is exactly its worst case.",
+      "verdict": "bad"
+    },
+    {
+      "label": "A sorted array",
+      "outcome": "Range queries are fast and appending at the end is cheap.",
+      "tradeoff": "Every cancellation in the middle shifts the rest: O(n).",
+      "verdict": "ok"
+    },
+    {
+      "label": "A hash table keyed by timestamp",
+      "outcome": "Cancelling is very fast, but asking for the next hour scans everything.",
+      "tradeoff": "O(1) average per key, but no ordering at all.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

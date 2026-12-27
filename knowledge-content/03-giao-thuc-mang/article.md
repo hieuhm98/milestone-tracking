@@ -92,6 +92,19 @@ UDP gửi dữ liệu **không cần xác nhận**:
 
 ### Sao lại có người muốn gửi "không đảm bảo"?
 
+```predict
+{
+  "question": "Đang gọi video, một gói âm thanh bị mất giữa đường. Cách xử lý nào giúp cuộc gọi mượt nhất?",
+  "options": [
+    "Dừng phát, gửi lại gói đó cho đến khi nhận được",
+    "Bỏ qua gói đó và phát tiếp phần sau",
+    "Đóng kết nối rồi mở lại để đồng bộ"
+  ],
+  "answer": 1,
+  "explanation": "Âm thanh đến trễ nửa giây thì đã vô dụng. UDP bỏ qua gói mất nên chỉ có một tiếng rè rất ngắn; TCP thì chờ gửi lại và làm cuộc gọi đứng hình."
+}
+```
+
 Trong cuộc gọi video trực tiếp, một đoạn âm thanh đến muộn nửa giây là vô dụng — cuộc trò chuyện đã đi tiếp. TCP sẽ dừng mọi thứ để gửi lại đoạn bị mất, khiến cả cuộc gọi bị đứng hình. UDP chỉ bỏ qua: có thể bạn thấy một chút giật nhẹ, nhưng cuộc gọi vẫn tiếp tục. Còn với chuyển khoản ngân hàng hay tải file, chỉ thiếu một byte là kết quả hỏng, nên TCP mới là lựa chọn đúng.
 
 | | TCP | UDP |
@@ -161,6 +174,19 @@ HTTPS = HTTP + **mã hóa TLS/SSL**. Dữ liệu được mã hóa trước khi 
 
 - **TLS** (Transport Layer Security) là tên hiện đại; **SSL** là phiên bản cũ trước đó. Mọi người vẫn quen miệng gọi "chứng chỉ SSL".
 - Mặc định, HTTP dùng cổng 80 và HTTPS dùng cổng 443 (cổng được giải thích trong chủ đề "Port & Socket").
+
+```predict
+{
+  "question": "Một trang ở địa chỉ paypa1-login.com có biểu tượng ổ khóa trên trình duyệt. Ổ khóa đó cho bạn biết điều gì?",
+  "options": [
+    "Trang đã được xác nhận là của PayPal thật",
+    "Trang đã được kiểm tra và không lừa đảo",
+    "Kết nối được mã hóa và chứng chỉ khớp với đúng tên miền này"
+  ],
+  "answer": 2,
+  "explanation": "Ổ khóa chỉ nói rằng đường truyền được mã hóa tới đúng tên miền đang hiển thị. Kẻ lừa đảo vẫn xin được chứng chỉ cho tên miền giả của chúng, nên hãy đọc kỹ tên miền."
+}
+```
 
 > **Hiểu lầm thường gặp:** "Có ổ khóa nghĩa là website an toàn và đáng tin." Không — nó chỉ có nghĩa kết nối được **mã hóa** và tên miền khớp với chứng chỉ. Trang lừa đảo cũng có thể có ổ khóa. Hãy luôn kiểm tra chính tên miền.
 
@@ -264,6 +290,67 @@ Bạn gõ URL
    |
    v
  [HTTP] GET / -> 200 OK + trang web
+```
+
+```flow
+{
+  "title": "Mở https://shop.example.com",
+  "actors": [
+    "Trình duyệt",
+    "DNS resolver",
+    "Web server"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "shop.example.com ở IP nào?",
+      "note": "Thường đi qua UDP, cổng 53. Nếu đã có trong cache thì bỏ qua bước này."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "IP là 203.0.113.10",
+      "note": "Trình duyệt giờ đã biết cần kết nối tới đâu."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "SYN (port 443)",
+      "note": "Lời mở đầu của bắt tay 3 bước TCP."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "SYN-ACK",
+      "note": "Server đồng ý và xác nhận đã nghe thấy."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "ACK",
+      "note": "Kết nối TCP đã sẵn sàng."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "TLS: thống nhất khóa mã hóa",
+      "note": "Trình duyệt kiểm tra chứng chỉ; từ đây dữ liệu được mã hóa."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET /",
+      "note": "Request HTTP kèm header như ngôn ngữ và cookie."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "200 OK + HTML",
+      "note": "TCP bảo đảm mọi phần đến đủ và đúng thứ tự."
+    }
+  ]
+}
 ```
 
 Chỗ bị lỗi cho bạn biết cần tìm ở đâu: lỗi DNS ("không tìm thấy server") nghĩa là không dịch được tên; hết thời gian chờ (timeout) nghĩa là không tạo được kết nối; mã 4xx/5xx nghĩa là đã kết nối được nhưng yêu cầu hoặc server có vấn đề.

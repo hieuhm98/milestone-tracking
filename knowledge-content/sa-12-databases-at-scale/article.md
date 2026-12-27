@@ -110,6 +110,19 @@ Seq scan là đúng khi query trả về phần lớn bảng. Vấn đề thực
 
 **Nhật ký ghi trước** (write-ahead log – WAL) được ghi nối và flush xuống đĩa trước khi trang dữ liệu thay đổi; sau crash nó được phát lại, và chính luồng này nuôi replication. **MVCC** (multi-version concurrency control) giữ nhiều phiên bản của một dòng để người đọc và người ghi không chặn nhau; cái giá là dọn dẹp (`VACUUM` trong PostgreSQL), và transaction chạy quá lâu sẽ chặn việc dọn dẹp đó.
 
+```bughunt
+{
+  "question": "Hai request rút tiền chạy cùng lúc trên một tài khoản. Chọn hai dòng khiến một lần rút có thể bị mất.",
+  "code": "async function withdraw(id, amount) {\n  const row = await getAccount(id);\n\n  if (row.balance >= amount) {\n    const next = row.balance - amount;\n    await setBalance(id, next);\n  }\n}",
+  "bugs": [
+    2,
+    6
+  ],
+  "explanation": "Dòng 2 đọc số dư mà không khóa, dòng 6 ghi đè một giá trị tính từ số dư có thể đã cũ. Cả hai request cùng đọc 500 và cùng ghi 400. Hãy trừ bằng một câu lệnh nguyên tử, hoặc khóa dòng.",
+  "fix": "UPDATE accounts SET balance = balance - $2\nWHERE id = $1 AND balance >= $2;"
+}
+```
+
 Race condition kinh điển là đọc–sửa–ghi: hai request cùng đọc số dư 500 và cùng ghi 400. Cách sửa:
 
 ```sql
@@ -182,6 +195,32 @@ Aurora giữ 6 bản sao trên 3 AZ (quorum ghi 4/6, đọc 3/6) và hỗ trợ 
 t=0 ms   user renames profile   -> leader commits "Lan"
 t=5 ms   page reload hits replica -> still "Linh"   (stale)
 t=40 ms  replica replays WAL    -> "Lan"
+```
+
+```scenario
+{
+  "situation": "App đọc từ replica bất đồng bộ. Người dùng đổi tên hiển thị, trang tải lại vẫn thấy tên cũ và họ bấm lưu thêm mấy lần. Đa số lượt đọc khác không cần mới tức thì.",
+  "choices": [
+    {
+      "label": "Sau khi ghi, đọc dữ liệu của chính người đó từ leader trong vài giây",
+      "outcome": "Người vừa sửa thấy ngay thay đổi; các lượt đọc còn lại vẫn đi vào replica.",
+      "tradeoff": "App phải nhớ ai vừa ghi, và cần chọn khoảng thời gian lớn hơn độ lag thường gặp.",
+      "verdict": "best"
+    },
+    {
+      "label": "Chuyển replica sang đồng bộ, chờ replica áp dụng xong mới trả lời",
+      "outcome": "Đọc từ replica đó sẽ thấy dữ liệu mới, nhưng mọi lượt ghi đều chậm đi.",
+      "tradeoff": "Một replica chậm hoặc chết có thể làm việc ghi bị đứng.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Chuyển toàn bộ lượt đọc về leader",
+      "outcome": "Hết dữ liệu cũ, nhưng leader lại gánh hết tải đọc và replica bỏ không.",
+      "tradeoff": "Sửa rất nhanh, đổi lại mất toàn bộ khả năng mở rộng đọc.",
+      "verdict": "bad"
+    }
+  ]
+}
 ```
 
 | Đảm bảo | Cách hiện thực |
@@ -274,6 +313,19 @@ Chữ C trong CAP không phải chữ C trong ACID. Nhiều hệ cho chọn theo
 ---
 
 ## 12. Connection pooling
+
+```predict
+{
+  "question": "PostgreSQL để max_connections mặc định. 400 pod, mỗi pod mở 10 kết nối thẳng tới database, không có pooler. Chuyện gì xảy ra?",
+  "options": [
+    "Database nhận đủ 4.000 kết nối, chỉ chạy chậm hơn một chút",
+    "Phần lớn kết nối bị từ chối với lỗi quá nhiều client",
+    "Các kết nối thừa tự xếp hàng trong PostgreSQL tới lượt"
+  ],
+  "answer": 1,
+  "explanation": "Mặc định chỉ khoảng 100 kết nối; phần vượt quá nhận lỗi 'sorry, too many clients already'. Tăng con số đó lên 4.000 lại tốn nhiều bộ nhớ, nên cần pooler như PgBouncer hoặc RDS Proxy."
+}
+```
 
 PostgreSQL chạy **một process cho mỗi connection** (vài MB mỗi cái), `max_connections` mặc định **100**; MySQL mặc định 151. Hàng nghìn connection làm database chậm đi chứ không nhanh lên. **Bể kết nối** (connection pool) tái sử dụng một số ít connection:
 

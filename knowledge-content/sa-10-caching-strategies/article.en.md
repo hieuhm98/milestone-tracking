@@ -131,6 +131,18 @@ How to pick it:
 | **Versioned keys** | Put a version in the key (`product:v7:42`) or bump a namespace counter, so old keys are simply never read again | Bulk invalidation, schema changes, deploys |
 | **Tag / surrogate keys** | Tag responses (`product-42`) and purge by tag | CDN pages that embed many objects |
 
+```bughunt
+{
+  "question": "This price update can leave the old price in the cache. Pick the line that causes it.",
+  "code": "async function updatePrice(id, price) {\n  const key = `product:v1:${id}`;\n\n  await redis.del(key);\n  await db.products.update(id, { price });\n}",
+  "bugs": [
+    4
+  ],
+  "explanation": "The key is deleted before the database commits. A read arriving in between misses, loads the old price and caches it until the TTL ends. Delete after the commit.",
+  "fix": "await db.products.update(id, { price });\nawait redis.del(key);"
+}
+```
+
 Why **delete** rather than **set** the new value on write? Two concurrent writers can commit to the DB in one order and update the cache in the other, leaving the older value cached until TTL. Deleting is idempotent: the next read reloads whatever the DB now holds.
 
 Order matters too. Delete **after** the DB commit; deleting first lets a concurrent reader reload the old row before your write lands. If the delete itself fails (network blip), the TTL is your backstop — or retry the delete from an outbox or a CDC consumer so it is guaranteed to happen.
@@ -209,6 +221,43 @@ async function getWithCoalescing(key, load, ttlSeconds) {
 }
 ```
 
+Run it, then comment out the `inFlight.has` line to see what 1,000 concurrent requests do to the database.
+
+```playground
+let dbQueries = 0;
+
+function queryDb() {
+  dbQueries++;
+
+  return new Promise((resolve) => setTimeout(() => resolve('feed'), 100));
+}
+
+const cache = new Map();
+const inFlight = new Map();
+
+async function get(key) {
+  if (cache.has(key)) return cache.get(key);
+
+  // Comment out the next line to watch a stampede
+  if (inFlight.has(key)) return inFlight.get(key);
+
+  const promise = queryDb().then((value) => {
+    cache.set(key, value);
+    inFlight.delete(key);
+
+    return value;
+  });
+
+  inFlight.set(key, promise);
+
+  return promise;
+}
+
+const requests = Array.from({ length: 1000 }, () => get('home:feed'));
+
+Promise.all(requests).then(() => console.log('DB queries:', dbQueries));
+```
+
 Coalescing protects per instance; with 50 instances you can still get 50 rebuilds, which is where a lock (`SET lock:key token NX PX 10000`) or stale-while-revalidate comes in. The lock needs an expiry so a crashed holder cannot block rebuilds forever — lock caveats are covered in the Redis topic.
 
 ---
@@ -249,6 +298,20 @@ A common pairing is **two-tier**: a small in-process L1 with seconds of TTL for 
 ## 11. HTTP caching headers
 
 HTTP caching (RFC 9111) is the cheapest cache you have: the browser or a CDN does the work. The origin controls it with response headers.
+
+```predict
+{
+  "question": "A response carries the header below. What does the browser do the next time it needs it?",
+  "code": "Cache-Control: no-cache",
+  "options": [
+    "Stores nothing and downloads the whole thing again",
+    "Uses its stored copy without asking the server",
+    "Keeps a copy but checks with the server before using it"
+  ],
+  "answer": 2,
+  "explanation": "no-cache allows storing but forces revalidation; if nothing changed, the server answers 304 with no body. To forbid storing, use no-store."
+}
+```
 
 | Directive | Meaning |
 |---|---|

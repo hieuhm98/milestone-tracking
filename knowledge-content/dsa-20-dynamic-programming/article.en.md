@@ -82,6 +82,23 @@ function fib(n) {
 }
 ```
 
+Guess before you see the numbers:
+
+```predict
+{
+  "question": "Counting the first call, how many times is fib called for fib(10)?",
+  "code": "fib(10);",
+  "options": [
+    "10",
+    "19",
+    "109",
+    "1024"
+  ],
+  "answer": 2,
+  "explanation": "The number of calls is 2·fib(10) - 1 = 2·55 - 1 = 109, for only 10 distinct questions."
+}
+```
+
 It is correct but disastrously slow. Each call spawns two more, so the call tree roughly doubles at every level, and it is about `n` levels deep. Counting calls:
 
 | n | Calls made | Distinct subproblems |
@@ -134,6 +151,20 @@ memo: [ , , , 2, 3, 5, 8]
 ```
 
 **Complexity:** each `n` is computed once with O(1) work, so **O(n) time**. Space is **O(n)** for the memo plus **O(n)** recursion depth.
+
+Review a nearly correct memoization:
+
+```bughunt
+{
+  "question": "The function returns correct values, but fibMemo(50) never seems to finish. Which line is wrong?",
+  "code": "function fibMemo(n, memo = []) {\n  if (memo[n] !== undefined) return memo[n];\n\n  if (n <= 2) return 1;\n\n  memo[n] = fibMemo(n - 1) + fibMemo(n - 2, memo);\n\n  return memo[n];\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "fibMemo(n - 1) is not given memo, so each such call starts with a fresh empty cache. The left branch recomputes everything and the time is exponential again.",
+  "fix": "memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);"
+}
+```
 
 Common bugs:
 
@@ -210,6 +241,40 @@ This "rolling" trick is the main reason people say better space complexity is us
 The stack matters in JavaScript: `fibMemo(100000)` throws `RangeError: Maximum call stack size exceeded`, while the loop version runs fine. (Separately, Fibonacci numbers pass `Number.MAX_SAFE_INTEGER` after `fib(78)`; use `BigInt` for exact large values.)
 
 A practical workflow: write the brute-force recursion, add memoization to make it fast, then convert to tabulation if the stack or memory is a concern.
+
+Choose a direction for this requirement:
+
+```scenario
+{
+  "situation": "An API needs the number of ways to climb n stairs (1 or 2 at a time), modulo 1,000,000,007, with n up to 1,000,000.",
+  "choices": [
+    {
+      "label": "A loop with two variables",
+      "outcome": "Answers quickly with constant memory however large n is.",
+      "tradeoff": "O(n) time, O(1) space; keeps no results for later requests.",
+      "verdict": "best"
+    },
+    {
+      "label": "Tabulation with a full dp array",
+      "outcome": "Correct, and every cell is easy to inspect when debugging.",
+      "tradeoff": "Spends O(n) memory on cells that are never read again.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Recursion with memoization",
+      "outcome": "At n = 1,000,000 the chain of calls is too deep and throws RangeError.",
+      "tradeoff": "Closest to the recurrence, but needs O(n) frames on the call stack.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Plain recursion from the recurrence",
+      "outcome": "Exponential time; n of a few dozen is already too slow.",
+      "tradeoff": "The shortest code, storing nothing.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

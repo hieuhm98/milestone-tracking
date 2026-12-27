@@ -3,6 +3,8 @@
 import { Children, createContext, useContext, useMemo, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import InteractiveBlock from "@/components/interactive/InteractiveBlock";
+import { fencedBlock } from "@/lib/interactive";
 import { cn } from "@/lib/utils";
 import {
   CALLOUT,
@@ -178,6 +180,11 @@ export default function ArticleRenderer({ content, accent }: Props) {
             </span>
           </h2>
         );
+      },
+      pre: ({ node, ...props }) => {
+        const block = fencedBlock(node);
+
+        return block ? <InteractiveBlock kind={block.kind} source={block.source} /> : <pre {...props} />;
       },
       h3: ({ node, className, ...props }) => <h3 className={cn(tokens.h3, className)} {...props} />,
       strong: ({ node, children }) => (

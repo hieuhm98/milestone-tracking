@@ -118,6 +118,24 @@ merge:       [3, 8]   [4, 5]     [6, 7]   [1, 2]
                   [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
+Watch the order in which the merges actually happen:
+
+```viz
+{
+  "algo": "merge-sort",
+  "data": [
+    8,
+    3,
+    5,
+    4,
+    7,
+    6,
+    1,
+    2
+  ]
+}
+```
+
 The base case must be `arr.length <= 1`. With only `arr.length === 0`, a one-element array splits into `[]` and `[x]`, and `mergeSort([x])` calls itself forever until the stack overflows.
 
 This version **returns a new array** and leaves the input untouched (except that a 0- or 1-element input is returned as the same reference).
@@ -179,6 +197,25 @@ result: [1, 2, 3, 4, 5, 6, 7, 8]
 ```
 
 Unlike merge sort, quick sort works **in place**: it only swaps elements inside the original array.
+
+Follow each pivot into its final place:
+
+```viz
+{
+  "algo": "quick-sort",
+  "title": "Quick sort, first element as pivot",
+  "data": [
+    5,
+    2,
+    1,
+    8,
+    4,
+    7,
+    6,
+    3
+  ]
+}
+```
 
 ---
 
@@ -248,6 +285,23 @@ quickSort([5, 2, 1, 8, 4, 7, 6, 3]); // [1, 2, 3, 4, 5, 6, 7, 8]
 - The base case is a range with **fewer than 2 elements**. Without the `left < right` check, `quickSort(arr, 0, -1)` recurses forever and throws `RangeError: Maximum call stack size exceeded`.
 - The pivot is **excluded** from both recursive calls — it is already in place.
 - The function **mutates** the input and returns the same array reference.
+
+Predict before reading about complexity:
+
+```predict
+{
+  "question": "The array is already sorted. How many times does the quickSort above (first element as pivot) evaluate arr[i] < pivotValue?",
+  "code": "quickSort([1, 2, 3, 4, 5, 6, 7, 8]);",
+  "options": [
+    "7",
+    "13",
+    "28",
+    "64"
+  ],
+  "answer": 2,
+  "explanation": "The pivot is always the minimum, so each partition peels off just one element: 7 + 6 + ... + 1 = 28. Sorted input is the O(n²) worst case."
+}
+```
 
 ---
 

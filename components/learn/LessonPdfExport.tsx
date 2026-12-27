@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import PrintBlock from "@/components/interactive/PrintBlock";
+import { fencedBlock } from "@/lib/interactive";
 import { useLang } from "@/context/lang";
 import QuestionText from "@/components/knowledge/QuestionText";
 import { localizeQuestion, type Question } from "@/components/knowledge/QuizBlock";
@@ -241,17 +243,17 @@ function LessonPrintDocument({
         const vi = viSections[n - 1];
         const english = enSections[n - 1];
 
-        if (pdfLang === "vi") return vi ? <PrintMarkdown key={n} content={vi} /> : null;
+        if (pdfLang === "vi") return vi ? <PrintMarkdown key={n} content={vi} lang="vi" /> : null;
 
-        if (pdfLang === "en") return english || vi ? <PrintMarkdown key={n} content={english ?? vi!} /> : null;
+        if (pdfLang === "en") return english || vi ? <PrintMarkdown key={n} content={english ?? vi!} lang="en" /> : null;
 
         return (
           <div key={n} className="print-section">
-            {vi && <PrintMarkdown content={vi} />}
+            {vi && <PrintMarkdown content={vi} lang="vi" />}
             {english && (
               <div className="mt-3 border-l-4 border-zinc-300 pl-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-600">English</p>
-                <PrintMarkdown content={english} />
+                <PrintMarkdown content={english} lang="en" />
               </div>
             )}
           </div>
@@ -311,7 +313,7 @@ function LessonPrintDocument({
 }
 
 /** Markdown for paper: light colours only, tables at full width, code that wraps. */
-function PrintMarkdown({ content }: { content: string }) {
+function PrintMarkdown({ content, lang }: { content: string; lang: "vi" | "en" }) {
   return (
     <div
       className={cn(
@@ -322,7 +324,18 @@ function PrintMarkdown({ content }: { content: string }) {
         "prose-th:bg-zinc-100 prose-blockquote:border-zinc-400 prose-blockquote:not-italic"
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          pre: ({ node, ...props }) => {
+            const block = fencedBlock(node);
+
+            return block ? <PrintBlock kind={block.kind} source={block.source} lang={lang} /> : <pre {...props} />;
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }

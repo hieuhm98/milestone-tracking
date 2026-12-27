@@ -82,6 +82,23 @@ function fib(n) {
 }
 ```
 
+Đoán trước khi xem bảng số liệu:
+
+```predict
+{
+  "question": "Tính cả lời gọi đầu tiên, fib(10) làm hàm fib được gọi bao nhiêu lần?",
+  "code": "fib(10);",
+  "options": [
+    "10",
+    "19",
+    "109",
+    "1024"
+  ],
+  "answer": 2,
+  "explanation": "Số lời gọi là 2·fib(10) - 1 = 2·55 - 1 = 109, trong khi chỉ có 10 câu hỏi khác nhau."
+}
+```
+
 Code đúng nhưng chậm thảm hại. Mỗi lời gọi đẻ ra hai lời gọi nữa, nên cây đệ quy gần như nhân đôi sau mỗi tầng, và sâu khoảng `n` tầng. Đếm số lời gọi:
 
 | n | Số lời gọi | Số bài toán con khác nhau |
@@ -134,6 +151,20 @@ memo: [ , , , 2, 3, 5, 8]
 ```
 
 **Độ phức tạp:** mỗi `n` chỉ tính một lần với O(1) việc, nên **O(n) thời gian**. Bộ nhớ là **O(n)** cho memo cộng **O(n)** độ sâu đệ quy.
+
+Soát một bản memoization gần đúng:
+
+```bughunt
+{
+  "question": "Hàm trả về kết quả đúng nhưng fibMemo(50) chạy mãi không xong. Dòng nào sai?",
+  "code": "function fibMemo(n, memo = []) {\n  if (memo[n] !== undefined) return memo[n];\n\n  if (n <= 2) return 1;\n\n  memo[n] = fibMemo(n - 1) + fibMemo(n - 2, memo);\n\n  return memo[n];\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "fibMemo(n - 1) không nhận memo nên mỗi lời gọi như vậy bắt đầu với một cache rỗng mới. Nhánh trái tính lại mọi thứ và thời gian lại thành hàm mũ.",
+  "fix": "memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);"
+}
+```
 
 Các lỗi hay gặp:
 
@@ -210,6 +241,40 @@ Mẹo "cuốn chiếu" (rolling) này là lý do chính khiến người ta nói
 Call stack là chuyện thật trong JavaScript: `fibMemo(100000)` ném lỗi `RangeError: Maximum call stack size exceeded`, còn bản vòng lặp chạy bình thường. (Một chuyện khác: số Fibonacci vượt `Number.MAX_SAFE_INTEGER` sau `fib(78)`; dùng `BigInt` nếu cần giá trị lớn chính xác.)
 
 Quy trình thực tế: viết đệ quy vét cạn, thêm memoization cho nhanh, rồi chuyển sang tabulation nếu lo về stack hoặc bộ nhớ.
+
+Chọn hướng làm cho yêu cầu sau:
+
+```scenario
+{
+  "situation": "Một API cần số cách leo n bậc thang (mỗi lần 1 hoặc 2 bậc), lấy dư cho 1.000.000.007, với n tới 1.000.000.",
+  "choices": [
+    {
+      "label": "Vòng lặp với hai biến",
+      "outcome": "Trả lời nhanh, bộ nhớ không đổi dù n lớn.",
+      "tradeoff": "O(n) thời gian, O(1) bộ nhớ; không giữ kết quả cho lần gọi sau.",
+      "verdict": "best"
+    },
+    {
+      "label": "Tabulation với cả mảng dp",
+      "outcome": "Đúng và dễ kiểm tra từng ô khi debug.",
+      "tradeoff": "Tốn O(n) bộ nhớ cho các ô không còn đọc lại.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Đệ quy có memoization",
+      "outcome": "Với n = 1.000.000, chuỗi lời gọi quá sâu và ném RangeError.",
+      "tradeoff": "Gần với công thức nhất, nhưng cần O(n) frame trên call stack.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Đệ quy thuần theo công thức",
+      "outcome": "Thời gian hàm mũ, chỉ n vài chục đã không chờ nổi.",
+      "tradeoff": "Code ngắn nhất, không lưu gì cả.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

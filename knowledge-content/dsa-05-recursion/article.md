@@ -98,6 +98,23 @@ countDown(3); // 3, 2, 1, "All done!"
 
 Để ý base case dùng `num <= 0` chứ không phải `num === 0`: một base case "phòng thủ" vẫn dừng được với input như `-5` hay `2.5` — những giá trị sẽ nhảy qua mất phép so sánh bằng chính xác.
 
+Đoán trước khi sang phần tiếp theo:
+
+```predict
+{
+  "question": "console.log nằm sau lời gọi đệ quy. Đoạn code in ra gì, theo thứ tự nào?",
+  "code": "function count(n) {\n  if (n === 0) return;\n\n  count(n - 1);\n  console.log(n);\n}\n\ncount(3);",
+  "options": [
+    "3, 2, 1",
+    "1, 2, 3",
+    "3, 2, 1, 0",
+    "Chỉ in 1"
+  ],
+  "answer": 1,
+  "explanation": "Mỗi lời gọi phải đợi count(n - 1) chạy xong mới đến dòng in. count(1) in đầu tiên, sau đó stack được gỡ dần: 1, 2, 3."
+}
+```
+
 ---
 
 ## 4. Trả về giá trị: `return` cực kỳ quan trọng
@@ -158,6 +175,63 @@ Call stack tại điểm sâu nhất khi chạy `factorial(5)`:
 ```
 
 Có năm frame cùng tồn tại một lúc. Con số đó — **độ sâu đệ quy tối đa** (maximum recursion depth) — chính là thứ quyết định lượng bộ nhớ mà hàm đệ quy tiêu tốn.
+
+Xem lại từng bước đẩy và gỡ frame:
+
+```flow
+{
+  "title": "factorial(3) trên call stack",
+  "actors": [
+    "Nơi gọi",
+    "factorial(3)",
+    "factorial(2)",
+    "factorial(1)"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "factorial(3)",
+      "note": "Frame đầu tiên được đẩy lên stack."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "factorial(2)",
+      "note": "factorial(3) tạm dừng: nó còn phải nhân 3 với kết quả."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "factorial(1)",
+      "note": "factorial(2) cũng tạm dừng. Lúc này ba frame cùng tồn tại."
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "label": "base case",
+      "note": "num <= 1 nên không gọi thêm."
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": "return 1",
+      "note": "Frame trên cùng bị gỡ, factorial(2) chạy tiếp."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "return 2 * 1 = 2"
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "return 3 * 2 = 6",
+      "note": "Stack của phép đệ quy đã rỗng."
+    }
+  ]
+}
+```
 
 ---
 
@@ -243,6 +317,20 @@ collectOddValues([1, 2, 3, 4, 5]); // [1, 3, 5]
 ```
 
 Nhờ closure, mọi lời gọi `helper` đều truy cập cùng một `result`. Hàm ngoài chỉ được gọi một lần; chỉ có helper là đệ quy.
+
+Soát lại một helper tương tự:
+
+```bughunt
+{
+  "question": "collectEven([1, 2, 3, 4]) trả về undefined. Dòng nào gây ra?",
+  "code": "function collectEven(arr) {\n  function helper(items, result) {\n    if (items.length === 0) return result;\n\n    if (items[0] % 2 === 0) result.push(items[0]);\n\n    helper(items.slice(1), result);\n  }\n\n  return helper(arr, []);\n}",
+  "bugs": [
+    7
+  ],
+  "explanation": "Lời gọi đệ quy thiếu return. Base case có trả về result, nhưng frame phía trên bỏ giá trị đó đi, nên lời gọi ngoài cùng nhận undefined.",
+  "fix": "return helper(items.slice(1), result);"
+}
+```
 
 ---
 

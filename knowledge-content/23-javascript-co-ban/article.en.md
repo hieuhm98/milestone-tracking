@@ -357,6 +357,29 @@ c.increment(); // 2
 c.value();     // 2
 ```
 
+Run it, then change var to let in the first loop and compare the output:
+
+```playground
+function makeCounter() {
+  let count = 0;
+
+  return () => ++count;
+}
+
+const first = makeCounter();
+const second = makeCounter();
+
+console.log(first(), first(), second());
+
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log("var", i), 0);
+}
+
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log("let", j), 0);
+}
+```
+
 ---
 
 ## 8. Conditionals and Loops
@@ -582,6 +605,23 @@ getData(function(a) {
 });
 ```
 
+Guess the print order before learning about Promises:
+
+```predict
+{
+  "question": "In which order does this code print?",
+  "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nconsole.log(\"D\");",
+  "options": [
+    "A, B, C, D",
+    "A, D, B, C",
+    "A, D, C, B",
+    "A, C, D, B"
+  ],
+  "answer": 2,
+  "explanation": "Synchronous code runs first (A, D). Then the Promise callback (a microtask) is always handled before the setTimeout callback, even with a 0 delay: C, then B."
+}
+```
+
 ### Promise
 
 ```js
@@ -696,6 +736,20 @@ async function apiCall(url, options = {}) {
     if (err.name === "AbortError") return; // request bị hủy
     throw err;
   }
+}
+```
+
+Review an API call:
+
+```bughunt
+{
+  "question": "The API returns a valid product list, yet the function always returns 0. Which line is wrong?",
+  "code": "async function countProducts() {\n  try {\n    const res = await fetch(\"/api/products\");\n    if (!res.ok) return 0;\n\n    const data = res.json();\n\n    return data.items.length;\n  } catch (err) {\n    return 0;\n  }\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "res.json() returns a Promise. Without await, data.items is undefined, reading .length throws a TypeError, and catch swallows it and returns 0.",
+  "fix": "const data = await res.json();"
 }
 ```
 

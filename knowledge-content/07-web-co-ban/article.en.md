@@ -75,6 +75,74 @@ The *Domain, URL & DNS* topic covers each part in much more depth.
 9. The browser renders the page (draws it on the screen)
 ```
 
+```flow
+{
+  "title": "One visit to a dynamic page",
+  "actors": [
+    "Browser",
+    "DNS",
+    "Server",
+    "Database"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "What IP is this name?",
+      "note": "The answer is often cached, so this is quick."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "Returns the IP address",
+      "note": "Computers find each other by number, not by name."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "Open TCP + TLS connection",
+      "note": "A reliable line, encrypted when it is HTTPS."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET /products/detail?id=123",
+      "note": "The browser asks for the product page."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "Read product 123",
+      "note": "Only a dynamic page needs this step."
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": "Product data",
+      "note": "The server uses it to build the HTML."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "200 OK + HTML",
+      "note": "The response: status code, headers and body."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET CSS, JS, images",
+      "note": "The HTML names other files; each is another request."
+    },
+    {
+      "from": 0,
+      "to": 0,
+      "label": "Render the page",
+      "note": "Combine HTML and CSS, paint the screen and run JavaScript."
+    }
+  ]
+}
+```
+
 ### Each step in plain words
 
 1. **You type the URL and press Enter.** The browser first checks the address is valid. If you typed words that are not an address, it sends them to a search engine instead.
@@ -138,6 +206,32 @@ Other examples: online banking (your balance), a shopping cart, search results. 
 | Speed & cost | Very fast, cheap | Slower, needs more server power |
 | Typical use | Landing page, docs, portfolio | Social network, e-commerce, banking |
 
+```scenario
+{
+  "situation": "A shop is building a page for a product launch. The content is the same for everyone, except the 'items left' line, which must be live. Heavy traffic is expected.",
+  "choices": [
+    {
+      "label": "A static page whose JavaScript calls an API for the stock count",
+      "outcome": "Most of the page is served very fast from prebuilt files; the backend only returns one number.",
+      "tradeoff": "You still build and run the API, and the UI must cope when it fails.",
+      "verdict": "best"
+    },
+    {
+      "label": "A dynamic page: the server rebuilds the whole HTML on every request",
+      "outcome": "The count is always right, but the server repeats the same work thousands of times.",
+      "tradeoff": "Needs more server power and can slow down at the busiest moment.",
+      "verdict": "ok"
+    },
+    {
+      "label": "A purely static page, rebuilt every night",
+      "outcome": "Very fast and cheap, but visitors see yesterday's stock.",
+      "tradeoff": "You may oversell and have to apologise to customers.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 > **Common misconception:** "Static means no animation or interactivity." A static page can still have JavaScript sliders and forms. "Static" only means the server sends the same prebuilt files to everyone. Many modern sites mix both: static pages that call the backend for live data.
 
 ---
@@ -160,6 +254,19 @@ Even at the speed of light through fibre cables, a round trip across the Pacific
 
 - **Latency** = the waiting time for data to travel there and back.
 - **Origin server** = the company's real, main server; the CDN copies are taken from it.
+
+```predict
+{
+  "question": "After a release, logo.png has been replaced on the origin server. The designer still sees the old logo. What is the likeliest cause?",
+  "options": [
+    "DNS still points the domain at an old server",
+    "The CDN or the browser is serving a cached copy",
+    "The server must be restarted before new files take effect"
+  ],
+  "answer": 1,
+  "explanation": "CDNs and browsers keep copies of static files so they need not fetch them from the origin again. Purge the cache or wait for the copy to expire."
+}
+```
 
 Well-known CDN providers include Cloudflare, Akamai and Amazon CloudFront. Personal data, such as your bank balance, is normally not cached on a CDN; it still comes from the origin.
 

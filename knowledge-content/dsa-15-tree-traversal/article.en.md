@@ -85,6 +85,22 @@ step  dequeue  result                  queue (front ... back)
 6     20       [10, 6, 15, 3, 8, 20]   []
 ```
 
+Watch BFS visit the example tree node by node:
+
+```viz
+{
+  "algo": "tree-bfs",
+  "data": [
+    10,
+    6,
+    15,
+    3,
+    8,
+    20
+  ]
+}
+```
+
 ---
 
 ## 4. BFS in JavaScript
@@ -282,6 +298,23 @@ For the expression `(3 + 4) * 2`, the three DFS orders produce the three classic
     3   4
 ```
 
+Predict before reading about iterative DFS:
+
+```predict
+{
+  "question": "On the example tree, this loop pushes the left child first and then the right one. What is the result?",
+  "code": "const stack = [root];\nconst result = [];\n\nwhile (stack.length > 0) {\n  const node = stack.pop();\n  result.push(node.value);\n\n  if (node.left) stack.push(node.left);\n\n  if (node.right) stack.push(node.right);\n}",
+  "options": [
+    "[10, 6, 3, 8, 15, 20]",
+    "[10, 15, 20, 6, 8, 3]",
+    "[10, 6, 15, 3, 8, 20]",
+    "[3, 8, 6, 20, 15, 10]"
+  ],
+  "answer": 1,
+  "explanation": "A stack returns the last item first, so the right child is handled first: the order is Node, Right, Left. For a true pre-order, push right first, then left."
+}
+```
+
 ---
 
 ## 9. Iterative DFS with an explicit stack
@@ -428,6 +461,40 @@ For a perfect tree of about a million nodes, BFS keeps around 500,000 nodes in i
 | Level-by-level output, shallowest match, minimum depth | **BFS** | Visits in order of depth |
 | Just visit everything on a wide, balanced tree | **DFS** | O(log n) memory instead of O(n) |
 | Traverse a very deep or skewed tree | **BFS** or **iterative DFS** | Avoids call-stack overflow |
+
+Choose a traversal for this task:
+
+```scenario
+{
+  "situation": "You must compute the total size of every folder in a directory tree uploaded by users. It can be nested up to 50,000 levels deep.",
+  "choices": [
+    {
+      "label": "Iterative post-order with your own stack",
+      "outcome": "Children are summed before their parent, and depth only costs heap memory.",
+      "tradeoff": "Longer and harder to read than the recursive version.",
+      "verdict": "best"
+    },
+    {
+      "label": "Recursive post-order",
+      "outcome": "Clear and correct on shallow trees, but a very deep one throws RangeError.",
+      "tradeoff": "Simplest, at the mercy of the call stack limit.",
+      "verdict": "ok"
+    },
+    {
+      "label": "BFS to record the order, then sum in reverse",
+      "outcome": "Correct and safe on deep trees, because children always come after parents in BFS order.",
+      "tradeoff": "Keeps a list of every node: O(n) memory.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Pre-order: total a folder as soon as you reach it",
+      "outcome": "The subfolder sizes are not known yet, so the total comes out short.",
+      "tradeoff": "A simple single pass with the wrong result.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 These same two ideas return in graphs (topic 18): BFS with a queue, DFS with a stack, plus a `visited` set because graphs can contain cycles — trees cannot.
 

@@ -76,6 +76,28 @@ step 4: L=8  R=8  mid=8  arr[8]=15 = 15  -> return 8
 
 Chỉ bốn lần so sánh, trong khi linear search cần chín lần.
 
+Tự bấm từng bước để xem khoảng tìm kiếm thu hẹp:
+
+```viz
+{
+  "algo": "binary-search",
+  "title": "Tìm 23 bằng binary search",
+  "data": [
+    2,
+    5,
+    8,
+    12,
+    16,
+    23,
+    38,
+    56,
+    72,
+    91
+  ],
+  "target": 23
+}
+```
+
 ---
 
 ## 4. Binary search dạng vòng lặp
@@ -137,6 +159,20 @@ Hai khuôn mẫu (template) nhất quán — chọn một và đừng bao giờ 
 | Khoảng đóng `[left, right]` | `arr.length - 1` | `left <= right` | `right = mid - 1` |
 | Nửa mở `[left, right)` | `arr.length` | `left < right` | `right = mid` |
 
+Thử áp dụng hai khuôn mẫu trên:
+
+```bughunt
+{
+  "question": "findIndex([2, 5, 8], 8) trả về -1. Dòng nào sai?",
+  "code": "function findIndex(sorted, target) {\n  let [left, right] = [0, sorted.length - 1];\n\n  while (left < right) {\n    const mid = Math.floor((left + right) / 2);\n\n    if (sorted[mid] === target) return mid;\n\n    if (sorted[mid] < target) left = mid + 1;\n    else right = mid - 1;\n  }\n\n  return -1;\n}",
+  "bugs": [
+    4
+  ],
+  "explanation": "right là chỉ số hợp lệ cuối cùng (khoảng đóng) nên vòng lặp phải chạy khi left <= right. Ở đây sau bước đầu left = right = 2, vòng lặp dừng mà chưa kiểm tra số 8.",
+  "fix": "while (left <= right) {"
+}
+```
+
 Trong JavaScript, number chính xác đến 2⁵³ nên `(left + right) / 2` không bị tràn số (overflow); trong Java hay C++ nên viết `left + (right - left) / 2`. **Luôn test** mảng rỗng, mảng một và hai phần tử, giá trị nhỏ hơn / lớn hơn mọi phần tử, và giá trị ở vị trí đầu / cuối.
 
 ---
@@ -171,6 +207,23 @@ Hãy truyền **index**, đừng dùng `arr.slice(...)`: slice sao chép nửa m
 | 1.000.000.000 | 30 |
 
 Dữ liệu tăng gấp đôi chỉ thêm **một** bước. Cả hai phiên bản đều O(1) ở best case (đáp án nằm ngay ở `mid` đầu tiên) và O(log n) ở average lẫn worst case. Không gian là **O(1)** với bản vòng lặp, **O(log n)** với bản đệ quy (do call stack).
+
+Trước khi đọc về các biến thể, hãy đoán:
+
+```predict
+{
+  "question": "Mảng có ba số 4. binarySearch (bản vòng lặp ở phần 4) trả về chỉ số nào?",
+  "code": "binarySearch([2, 4, 4, 4, 7], 4);",
+  "options": [
+    "1",
+    "2",
+    "3",
+    "-1"
+  ],
+  "answer": 1,
+  "explanation": "mid đầu tiên là 2 và arr[2] đã bằng 4 nên hàm trả về ngay. Nó dừng ở bất kỳ vị trí khớp nào, không nhất thiết là vị trí đầu tiên."
+}
+```
 
 ---
 

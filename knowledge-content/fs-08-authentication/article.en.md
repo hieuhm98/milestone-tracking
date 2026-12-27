@@ -40,6 +40,32 @@ common designs.
 The sample uses a **JWT stored inside an HttpOnly cookie**. The browser attaches the cookie to every
 request automatically, and the server verifies it with `JWT_SECRET` from `.env`. No sessions table is needed.
 
+```scenario
+{
+  "situation": "An internal payroll app runs on 3 servers. Requirement: when an employee leaves, an admin must cut off their access immediately. How do you keep users logged in?",
+  "choices": [
+    {
+      "label": "Server-side sessions in a shared store such as Redis",
+      "outcome": "Delete that person's sessions and their next request is refused on all 3 servers.",
+      "tradeoff": "One more component to run, and every request looks up the store.",
+      "verdict": "best"
+    },
+    {
+      "label": "A 15-minute JWT plus a revocable refresh token",
+      "outcome": "After revocation the person can still get in for up to 15 minutes, until the access token expires.",
+      "tradeoff": "More moving parts, and only acceptable if the business tolerates that delay.",
+      "verdict": "ok"
+    },
+    {
+      "label": "A plain 7-day JWT; logging out clears the cookie",
+      "outcome": "The admin cannot clear a cookie on someone else's machine; the token works for up to 7 days.",
+      "tradeoff": "The simplest option, but it fails the requirement.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 **So what for a BA?** "Log out of all devices" or "an admin can kick a user out right now" is easy with
 server-side sessions and costly with pure JWTs. If the business needs it, say so early.
 
@@ -198,6 +224,18 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 . eyJzdWIiOjEsImVtYWlsIjoi... . G6SH5hjE7Qt
 | `iat` | issued at (seconds since 1970) | the login moment |
 | `exp` | expires at | `iat` + 604,800 s = 7 days (`expiresIn: '7d'`) |
 
+```bughunt
+{
+  "question": "A developer rewrote signToken. Pick the line that leaks data.",
+  "code": "function signToken(user) {\n  return jwt.sign(\n    { sub: user.id, password: user.password },\n    process.env.JWT_SECRET,\n    { expiresIn: '7d' }\n  );\n}",
+  "bugs": [
+    3
+  ],
+  "explanation": "A JWT payload is only base64url-encoded, not encrypted. Anyone holding the token can read the password. The signature prevents changes; it hides nothing.",
+  "fix": "    { sub: user.id, email: user.email },"
+}
+```
+
 Two facts to remember:
 
 1. **The payload is only encoded, not encrypted.** Anyone holding the token can read it (paste it into
@@ -292,6 +330,19 @@ is lost.
 
 ```http
 Set-Cookie: token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax
+```
+
+```predict
+{
+  "question": "Before logging out you copy the value of the token cookie. After logging out you send that token to GET /api/auth/me. What does the sample return?",
+  "options": [
+    "401, because the server cancelled the token at logout",
+    "200, the token is still accepted",
+    "403, because the session is closed"
+  ],
+  "answer": 1,
+  "explanation": "Logout only tells the browser to delete the cookie. The server keeps no list of tokens, so the copy stays valid until its exp time."
+}
 ```
 
 The browser deletes the cookie and `App` shows the login form. But this is the stateless trade-off from

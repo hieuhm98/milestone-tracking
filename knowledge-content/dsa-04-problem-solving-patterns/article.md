@@ -132,6 +132,20 @@ arr = [-4, -3, -2, -1, 0, 1, 2, 5]
 
 **Vì sao được phép bỏ qua:** nếu `arr[left] + arr[right] > 0` thì `arr[right]` quá lớn ngay cả khi ghép với giá trị *nhỏ nhất* còn lại, nên nó không thể nằm trong đáp án nào — loại nó. Lập luận đối xứng cho phép loại `arr[left]` khi tổng âm. Mỗi bước loại một ứng viên, nên có tối đa n − 1 bước.
 
+Thử soát một biến thể của hai con trỏ:
+
+```bughunt
+{
+  "question": "Hàm phải trả về chỉ số của hai phần tử khác nhau có tổng bằng target. Dòng nào sai?",
+  "code": "function pairWithSum(sorted, target) {\n  let left = 0;\n  let right = sorted.length - 1;\n\n  while (left <= right) {\n    const sum = sorted[left] + sorted[right];\n\n    if (sum === target) return [left, right];\n    if (sum < target) left++;\n    else right--;\n  }\n\n  return null;\n}",
+  "bugs": [
+    5
+  ],
+  "explanation": "Với <=, hai con trỏ được phép trùng nhau và một phần tử bị dùng hai lần: pairWithSum([1, 3, 9], 6) trả về [1, 1] vì 3 + 3 = 6.",
+  "fix": "while (left < right) {"
+}
+```
+
 ---
 
 ## 5. Các cách bố trí con trỏ khác
@@ -219,6 +233,23 @@ arr = [1, 2, 5, 2, 8, 1, 5], k = 2
  1  2  5 [2  8] 1  5    7 - 5 + 8 = 10   <- max
  1  2  5  2 [8  1] 5    10 - 2 + 1 = 9
  1  2  5  2  8 [1  5]   9 - 8 + 5 = 6
+```
+
+Đoán kết quả của phiên bản khởi tạo khác này:
+
+```predict
+{
+  "question": "Dòng cuối in ra gì?",
+  "code": "function maxSum(arr, k) {\n  let best = 0;\n\n  for (let i = 0; i + k <= arr.length; i++) {\n    let sum = 0;\n\n    for (let j = i; j < i + k; j++) sum += arr[j];\n\n    best = Math.max(best, sum);\n  }\n\n  return best;\n}\n\nconsole.log(maxSum([-3, -1, -4, -2], 2));",
+  "options": [
+    "-4",
+    "0",
+    "-1",
+    "-6"
+  ],
+  "answer": 1,
+  "explanation": "Các cửa sổ có tổng -4, -5 và -6, đều nhỏ hơn 0, nên best giữ nguyên giá trị khởi tạo 0, một tổng không hề tồn tại. Đáp án đúng phải là -4."
+}
 ```
 
 Lưu ý `maxSum` bắt đầu bằng tổng của cửa sổ đầu tiên chứ không phải 0 — khởi tạo bằng 0 sẽ cho kết quả sai với mảng toàn số âm.
@@ -376,6 +407,40 @@ level 3   [8][3][5][1]  [7][2][6][4]         log n levels
 | "Liên tiếp", "consecutive", "substring", "subarray" dài k hoặc thoả điều kiện | Sliding window |
 | Dữ liệu đã sắp xếp + "tìm", hoặc "chia đôi bài toán" | Binary search / chia để trị |
 | Bài toán tách được thành các nửa độc lập | Chia để trị (đệ quy) |
+
+Áp dụng bảng tín hiệu vào một bài cụ thể:
+
+```scenario
+{
+  "situation": "Bạn có chi tiêu (không âm) của 100.000 ngày và một ngân sách. Cần tìm chuỗi ngày liên tiếp dài nhất có tổng chi không vượt ngân sách.",
+  "choices": [
+    {
+      "label": "Cửa sổ trượt có kích thước thay đổi",
+      "outcome": "Một lượt duyệt: nới mép phải, co mép trái khi tổng vượt ngân sách.",
+      "tradeoff": "Thời gian O(n), bộ nhớ O(1); chỉ đúng vì không có số âm.",
+      "verdict": "best"
+    },
+    {
+      "label": "Tổng tiền tố rồi tìm nhị phân điểm kết thúc cho mỗi ngày bắt đầu",
+      "outcome": "Cho đáp án đúng và đủ nhanh.",
+      "tradeoff": "O(n log n) thời gian và thêm O(n) bộ nhớ.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Sắp xếp chi tiêu rồi cộng từ ngày rẻ nhất",
+      "outcome": "Ra số ngày lớn hơn thực tế, vì các ngày được chọn không còn liên tiếp.",
+      "tradeoff": "Nhanh, nhưng trả lời một câu hỏi khác.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Thử mọi ngày bắt đầu và cộng dần đến khi vượt ngân sách",
+      "outcome": "Đúng, nhưng có thể cần khoảng 5 × 10⁹ phép cộng khi ngân sách lớn.",
+      "tradeoff": "Bộ nhớ O(1), thời gian O(n²).",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

@@ -223,6 +223,23 @@ Trace — chèn 13 vào cây ở mục 5:
      3   8  13   20
 ```
 
+Chèn từng giá trị và xem đường đi từ gốc:
+
+```viz
+{
+  "algo": "bst-insert",
+  "data": [
+    10,
+    6,
+    15,
+    3,
+    8,
+    20,
+    13
+  ]
+}
+```
+
 Bản đệ quy trả về gốc (có thể là mới) của cây con và **gán** nó ngược lại vào con trỏ của nút cha:
 
 ```js
@@ -297,6 +314,23 @@ min() {
 
 `max()` là bản đối xứng, đi theo `right`. Cả ba đều **O(h) thời gian, O(1) bộ nhớ**.
 
+Đoán trước khi đọc phần Big O:
+
+```predict
+{
+  "question": "find(7) phải đi qua bao nhiêu nút?",
+  "code": "const tree = new BinarySearchTree();\n\nfor (const n of [1, 2, 3, 4, 5, 6, 7]) {\n  tree.insert(n);\n}\n\ntree.find(7);",
+  "options": [
+    "1",
+    "3",
+    "6",
+    "7"
+  ],
+  "answer": 3,
+  "explanation": "Chèn theo thứ tự tăng dần khiến mọi nút mới đều đi sang phải, cây thành một chuỗi thẳng. find(7) phải qua cả 7 nút; cây cân bằng chỉ cần tối đa 3."
+}
+```
+
 ---
 
 ## 9. Big O: trường hợp tốt nhất và xấu nhất
@@ -366,6 +400,40 @@ Một mẹo liên quan: từ một **mảng đã sắp xếp**, bạn có thể 
 | Truy vấn khoảng / key lớn hơn kế tiếp | O(log n + k) | O(n) | O(log n + k) |
 
 Chọn BST khi bạn cần **thứ tự** (duyệt có thứ tự, floor/ceiling, truy vấn khoảng) **và** insert/delete thường xuyên. Nếu chỉ cần hỏi "có tồn tại không?", hash table thắng.
+
+Chọn cấu trúc dữ liệu cho bài sau:
+
+```scenario
+{
+  "situation": "Hệ thống lịch hẹn lưu hàng trăm nghìn mốc thời gian. Mốc mới đa số đến theo thứ tự tăng dần, hay có huỷ ở giữa, và thường xuyên hỏi: những hẹn nào nằm trong 1 giờ tới?",
+  "choices": [
+    {
+      "label": "BST tự cân bằng (ví dụ red-black)",
+      "outcome": "Chèn, huỷ O(log n) và truy vấn khoảng O(log n + k), kể cả khi dữ liệu đến theo thứ tự.",
+      "tradeoff": "JavaScript không có sẵn, phải dùng thư viện.",
+      "verdict": "best"
+    },
+    {
+      "label": "BST thường",
+      "outcome": "Mốc tăng dần làm cây lệch thành gần như một chuỗi, mọi thao tác tiến về O(n).",
+      "tradeoff": "Dễ tự viết, nhưng rơi đúng vào trường hợp xấu nhất.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Mảng đã sắp xếp",
+      "outcome": "Truy vấn khoảng nhanh và thêm vào cuối rẻ.",
+      "tradeoff": "Mỗi lần huỷ ở giữa phải dồn các phần tử phía sau: O(n).",
+      "verdict": "ok"
+    },
+    {
+      "label": "Hash table theo mốc thời gian",
+      "outcome": "Huỷ rất nhanh, nhưng hỏi 1 giờ tới phải quét toàn bộ.",
+      "tradeoff": "Trung bình O(1) cho từng khoá, đổi lại không có thứ tự.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 

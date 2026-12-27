@@ -75,6 +75,74 @@ Chủ đề *Domain, URL & DNS* đi sâu hơn nhiều vào từng phần.
 9. Browser render trang (vẽ ra màn hình)
 ```
 
+```flow
+{
+  "title": "Một lần mở trang động",
+  "actors": [
+    "Trình duyệt",
+    "DNS",
+    "Server",
+    "Database"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Tên miền này ở IP nào?",
+      "note": "Câu trả lời thường được cache nên rất nhanh."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "Trả về địa chỉ IP",
+      "note": "Máy tính tìm nhau bằng số, không bằng tên."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "Mở kết nối TCP + TLS",
+      "note": "Đường truyền tin cậy, được mã hóa nếu là HTTPS."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET /products/detail?id=123",
+      "note": "Trình duyệt xin trang chi tiết sản phẩm."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "Đọc sản phẩm số 123",
+      "note": "Chỉ trang động mới cần bước này."
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": "Dữ liệu sản phẩm",
+      "note": "Server dùng dữ liệu để dựng HTML."
+    },
+    {
+      "from": 2,
+      "to": 0,
+      "label": "200 OK + HTML",
+      "note": "Response gồm mã trạng thái, header và body."
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "label": "GET file CSS, JS, ảnh",
+      "note": "HTML nhắc tới nhiều file khác, mỗi file là một request."
+    },
+    {
+      "from": 0,
+      "to": 0,
+      "label": "Render trang",
+      "note": "Ghép HTML và CSS, vẽ lên màn hình và chạy JavaScript."
+    }
+  ]
+}
+```
+
 ### Từng bước bằng lời dễ hiểu
 
 1. **Bạn gõ URL và nhấn Enter.** Trình duyệt kiểm tra đó có phải địa chỉ hợp lệ không. Nếu bạn gõ những từ không phải địa chỉ, nó gửi sang công cụ tìm kiếm.
@@ -138,6 +206,32 @@ Ví dụ khác: ngân hàng trực tuyến (số dư của bạn), giỏ hàng, 
 | Tốc độ & chi phí | Rất nhanh, rẻ | Chậm hơn, cần server mạnh hơn |
 | Dùng cho | Landing page, tài liệu, portfolio | Mạng xã hội, thương mại điện tử, ngân hàng |
 
+```scenario
+{
+  "situation": "Shop làm trang giới thiệu cho đợt mở bán. Nội dung giống nhau với mọi người, riêng dòng 'còn lại bao nhiêu sản phẩm' phải đúng theo thời gian thực. Lượng truy cập dự kiến rất lớn.",
+  "choices": [
+    {
+      "label": "Trang static, JavaScript gọi API để lấy số lượng còn lại",
+      "outcome": "Phần lớn trang được phục vụ cực nhanh từ file dựng sẵn; backend chỉ phải trả một con số.",
+      "tradeoff": "Vẫn phải viết và vận hành API, và giao diện cần xử lý lúc API lỗi.",
+      "verdict": "best"
+    },
+    {
+      "label": "Trang dynamic, server dựng lại toàn bộ HTML mỗi request",
+      "outcome": "Số lượng luôn đúng, nhưng server làm lại cùng một việc hàng nghìn lần.",
+      "tradeoff": "Tốn server hơn và dễ chậm đúng lúc đông khách nhất.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Trang static thuần, build lại mỗi đêm",
+      "outcome": "Rất nhanh và rẻ, nhưng khách thấy số hàng của hôm qua.",
+      "tradeoff": "Có thể bán quá số lượng thật và phải xin lỗi khách.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 > **Hiểu lầm thường gặp:** "Tĩnh nghĩa là không có hiệu ứng hay tương tác." Trang tĩnh vẫn có thể có slider và form bằng JavaScript. "Tĩnh" chỉ có nghĩa server gửi cùng những file tạo sẵn cho mọi người. Nhiều site hiện đại kết hợp cả hai: trang tĩnh gọi backend để lấy dữ liệu trực tiếp.
 
 ---
@@ -160,6 +254,19 @@ Dù dữ liệu chạy trong cáp quang gần bằng tốc độ ánh sáng, m�
 
 - **Độ trễ** (latency) = thời gian chờ dữ liệu đi tới nơi rồi quay về.
 - **Server gốc** (origin server) = server chính thật sự của công ty; các bản sao trên CDN được lấy từ đây.
+
+```predict
+{
+  "question": "Sau đợt release, file logo.png trên server gốc đã được thay. Designer vẫn thấy logo cũ. Nguyên nhân hợp lý nhất là gì?",
+  "options": [
+    "DNS vẫn trỏ tên miền về server cũ",
+    "CDN hoặc trình duyệt đang trả bản đã cache",
+    "Server phải khởi động lại thì file mới mới có hiệu lực"
+  ],
+  "answer": 1,
+  "explanation": "CDN và trình duyệt giữ bản sao của file tĩnh để khỏi tải lại từ server gốc. Muốn thấy bản mới thì xóa cache (purge) hoặc chờ bản cũ hết hạn."
+}
+```
 
 Các nhà cung cấp CDN nổi tiếng gồm Cloudflare, Akamai và Amazon CloudFront. Dữ liệu cá nhân, như số dư tài khoản ngân hàng, thường không được cache trên CDN; nó vẫn đến từ server gốc.
 

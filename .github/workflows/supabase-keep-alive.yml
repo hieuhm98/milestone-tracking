@@ -3,8 +3,9 @@
 # whether) the site is deployed. vercel.json has a matching /api/cron/keep-alive.
 #
 # Repo → Settings → Secrets and variables → Actions → add:
-#   SUPABASE_URL       https://<ref>.supabase.co
-#   SUPABASE_ANON_KEY  the project's anon (public) key
+#   SUPABASE_URL              https://<ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  the project's publishable key (sb_publishable_...)
+# The legacy SUPABASE_ANON_KEY secret is used while the new one is not set.
 
 name: Supabase keep-alive
 
@@ -21,19 +22,18 @@ jobs:
       - name: Query the database
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "SUPABASE_URL / SUPABASE_ANON_KEY secrets are not set — skipping."
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY secrets are not set — skipping."
             exit 0
           fi
 
-          # A real PostgREST query (RLS returns [] to the anon key, which is fine —
+          # A real PostgREST query (RLS returns [] to a visitor key, which is fine —
           # the request itself is the activity).
           status=$(curl -sS -o /tmp/body -w "%{http_code}" \
             --retry 3 --retry-delay 10 \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "apikey: $SUPABASE_KEY" \
             "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1")
 
           echo "HTTP $status"

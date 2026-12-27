@@ -7,7 +7,12 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 const DEV_SECRET = "milestone-tracking-sandbox-dev-secret";
 
 export function sandboxSecret(): string {
-  return process.env.SANDBOX_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || DEV_SECRET;
+  return (
+    process.env.SANDBOX_SECRET ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    DEV_SECRET
+  );
 }
 
 const b64url = (input: Buffer | string) => Buffer.from(input).toString("base64url");

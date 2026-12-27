@@ -4,17 +4,18 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 let admin: SupabaseClient | null = null;
 
 /**
- * Service-role client for API routes only. It bypasses RLS, so it must never
+ * Secret-key client for API routes only. It bypasses RLS, so it must never
  * be imported from a client component — `server-only` makes that a build error.
  */
 export function getSupabaseAdmin(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // SUPABASE_SERVICE_ROLE_KEY is the legacy name, read until every host is switched.
+  const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !serviceKey) return null;
+  if (!url || !secretKey) return null;
 
   if (!admin) {
-    admin = createClient(url, serviceKey, {
+    admin = createClient(url, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }

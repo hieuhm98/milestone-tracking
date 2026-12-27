@@ -54,7 +54,7 @@ const ROLE_BADGE: Record<AccountRole, string> = {
 const ERRORS: Record<string, [string, string]> = {
   forbidden: ["Chỉ quản trị viên mới dùng được trang này.", "Only admins can use this page."],
   unauthorized: ["Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.", "Your session has expired. Please sign in again."],
-  not_configured: ["Máy chủ chưa cấu hình Supabase (SUPABASE_SERVICE_ROLE_KEY).", "The server has no Supabase service key (SUPABASE_SERVICE_ROLE_KEY)."],
+  not_configured: ["Máy chủ chưa cấu hình Supabase (SUPABASE_SECRET_KEY).", "The server has no Supabase service key (SUPABASE_SECRET_KEY)."],
   cannot_change_self: ["Bạn không thể đổi trạng thái của chính mình.", "You can't change your own status."],
   invalid_password: [
     `Mật khẩu cần từ ${MIN_PASSWORD} đến ${MAX_PASSWORD} ký tự.`,

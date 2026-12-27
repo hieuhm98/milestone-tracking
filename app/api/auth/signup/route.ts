@@ -14,11 +14,19 @@ function fail(error: string, status = 400, extra?: Record<string, unknown>) {
 
 /** Names (never values) of the server-side variables sign-up needs. */
 function missingConfig(): string[] {
-  return ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].filter((name) => !process.env[name]);
+  const missing: string[] = [];
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+
+  if (!process.env.SUPABASE_SECRET_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    missing.push("SUPABASE_SECRET_KEY");
+  }
+
+  return missing;
 }
 
 /**
- * Create a learner account. Runs server-side with the service role so the
+ * Create a learner account. Runs server-side with the secret key so the
  * account is created without a session: a new account is `draft` and must
  * not be able to sign in until an admin sets it to `active`.
  */

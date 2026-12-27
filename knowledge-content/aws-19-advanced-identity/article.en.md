@@ -40,6 +40,17 @@ Key components:
 
 An `SCP` is a policy attached at the **OU or account** level that defines the **maximum permissions** (guardrail) that principals (users, roles) in that account are allowed to have.
 
+Predict the result before reading the principles:
+
+```predict
+{
+ "question": "An SCP on the organization root explicitly denies ec2:TerminateInstances. An admin (IAM allows ec2:*) in the management account terminates an instance. Result?",
+ "options": ["Blocked, because explicit deny always wins", "It succeeds, because SCPs do not affect the management account", "Blocked unless the admin signs in as the root user"],
+ "answer": 1,
+ "explanation": "An explicit deny only wins when the policy applies to the principal. SCPs never apply to users and roles in the management account, even when attached to the root. That is why workloads should not run there."
+}
+```
+
 **EXTREMELY important principles for the exam:**
 
 - **An SCP does NOT grant permissions.** It only sets a ceiling (guardrail). To actually have permissions, the principal still needs a corresponding **IAM policy** that grants them.
@@ -89,6 +100,23 @@ In short: if the exam asks "the fastest way to build a multi-account environment
 2. Attach an IAM policy to that role granting permissions on B's resources.
 3. A principal in account A calls **`sts:AssumeRole`** pointing to B's role → receives temporary credentials → operates on B's resources.
 
+The same procedure, seen call by call:
+
+```flow
+{
+ "title": "Cross-account access with AssumeRole",
+ "actors": ["App (A)", "STS", "Role (B)", "S3 (B)"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "AssumeRole(RoleArn)", "note": "The principal in account A needs an identity policy allowing sts:AssumeRole on B's role."},
+  {"from": 1, "to": 2, "label": "Check the trust policy", "note": "The role's trust policy must trust account A. For a third party, add an External ID condition."},
+  {"from": 1, "to": 0, "label": "Return temporary credentials", "note": "Access key id, secret key and session token, which expire on their own."},
+  {"from": 0, "to": 3, "label": "GetObject with the new credentials", "note": "While using the role, the app gives up its original permissions in account A."},
+  {"from": 3, "to": 3, "label": "Evaluate the role's permissions", "note": "The trust policy decides who may assume. The permissions policy decides what the role can do."},
+  {"from": 3, "to": 0, "label": "Return the object", "note": "CloudTrail lets you trace who assumed the role."}
+ ]
+}
+```
+
 **Additional concepts:**
 
 - **External ID**: a secret string added to the trust policy when granting access to a **third party** (e.g., a SaaS vendor), preventing the "confused deputy" attack.
@@ -123,6 +151,20 @@ Federation means **no long-term credentials** stored in AWS per person — users
 - **User Pools**: a user directory for **sign-in/sign-up** in an application. Handles passwords, MFA, email/phone verification, and returns **tokens (JWT)**. Can federate social/SAML. Commonly used as an authorizer for `API Gateway`.
 - **Identity Pools (Federated Identities)**: exchange an identity (from a User Pool, social login, SAML...) for **temporary AWS credentials** to directly access AWS services (e.g., upload straight to `S3`, read `DynamoDB`).
 
+Choose how to grant access to a mobile app:
+
+```scenario
+{
+ "situation": "A mobile app lets users sign up with email, then uses the AWS SDK to upload photos straight into their own S3 prefix. How do you design it?",
+ "choices": [
+  {"label": "Embed one IAM user's access key in the app", "outcome": "Anyone who decompiles the app gets a long-term key to the bucket.", "tradeoff": "Quick to build, but users are indistinguishable and revocation is painful.", "verdict": "bad"},
+  {"label": "Cognito User Pool + Identity Pool", "outcome": "The User Pool authenticates and returns a JWT. The Identity Pool exchanges it for temporary role credentials.", "tradeoff": "You must write an IAM policy that limits each user to their own prefix.", "verdict": "best"},
+  {"label": "Create users in IAM Identity Center", "outcome": "It is built for workforce SSO, not public self sign-up.", "tradeoff": "You would manage customers as if they were employees.", "verdict": "bad"},
+  {"label": "User Pool only, backend issues presigned URLs", "outcome": "Works well and the app needs no AWS credentials.", "tradeoff": "You run an extra API, and it misses the requirement of calling S3 through the SDK.", "verdict": "ok"}
+ ]
+}
+```
+
 ### Cognito User Pool vs Identity Pool
 
 | Criteria | User Pool | Identity Pool |
@@ -143,9 +185,11 @@ Federation means **no long-term credentials** stored in AWS per person — users
 | --- | --- | --- |
 | **AWS Managed Microsoft AD** | A real AD managed by AWS, running in the cloud; supports two-way **trust** with on-prem AD | You need a full-featured AD on AWS, possibly federated with on-prem |
 | **AD Connector** | A **proxy/gateway** that forwards authentication requests to **on-prem AD** (no data stored on AWS) | You want to reuse existing on-prem AD without replicating users to the cloud |
-| **Simple AD** | A **standalone, cheap** AD, Samba-compatible, limited features | Basic needs, small user counts, no trust with on-prem required |
+| **Simple AD** | A **standalone, cheap** AD, Samba-compatible, limited features | Basic needs, small user counts, no trust with on-prem required. **Closed to new customers** since 30 July 2026 |
 
 Key takeaway: **AD Connector = proxy to on-prem AD**; **Managed Microsoft AD = real AD on AWS**; **Simple AD = cheap, standalone**.
+
+> **Exam note:** Simple AD is closed to new customers; AWS points them to AWS Managed Microsoft AD or AD Connector. Older questions may still expect Simple AD for a small, low-cost, standalone directory.
 
 ## 10. AWS Resource Access Manager (RAM)
 

@@ -359,7 +359,7 @@ Bước Batch chờ cả array chạy xong nhờ tích hợp `.sync`:
 }
 ```
 
-Với rất nhiều task **ngắn** còn có state **Distributed Map**: nó đọc một danh sách phần tử (ví dụ các object dưới một prefix S3) và khởi chạy một workflow con cho mỗi phần tử hoặc mỗi lô phần tử — mặc định tối đa 10.000 chạy song song. Mỗi workflow con có thể gọi Lambda (giới hạn 15 phút), ECS hoặc Batch. Quy tắc kinh nghiệm: Lambda cho job vài giây tới vài phút, Batch cho job dài hơn hoặc nặng hơn.
+Với rất nhiều task **ngắn** còn có state **Distributed Map**: nó đọc một danh sách phần tử (ví dụ các object dưới một prefix S3) và khởi chạy một workflow con cho mỗi phần tử hoặc mỗi lô phần tử — mặc định tối đa 10.000 chạy song song. Mỗi workflow con có thể gọi Lambda (giới hạn 30 phút), ECS hoặc Batch. Quy tắc kinh nghiệm: Lambda cho job vài giây tới vài phút, Batch cho job dài hơn hoặc nặng hơn.
 
 Airflow, Prefect hay Dagster làm được cùng việc nếu team bạn đã dùng sẵn; điều quan trọng là nguyên tắc — một pipeline được ghi lại và retry được, thay vì một script chạy trên laptop của ai đó.
 
@@ -467,7 +467,7 @@ Một job con Batch ghi nối các dòng của nó vào `s3://…/results/all.cs
 
 Ghép mỗi workload với Ray, Dask, AWS Batch hoặc Step Functions Distributed Map: (a) 40 GB feature dạng Parquet cần tổng hợp bằng code kiểu pandas; (b) 2.000 job container độc lập 20 phút chạy qua đêm, càng rẻ càng tốt; (c) 50.000 task độc lập 30 giây, mỗi task đọc một object S3; (d) tìm kiếm hyper-parameter cần giữ một trình giả lập có trạng thái dùng chung trong bộ nhớ.
 
-**Đáp án:** (a) **Dask** DataFrame — API pandas trên các partition. (b) **Array job AWS Batch** trên Spot — không phải duy trì cluster. (c) **Step Functions Distributed Map** với Lambda (vừa giới hạn 15 phút, gom lô phần tử để giảm chi phí), hoặc Batch nếu việc nặng dần lên. (d) **Ray** với một actor giữ trình giả lập (Ray Tune cho việc tìm kiếm).
+**Đáp án:** (a) **Dask** DataFrame — API pandas trên các partition. (b) **Array job AWS Batch** trên Spot — không phải duy trì cluster. (c) **Step Functions Distributed Map** với Lambda (vừa giới hạn 30 phút, gom lô phần tử để giảm chi phí), hoặc Batch nếu việc nặng dần lên. (d) **Ray** với một actor giữ trình giả lập (Ray Tune cho việc tìm kiếm).
 
 ### Bài 6 — Ước lượng chi phí
 

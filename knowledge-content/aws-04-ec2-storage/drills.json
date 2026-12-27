@@ -6,14 +6,14 @@
       "prompt": "Chọn HAI phát biểu ĐÚNG về EBS volume.",
       "promptEn": "Pick TWO statements that are true about EBS volumes.",
       "options": [
-        "Bị khoá trong một Availability Zone duy nhất",
+        "Volume tiêu chuẩn nằm trong một Availability Zone duy nhất",
         "Là ổ đĩa mạng, không phải đĩa gắn trực tiếp vào máy chủ",
         "Là object storage giống S3",
         "Có thể gắn vào instance ở bất kỳ AZ nào trong Region",
         "Mất toàn bộ dữ liệu khi instance bị stop"
       ],
       "optionsEn": [
-        "They are locked to a single Availability Zone",
+        "A standard volume lives in a single Availability Zone",
         "They are network drives, not disks physically attached to the host",
         "They are object storage, like S3",
         "They can attach to an instance in any AZ in the Region",
@@ -23,8 +23,8 @@
         0,
         1
       ],
-      "explanation": "EBS là ổ mạng gắn vào một AZ — đó là lý do bạn phải tạo snapshot rồi khôi phục để chuyển volume sang AZ khác. Dữ liệu KHÔNG mất khi stop (đó là Instance Store).",
-      "explanationEn": "EBS is a network drive pinned to one AZ — which is why moving a volume to another AZ means snapshot then restore. Data survives a stop; the storage that does not is Instance Store.",
+      "explanation": "EBS là ổ mạng gắn vào một AZ — đó là lý do bạn phải tạo snapshot rồi khôi phục để chuyển volume sang AZ khác. Dữ liệu KHÔNG mất khi stop (đó là Instance Store). Multi-AZ volume (gp3/io2) là tùy chọn mới; đề thi mặc định một AZ.",
+      "explanationEn": "EBS is a network drive pinned to one AZ — which is why moving a volume to another AZ means snapshot then restore. Data survives a stop; the storage that does not is Instance Store. Multi-AZ volumes (gp3/io2) are a newer option; the exam assumes one AZ.",
       "id": "d1"
     },
     {
@@ -152,8 +152,8 @@
       "prompt": "Volume `st1` phù hợp làm boot volume cho server xử lý log nhờ throughput cao và chi phí thấp.",
       "promptEn": "An `st1` volume makes a good boot volume for a log-processing server thanks to its high throughput and low cost.",
       "answer": false,
-      "explanation": "Sai. `st1` và `sc1` là HDD nên không thể làm boot volume; chỉ SSD (`gp2`/`gp3`/`io1`/`io2`) mới làm boot volume được. `st1` hợp làm volume dữ liệu cho xử lý log.",
-      "explanationEn": "False. `st1` and `sc1` are HDDs and cannot be boot volumes; only SSDs (`gp2`/`gp3`/`io1`/`io2`) can. `st1` suits a data volume for log processing."
+      "explanation": "Sai. `st1` và `sc1` là HDD nên không thể làm boot volume; chỉ SSD (`gp2`/`gp3`/`io1`/`io2`, và `gp3a`/`io2a`) mới làm boot volume được. `st1` hợp làm volume dữ liệu cho xử lý log.",
+      "explanationEn": "False. `st1` and `sc1` are HDDs and cannot be boot volumes; only SSDs (`gp2`/`gp3`/`io1`/`io2`, plus `gp3a`/`io2a`) can. `st1` suits a data volume for log processing."
     },
     {
       "id": "d8",
@@ -178,28 +178,28 @@
       "type": "fill",
       "prompt": "Điền giới hạn hiệu năng của `gp3`.",
       "promptEn": "Fill in the performance limits of `gp3`.",
-      "text": "Với `gp3`, bạn có thể tăng IOPS lên tới [[1]] và throughput lên tới [[2]] MB/s mà không cần tăng dung lượng volume.",
-      "textEn": "With `gp3` you can raise IOPS up to [[1]] and throughput up to [[2]] MB/s without increasing the volume size.",
+      "text": "Với `gp3`, bạn có thể tăng IOPS lên tới [[1]] và throughput lên tới [[2]] MiB/s mà không cần tăng dung lượng volume.",
+      "textEn": "With `gp3` you can raise IOPS up to [[1]] and throughput up to [[2]] MiB/s without increasing the volume size.",
       "options": [
-        "1.000",
+        "2.000",
         "64.000",
         "3.000",
         "250",
-        "16.000"
+        "80.000"
       ],
       "optionsEn": [
-        "1,000",
+        "2,000",
         "64,000",
         "3,000",
         "250",
-        "16,000"
+        "80,000"
       ],
       "answers": [
         4,
         0
       ],
-      "explanation": "`gp3` cấp IOPS (tới 16.000) và throughput (tới 1.000 MB/s) độc lập với dung lượng. Với `gp2`, IOPS gắn với kích thước nên muốn thêm IOPS phải mua volume lớn hơn.",
-      "explanationEn": "`gp3` provisions IOPS (up to 16,000) and throughput (up to 1,000 MB/s) independently of size. With `gp2`, IOPS is tied to size, so more IOPS means buying a bigger volume."
+      "explanation": "`gp3` cấp IOPS (tới 80.000) và throughput (tới 2.000 MiB/s) độc lập với dung lượng (đề thi cũ có thể ghi 16.000 và 1.000 MB/s). Với `gp2`, IOPS gắn với kích thước nên muốn thêm IOPS phải mua volume lớn hơn.",
+      "explanationEn": "`gp3` provisions IOPS (up to 80,000) and throughput (up to 2,000 MiB/s) independently of size (older exam questions may say 16,000 and 1,000 MB/s). With `gp2`, IOPS is tied to size, so more IOPS means buying a bigger volume."
     },
     {
       "id": "d11",
@@ -226,8 +226,8 @@
         4,
         1
       ],
-      "explanation": "EFS có hai lớp: Standard cho file truy cập thường xuyên và IA cho file ít dùng; lifecycle policy chuyển file sang IA. Recycle Bin và Snapshot Archive là tính năng của EBS snapshot.",
-      "explanationEn": "EFS has two classes: Standard for frequently used files and IA for rarely used ones; a lifecycle policy moves files to IA. Recycle Bin and Snapshot Archive are EBS snapshot features."
+      "explanation": "EFS có các lớp Standard cho file truy cập thường xuyên, IA cho file ít dùng và Archive cho file rất hiếm khi đọc; lifecycle policy chuyển file sang IA hoặc Archive. Recycle Bin và Snapshot Archive là tính năng của EBS snapshot.",
+      "explanationEn": "EFS has Standard for frequently used files, IA for rarely used ones and Archive for files hardly ever read; a lifecycle policy moves files to IA or Archive. Recycle Bin and Snapshot Archive are EBS snapshot features."
     },
     {
       "id": "d12",

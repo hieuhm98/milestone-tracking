@@ -17,6 +17,17 @@ Key point: the exam often presents a scenario and asks "which service do you use
 
 ## 2. Amazon CloudWatch Metrics
 
+Make a guess before reading on:
+
+```predict
+{
+ "question": "You need to scale an Auto Scaling group on memory usage, so you enable EC2 detailed monitoring. What does CloudWatch gain?",
+ "options": ["A memory metric with one data point per minute", "A memory metric with one data point every 5 minutes", "The built-in EC2 metrics at 1-minute periods, still no memory", "Both memory and free disk space, every minute"],
+ "answer": 2,
+ "explanation": "Detailed monitoring only raises the frequency of the existing metrics. Memory lives inside the guest OS, so the CloudWatch Agent must publish it before a scaling policy can use it."
+}
+```
+
 `CloudWatch` collects **metrics** (performance data) over time.
 
 - **Namespace**: a container for metrics, e.g. `AWS/EC2`, `AWS/RDS`. Custom metrics go in their own namespace.
@@ -41,7 +52,7 @@ Key point: the exam often presents a scenario and asks "which service do you use
 - **Log group**: the log container for an application/service. **Log stream**: a sequence of logs from a single source (one instance, one container).
 - **Retention**: by default logs are kept **forever** (never expire) — you should set a retention period (1 day to 10 years) to save cost.
 - **CloudWatch Logs Insights**: an interactive query language to analyze logs (filter, aggregate, find errors) without exporting to an external tool.
-- **Subscription filters**: stream logs in near real time to `Kinesis Data Streams`, `Kinesis Data Firehose`, or `Lambda` for processing/forwarding.
+- **Subscription filters**: stream logs in near real time to `Kinesis Data Streams`, `Amazon Data Firehose` (formerly Kinesis Data Firehose), or `Lambda` for processing/forwarding.
 - **Unified CloudWatch Agent**: pushes both **logs and metrics** (including memory/disk) from EC2 or **on-premises** servers to CloudWatch. This is the standard way to centralize logs from hybrid infrastructure.
 
 Common log sources: SDKs, Lambda, VPC Flow Logs, API Gateway, ECS, Elastic Beanstalk.
@@ -80,6 +91,10 @@ A `CloudWatch Alarm` watches a metric and triggers actions when a threshold is b
 - **Rules**: match events by pattern or by **schedule**:
   - **cron** — fixed schedule (e.g. 8 AM every day).
   - **rate** — recurring schedule (e.g. every 5 minutes).
+
+AWS now labels scheduled rules on an event bus as a **legacy** feature and recommends **EventBridge Scheduler** for new schedules.
+
+> **Exam note:** older questions answer "run a job on a schedule" with an EventBridge (CloudWatch Events) rule using cron or rate. That still works.
 - **Targets**: `Lambda`, `SQS`, `SNS`, `Step Functions`, Kinesis... A single rule can fan out to many targets.
 - **Schema registry**: discovers and stores event schemas and generates code bindings.
 - Used to **decouple** components: service A emits an event, EventBridge routes it to service B without A needing to know about B.
@@ -91,6 +106,17 @@ Remember: need a **recurring scheduled job** (serverless cron) or want to **reac
 ## 7. AWS CloudTrail
 
 `CloudTrail` serves **governance, compliance, and auditing** — it records **WHO called WHAT API, when, and from where**.
+
+Try to predict the outcome of this investigation:
+
+```predict
+{
+ "question": "The account has only the default CloudTrail setup. Yesterday an S3 object was deleted. Where can you find who deleted it?",
+ "options": ["In Event history, because it keeps every API call for 90 days", "Nowhere, because DeleteObject is a data event that was not enabled", "In the AWS Config timeline of that bucket", "In the S3 metrics in CloudWatch"],
+ "answer": 1,
+ "explanation": "Default Event history holds management events only. Object-level operations are data events, which must be enabled on a trail in advance and cannot be recorded retroactively."
+}
+```
 
 - **Enabled by default**: an **Event history** keeps the last 90 days of management events. To keep them longer/continuously, create a **Trail** that delivers logs to `S3` (and optionally CloudWatch Logs).
 - **Event types**:
@@ -118,6 +144,23 @@ Remember: need a **recurring scheduled job** (serverless cron) or want to **reac
 - **Per-region** — to cover an entire account you must enable it in each region (you can aggregate via an aggregator).
 - **IMPORTANT**: Config does **NOT prevent** actions — it only **records and evaluates** after the fact (it is not a preventive guardrail like IAM/SCP).
 
+The flow below shows Config detecting and fixing a violation after it has already happened:
+
+```flow
+{
+ "title": "Config remediating an open SSH rule",
+ "actors": ["User", "EC2", "Config", "SSM"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "Open port 22 to 0.0.0.0/0", "note": "The call succeeds because Config does not block actions. Preventing it needs IAM or SCP."},
+  {"from": 1, "to": 2, "label": "Record the configuration change", "note": "Config stores a new configuration item for the security group."},
+  {"from": 2, "to": 2, "label": "Rule evaluates: NON_COMPLIANT", "note": "The restricted-ssh managed rule detects SSH open to the whole Internet."},
+  {"from": 2, "to": 3, "label": "Trigger remediation", "note": "The rule has an SSM Automation document attached, plus an IAM role to run it."},
+  {"from": 3, "to": 1, "label": "Remove the open rule", "note": "The port was exposed for a while before being closed."},
+  {"from": 1, "to": 2, "label": "Re-evaluate: COMPLIANT", "note": "The Config timeline keeps the non-compliant state too, for auditors."}
+ ]
+}
+```
+
 ---
 
 ## 9. AWS X-Ray
@@ -128,6 +171,10 @@ Remember: need a **recurring scheduled job** (serverless cron) or want to **reac
 - A **trace** consists of multiple **segments** (one service) and **subsegments** (a small operation such as a DB query or API call).
 - **Sampling**: only a fraction of requests is sampled to reduce cost and load while staying representative.
 - **Integrations**: `Lambda`, `API Gateway`, `ECS`, `EC2`, Elastic Beanstalk (typically via the X-Ray SDK and/or the X-Ray daemon).
+
+The **X-Ray SDKs and daemon** have been in **maintenance mode** since 25 February 2026 (security fixes only) and reach end of support on 25 February 2027. The X-Ray service itself continues. For new instrumentation AWS recommends **OpenTelemetry**, for example the AWS Distro for OpenTelemetry.
+
+> **Exam note:** older questions expect "instrument the code with the X-Ray SDK and run the X-Ray daemon".
 - Use it to analyze **end-to-end latency** and find which service is slowing a request.
 
 ---

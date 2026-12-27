@@ -18,7 +18,7 @@ The three models differ in how much you manage versus what the provider manages:
 |-------|------------|------------------|-------------|
 | **IaaS** (Infrastructure as a Service) | OS, runtime, application, data | Virtualization, physical servers, network, storage | `EC2`, `VPC`, `EBS` |
 | **PaaS** (Platform as a Service) | Application, data | OS, runtime, infrastructure | `Elastic Beanstalk`, `RDS` |
-| **SaaS** (Software as a Service) | Only user configuration/data | Everything else | `Amazon WorkMail`, Gmail |
+| **SaaS** (Software as a Service) | Only user configuration/data | Everything else | `Amazon WorkMail` (support ends 31 March 2027), Gmail |
 
 Quick rule: moving from **IaaS → PaaS → SaaS**, you manage **less and less**, and the provider handles **more and more**.
 
@@ -40,6 +40,22 @@ AWS highlights 6 key advantages (they frequently appear on the exam):
 ---
 
 ## 4. Region
+
+Make a guess before you read on.
+
+```predict
+{
+  "question": "An application writes files to an S3 Standard bucket in ap-southeast-1. You configure nothing else. If that whole Region is disrupted, where can you read the files from?",
+  "options": [
+    "From a neighbouring Region, because S3 copies them there automatically",
+    "From Edge Locations, because every object is already stored there",
+    "No copy exists outside that Region; you have to wait for it to recover",
+    "From any Region, because the bucket name is globally unique"
+  ],
+  "answer": 2,
+  "explanation": "S3 Standard stores data across several AZs, but inside one Region. A copy elsewhere has to be configured, for example with Cross-Region Replication; a globally unique name does not mean the data is everywhere."
+}
+```
 
 A **Region** is a separate geographic area in the world (e.g., `us-east-1` — N. Virginia, `ap-southeast-1` — Singapore).
 
@@ -86,6 +102,40 @@ Four main factors when choosing a Region (remember the **4 criteria**):
 
 Exam tip: if the question says "data must stay within the country" → choose based on **compliance**; if it says "reduce latency for users" → choose based on **latency**.
 
+Try the decision in this situation.
+
+```scenario
+{
+  "situation": "A German company must keep customer data inside Germany. Most users are in Germany; some in the US complain that pages load slowly. What do you design?",
+  "choices": [
+    {
+      "label": "Run in eu-central-1 (Frankfurt) with CloudFront in front",
+      "outcome": "The primary data stays in Germany; US users get static content from a nearby edge.",
+      "tradeoff": "Dynamic requests still travel to Frankfurt. You must make sure personal data is not cached at the edge.",
+      "verdict": "best"
+    },
+    {
+      "label": "Run everything in us-east-1 because it is usually cheapest",
+      "outcome": "The bill may be lower, but the data leaves Germany.",
+      "tradeoff": "It breaks a mandatory requirement; price cannot make up for a compliance failure.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Run active-active in Frankfurt and us-east-1 with database replication",
+      "outcome": "US users are faster, but a copy of customer data now sits in the US.",
+      "tradeoff": "It breaks data residency and adds cost and complexity.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Run only in eu-central-1 with no CDN",
+      "outcome": "Compliant and simple, and German users stay fast.",
+      "tradeoff": "US users stay slow because every file crosses the Atlantic.",
+      "verdict": "ok"
+    }
+  ]
+}
+```
+
 ---
 
 ## 8. Global vs Region-scoped services
@@ -105,6 +155,22 @@ Note: an `S3` bucket is created **in a Region** (data is stored there), but the 
 ---
 
 ## 9. Shared Responsibility Model
+
+Guess before reading how the responsibility is split.
+
+```predict
+{
+  "question": "The Linux operating system on one of your EC2 instances has a vulnerability that needs a patch. Who has to patch it?",
+  "options": [
+    "AWS, because the instance runs on AWS hardware",
+    "You, because the OS inside the instance is \"in the cloud\"",
+    "AWS, if you launched it from an AWS-provided AMI",
+    "Nobody, a running instance receives patches by itself"
+  ],
+  "answer": 1,
+  "explanation": "With EC2 the customer manages the guest OS, even when the starting AMI came from AWS. AWS patches what is underneath, such as the hardware and virtualization layer."
+}
+```
 
 AWS splits security responsibility into two parts:
 
@@ -129,11 +195,14 @@ All three call the same underlying set of **AWS APIs**. The CLI and SDK authenti
 
 ## 11. AWS Free Tier
 
-The **Free Tier** lets you try many services for free within limits, split into 3 types:
+The **Free Tier** lets you try many services for free within limits. What you get depends on when the account was created. Accounts created from 15 July 2025 get **USD 100 in credits**, can earn up to **USD 100 more**, and choose a plan at sign-up:
 
-- **12-month free** — free for the first 12 months after sign-up (e.g., `EC2` t2.micro 750 hours/month, `S3` 5GB).
-- **Always Free** — always free within a limit (e.g., `Lambda` 1 million requests/month, `DynamoDB` 25GB).
-- **Trials** — free for a short period after first activation.
+- **Free account plan** — no charges for up to 6 months or until the credits run out, whichever comes first; some services are not available.
+- **Paid account plan** — credits apply first, then normal pay-as-you-go pricing.
+
+Both plans include **Always Free** offers, which stay free within a monthly limit (e.g., `Lambda` 1 million requests/month); paid plan accounts can also get short-term **Trials**.
+
+> **Exam note:** older questions describe the model for accounts created before 15 July 2025, with 3 types: **12-month free** (e.g., `EC2` t2.micro 750 hours/month, `S3` 5GB), **Always Free** and **Trials** — free for a short period after first activation.
 
 The Free Tier lets you learn and experiment at no cost — but you must **monitor your usage** so you are not billed once you exceed the limits.
 

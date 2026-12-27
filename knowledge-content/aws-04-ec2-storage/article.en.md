@@ -20,17 +20,21 @@ This topic appears very frequently on the SAA-C03 exam. The focus is on **choosi
 
 The most important characteristics to remember:
 
-- `EBS` is **locked to a single Availability Zone (AZ)**. A volume created in `us-east-1a` cannot be directly attached to an instance in `us-east-1b`.
+- A standard `EBS` volume is **locked to a single Availability Zone (AZ)**. A volume created in `us-east-1a` cannot be directly attached to an instance in `us-east-1b`.
 - By default, a volume **can only attach to one instance at a time** (except for the Multi-Attach feature of `io1`/`io2`).
 - Data is **persistent**: when you stop or terminate an instance, the volume can be kept (depending on the `DeleteOnTermination` setting).
 - To move a volume to another AZ → create a **snapshot**, then restore the snapshot into the new AZ.
 - You can resize and change the volume type while it is running.
 
+Since November 2026, `gp3` and `io2` can also be created as **Multi-AZ volumes**: every write is replicated synchronously to a standby in a second AZ. I/O is served only from the active AZ, and you start the failover yourself. They do not support Multi-Attach, Auto Scaling groups or Spot Instances.
+
+> **Exam note:** SAA-C03 questions assume an EBS volume lives in one AZ: to move it you use a snapshot, and to share files across AZs you use EFS or FSx.
+
 ---
 
 ## 3. EBS Volume Types
 
-There are two main groups: **SSD** (optimized for IOPS – I/O operations per second) and **HDD** (optimized for throughput – MB/s). Only SSD (`gp2`/`gp3`/`io1`/`io2`) can be used as a boot volume.
+There are two main groups: **SSD** (optimized for IOPS – I/O operations per second) and **HDD** (optimized for throughput – MB/s). Only SSD types (`gp2`/`gp3`/`io1`/`io2`, plus the newer `gp3a`/`io2a`) can be used as a boot volume.
 
 | Type | Group | Characteristics | Use case |
 |------|-------|-----------------|----------|
@@ -40,7 +44,11 @@ There are two main groups: **SSD** (optimized for IOPS – I/O operations per se
 | `st1` | Throughput-optimized HDD | High throughput, low cost; **cannot** be a boot volume | Big data, data warehouses, log processing, streaming |
 | `sc1` | Cold HDD | Cheapest, low throughput; **cannot** be a boot volume | Infrequently accessed data, low-cost storage |
 
-The key distinction of `gp3`: you can raise IOPS (up to 16,000) and throughput (up to 1,000 MB/s) **without increasing size**. With the older `gp2`, getting more IOPS forces you to buy a larger volume.
+The key distinction of `gp3`: you can raise IOPS (up to 80,000) and throughput (up to 2,000 MiB/s) **without increasing size**. A `gp3` volume can be up to 64 TiB. With the older `gp2`, getting more IOPS forces you to buy a larger volume.
+
+> **Exam note:** older questions assume the previous `gp3` limits: 16,000 IOPS, 1,000 MB/s and 16 TiB.
+
+AWS also has **Adaptive Volumes** (`gp3a`, `io2a`), which bill for the data actually stored rather than the provisioned size.
 
 ---
 
@@ -60,7 +68,7 @@ A `snapshot` is a backup of a volume at a point in time.
 
 `Multi-Attach` lets **a single EBS volume attach to multiple instances at once**.
 
-- Supported only with `io1` and `io2`.
+- Supported only with Provisioned IOPS SSD: `io1` and `io2` (and the newer `io2a`).
 - All instances must be **in the same AZ**.
 - Up to **16 instances** can attach to one volume at a time.
 - Each instance has full read/write access.
@@ -79,6 +87,22 @@ When you enable encryption on an `EBS` volume (using `KMS` – Key Management Se
 
 Encryption/decryption happens **automatically, with almost no latency impact**. To encrypt an unencrypted volume: create a snapshot → copy the snapshot with encryption enabled → create a new volume from the encrypted snapshot.
 
+These are the steps for encrypting an unencrypted volume.
+
+```flow
+{
+  "title": "Encrypting an existing EBS volume",
+  "actors": ["You", "Old volume", "Snapshot", "New volume", "EC2"],
+  "steps": [
+    {"from": 1, "to": 2, "label": "Create a snapshot", "note": "A snapshot of an unencrypted volume is unencrypted too."},
+    {"from": 2, "to": 2, "label": "Copy with encryption on", "note": "While copying the snapshot, choose encryption with a KMS key."},
+    {"from": 2, "to": 3, "label": "Create the volume", "note": "A volume from an encrypted snapshot is encrypted; create it in the instance's AZ."},
+    {"from": 0, "to": 4, "label": "Stop the instance", "note": "Stop writes so the swap is safe (this needs downtime)."},
+    {"from": 3, "to": 4, "label": "Attach the new volume", "note": "Detach the old volume, attach the new one under the same device name, then start."}
+  ]
+}
+```
+
 ---
 
 ## 7. AMI (Amazon Machine Image)
@@ -93,6 +117,22 @@ An `AMI` is a **template** used to launch EC2 instances. It contains the operati
 ---
 
 ## 8. EC2 Instance Store
+
+Guess whether the data survives before reading.
+
+```predict
+{
+  "question": "An application writes temporary files to an Instance Store. In which case is the data still there?",
+  "options": [
+    "After rebooting the instance",
+    "After stopping and starting the instance",
+    "After terminating with DeleteOnTermination = false",
+    "After the underlying host hardware fails"
+  ],
+  "answer": 0,
+  "explanation": "A reboot keeps the instance on the same host, so the data stays. Stop/start, terminate and hardware failure lose it; DeleteOnTermination is an EBS setting and does not apply to Instance Store."
+}
+```
 
 `Instance Store` is a disk **physically attached** to the physical host of the instance (not a network drive like EBS).
 
@@ -114,7 +154,7 @@ You are responsible for backing up and replicating data yourself if you use Inst
 - Linux **only** (NFS protocol, POSIX-compliant). **Not** for Windows.
 - **Scales automatically** with demand — no need to provision in advance; **pay-per-use**.
 - **More expensive** than `EBS gp2` (per GB), but in exchange it is flexible and shareable.
-- **Storage Classes**: `Standard` (frequent access) and `Infrequent Access – IA` (cheaper, for rarely accessed files). A **lifecycle policy** automatically moves files to IA after N days without access.
+- **Storage Classes**: `Standard` (frequent access) and `Infrequent Access – IA` (cheaper, for rarely accessed files). A **lifecycle policy** automatically moves files to IA after N days without access. It can also move them on to `Archive`, the cheapest class, for files read a few times a year or less.
 
 Typical use cases: sharing content among many web servers, content management systems (CMS), shared data directories, and data-processing workflows.
 
@@ -125,12 +165,46 @@ Typical use cases: sharing content among many web servers, content management sy
 | Criteria | `EBS` | `EFS` | `Instance Store` |
 |----------|-------|-------|------------------|
 | Type | Block storage (network) | File system (NFS) | Block storage (physical, local) |
-| Scope | Single AZ | Multi-AZ (one region) | Bound to the physical host |
+| Scope | Single AZ (`gp3`/`io2` can be Multi-AZ) | Multi-AZ (one region) | Bound to the physical host |
 | Multiple instances | No (except Multi-Attach `io1`/`io2`) | Yes, hundreds/thousands concurrently | No |
 | Operating system | Linux & Windows | Linux only (POSIX/NFS) | Linux & Windows |
 | Persistence | Persistent | Persistent | **Ephemeral** |
 | Performance | High (io2 very high) | High, auto-scaling | **Highest** (very high IOPS) |
 | Use case | Boot volume, databases | Shared files across AZs | Cache, buffer, scratch |
+
+Apply the table to a real requirement.
+
+```scenario
+{
+  "situation": "A CMS runs on several Linux instances in an Auto Scaling Group across 3 AZs. Every instance must read and write the same uploads directory through file paths. What do you choose?",
+  "choices": [
+    {
+      "label": "One EFS file system mounted on every instance",
+      "outcome": "Instances in all 3 AZs see the same files and capacity grows by itself.",
+      "tradeoff": "It costs more per GB than EBS; a lifecycle to IA reduces that.",
+      "verdict": "best"
+    },
+    {
+      "label": "One io2 volume with Multi-Attach",
+      "outcome": "Instances in other AZs cannot attach it.",
+      "tradeoff": "It also needs a cluster file system; ordinary ext4 or XFS would corrupt data.",
+      "verdict": "bad"
+    },
+    {
+      "label": "A gp3 volume per instance, synced by cron",
+      "outcome": "A new upload is visible on one instance and missing on another for a while.",
+      "tradeoff": "You handle conflicts yourself and can lose files on scale-in.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Store uploads in S3 through the SDK instead of a shared folder",
+      "outcome": "Cheap, durable and scalable, a good design for new applications.",
+      "tradeoff": "The CMS code must change, since the requirement here is file-path access.",
+      "verdict": "ok"
+    }
+  ]
+}
+```
 
 ---
 
@@ -145,7 +219,7 @@ Typical use cases: sharing content among many web servers, content management sy
 
 ## Key exam points
 
-- `EBS` = **one AZ**, by default **one instance** at a time. To move to another AZ → snapshot.
+- `EBS` = **one AZ**, by default **one instance** at a time. To move to another AZ → snapshot. (Multi-AZ `gp3`/`io2` volumes exist since November 2026; the exam assumes one AZ.)
 - **Multi-Attach** is only for `io1`/`io2`, up to **16 instances**, **same AZ**, and only for cluster-aware applications.
 - `gp3` lets you provision **IOPS and throughput independently** of size; with `gp2`, IOPS is tied to size.
 - `st1`/`sc1` are HDDs and **cannot be boot volumes**. `st1` for throughput, `sc1` for cold data.

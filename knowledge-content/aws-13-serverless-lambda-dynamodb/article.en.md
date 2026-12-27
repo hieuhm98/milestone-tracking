@@ -16,9 +16,25 @@ The core serverless trio on AWS:
 
 `Lambda` runs your code in response to an **event** without you provisioning servers. You upload code as a function; Lambda automatically scales with the number of incoming events.
 
+Predict before reading the limits:
+
+```predict
+{
+  "question": "A CPU-heavy image function is slow at 512 MB although it uses only 100 MB. What is the most direct way to give it more CPU?",
+  "options": [
+    "Raise the function's memory",
+    "Set the function's separate vCPU value",
+    "Turn on Provisioned concurrency",
+    "Increase Reserved concurrency"
+  ],
+  "answer": 0,
+  "explanation": "Lambda allocates CPU in proportion to memory and has no separate CPU setting, so raise memory even if the RAM goes unused. Provisioned concurrency only addresses cold starts; Reserved concurrency only controls how many run at once."
+}
+```
+
 **Key limits and characteristics (exam-worthy):**
 
-- **Maximum execution time: 15 minutes** per invocation. Longer tasks must move to `Step Functions`, `ECS`/`Fargate`, or `EC2`.
+- **Maximum execution time: 30 minutes** per invocation. Longer tasks must move to `Step Functions`, `ECS`/`Fargate`, or `EC2`.
 - **Memory: 128 MB – 10 GB.** CPU is allocated proportionally to memory (more RAM = more CPU).
 - **Languages:** Node.js, Python, Java, Go, Ruby, .NET; or a custom runtime via container image / Lambda.
 - **Triggers:** `API Gateway`, `S3`, `DynamoDB Streams`, `SQS`, `SNS`, `EventBridge`, `Kinesis`, `ALB`, and more.
@@ -27,6 +43,8 @@ The core serverless trio on AWS:
 - **Layers:** package shared libraries/dependencies for reuse across functions, reducing deployment package size.
 - **Concurrency:** the number of simultaneous executions. `Reserved concurrency` caps/guarantees capacity for a function; `Provisioned concurrency` keeps pre-initialized instances warm to **eliminate cold starts**.
 - **Pricing:** billed by **number of invocations + execution time × memory** (GB-seconds). No usage, no cost.
+
+> **Exam note:** the limit was 15 minutes until November 2026. Older exam questions treat any job over 15 minutes as too long for Lambda.
 
 ## 3. Amazon DynamoDB
 
@@ -66,6 +84,40 @@ Remember: **1 RCU** = 1 strongly-consistent read/second for items up to 4 KB (or
 - **TTL (Time To Live):** automatically deletes expired items based on a timestamp — free, ideal for cleaning up stale data (sessions, logs).
 - **Backups:** `PITR` (Point-In-Time Recovery) restores to any second within 35 days; plus manual on-demand backups.
 
+Now decide:
+
+```scenario
+{
+  "situation": "The `Orders` table is in production with partition key `CustomerId`. A new feature must often query orders by `Status` across all customers.",
+  "choices": [
+    {
+      "label": "Add a GSI with partition key `Status`",
+      "outcome": "You query by status directly, and it can be added to the live table.",
+      "tradeoff": "Extra storage and write capacity, eventually consistent reads; few `Status` values can cause a hot partition under heavy writes.",
+      "verdict": "best"
+    },
+    {
+      "label": "Keep a second table via Streams + Lambda",
+      "outcome": "Reads by status work and you design the keys freely.",
+      "tradeoff": "You write the sync, backfill and error handling that a GSI already gives you.",
+      "verdict": "ok"
+    },
+    {
+      "label": "`Scan` the table with a filter expression",
+      "outcome": "Results are correct but get slower as the table grows.",
+      "tradeoff": "The filter runs after the read, so you pay for every item read.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Add an LSI with sort key `Status`",
+      "outcome": "It cannot be done on an existing table.",
+      "tradeoff": "An LSI is created only with the table and still requires querying by `CustomerId`.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ## 4. Amazon API Gateway
 
 `API Gateway` is a **managed front door** for APIs, typically placed in front of `Lambda` to form a serverless backend. It handles authentication, throttling, caching, versioning (stages), and monitoring.
@@ -99,9 +151,61 @@ Example flow (image processing):
 
 Benefits: **no servers to manage**, automatic scaling with upload volume, and you pay only when a file is actually processed. This is the textbook example of **event-driven** architecture on the exam.
 
+The diagram puts the steps together:
+
+```flow
+{
+  "title": "Image upload and thumbnail",
+  "actors": [
+    "User",
+    "S3",
+    "Lambda",
+    "DynamoDB"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Upload image",
+      "note": "The original file is stored in the bucket."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "ObjectCreated event",
+      "note": "S3 invokes Lambda asynchronously; the user does not wait for processing."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Read the original",
+      "note": "The event carries the bucket and key, not the file."
+    },
+    {
+      "from": 2,
+      "to": 2,
+      "label": "Create thumbnail",
+      "note": "Processing has to finish within the 30-minute limit."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Write to another bucket",
+      "note": "Writing where the trigger listens can create a recursive invocation loop."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "Save metadata",
+      "note": "The app reads metadata from DynamoDB instead of listing the bucket."
+    }
+  ]
+}
+```
+
 ## Key exam points
 
-- `Lambda` runs for a **maximum of 15 minutes** per invocation; longer tasks → `Step Functions`, `Fargate`, or `EC2`.
+- `Lambda` runs for a **maximum of 30 minutes** per invocation (15 in older exam questions); longer tasks → `Step Functions`, `Fargate`, or `EC2`.
 - Lambda memory is **128 MB–10 GB**; more RAM also means more CPU. `/tmp` defaults to 512 MB (up to 10 GB) and is not durable.
 - Use `Provisioned concurrency` to **eliminate cold starts**; `Reserved concurrency` to cap/guarantee capacity.
 - DynamoDB **On-Demand** for unpredictable/spiky traffic; **Provisioned (RCU/WCU)** is cheaper for steady, predictable load.
@@ -115,7 +219,7 @@ Benefits: **no servers to manage**, automatic scaling with upload volume, and yo
 ## Summary
 
 - Serverless = no server management, automatic scaling, pay-per-use — the foundation is `Lambda`, `DynamoDB`, and `API Gateway`.
-- `Lambda`: event-driven, max 15 minutes, 128 MB–10 GB, with layers, env vars, concurrency, and cold starts to watch for.
+- `Lambda`: event-driven, max 30 minutes, 128 MB–10 GB, with layers, env vars, concurrency, and cold starts to watch for.
 - `DynamoDB`: millisecond-latency NoSQL; pick the right capacity mode and use GSI/LSI, DAX, Streams, Global Tables, TTL, and PITR appropriately.
 - `API Gateway`: choose REST / HTTP / WebSocket per need; manage throttling, caching, stages, and authorizers.
 - Combining them yields a scalable, cheap, infrastructure-free backend — the textbook example being the **S3 → Lambda → DynamoDB** pattern.

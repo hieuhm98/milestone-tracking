@@ -21,7 +21,7 @@ When you create a VPC, you choose a private IP range using a **CIDR block**, e.g
 
 A **subnet** divides the VPC into network segments, each with a sub-CIDR (e.g. `10.0.1.0/24` = 256 IPs). Each subnet lives in **exactly one AZ** — which is why we create multiple subnets across multiple AZs to achieve high availability.
 
-> Note: AWS **reserves 5 IPs** in every subnet (the first 2 and 3 special addresses), so a `/24` only gives you 251 usable IPs.
+> Note: AWS **reserves 5 IPs** in every subnet (the first four addresses and the last one), so a `/24` only gives you 251 usable IPs.
 
 **Public subnet vs Private subnet** — the difference is in the **route table**, not the subnet itself:
 - **Public subnet**: the route table has a `0.0.0.0/0` route pointing to an `Internet Gateway (IGW)`. Instances with a Public IP can reach the Internet directly (in and out).
@@ -60,13 +60,90 @@ Instances in a private subnet sometimes need to **reach the Internet** to downlo
 | Bastion / port forwarding | No | Possible |
 | Recommendation | **Default choice** | Only for special customization |
 
+The NAT Gateway described above is the **zonal** kind. AWS also offers a **regional NAT gateway**: one NAT Gateway for the whole VPC that needs no public subnet and expands to the AZs where your workloads are (this can take up to 60 minutes for a new AZ). It does not support private NAT.
+
+> **Exam note:** older exam questions assume zonal NAT Gateways only: each one sits in a public subnet, and high availability means one per AZ.
+
 > Exam memory: private instances need to **reach the Internet for updates** → choose `NAT Gateway`.
+
+The path of an update request from a private subnet:
+
+```flow
+{
+  "title": "Private EC2 downloads a patch via NAT Gateway",
+  "actors": [
+    "Private EC2",
+    "NAT Gateway",
+    "IGW",
+    "Repo server"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Send to the repo IP",
+      "note": "The private route table sends 0.0.0.0/0 to the NAT Gateway."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Rewrite source address",
+      "note": "NAT replaces the source with its own private IP and remembers the connection."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Follow the public route",
+      "note": "The NAT's public subnet routes 0.0.0.0/0 to the IGW."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "Leave with the Elastic IP",
+      "note": "The IGW maps the NAT's private IP to its Elastic IP."
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "label": "Response comes back",
+      "note": "It is addressed to the NAT's Elastic IP."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Hand back to NAT",
+      "note": "NAT looks up the remembered connection."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "Deliver to the instance",
+      "note": "A connection started from the Internet has no matching entry, so it cannot get in."
+    }
+  ]
+}
+```
 
 ---
 
 ## 5. Security Groups vs NACL (Stateful vs Stateless)
 
 This is the **most frequently tested comparison** on the exam.
+
+Predict before reading the details:
+
+```predict
+{
+  "question": "The Security Group allows inbound 443. The subnet's NACL allows inbound 443 but has no outbound Allow rule. What does an HTTPS client on the Internet see?",
+  "options": [
+    "A normal connection, because responses are allowed automatically",
+    "A normal connection, because the Security Group overrides the NACL",
+    "The connection times out"
+  ],
+  "answer": 2,
+  "explanation": "A NACL is stateless, so return packets are judged by the outbound rules and dropped. Allow outbound to the client's ephemeral ports, for example 1024–65535. Traffic must pass both the NACL and the Security Group."
+}
+```
 
 A `Security Group (SG)` operates at the **ENI/instance** level and is **stateful**: if you allow **inbound** traffic, the **outbound response** is automatically allowed (and vice versa). An SG has **Allow rules only** (no Deny).
 
@@ -109,6 +186,40 @@ A `VPC Endpoint` lets resources in a VPC access **AWS services privately**, with
 | DNS | Uses the service's public DNS | Has a private DNS name |
 
 > Exam memory: private instances need to reach `S3` **without the Internet** and **with no endpoint charge** → use a `Gateway Endpoint`.
+
+Choose how to cut the cost:
+
+```scenario
+{
+  "situation": "Instances in private subnets download 2 TB a day from S3 in the same Region through a NAT Gateway, and NAT data processing charges are high.",
+  "choices": [
+    {
+      "label": "Add an S3 Gateway Endpoint",
+      "outcome": "S3 traffic follows the endpoint route and skips NAT.",
+      "tradeoff": "You must attach the right route tables and review endpoint and bucket policies.",
+      "verdict": "best"
+    },
+    {
+      "label": "Add an S3 Interface Endpoint",
+      "outcome": "Traffic stays private and skips NAT.",
+      "tradeoff": "Hourly and per-GB charges; worth it mainly for access from on-premises or across peering/TGW.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Replace the NAT Gateway with a NAT Instance",
+      "outcome": "The NAT Gateway processing fee goes away, but the instance becomes a bottleneck.",
+      "tradeoff": "You patch it and handle HA and bandwidth for 2 TB a day.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Move the instances to a public subnet",
+      "outcome": "S3 downloads no longer go through NAT.",
+      "tradeoff": "It trades cost for risk: the instances get public IPs and face the Internet.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 
@@ -160,7 +271,7 @@ Layered security: the web SG opens only 443 from the Internet; the app SG accept
 - `VPC` = one Region; `Subnet` = one AZ. Multiple AZs = high availability.
 - **Public vs Private subnet** is distinguished by **whether the route table has a route to an IGW**, not by a subnet attribute.
 - `Security Group` = **stateful**, Allow only, instance level. `NACL` = **stateless**, Allow+Deny, subnet level. To **Deny a specific IP → NACL**.
-- To give **private instances Internet access for updates** → `NAT Gateway` (placed in a public subnet).
+- To give **private instances Internet access for updates** → `NAT Gateway` (zonal: placed in a public subnet, one per AZ; a regional NAT gateway needs no public subnet).
 - To reach `S3`/`DynamoDB` privately and **for free** → `Gateway Endpoint`. Other AWS services privately → `Interface Endpoint (PrivateLink)`.
 - `VPC Peering` is **non-transitive**; CIDRs must not overlap. Many VPCs at scale → `Transit Gateway` (transitive).
 - On-prem connectivity: `VPN` (fast/cheap, over Internet, encrypted) vs `Direct Connect` (private, stable, high bandwidth, slow to provision).

@@ -14,17 +14,57 @@ S3 is designed for near-infinite scalability and extreme durability: **11 nines 
 - A bucket is a container for objects, and its **name must be globally unique** across all AWS accounts — no two buckets can share a name.
 - A bucket is **defined at the Region level** (data resides in the chosen Region), even though the name's namespace is global.
 - Naming rules: 3–63 characters, lowercase letters and numbers, no underscores, no uppercase, and it must not look like an IP address.
+- Since March 2026 you can instead create a bucket in your **account regional namespace** (the name ends with your account ID, the Region and `-an`), which only your account can use. The shared global namespace is still the default.
+
+> **Exam note:** assume bucket names are globally unique.
 
 ### Object
 - Each object has a **key**. The key is the **full path**: `prefix + object name`. For example, in `s3://my-bucket/folder1/photo.jpg` the key is `folder1/photo.jpg`.
 - S3 has **no real folders** — the "folder" structure is just a prefix within the key. The `/` character only helps group items visually.
-- **The maximum size of a single object is 5 TB.**
+- **The maximum size of a single object is 50 TB.**
 - **Multipart upload** is **required for objects larger than 5 GB**, and is **recommended when an object is larger than 100 MB** for better speed and fault tolerance.
+
+> **Exam note:** the limit was 5 TB until December 2025, and older questions still assume 5 TB.
+
 - An object also has: **metadata** (key-value pairs), **tags** (used for classification, permissions, lifecycle), and a **version ID** (when versioning is enabled).
 
 ---
 
 ## 3. Storage Classes
+
+Pick a storage class for this situation.
+
+```scenario
+{
+  "situation": "A hospital keeps X-ray images for 7 years. After the first month each image is opened about once a year, but when a doctor opens it, it must appear immediately. Which class after 30 days is cheapest while meeting that?",
+  "choices": [
+    {
+      "label": "Glacier Instant Retrieval",
+      "outcome": "Low storage price and reads in milliseconds.",
+      "tradeoff": "Retrieval fees are higher than Standard-IA, with a 90-day minimum.",
+      "verdict": "best"
+    },
+    {
+      "label": "Glacier Deep Archive",
+      "outcome": "The cheapest storage, but the doctor waits for hours.",
+      "tradeoff": "It fails the immediate-access requirement.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Standard-IA",
+      "outcome": "Reads are immediate, so the requirement is met.",
+      "tradeoff": "Storage costs more than Glacier Instant Retrieval for all 7 years.",
+      "verdict": "ok"
+    },
+    {
+      "label": "One Zone-IA",
+      "outcome": "Immediate reads and cheaper than Standard-IA.",
+      "tradeoff": "It lives in one AZ: losing it destroys records that cannot be recreated.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 All storage classes have **11 nines of durability**; the differences lie in **availability**, number of AZs, storage cost, retrieval fees, and retrieval time.
 
@@ -47,6 +87,22 @@ All storage classes have **11 nines of durability**; the differences lie in **av
 ---
 
 ## 4. Versioning
+
+Guess before reading about delete markers.
+
+```predict
+{
+  "question": "A bucket has versioning enabled. You delete report.pdf with a normal delete request, without a version ID. What happens?",
+  "options": [
+    "Every version of report.pdf is permanently removed",
+    "Only the latest version is permanently removed and the previous one becomes current",
+    "The request is refused until versioning is suspended",
+    "A delete marker is added and the older versions remain"
+  ],
+  "answer": 3,
+  "explanation": "A normal GET now returns 404 because the current version is a delete marker. Removing the marker brings the object back; only a delete with a version ID is permanent."
+}
+```
 
 **Versioning** is enabled **at the bucket level** and keeps multiple versions of the same object → protecting against accidental deletes and overwrites.
 
@@ -71,6 +127,22 @@ Rules can apply to the whole bucket or be filtered by **prefix** and **tags**. U
 ---
 
 ## 6. S3 Replication (CRR / SRR)
+
+Answer before reading the limits of replication.
+
+```predict
+{
+  "question": "Bucket A already holds 1,000 objects. You enable versioning on A and B, add a rule replicating A to B, then upload 10 more objects to A. What does B receive by itself?",
+  "options": [
+    "All 1,010 objects",
+    "Only the 10 new objects",
+    "The 1,000 old ones, with the 10 new ones waiting for the next sync",
+    "Nothing until you run S3 Batch Replication"
+  ],
+  "answer": 1,
+  "explanation": "A replication rule applies to objects created after it is enabled. The 1,000 existing ones need S3 Batch Replication."
+}
+```
 
 **Replication** copies objects **asynchronously (async)** between buckets. Prerequisite: **versioning must be enabled on BOTH the source AND destination buckets**.
 
@@ -125,7 +197,7 @@ S3 can host a **static website** (HTML, CSS, JS, images) and serve it directly o
 - **Unpredictable** access pattern → **Intelligent-Tiering** (no retrieval fee, auto-tiers).
 - **Replication requires versioning enabled on both source and destination**, is **async**, and has **no chaining**; existing objects need **S3 Batch Replication**.
 - Once enabled, **versioning** can only be **suspended**, not disabled.
-- **Multipart** is required > 5 GB (recommended > 100 MB); max object size is **5 TB**.
+- **Multipart** is required > 5 GB (recommended > 100 MB); max object size is **50 TB** (older exam questions: 5 TB).
 - **Transfer Acceleration** uses **CloudFront edge locations** to speed up transfers.
 
 ---

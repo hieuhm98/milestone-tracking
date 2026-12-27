@@ -39,7 +39,7 @@ Câu hỏi thi thường ở dạng tình huống: "công ty cần… đâu là 
 
 ## 3. AWS Storage Gateway – Cầu nối Hybrid
 
-`AWS Storage Gateway` là dịch vụ **hybrid**: đặt một gateway (VM hoặc thiết bị vật lý) tại on-premises, ứng dụng nội bộ truy cập như storage cục bộ, nhưng dữ liệu thực tế được đẩy lên AWS. Có **3 kiểu**:
+`AWS Storage Gateway` là dịch vụ **hybrid**: đặt một gateway (VM hoặc thiết bị vật lý) tại on-premises, ứng dụng nội bộ truy cập như storage cục bộ, nhưng dữ liệu thực tế được đẩy lên AWS. AWS ngừng bán thiết bị Storage Gateway Hardware Appliance từ 12/5/2025 (thiết bị đã mua được hỗ trợ đến 5/2028), nên gateway mới thường chạy dạng VM hoặc trên EC2. Có **3 kiểu**:
 
 | Kiểu Gateway | Giao thức phía on-prem | Lưu trên AWS | Dùng cho |
 |--------------|------------------------|--------------|----------|
@@ -53,18 +53,47 @@ Câu hỏi thi thường ở dạng tình huống: "công ty cần… đâu là 
 
 **Ghi nhớ:** thấy **"hybrid / on-premises vẫn cần truy cập nhưng muốn lưu trên AWS"** → `Storage Gateway`. Thấy **"thay thế băng từ / tape backup"** → `Tape Gateway`.
 
+Thử chọn giải pháp hybrid cho tình huống sau:
+
+```scenario
+{
+ "situation": "File server SMB ở văn phòng sắp đầy. Người dùng vẫn cần mở nhanh các file hay dùng, còn dữ liệu phải nằm trong S3 dưới dạng object để phân tích.",
+ "choices": [
+  {"label": "Volume Gateway ở cached mode", "outcome": "Ứng dụng thấy ổ đĩa iSCSI. Dữ liệu trên AWS không phải từng object file trong bucket của bạn.", "tradeoff": "Giảm được dung lượng tại chỗ nhưng sai giao thức và không phân tích được từng file.", "verdict": "bad"},
+  {"label": "S3 File Gateway", "outcome": "Người dùng mở share SMB như cũ, mỗi file thành một object S3, file hay dùng được cache tại chỗ.", "tradeoff": "File ít dùng đọc chậm hơn vì phải tải từ S3.", "verdict": "best"},
+  {"label": "DataSync chuyển file lên S3 mỗi đêm", "outcome": "S3 có dữ liệu để phân tích, nhưng người dùng vẫn làm việc trên server cũ.", "tradeoff": "Rẻ và đơn giản, nhưng không cung cấp file share trỏ vào S3.", "verdict": "ok"},
+  {"label": "FSx for Windows File Server", "outcome": "Có file share SMB được quản lý trên AWS.", "tradeoff": "Dữ liệu không nằm trong S3 và truy cập từ văn phòng đi qua WAN.", "verdict": "ok"}
+ ]
+}
+```
+
 ---
 
 ## 4. AWS Snow Family – Di chuyển dữ liệu offline
 
+**Tình trạng (kiểm tra trước khi đưa vào thiết kế):** Snowmobile đã ngừng (3/2024) và Snowcone đã ngừng cung cấp (11/2024). Snowball Edge không nhận khách hàng mới từ 7/11/2025, và AWS ngừng hỗ trợ thiết bị Snowball tại các Region thương mại sau **31/12/2026**. Với nhu cầu mới, AWS gợi ý `AWS DataSync` (online), **AWS Data Transfer Terminal** (mang thiết bị lưu trữ của bạn đến địa điểm AWS), giải pháp của đối tác, hoặc `AWS Outposts` cho edge computing.
+
+> **Lưu ý khi thi:** đề SAA-C03 vẫn có thể mong đợi Snowball, Snowcone hay Snowmobile là đáp án offline. Hãy nhớ mỗi loại dùng để làm gì.
+
 `AWS Snow Family` là thiết bị vật lý AWS gửi đến, bạn chép dữ liệu vào rồi gửi trả — dùng khi **mạng quá chậm hoặc dữ liệu quá lớn** để truyền online. Nhiều thiết bị còn chạy **edge computing** tại chỗ.
+
+Ước lượng nhanh trước khi xem thiết bị:
+
+```predict
+{
+ "question": "Chuyển 100 TB qua đường truyền 100 Mbps, dùng trọn băng thông liên tục, mất khoảng bao lâu?",
+ "options": ["Khoảng 1 ngày", "Khoảng 9 ngày", "Khoảng 3 tháng", "Khoảng 3 năm"],
+ "answer": 2,
+ "explanation": "100 TB là khoảng 800.000.000 Mb. Chia cho 100 Mbps được 8.000.000 giây, tức khoảng 93 ngày. Trong đề thi, con số như vậy là tín hiệu chuyển dữ liệu offline."
+}
+```
 
 | Thiết bị | Dung lượng | Đặc điểm |
 |----------|-----------|----------|
-| `AWS Snowcone` | ~8 TB (HDD) / 14 TB (SSD) | Nhỏ, nhẹ, edge, dùng được cả `DataSync` |
-| `Snowball Edge Storage Optimized` | ~80 TB | Thiên về lưu trữ, truyền hàng loạt |
-| `Snowball Edge Compute Optimized` | ~80 TB + GPU tùy chọn | Thiên về **compute/edge**, chạy EC2 & Lambda tại chỗ |
-| `AWS Snowmobile` | ~100 PB / xe container | Di chuyển **exabyte**, cả trung tâm dữ liệu |
+| `AWS Snowcone` | ~8 TB (HDD) / 14 TB (SSD) | Nhỏ, nhẹ, edge, dùng được cả `DataSync`. **Đã ngừng** |
+| `Snowball Edge Storage Optimized` | ~210 TB (bản ~80 TB cũ đã ngừng) | Thiên về lưu trữ, truyền hàng loạt |
+| `Snowball Edge Compute Optimized` | 28 TB NVMe, 104 vCPU (bản GPU cũ đã ngừng) | Thiên về **compute/edge**, chạy EC2 & Lambda tại chỗ |
+| `AWS Snowmobile` | ~100 PB / xe container | Từng di chuyển **exabyte**, cả trung tâm dữ liệu. **Đã ngừng** |
 
 **Quy tắc ngón tay cái (rule of thumb):** nếu truyền online mất **hơn ~1 tuần** hoặc dữ liệu **> 10 TB** với đường truyền chậm → chọn **Snow Family**. Dữ liệu quy mô **PB → Snowball nhiều thiết bị**; quy mô **~100 PB (cả data center) → Snowmobile**.
 
@@ -101,6 +130,22 @@ Dữ liệu được **mã hóa** bằng KMS; sau khi nhập vào AWS thường 
 | Metadata/permission | **Giữ nguyên** (owner, timestamp, POSIX/ACL) |
 | Lịch chạy | Một lần hoặc theo lịch định kỳ |
 
+Một lượt chạy DataSync từ on-premises:
+
+```flow
+{
+ "title": "DataSync: NFS on-prem sang S3",
+ "actors": ["NFS server", "Agent", "DataSync", "S3"],
+ "steps": [
+  {"from": 2, "to": 1, "label": "Bắt đầu task theo lịch", "note": "Task định nghĩa nguồn, đích, lịch và giới hạn băng thông."},
+  {"from": 1, "to": 0, "label": "Quét file và metadata", "note": "Agent cài on-premises đọc share qua NFS như một client bình thường."},
+  {"from": 1, "to": 2, "label": "Gửi phần thay đổi qua TLS", "note": "Mặc định task chỉ chuyển dữ liệu khác với đích."},
+  {"from": 2, "to": 3, "label": "Ghi object kèm metadata", "note": "Owner, timestamp và quyền POSIX được lưu trong metadata của object."},
+  {"from": 2, "to": 2, "label": "Kiểm tra tính toàn vẹn", "note": "DataSync so checksum để phát hiện dữ liệu sai lệch."}
+ ]
+}
+```
+
 **So sánh nhanh Snow vs DataSync:**
 
 | Tiêu chí | Snow Family | DataSync |
@@ -135,6 +180,7 @@ Hỗ trợ nhiều dịch vụ: `EC2`, `EBS`, `RDS`, `Aurora`, `DynamoDB`, `EFS`
 - **`Storage Gateway` = hybrid**. `File Gateway` (NFS/SMB→S3), `Volume Gateway` (iSCSI, cached vs stored), `Tape Gateway` (thay băng từ, →S3/Glacier).
 - **Volume Gateway cached** = dữ liệu chính ở S3; **stored** = dữ liệu chính ở on-prem, async backup lên S3.
 - **`Snow Family` cho truyền OFFLINE lớn**: quy tắc **> 10 TB hoặc mạng chậm** → dùng Snow. Snowmobile ~100 PB cho cả data center.
+- Hiện Snow Family đã ngừng hoặc đang đóng (hỗ trợ Snowball kết thúc sau 31/12/2026); thiết kế mới dùng `DataSync` hoặc AWS Data Transfer Terminal.
 - **`DataSync` cho ONLINE, có lịch, GIỮ metadata/permission**; có thể ghi vào **S3, EFS, FSx** và đồng bộ giữa các storage AWS.
 - **`Transfer Family` = SFTP/FTPS/FTP vào S3 hoặc EFS** (dịch vụ được quản lý cho đối tác).
 - **`AWS Backup` = backup tập trung theo chính sách**, hỗ trợ cross-region/cross-account và **Vault Lock (WORM)**.
@@ -146,7 +192,7 @@ Hỗ trợ nhiều dịch vụ: `EC2`, `EBS`, `RDS`, `Aurora`, `DynamoDB`, `EFS`
 
 - **`Amazon FSx`** cung cấp 4 file system được quản lý: **Windows (SMB/AD)**, **Lustre (HPC, gắn S3)**, **NetApp ONTAP (đa giao thức)**, **OpenZFS (migrate ZFS)**.
 - **`Storage Gateway`** là cầu nối **hybrid** với 3 kiểu: File (NFS/SMB→S3), Volume (iSCSI, cached/stored), Tape (VTL→S3/Glacier).
-- **`Snow Family`** dùng để truyền dữ liệu **offline** khối lượng lớn (Snowcone → Snowball Edge → Snowmobile) và chạy edge compute.
+- **`Snow Family`** dùng để truyền dữ liệu **offline** khối lượng lớn (Snowcone → Snowball Edge → Snowmobile) và chạy edge compute. Dòng này đã ngừng hoặc không nhận khách mới, nhưng vẫn có thể xuất hiện trong đề thi.
 - **`DataSync`** di chuyển dữ liệu **online, có lịch, giữ metadata**; **`Transfer Family`** đưa dữ liệu qua **SFTP/FTPS/FTP** vào S3/EFS.
 - **`AWS Backup`** quản lý backup **tập trung, theo chính sách**, hỗ trợ cross-region/cross-account và Vault Lock.
 - Chìa khóa làm bài: đọc từ khóa **offline vs online, giao thức file, HPC, hybrid, SFTP** để chọn đúng dịch vụ **phù hợp / tiết kiệm nhất**.

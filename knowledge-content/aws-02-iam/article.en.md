@@ -76,6 +76,20 @@ Example of a policy that allows reading an S3 bucket:
 
 `Principal` and `Condition` are optional. `Principal` only appears in a **resource-based policy** (such as a bucket policy) and in a role's **trust policy** — it does not appear in an identity-based policy attached to a user.
 
+Find the mistake in the policy below.
+
+```bughunt
+{
+  "question": "This policy should let an application list and read the objects in my-bucket, but listing returns AccessDenied (no other policy applies). Which line is wrong?",
+  "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],\n    \"Resource\": [\"arn:aws:s3:::my-bucket/*\"]\n  }]\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "s3:ListBucket acts on the bucket, so it needs the bucket ARN (no /*). s3:GetObject acts on objects, so it needs the /* ARN. Only the object ARN is listed.",
+  "fix": "\"Resource\": [\"arn:aws:s3:::my-bucket\", \"arn:aws:s3:::my-bucket/*\"]"
+}
+```
+
 ---
 
 ## 4. Roles (for AWS services like EC2)
@@ -96,6 +110,22 @@ Each role has a **trust policy** (who is allowed to assume this role) and a **pe
 ---
 
 ## 5. Policy evaluation logic / explicit deny
+
+Predict the result before reading the rules.
+
+```predict
+{
+  "question": "A user is in the Developers group (policy: Allow s3:*). A policy attached directly to the user has Deny s3:DeleteBucket. What happens when the user tries to delete a bucket?",
+  "options": [
+    "Allowed, because s3:* is broader than a single action",
+    "Allowed, because group policies take priority",
+    "It depends on which policy was attached last",
+    "Denied, because an explicit Deny matches the request"
+  ],
+  "answer": 3,
+  "explanation": "Attachment order, how broad the Allow is, and whether it comes from a group make no difference. One matching explicit Deny is enough to refuse the request."
+}
+```
 
 When a request arrives, IAM evaluates all applicable policies using these rules:
 
@@ -161,6 +191,23 @@ The correct way: create an **IAM Role** with the required permissions and **atta
 
 This is the "MOST secure" answer to any question like "EC2 needs to access S3 / DynamoDB — what is the safest way?": **use an IAM Role attached to the instance**, not access keys.
 
+This is how credentials reach an application that uses a role.
+
+```flow
+{
+  "title": "EC2 reads S3 with an IAM role",
+  "actors": ["App", "IMDS", "STS", "S3"],
+  "steps": [
+    {"from": 2, "to": 1, "label": "Issue temporary role credentials", "note": "With an instance profile attached, AWS obtains temporary role credentials from STS and exposes them through the Instance Metadata Service (IMDS)."},
+    {"from": 0, "to": 1, "label": "SDK asks for credentials", "note": "The AWS SDK does this by itself; no access key is in the code or config files."},
+    {"from": 1, "to": 0, "label": "Key ID, secret, session token", "note": "These credentials expire and are refreshed automatically."},
+    {"from": 0, "to": 3, "label": "Signed GetObject", "note": "The request is signed with the temporary credentials and carries the session token."},
+    {"from": 3, "to": 3, "label": "Check the role's permissions", "note": "The role's permission policy (and the bucket policy, if any) decides Allow or Deny."},
+    {"from": 3, "to": 0, "label": "Return the object", "note": "No long-term secret sits on the machine waiting to leak."}
+  ]
+}
+```
+
 ---
 
 ## 10. IAM security tools: Credentials Report & Access Advisor
@@ -179,7 +226,9 @@ IAM provides two important audit tools:
 
 ## 11. Root account protection
 
-The **root account** (the account created with the email when you sign up for AWS) has **absolute full permissions** and cannot be restricted. If it is compromised, an attacker controls the entire account.
+The **root account** (the account created with the email when you sign up for AWS) has **absolute full permissions** and cannot be restricted by IAM policies. If it is compromised, an attacker controls the entire account.
+
+The one guardrail comes from **AWS Organizations**: a service control policy (**SCP**) does restrict the root user of a **member account**, but never anything in the **management account**.
 
 Rules to protect root:
 

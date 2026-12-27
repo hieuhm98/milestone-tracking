@@ -41,7 +41,7 @@ Example `m5.2xlarge`:
 
 Sizes increase in order: `nano` → `micro` → `small` → `medium` → `large` → `xlarge` → `2xlarge` → `4xlarge`... Each step typically **doubles** the resources of the previous one.
 
-Another example: `t3.micro` = family `t` (burstable), generation 3, size micro (very small, part of the Free Tier).
+Another example: `t3.micro` = family `t` (burstable), generation 3, size micro (very small, a common choice on the Free Tier).
 
 ---
 
@@ -74,6 +74,22 @@ An **AMI** is an **image (template)** containing the operating system, configura
 
 ## 6. User Data (bootstrap script)
 
+Guess before reading when the script runs.
+
+```predict
+{
+  "question": "You launch a Linux instance with User Data that installs a web server. Later you stop and start it again (no configuration changes). Does the script run again?",
+  "options": [
+    "Yes, because every start is a fresh boot",
+    "No, by default it runs only on the very first boot",
+    "Yes, but only if the instance gets a new public IP",
+    "No, because User Data is deleted after it runs"
+  ],
+  "answer": 1,
+  "explanation": "By default User Data is executed only on the first boot. Running it on every boot needs extra cloud-init configuration, so services should be enabled to start on boot (systemctl enable)."
+}
+```
+
 **User Data** is a script (usually bash on Linux) you provide when creating an instance to **automatically configure** the machine at startup.
 
 - Runs **only once**, on the **first boot**.
@@ -95,6 +111,22 @@ This is **bootstrapping** — turning a blank AMI into a ready-to-serve server w
 
 ## 7. Security Groups
 
+This is a familiar trap, so answer it first.
+
+```predict
+{
+  "question": "A web server's Security Group allows inbound TCP 443 from 0.0.0.0/0, and you have deleted every outbound rule. A client sends an HTTPS request. What happens?",
+  "options": [
+    "The request gets in but the response is blocked on the way out",
+    "The request is blocked, because inbound needs a matching outbound rule",
+    "The client receives the response normally",
+    "It works only if you also open outbound ephemeral ports"
+  ],
+  "answer": 2,
+  "explanation": "Security Groups are stateful: return traffic for an allowed inbound connection goes out automatically. Having to open ephemeral ports applies to Network ACLs, which are stateless."
+}
+```
+
 A **Security Group (SG)** is a **virtual firewall** operating at the instance level, controlling inbound and outbound traffic.
 
 Key characteristics (frequently tested):
@@ -102,8 +134,10 @@ Key characteristics (frequently tested):
 - **Stateful**: if inbound traffic is allowed, the **return traffic is automatically allowed** — and vice versa. You do **not** need a separate rule for the return direction.
 - **Allow rules only** — there are **no deny rules**. No matching rule = **denied by default**.
 - Each rule defines: protocol, port range, and a **source/destination** — which can be an **IP/CIDR** or **another Security Group** (very handy for internal traffic between instances).
-- Scoped to a **region + VPC** — it cannot be reused in another VPC/region.
+- Scoped to a **region + VPC** — it cannot be reused in another region. Within the same region, **Security Group VPC Associations** let you associate it with other VPCs (not default security groups or default VPCs).
 - An instance can have **multiple SGs**; a single SG can be attached to **multiple instances**.
+
+> **Exam note:** older questions assume a Security Group cannot be used in any VPC other than its own.
 
 Debugging tip: if SSH (port 22) or HTTP (port 80) times out → it is usually because the Security Group has not opened that port.
 
@@ -128,7 +162,7 @@ Choosing the right purchasing option **saves cost** based on the commitment leve
 |--------|-----------|----------|----------|
 | **On-Demand** | None | None (list price, pay per second/hour) | Short-term, unpredictable workloads, dev/test |
 | **Reserved Instances (RI)** | 1 or 3 years | ~ up to 72% | Steady, always-on, predictable workloads |
-| **Savings Plans** | 1 or 3 years (commit $/hour) | ~ up to 72% | Like RIs but **more flexible** across instance type/region |
+| **Savings Plans** | 1 or 3 years (commit $/hour) | ~ up to 72% | Compute SP (up to ~66%) is flexible across family/region; EC2 Instance SP (up to ~72%) stays in one family and region |
 | **Spot Instances** | None | ~ up to 90% | Interruption-tolerant workloads: batch, data processing, CI |
 | **Dedicated Hosts** | On-Demand or reserved | Highest | "Per-socket/per-core" license compliance, need a dedicated physical server |
 | **Dedicated Instances** | None / RI | Moderate | Hardware isolation at the account level (not shared with other tenants) |
@@ -139,6 +173,40 @@ Details on some options:
 - **Reserved Instances**: two flavors — **Standard** (highest discount, locks the configuration) and **Convertible** (lower discount but lets you **change** family/OS/tenancy). The more you pay up front (All Upfront > Partial > No Upfront), the deeper the discount.
 - **Spot Instances**: the cheapest, but AWS can **reclaim** them when it needs capacity, with only a **2-minute** notice. A **Spot Fleet** = a collection of Spot + (optionally) On-Demand instances to reach a target capacity at an optimal price.
 - **Dedicated Hosts vs Dedicated Instances**: both run on dedicated hardware, but Dedicated Hosts let you **see and control** the physical sockets/cores (for BYOL licensing), while Dedicated Instances only guarantee tenant isolation.
+
+Pick a purchasing approach for this situation.
+
+```scenario
+{
+  "situation": "A company runs an API 24/7 on 4 steady instances for at least the next 3 years, plus a nightly 3-hour image job that can be split up and rerun if interrupted. How should it buy capacity cheaply and safely?",
+  "choices": [
+    {
+      "label": "Savings Plans for the API, Spot for the nightly job",
+      "outcome": "The always-on part gets a commitment discount; the nightly job pays Spot prices.",
+      "tradeoff": "You commit to an hourly spend, and the job must survive reclaim with a 2-minute warning.",
+      "verdict": "best"
+    },
+    {
+      "label": "Spot for everything",
+      "outcome": "The lowest bill, but the API can lose instances at any moment.",
+      "tradeoff": "It trades the availability of a 24/7 service for price.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Reserved Instances sized for the API plus the nightly peak",
+      "outcome": "Nothing is interrupted and the hourly rate is below On-Demand.",
+      "tradeoff": "The nightly share is paid for while idle about 21 hours a day.",
+      "verdict": "bad"
+    },
+    {
+      "label": "On-Demand for everything",
+      "outcome": "Flexible, no commitment, no Spot reclaim.",
+      "tradeoff": "You pay list price for a steady load for 3 years.",
+      "verdict": "ok"
+    }
+  ]
+}
+```
 
 ---
 

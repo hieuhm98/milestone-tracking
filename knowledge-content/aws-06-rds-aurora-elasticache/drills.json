@@ -36,14 +36,14 @@
         "Rẻ hơn RDS ở mọi khối lượng công việc",
         "Hỗ trợ mọi engine mà RDS hỗ trợ, kể cả Oracle và SQL Server",
         "Chỉ chạy được ở chế độ serverless",
-        "Storage tự động lớn dần tới 128 TB mà không cần can thiệp"
+        "Storage tự động lớn dần tới 256 TiB mà không cần can thiệp"
       ],
       "optionsEn": [
         "Storage is replicated six ways across three Availability Zones",
         "It is cheaper than RDS for every workload",
         "It supports every engine RDS supports, including Oracle and SQL Server",
         "It only runs in serverless mode",
-        "Storage grows automatically up to 128 TB with no intervention"
+        "Storage grows automatically up to 256 TiB with no intervention"
       ],
       "answers": [
         0,
@@ -55,18 +55,20 @@
     },
     {
       "type": "recall",
-      "prompt": "Engine ElastiCache nào hỗ trợ replica, Multi-AZ failover và lưu bền dữ liệu?",
-      "promptEn": "Which ElastiCache engine supports replicas, Multi-AZ failover and persistence?",
+      "prompt": "Trong hai engine Redis và Memcached của ElastiCache, engine nào hỗ trợ replica, Multi-AZ failover và lưu bền dữ liệu?",
+      "promptEn": "Of the ElastiCache engines Redis and Memcached, which supports replicas, Multi-AZ failover and persistence?",
       "answer": "Redis",
       "answerEn": "Redis",
       "accept": [
         "redis",
         "elasticache for redis",
+        "valkey",
+        "elasticache for valkey",
         "elasticache redis",
         "amazon elasticache for redis"
       ],
-      "explanation": "Redis. Memcached thì đơn giản hơn: đa luồng, phân mảnh được, nhưng không replica, không bền, không failover — mất node là mất cache.",
-      "explanationEn": "Redis. Memcached is the simpler one: multi-threaded and shardable, but with no replication, no persistence and no failover — lose the node and you lose the cache.",
+      "explanation": "Redis (Valkey, engine tương thích Redis, cũng vậy). Memcached thì đơn giản hơn: đa luồng, phân mảnh được, nhưng không replica, không bền, không failover — mất node là mất cache.",
+      "explanationEn": "Redis (and likewise Valkey, its Redis-compatible sibling). Memcached is the simpler one: multi-threaded and shardable, but with no replication, no persistence and no failover — lose the node and you lose the cache.",
       "id": "d3"
     },
     {
@@ -148,11 +150,11 @@
     {
       "id": "d7",
       "type": "truefalse",
-      "prompt": "Một Read Replica đặt ở AZ khác (cùng region) với database chính sẽ phát sinh phí truyền dữ liệu cho việc sao chép.",
-      "promptEn": "A Read Replica placed in a different AZ (same region) from the primary incurs data transfer charges for replication.",
+      "prompt": "Một Read Replica đặt ở region khác với database chính sẽ phát sinh phí truyền dữ liệu cho việc sao chép.",
+      "promptEn": "A Read Replica placed in a different region from the primary incurs data transfer charges for replication.",
       "answer": true,
-      "explanation": "Đúng. Sao chép trong cùng AZ là miễn phí, còn sao chép cross-AZ hoặc cross-region đều bị tính phí truyền dữ liệu.",
-      "explanationEn": "True. Replication within the same AZ is free, but cross-AZ or cross-region replication incurs data transfer charges."
+      "explanation": "Đúng. Sao chép cross-region bị tính phí truyền dữ liệu; sao chép trong cùng region (kể cả khác AZ) thì miễn phí.",
+      "explanationEn": "True. Cross-region replication incurs data transfer charges; replication within the same region, even across AZs, is free."
     },
     {
       "id": "d8",
@@ -166,8 +168,8 @@
     {
       "id": "d9",
       "type": "truefalse",
-      "prompt": "Trong hai engine của ElastiCache, Memcached là engine đa luồng (multi-threaded), còn Redis thì không.",
-      "promptEn": "Of the two ElastiCache engines, Memcached is the multi-threaded one, while Redis is not.",
+      "prompt": "Giữa Memcached và Redis trên ElastiCache, Memcached là engine đa luồng (multi-threaded), còn Redis thì không.",
+      "promptEn": "Between Memcached and Redis on ElastiCache, Memcached is the multi-threaded one, while Redis is not.",
       "answer": true,
       "explanation": "Đúng. Memcached đa luồng và dễ scale ngang nhưng không có persistence hay replication; Redis đổi lại có HA, persistence và cấu trúc dữ liệu phong phú.",
       "explanationEn": "True. Memcached is multi-threaded and scales out easily but has no persistence or replication; Redis instead offers HA, persistence and rich data structures."
@@ -209,14 +211,14 @@
       "textEn": "Besides pooling connections, RDS Proxy can enforce authentication through [[1]] and keep the database credentials in [[2]].",
       "options": [
         "CloudWatch",
-        "Performance Insights",
+        "Database Insights",
         "Secrets Manager",
         "IAM",
         "ElastiCache"
       ],
       "optionsEn": [
         "CloudWatch",
-        "Performance Insights",
+        "Database Insights",
         "Secrets Manager",
         "IAM",
         "ElastiCache"
@@ -225,8 +227,8 @@
         3,
         2
       ],
-      "explanation": "RDS Proxy có thể ép dùng IAM authentication và lấy credential từ Secrets Manager. CloudWatch và Performance Insights dùng để giám sát, còn ElastiCache là cache.",
-      "explanationEn": "RDS Proxy can enforce IAM authentication and pull credentials from Secrets Manager. CloudWatch and Performance Insights are for monitoring, and ElastiCache is a cache."
+      "explanation": "RDS Proxy có thể ép dùng IAM authentication và lấy credential từ Secrets Manager. CloudWatch và Database Insights dùng để giám sát, còn ElastiCache là cache.",
+      "explanationEn": "RDS Proxy can enforce IAM authentication and pull credentials from Secrets Manager. CloudWatch and Database Insights are for monitoring, and ElastiCache is a cache."
     },
     {
       "id": "d12",
@@ -239,22 +241,22 @@
         "Database chính RDS PostgreSQL chạy Multi-AZ để tự động failover khi mất một AZ.",
         "Sau khi failover, ứng dụng cần chuyển sang connection string riêng của standby.",
         "Báo cáo hằng đêm đọc từ một Read Replica ở AZ khác; chấp nhận replica lag nhỏ.",
-        "Vì replica ở AZ khác nên việc sao chép dữ liệu sang đó không tốn phí.",
+        "Vì replica ở AZ khác nên nếu database chính hỏng, RDS sẽ tự promote nó mà không mất dữ liệu.",
         "Session người dùng lưu trong ElastiCache for Redis bật Multi-AZ để cache sống sót khi một node lỗi."
       ],
       "statementsEn": [
         "The primary RDS PostgreSQL database runs Multi-AZ so it fails over automatically if an AZ is lost.",
         "After a failover, the application must switch to the standby's own connection string.",
         "Nightly reports read from a Read Replica in another AZ; a small replica lag is acceptable.",
-        "Because the replica is in another AZ, replicating data to it costs nothing.",
+        "Because the replica is in another AZ, RDS will promote it automatically with no data loss if the primary fails.",
         "User sessions live in ElastiCache for Redis with Multi-AZ so the cache survives a node failure."
       ],
       "answers": [
         1,
         3
       ],
-      "explanation": "Multi-AZ dùng một DNS name duy nhất, tự trỏ sang standby nên không phải đổi connection string. Sao chép cross-AZ bị tính phí; chỉ sao chép trong cùng AZ mới miễn phí.",
-      "explanationEn": "Multi-AZ uses a single DNS name that re-points to the standby, so no connection string change is needed. Cross-AZ replication is charged; only same-AZ replication is free."
+      "explanation": "Multi-AZ dùng một DNS name duy nhất, tự trỏ sang standby nên không phải đổi connection string. Read Replica sao chép bất đồng bộ và phải promote thủ công; ở AZ khác không biến nó thành standby tự động.",
+      "explanationEn": "Multi-AZ uses a single DNS name that re-points to the standby, so no connection string change is needed. A Read Replica replicates asynchronously and is promoted manually; being in another AZ does not make it an automatic standby."
     }
   ]
 }

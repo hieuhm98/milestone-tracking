@@ -45,6 +45,62 @@ AWS offers 4 types: **ALB, NLB, GWLB** (modern) and **CLB** (legacy, not recomme
 - Supports **redirects** (HTTP → HTTPS) and **fixed responses**.
 - Passes client info via the **`X-Forwarded-For`** header (since the ALB acts as a proxy, the backend sees the ALB's IP as the source).
 
+```flow
+{
+  "title": "Path-based routing on an ALB",
+  "actors": [
+    "Client",
+    "ALB",
+    "API group",
+    "Image group"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "HTTPS GET /api/users",
+      "note": "The client only knows the ALB's single DNS name."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Decrypt TLS, match the /api rule",
+      "note": "An ALB understands HTTP, so it can read the path."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Forward to a healthy target",
+      "note": "The X-Forwarded-For header carries the client's IP."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "200 OK",
+      "note": "The target answers the ALB."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "200 OK",
+      "note": "The ALB returns the response to the client."
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": "GET /images/logo.png",
+      "note": "Same ALB, different path."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "/images rule: image group",
+      "note": "Each target group scales on its own."
+    }
+  ]
+}
+```
+
 **Use when**: web apps / HTTP microservices needing content-based routing, or container/Lambda backends.
 
 ---
@@ -104,6 +160,19 @@ AWS offers 4 types: **ALB, NLB, GWLB** (modern) and **CLB** (legacy, not recomme
 
 **ASG** ensures the desired number of instances is always running, automatically replaces dead instances, and scales with load.
 
+```predict
+{
+  "question": "An ASG behind an ALB uses only the EC2 health check type. On one instance the app process crashes while the OS keeps running. What happens? (The other instances stay healthy.)",
+  "options": [
+    "The ALB stops sending it requests, but the ASG does not replace it",
+    "The ASG terminates it and launches a new one right away",
+    "The ALB keeps sending it requests and users keep getting errors"
+  ],
+  "answer": 0,
+  "explanation": "The ALB has its own health check, so it takes the target out. The ASG only sees EC2 status, which is fine, and keeps a useless instance. Enable the ELB health check type so it gets replaced."
+}
+```
+
 - **Launch Template** (preferred; **launch configuration is deprecated**) defines: AMI, instance type, key pair, security group, user data, versioning, and support for mixing instance types / spot.
 - Three capacity settings:
   - **Minimum**: the minimum number of instances always maintained.
@@ -126,6 +195,32 @@ AWS offers 4 types: **ALB, NLB, GWLB** (modern) and **CLB** (legacy, not recomme
 | **Scheduled** | Scale on a predefined schedule (time-predictable load) | Monday 9 AM raise desired to 10 |
 | **Predictive** | ML forecasts future load from history and scales ahead | Provision capacity before peak hours |
 
+```scenario
+{
+  "situation": "An internal system is hit every Monday at exactly 9 AM: requests grow 5x within minutes. A new instance needs about 6 minutes to become ready.",
+  "choices": [
+    {
+      "label": "Scheduled scaling raises desired before 9 AM, with target tracking kept on",
+      "outcome": "Capacity is ready before the load arrives; target tracking covers anything unexpected.",
+      "tradeoff": "You pay for a little early running time and must update the schedule when habits change.",
+      "verdict": "best"
+    },
+    {
+      "label": "Target tracking on 50% CPU only",
+      "outcome": "The ASG reacts only after CPU is high, then waits 6 minutes: users are slow every Monday.",
+      "tradeoff": "The simplest setup, but always behind the load.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Switch to one very large instance and drop auto scaling",
+      "outcome": "You pay for a big machine all week, and one failure stops the system.",
+      "tradeoff": "Less to configure, at the price of HA and elasticity.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 - **Target Tracking** is the easiest to configure and the most common.
 - **Scheduled** fits when you know peak times in advance (e.g. business hours).
 - **Predictive** fits cyclic-but-variable load, scaling **proactively** rather than reactively.
@@ -141,7 +236,7 @@ AWS offers 4 types: **ALB, NLB, GWLB** (modern) and **CLB** (legacy, not recomme
 - **Cross-zone**: ALB is **always on & free**; NLB is **off by default** and **charges inter-AZ data** when enabled.
 - **SNI** (multiple certs/multiple domains) only on **ALB and NLB**, not CLB.
 - **Connection Draining (CLB) / Deregistration Delay (ALB/NLB)**: let in-flight requests finish before removing an instance.
-- **Launch Template is preferred**, **launch configuration is deprecated**.
+- **Launch Template is preferred**, **launch configuration is deprecated**. Accounts created on or after 1 October 2024 cannot create launch configurations at all.
 - ASG: remember **min / desired / max**, use **ELB health checks** to detect app failures, and **cooldown** to avoid rapid-fire scaling.
 - **Target Tracking** = simplest; **Predictive** = proactive ML-based scaling; **Scheduled** = time-predictable load.
 - ASG **spans multiple AZs** for HA and **automatically replaces** unhealthy instances.

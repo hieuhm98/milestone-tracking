@@ -14,6 +14,17 @@ On the **SAA-C03** exam, both topics frequently appear as scenario questions: th
 
 Every DR decision revolves around these two metrics. Exams often deliberately swap the definitions to trip you up.
 
+Work it out on a concrete incident:
+
+```predict
+{
+ "question": "A database is backed up at 00:00 every day. It fails at 18:00 and the restore takes 3 hours. What was actually lost?",
+ "options": ["3 hours of data, 18 hours of downtime", "18 hours of data, 3 hours of downtime", "24 hours of data, 3 hours of downtime", "18 hours of data, 21 hours of downtime"],
+ "answer": 1,
+ "explanation": "Everything written after the 00:00 backup is gone, which is 18 hours. The system was down from the failure until the restore finished, which is 3 hours. A daily backup can only meet an RPO of 24 hours or more."
+}
+```
+
 - **RPO (Recovery Point Objective)** — *the maximum acceptable data loss*, measured as **how far back in time** you go. If RPO = 1 hour, the system must back up/replicate such that when disaster strikes you lose at most the last 1 hour of data. A smaller RPO → more frequent backups/replication needed.
 - **RTO (Recovery Time Objective)** — *the maximum acceptable downtime*, measured as **time to recover**. If RTO = 30 minutes, the system must be back online within 30 minutes of the incident. A smaller RTO → more standby infrastructure needed.
 
@@ -68,6 +79,20 @@ AWS defines four DR strategies, ordered by **increasing cost** and **decreasing 
 
 > Order to memorize: **Backup & Restore < Pilot Light < Warm Standby < Multi-Site** — cost rises, RTO/RPO falls.
 
+Choose a strategy from requirements and budget:
+
+```scenario
+{
+ "situation": "An ordering system needs an RTO of a few minutes and an RPO under 1 minute if a whole Region is lost. Management wants the cheapest option that still meets this.",
+ "choices": [
+  {"label": "Backup & Restore with hourly snapshot copies", "outcome": "You can lose nearly an hour of orders and spend hours rebuilding.", "tradeoff": "Cheapest, but misses both RTO and RPO.", "verdict": "bad"},
+  {"label": "Pilot Light: only the database replicates", "outcome": "RPO is met, but compute must be created or started before serving.", "tradeoff": "Cheaper, at the price of an RTO often in tens of minutes.", "verdict": "ok"},
+  {"label": "Scaled-down Warm Standby, ready to scale", "outcome": "The application is already running: shift traffic with Route 53, then scale up.", "tradeoff": "You pay all the time for a small stack in a second Region.", "verdict": "best"},
+  {"label": "Multi-Site Active-Active", "outcome": "Meets the targets with a wide margin.", "tradeoff": "The most expensive, and you must handle writes in two Regions.", "verdict": "ok"}
+ ]
+}
+```
+
 ---
 
 ## 4. AWS Migration tools
@@ -79,16 +104,39 @@ AWS defines four DR strategies, ordered by **increasing cost** and **decreasing 
 - Supports **CDC (Change Data Capture)** — it keeps replicating ongoing changes, enabling cutover with very low RPO.
 - When **changing engines** (heterogeneous), pair it with **`AWS SCT` (Schema Conversion Tool)** to convert schema/stored procedures/code first, then DMS moves the data.
 
+Moving Oracle to Aurora while the system stays live:
+
+```flow
+{
+ "title": "Oracle to Aurora PostgreSQL",
+ "actors": ["Oracle", "SCT", "DMS", "Aurora"],
+ "steps": [
+  {"from": 1, "to": 0, "label": "Read schema and PL/SQL code", "note": "SCT reports what converts automatically and what needs manual work."},
+  {"from": 1, "to": 3, "label": "Apply the converted schema", "note": "Done before any data moves."},
+  {"from": 2, "to": 0, "label": "Full load of existing data", "note": "The source keeps serving reads and writes."},
+  {"from": 2, "to": 3, "label": "Write rows to the target", "note": "DMS runs on a replication instance or in serverless mode."},
+  {"from": 0, "to": 2, "label": "CDC: ongoing changes", "note": "Transactions made during the migration are captured from the logs."},
+  {"from": 2, "to": 3, "label": "Apply changes until caught up", "note": "When lag is near zero, briefly stop source writes and point the app at Aurora."}
+ ]
+}
+```
+
 ### 4.2. `AWS Application Migration Service` (MGN)
 
 - The current standard **lift-and-shift (rehost)** tool: move whole physical/virtual servers to **EC2** without rewriting the application.
 - Uses continuous **block-level replication**, enabling fast cutover with little downtime.
 - **Replaces** the older `AWS SMS` (Server Migration Service) and `CloudEndure`.
+- Renamed **AWS Transform MGN** in June 2026; the capabilities are unchanged.
+
+> **Exam note:** questions use the older names "Application Migration Service" or "MGN".
 
 ### 4.3. Other tools
 
 - **`AWS DataSync`** — transfers and **synchronizes data online** between on-premises (NFS/SMB/HDFS) and AWS storage services (`S3`, `EFS`, `FSx`); automated, with encryption and integrity checks.
 - **`AWS Snow Family`** (Snowcone, Snowball, Snowmobile) — **offline bulk migration** via physical devices; used when data is too large / the link too slow to transfer over the network.
+  Snowcone and Snowmobile are discontinued, Snowball Edge is closed to new customers, and Snowball support ends after 31 December 2026. AWS suggests DataSync, AWS Data Transfer Terminal or partners instead.
+
+> **Exam note:** older questions still expect the Snow Family for offline bulk transfer.
 - **`AWS Storage Gateway`** — **hybrid** connectivity that lets on-premises applications use AWS storage as if it were local (File/Volume/Tape Gateway).
 - **`AWS Backup`** — **centralized, policy-based backup** across many services (`EBS`, `RDS`, `DynamoDB`, `EFS`, `S3`…), supporting cross-Region/cross-account copies for DR.
 
@@ -100,7 +148,7 @@ AWS defines four DR strategies, ordered by **increasing cost** and **decreasing 
 | `AWS SCT` | Schema conversion | Used when **changing engines** (heterogeneous) before running DMS |
 | `AWS Application Migration Service` (MGN) | Lift-and-shift servers to EC2 | Block-level replication; replaces SMS/CloudEndure |
 | `AWS DataSync` | Transfer/sync data online | On-prem ⇄ S3/EFS/FSx, automated, encrypted |
-| `AWS Snow Family` | Offline bulk migration | Physical devices for very large data / weak network |
+| `AWS Snow Family` | Offline bulk migration | Physical devices for very large data / weak network (being retired) |
 | `AWS Storage Gateway` | Hybrid storage | On-prem uses AWS storage as if local |
 | `AWS Backup` | Centralized backup | Policies, cross-Region/account for DR |
 

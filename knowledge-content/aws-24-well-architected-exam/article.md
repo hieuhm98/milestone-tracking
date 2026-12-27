@@ -44,15 +44,18 @@ Well-Architected khuyến nghị các nguyên tắc chung cho mọi hệ thống
 Công cụ **miễn phí** trong Console, cho phép bạn **review (đánh giá) workload** bằng cách trả lời bộ câu hỏi theo từng trụ cột. Kết quả là danh sách rủi ro (high/medium risk) kèm khuyến nghị cải thiện. Đây là công cụ để **tự kiểm tra kiến trúc**, không phải để giám sát vận hành.
 
 ### AWS Trusted Advisor
-Đưa ra các khuyến nghị theo **5 nhóm kiểm tra (check categories)**:
+Đưa ra các khuyến nghị theo **6 nhóm kiểm tra (check categories)**:
 
 1. **Cost Optimization** — phát hiện tài nguyên nhàn rỗi, đề xuất Reserved Instances.
 2. **Security** — cảnh báo security group mở toàn bộ, MFA cho root, khóa truy cập lộ.
 3. **Fault Tolerance** — kiểm tra Multi-AZ, backup, cấu hình dự phòng.
 4. **Performance** — phát hiện tài nguyên cấu hình chưa tối ưu.
 5. **Service Limits** — cảnh báo khi sắp chạm hạn ngạch (quota) dịch vụ.
+6. **Operational Excellence** — kiểm tra các best practice về vận hành.
 
-> **Lưu ý thi:** Tài khoản Basic/Developer chỉ được xem **một phần** các check. Muốn dùng **đầy đủ tất cả check** phải có gói **Business hoặc Enterprise Support**.
+Basic Support xem được toàn bộ check **Service Limits** và một số check Security, Fault Tolerance được chọn. Muốn đủ bộ cần **Business Support+, Enterprise Support hoặc Unified Operations**. Các gói Developer, Business và Enterprise On-Ramp kết thúc từ 1/1/2027.
+
+> **Lưu ý khi thi:** đề cũ nói có 5 nhóm và đủ bộ cần gói **Business hoặc Enterprise Support** (Developer thuộc nhóm bị giới hạn).
 
 ### AWS Cost Explorer & AWS Budgets
 - **`Cost Explorer`**: trực quan hóa và phân tích chi phí/quá trình sử dụng theo thời gian, dự báo chi phí tương lai.
@@ -67,6 +70,17 @@ Dùng machine learning phân tích số liệu thực tế để **đề xuất 
 
 ### Bước 1 — Đọc kỹ QUALIFIER (từ định tính) trong câu hỏi
 AWS luôn nhét một từ khóa quyết định vào đề. Nó cho biết **trụ cột nào** đang được ưu tiên:
+
+Thử đọc qualifier trong câu sau:
+
+```predict
+{
+ "question": "\"Đưa clickstream vào S3 gần thời gian thực (trễ vài phút vẫn được), với LEAST operational overhead.\" Bạn chọn gì?",
+ "options": ["Kinesis Data Streams và consumer tự viết chạy trên EC2", "Amazon Data Firehose ghi thẳng vào S3", "Tự vận hành cụm Apache Kafka trên EC2"],
+ "answer": 1,
+ "explanation": "\"Gần thời gian thực\" cho phép buffer, còn \"ít vận hành nhất\" loại các phương án phải chạy consumer hay cụm máy chủ. Firehose (trước đây là Kinesis Data Firehose) được quản lý hoàn toàn."
+}
+```
 
 | Qualifier trong câu hỏi | Ưu tiên trụ cột | Hướng chọn đáp án |
 |-------------------------|-----------------|-------------------|
@@ -102,6 +116,20 @@ Các mẫu bẫy thường gặp:
 | "phân phối nội dung tĩnh toàn cầu, độ trễ thấp" | `CloudFront` |
 | "hàng đợi công việc, xử lý bất đồng bộ" | `SQS` + `Lambda`/`ASG` |
 
+Luyện bước loại đáp án với một câu hỏi về chi phí:
+
+```scenario
+{
+ "situation": "Mỗi đêm có một job xử lý ảnh chạy trên container khoảng 2 giờ. Job chia thành nhiều phần nhỏ, bị gián đoạn thì chạy lại phần đó được. Yêu cầu MOST cost-effective.",
+ "choices": [
+  {"label": "Một hàm Lambda chạy trọn job", "outcome": "Lần gọi bị dừng ở giới hạn 30 phút (đề cũ: 15 phút), job không hoàn thành.", "tradeoff": "Không có server, nhưng không đáp ứng yêu cầu.", "verdict": "bad"},
+  {"label": "AWS Batch trên Spot Instances", "outcome": "Batch xếp các phần việc lên Spot, thử lại phần bị thu hồi và giảm compute về 0 khi xong.", "tradeoff": "Giá rẻ hơn nhiều, đổi lại thời gian hoàn thành có thể dao động.", "verdict": "best"},
+  {"label": "AWS Batch trên On-Demand", "outcome": "Chạy ổn định, không bị thu hồi.", "tradeoff": "Trả giá đầy đủ cho một job vốn chịu được gián đoạn.", "verdict": "ok"},
+  {"label": "Reserved Instance 1 năm chạy 24/7", "outcome": "Máy rảnh khoảng 22 giờ mỗi ngày nhưng vẫn tính tiền.", "tradeoff": "Giảm giá theo giờ không bù được thời gian bỏ phí.", "verdict": "bad"}
+ ]
+}
+```
+
 ---
 
 ## 6. Kịch bản tổng hợp (Scenario Recap)
@@ -120,13 +148,31 @@ Các mẫu bẫy thường gặp:
 
 Kịch bản này minh họa cách **nhiều dịch vụ ghép lại** để đồng thời đạt HA (Multi-AZ + ELB + ASG + Route 53) và tối ưu chi phí (CloudFront cache, Spot, S3 tiering).
 
+Theo dõi một request đi qua kiến trúc trên:
+
+```flow
+{
+ "title": "Request qua web app 3 tầng",
+ "actors": ["User", "CloudFront", "ALB", "EC2 (ASG)", "Data"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "HTTPS GET /products", "note": "Route 53 đã trỏ tên miền tới CloudFront. File tĩnh có trong cache được trả ngay tại edge."},
+  {"from": 1, "to": 2, "label": "Chuyển request động tới origin", "note": "Chỉ phần không cache được mới tới ALB."},
+  {"from": 2, "to": 3, "label": "Chọn target còn healthy", "note": "Instance ở AZ bị lỗi không nhận traffic."},
+  {"from": 3, "to": 4, "label": "Hỏi ElastiCache trước", "note": "Nếu cache hit thì không cần chạm tới RDS."},
+  {"from": 3, "to": 4, "label": "Cache miss: query RDS", "note": "Ứng dụng tự ghi kết quả vào cache. Đây là mẫu cache-aside."},
+  {"from": 4, "to": 3, "label": "Trả dữ liệu", "note": "Standby Multi-AZ chỉ tiếp quản khi primary gặp sự cố."},
+  {"from": 3, "to": 0, "label": "Phản hồi qua ALB và CloudFront", "note": "EC2 không giữ session, nên request sau vào instance nào cũng được."}
+ ]
+}
+```
+
 ---
 
 ## Điểm thi quan trọng
 
 - **Thuộc lòng 6 trụ cột** và trọng tâm của từng trụ cột: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability.
 - **Ánh xạ qualifier → trụ cột:** "cost-effective" → Cost, "highly available" → Reliability, "least operational overhead" → Operational Excellence/serverless, "most secure" → Security, "performance/real-time" → Performance.
-- **Trusted Advisor có 5 nhóm check:** Cost Optimization, Security, Fault Tolerance, Performance, Service Limits — **đầy đủ** chỉ với gói Business/Enterprise Support.
+- **Trusted Advisor có 6 nhóm check:** Cost Optimization, Security, Fault Tolerance, Performance, Service Limits, Operational Excellence — **đầy đủ** cần Business Support+, Enterprise hoặc Unified Operations (đề cũ: 5 nhóm, Business/Enterprise).
 - **Well-Architected Tool** dùng để **review workload** (miễn phí), không phải công cụ giám sát.
 - **Compute Optimizer** đề xuất right-sizing cho `EC2`, `ASG`, `EBS`, `Lambda`.
 - **Nhận diện distractor:** loại đáp án over-engineered, sai công cụ, hoặc dùng công nghệ lỗi thời (CLB, EC2 khi serverless phù hợp hơn).
@@ -136,5 +182,5 @@ Kịch bản này minh họa cách **nhiều dịch vụ ghép lại** để đ�
 - Well-Architected Framework là bộ khung 6 trụ cột giúp thiết kế hệ thống an toàn, tin cậy, hiệu năng cao và tối ưu chi phí.
 - Trong SAA-C03, chìa khóa là đọc **qualifier** để xác định trụ cột đang được hỏi, rồi ánh xạ sang dịch vụ phù hợp.
 - Các nguyên tắc cốt lõi: ngừng đoán dung lượng, tự động hóa, kiểm thử ở quy mô thật, ra quyết định dựa trên dữ liệu, diễn tập sự cố.
-- Công cụ cần nhớ: **Well-Architected Tool** (review), **Trusted Advisor** (5 nhóm check), **Cost Explorer/Budgets** (chi phí), **Compute Optimizer** (right-sizing).
+- Công cụ cần nhớ: **Well-Architected Tool** (review), **Trusted Advisor** (6 nhóm check), **Cost Explorer/Budgets** (chi phí), **Compute Optimizer** (right-sizing).
 - Dùng bảng **từ khóa → dịch vụ** (decouple→SQS, fan-out→SNS, cache→ElastiCache, PII→Macie, DDoS→Shield…) để chọn nhanh và loại trừ bẫy.

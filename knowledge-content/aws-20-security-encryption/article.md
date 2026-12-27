@@ -26,11 +26,22 @@ Hai kiểu thuật toán mã hóa:
 |---|---|---|---|
 | **AWS-owned** | AWS sở hữu, dùng chung nhiều tài khoản | AWS tự lo | Không thấy, không kiểm soát |
 | **AWS-managed** (`aws/service`) | AWS tạo cho một dịch vụ | Tự động, bắt buộc | Xem được, không sửa policy |
-| **Customer-managed (CMK)** | Bạn tạo & quản lý | **Bật/tắt được, tự động mỗi năm** | Toàn quyền key policy |
+| **Customer-managed (CMK)** | Bạn tạo & quản lý | **Tự động tùy chọn (mặc định mỗi năm, 90–2560 ngày) + on-demand** | Toàn quyền key policy |
+
+Đoán xem chuyện gì xảy ra khi xoay key:
+
+```predict
+{
+ "question": "Bạn bật automatic rotation cho một customer-managed symmetric key. Sau khi key xoay, dữ liệu mã hóa từ trước sẽ ra sao?",
+ "options": ["KMS tự mã hóa lại toàn bộ dữ liệu cũ bằng key material mới", "Không giải mã được, trừ khi bạn tự mã hóa lại trước", "Vẫn giải mã bình thường, vì KMS giữ lại key material cũ", "Ứng dụng phải đổi sang key ID mới để đọc"],
+ "answer": 2,
+ "explanation": "Rotation chỉ thêm key material mới cho các lần mã hóa sau. Key ID không đổi, KMS tự chọn đúng material cũ khi giải mã, và không có dữ liệu nào bị mã hóa lại."
+}
+```
 
 - **Đối xứng vs bất đối xứng:** `KMS` hỗ trợ cả **symmetric** (mặc định, dùng để mã hóa dữ liệu) và **asymmetric** (cặp public/private cho ký số hoặc mã hóa ngoài AWS nơi không gọi được API KMS).
 - **Kiểm soát truy cập:** kết hợp **key policy** (bắt buộc, gắn trực tiếp vào khóa) + **IAM policy** + **grants** (ủy quyền tạm thời). Nếu key policy không cho phép, IAM cũng không cứu được.
-- **Xoay vòng khóa (key rotation):** với **customer-managed key**, có thể bật **automatic rotation** – KMS tự tạo material mới **mỗi năm một lần** (yearly), trong suốt với ứng dụng.
+- **Xoay vòng khóa (key rotation):** với **customer-managed key**, có thể bật **automatic rotation** – KMS tự tạo material mới **mỗi năm một lần** (yearly) theo mặc định (chu kỳ chỉnh được từ 90 đến 2560 ngày), trong suốt với ứng dụng. Bạn cũng có thể xoay **on-demand**. Đề thi cũ coi chu kỳ tự động là cố định một năm.
 - **Per-region:** khóa `KMS` bị **giới hạn theo region** – không dùng khóa của region này ở region khác. **Multi-Region Keys** là bản sao khóa (cùng key ID) nhân bản qua nhiều region, dùng cho DR / global tables / sao chép dữ liệu xuyên vùng.
 - **Giới hạn 4KB:** API `Encrypt`/`Decrypt` trực tiếp chỉ mã hóa được dữ liệu **tối đa 4KB**.
 
@@ -43,6 +54,24 @@ Vì giới hạn 4KB, để mã hóa dữ liệu lớn ta dùng **envelope encry
 3. Lưu **encrypted data key** kèm dữ liệu đã mã hóa.
 4. Khi giải mã: gọi `Decrypt` để KMS mở lại data key, rồi giải mã dữ liệu cục bộ.
 
+Luồng envelope encryption từ đầu đến cuối:
+
+```flow
+{
+ "title": "Envelope encryption file 1 GB",
+ "actors": ["App", "KMS", "S3"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "GenerateDataKey", "note": "App chỉ gửi ID của KMS key, không gửi file."},
+  {"from": 1, "to": 0, "label": "Plaintext key + encrypted key", "note": "Cùng một data key ở hai dạng."},
+  {"from": 0, "to": 0, "label": "Mã hóa file rồi xóa plaintext key", "note": "Mã hóa diễn ra tại chỗ, nên giới hạn 4KB của KMS không còn là vấn đề."},
+  {"from": 0, "to": 2, "label": "Lưu ciphertext + encrypted key", "note": "Lưu chung được vì encrypted key vô dụng nếu không có quyền kms:Decrypt."},
+  {"from": 2, "to": 0, "label": "Đọc lại cả hai", "note": "Khi cần giải mã, app lấy dữ liệu kèm encrypted key."},
+  {"from": 0, "to": 1, "label": "Decrypt(encrypted key)", "note": "KMS kiểm tra quyền rồi trả plaintext data key."},
+  {"from": 0, "to": 0, "label": "Giải mã file tại chỗ", "note": "File lớn không bao giờ đi qua KMS."}
+ ]
+}
+```
+
 Nhờ vậy dữ liệu lớn không phải đi qua KMS, chỉ có data key nhỏ đi qua – vừa nhanh vừa vượt giới hạn 4KB.
 
 **Tích hợp:** `KMS` được `EBS`, `S3` (SSE-KMS), `RDS`, `EFS`, `Secrets Manager`, `DynamoDB`... dùng để mã hóa at rest.
@@ -53,7 +82,10 @@ Nhờ vậy dữ liệu lớn không phải đi qua KMS, chỉ có data key nh�
 
 - **Chứng chỉ public MIỄN PHÍ** và **tự động gia hạn (auto-renew)** khi do ACM cấp.
 - Tích hợp trực tiếp với **`ELB` (ALB/NLB), `CloudFront`, `API Gateway`** – không cần cài chứng chỉ thủ công.
-- **KHÔNG gắn trực tiếp vào `EC2`:** ACM không đẩy được private key ra EC2. Muốn HTTPS ở EC2, thường đặt ELB/CloudFront phía trước hoặc dùng chứng chỉ tự cài.
+- **KHÔNG gắn trực tiếp vào `EC2`:** chứng chỉ ACM thông thường (non-exportable) giữ private key bên trong AWS. Muốn HTTPS ở EC2, thường đặt ELB/CloudFront phía trước.
+- **Exportable public certificate** (từ tháng 6/2025): nếu yêu cầu chứng chỉ ở dạng exportable, bạn xuất được cả private key để cài lên EC2 hoặc on-premises. ACM vẫn gia hạn, nhưng bạn phải tự triển khai chứng chỉ mới.
+
+> **Lưu ý khi thi:** đề cũ mặc định chứng chỉ public của ACM không bao giờ cài được lên EC2.
 - **Imported certificates** (chứng chỉ tự mua rồi import): ACM lưu giúp nhưng **KHÔNG tự gia hạn** – bạn phải tự import lại trước khi hết hạn.
 
 ## 4. SSM Parameter Store vs AWS Secrets Manager
@@ -64,7 +96,7 @@ Cả hai đều lưu cấu hình/bí mật, nhưng khác biệt lớn nhất là
 |---|---|---|
 | Mục đích | Cấu hình (config) + secret | Chuyên cho secret nhạy cảm |
 | Mã hóa | `SecureString` mã hóa qua `KMS` | Luôn mã hóa qua `KMS` |
-| **Xoay vòng tự động** | **Không có sẵn** (phải tự làm) | **Có – tự động qua Lambda** |
+| **Xoay vòng tự động** | **Không có sẵn** (phải tự làm) | **Có – managed rotation cho mật khẩu master RDS/Aurora, hoặc qua Lambda** |
 | Tích hợp DB | Không native | **Native `RDS`, `Redshift`, `DocumentDB`** |
 | Giá | **Rẻ hơn** (tier standard miễn phí) | **Đắt hơn** (tính theo secret + API call) |
 | Phù hợp | Config app, tham số môi trường | Mật khẩu DB cần xoay vòng định kỳ |
@@ -79,10 +111,12 @@ Cả hai đều lưu cấu hình/bí mật, nhưng khác biệt lớn nhất là
 |---|---|---|
 | Kiểu | Multi-tenant, được quản lý | **Single-tenant, phần cứng riêng** |
 | Ai giữ khóa | AWS quản lý (bạn cấu hình) | **Bạn hoàn toàn kiểm soát khóa** |
-| Chuẩn tuân thủ | FIPS 140-2 Level 2 (Level 3 cho một số) | **FIPS 140-2 Level 3** |
+| Chuẩn tuân thủ | HSM đạt FIPS 140-3 Level 3 (trừ các Region Trung Quốc) | **FIPS 140-3 Level 3** (hsm2m.medium) |
 | Dùng khi | Nhu cầu mã hóa thông thường | Yêu cầu tuân thủ nghiêm ngặt, tự quản khóa |
 
 Chọn `CloudHSM` khi có yêu cầu tuân thủ bắt buộc HSM chuyên dụng hoặc bạn phải là người duy nhất kiểm soát khóa.
+
+> **Lưu ý khi thi:** đề cũ dùng cụm "FIPS 140-2 Level 3" để chỉ CloudHSM và có thể mô tả KMS chỉ đạt Level 2. Nay HSM của KMS cũng đạt Level 3, nên hãy quyết định dựa vào **single-tenant** và **ai kiểm soát khóa**.
 
 ## 6. AWS Shield – Chống DDoS
 
@@ -91,7 +125,7 @@ Chọn `CloudHSM` khi có yêu cầu tuân thủ bắt buộc HSM chuyên dụng
 | Phiên bản | Giá | Bảo vệ | Đặc điểm |
 |---|---|---|---|
 | **Shield Standard** | **Miễn phí, tự động** | Tầng **L3/L4** (SYN flood, UDP reflection) | Bật sẵn cho mọi tài khoản |
-| **Shield Advanced** | **Trả phí** (~$3000/tháng) | Thêm tầng **L7** | 24/7 **DRT team**, **cost protection** (hoàn phí scale do DDoS), báo cáo nâng cao |
+| **Shield Advanced** | **Trả phí** (~$3000/tháng) | Thêm tầng **L7** | 24/7 **Shield Response Team (SRT, trước đây là DRT)**, **cost protection** (hoàn phí scale do DDoS), báo cáo nâng cao |
 
 ## 7. AWS WAF – Web Application Firewall (Layer 7)
 
@@ -104,9 +138,23 @@ Chọn `CloudHSM` khi có yêu cầu tuân thủ bắt buộc HSM chuyên dụng
 - **Rate-based rules** – giới hạn số request/IP trong khoảng thời gian (chống brute-force, flood tầng 7).
 - **IP sets** – whitelist/blacklist theo địa chỉ IP.
 
-**Gắn được vào:** `ALB`, `API Gateway`, `CloudFront`, `AppSync`.
+**Gắn được vào:** `ALB`, `API Gateway`, `CloudFront`, `AppSync`, ngoài ra còn Cognito user pool, App Runner, Verified Access và Amplify.
 
 **Lưu ý thi:** `WAF` **KHÔNG** dùng cho L3/L4 (đó là việc của `Shield`). WAF chỉ lọc HTTP/HTTPS. WAF **không** gắn trực tiếp vào NLB (L4).
+
+Áp dụng vào một đợt tấn công tầng ứng dụng:
+
+```scenario
+{
+ "situation": "Trang đăng nhập phía sau ALB bị hàng nghìn request POST mỗi phút từ một nhóm IP thay đổi liên tục. Bạn cần chặn với ít công vận hành và chi phí hợp lý.",
+ "choices": [
+  {"label": "Thêm rule DENY từng IP vào NACL", "outcome": "IP mới xuất hiện nhanh hơn tốc độ bạn thêm rule, và NACL có giới hạn số rule.", "tradeoff": "Không tốn phí, nhưng phải làm tay liên tục.", "verdict": "bad"},
+  {"label": "WAF rate-based rule trên ALB", "outcome": "IP nào vượt ngưỡng request sẽ tự bị chặn cho đến khi tốc độ giảm.", "tradeoff": "Trả phí theo Web ACL, rule và request. Cần chọn ngưỡng để không chặn nhầm.", "verdict": "best"},
+  {"label": "Dựa vào Shield Standard có sẵn", "outcome": "Các request HTTP hợp lệ về mặt giao thức vẫn đi tới ứng dụng.", "tradeoff": "Miễn phí, nhưng chỉ bảo vệ L3/L4.", "verdict": "bad"},
+  {"label": "Đăng ký Shield Advanced", "outcome": "Có đội hỗ trợ DDoS và bảo vệ chi phí, việc lọc L7 vẫn dùng rule của WAF.", "tradeoff": "Khoảng 3000 USD mỗi tháng kèm cam kết 1 năm, quá mức cho yêu cầu này.", "verdict": "ok"}
+ ]
+}
+```
 
 ## 8. AWS Firewall Manager
 
@@ -151,18 +199,18 @@ Chọn `CloudHSM` khi có yêu cầu tuân thủ bắt buộc HSM chuyên dụng
 ## Điểm thi quan trọng
 
 - **`KMS`** dùng để quản lý khóa; API trực tiếp chỉ mã hóa tối đa **4KB** → dữ liệu lớn phải dùng **envelope encryption** qua **`GenerateDataKey`**.
-- **Customer-managed key** hỗ trợ **automatic rotation mỗi năm**; khóa `KMS` là **per-region**, dùng **Multi-Region Keys** khi cần xuyên vùng.
+- **Customer-managed key** hỗ trợ **automatic rotation** (mặc định mỗi năm, 90–2560 ngày) và xoay on-demand; khóa `KMS` là **per-region**, dùng **Multi-Region Keys** khi cần xuyên vùng.
 - Cần **tự động xoay vòng mật khẩu DB** (nhất là RDS) → **`Secrets Manager`**. Chỉ cần lưu config rẻ, không rotation → **`Parameter Store`** (SecureString).
-- **`ACM`** cấp chứng chỉ **miễn phí + tự gia hạn** cho **`ELB`/`CloudFront`/`API Gateway`**, **không gắn trực tiếp EC2**; chứng chỉ import **không** tự gia hạn.
+- **`ACM`** cấp chứng chỉ **miễn phí + tự gia hạn** cho **`ELB`/`CloudFront`/`API Gateway`**, **không gắn trực tiếp EC2** (chỉ chứng chỉ exportable mới tự cài lên đó được); chứng chỉ import **không** tự gia hạn.
 - **`Shield`** = DDoS (Standard miễn phí, L3/L4); **`WAF`** = lọc L7 (SQLi/XSS/rate-based/geo). Đừng nhầm hai dịch vụ này.
 - **`GuardDuty`** = phát hiện mối đe dọa; **`Inspector`** = quét lỗ hổng (CVE); **`Macie`** = tìm PII trong `S3`.
-- **`CloudHSM`** = HSM **single-tenant** chuyên dụng, FIPS 140-2 **Level 3**, bạn tự kiểm soát khóa (khác `KMS` multi-tenant).
+- **`CloudHSM`** = HSM **single-tenant** chuyên dụng, FIPS 140-3 **Level 3**, bạn tự kiểm soát khóa (khác `KMS` multi-tenant).
 
 ## Tóm tắt
 
 - `KMS` là trung tâm quản lý khóa; **envelope encryption** (`GenerateDataKey`) là cách mã hóa dữ liệu lớn hơn 4KB.
 - Chọn **`Secrets Manager`** khi cần **xoay vòng tự động** (native RDS); chọn **`Parameter Store`** khi chỉ cần lưu config/secret rẻ.
-- **In transit**: `ACM` cấp chứng chỉ TLS miễn phí, tự gia hạn cho ELB/CloudFront/API Gateway (không cho EC2 trực tiếp).
+- **In transit**: `ACM` cấp chứng chỉ TLS miễn phí, tự gia hạn cho ELB/CloudFront/API Gateway (không gắn trực tiếp vào EC2; chứng chỉ exportable thì tự cài lên đó được).
 - Chống tấn công: **`Shield`** cho DDoS (L3/L4), **`WAF`** lọc Layer 7 (SQLi, XSS, rate, geo), **`Firewall Manager`** quản lý tập trung nhiều tài khoản.
 - Giám sát bảo mật: **`GuardDuty`** phát hiện mối đe dọa, **`Inspector`** quét lỗ hổng, **`Macie`** phát hiện PII trong S3.
 - **`CloudHSM`** dành cho yêu cầu HSM chuyên dụng, single-tenant, tự kiểm soát khóa hoàn toàn.

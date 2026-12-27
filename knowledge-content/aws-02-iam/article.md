@@ -76,6 +76,20 @@ Ví dụ một policy cho phép đọc một bucket S3:
 
 `Principal` và `Condition` là tuỳ chọn. `Principal` chỉ xuất hiện trong **resource-based policy** (như bucket policy) và **trust policy** của role — không xuất hiện trong identity-based policy gắn vào user.
 
+Thử tìm lỗi trong policy sau.
+
+```bughunt
+{
+  "question": "Policy này phải cho ứng dụng liệt kê và đọc object trong my-bucket, nhưng lệnh liệt kê trả về AccessDenied (không có policy nào khác). Dòng nào sai?",
+  "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],\n    \"Resource\": [\"arn:aws:s3:::my-bucket/*\"]\n  }]\n}",
+  "bugs": [
+    6
+  ],
+  "explanation": "s3:ListBucket là hành động trên bucket nên cần ARN của bucket (không có /*). s3:GetObject là hành động trên object nên cần ARN có /*. Ở đây chỉ có ARN của object.",
+  "fix": "\"Resource\": [\"arn:aws:s3:::my-bucket\", \"arn:aws:s3:::my-bucket/*\"]"
+}
+```
+
 ---
 
 ## 4. Roles (dành cho AWS service như EC2)
@@ -96,6 +110,22 @@ Mỗi role có **trust policy** (ai được phép assume role này) và **permi
 ---
 
 ## 5. Logic đánh giá policy / explicit deny
+
+Đoán kết quả trước khi đọc các quy tắc.
+
+```predict
+{
+  "question": "Một user thuộc group Developers (policy: Allow s3:*). Một policy gắn thẳng vào user đó có Deny s3:DeleteBucket. User gọi xóa bucket thì sao?",
+  "options": [
+    "Được phép, vì s3:* rộng hơn một quyền đơn lẻ",
+    "Được phép, vì policy của group được ưu tiên hơn",
+    "Tùy policy nào được gắn sau cùng",
+    "Bị từ chối, vì có một Deny tường minh khớp với request"
+  ],
+  "answer": 3,
+  "explanation": "Thứ tự gắn, độ rộng của Allow hay việc policy đến từ group đều không quan trọng. Chỉ cần một Deny tường minh khớp là request bị từ chối."
+}
+```
 
 Khi một request đến, IAM đánh giá tất cả policy áp dụng theo quy tắc:
 
@@ -161,6 +191,23 @@ Cách đúng: tạo một **IAM Role** với quyền cần thiết rồi **gắn
 
 Đây là câu trả lời "MOST secure" cho mọi câu hỏi kiểu "EC2 cần truy cập S3 / DynamoDB — cách nào an toàn nhất?": **dùng IAM Role gắn vào instance**, không dùng access key.
 
+Đây là đường đi của credential khi ứng dụng dùng role.
+
+```flow
+{
+  "title": "EC2 đọc S3 bằng IAM Role",
+  "actors": ["Ứng dụng", "IMDS", "STS", "S3"],
+  "steps": [
+    {"from": 2, "to": 1, "label": "Cấp credential tạm cho role", "note": "Khi instance có instance profile, AWS lấy credential tạm của role từ STS và cung cấp qua Instance Metadata Service (IMDS)."},
+    {"from": 0, "to": 1, "label": "SDK hỏi credential", "note": "AWS SDK tự làm việc này; trong code và file cấu hình không có access key."},
+    {"from": 1, "to": 0, "label": "Key ID, secret, session token", "note": "Bộ credential này có thời hạn và được làm mới tự động."},
+    {"from": 0, "to": 3, "label": "GetObject đã ký", "note": "Request được ký bằng credential tạm, kèm session token."},
+    {"from": 3, "to": 3, "label": "Kiểm tra quyền của role", "note": "Permission policy của role (và bucket policy nếu có) quyết định Allow hay Deny."},
+    {"from": 3, "to": 0, "label": "Trả về object", "note": "Không có secret lâu dài nào nằm trên máy để bị lộ."}
+  ]
+}
+```
+
 ---
 
 ## 10. Công cụ bảo mật IAM: Credentials Report & Access Advisor
@@ -179,7 +226,9 @@ IAM cung cấp hai công cụ audit quan trọng:
 
 ## 11. Bảo vệ tài khoản root
 
-**Root account** (tài khoản gốc — tạo bằng email khi đăng ký AWS) có **toàn quyền tuyệt đối** và không thể bị giới hạn. Nếu bị chiếm, kẻ tấn công kiểm soát toàn bộ tài khoản.
+**Root account** (tài khoản gốc — tạo bằng email khi đăng ký AWS) có **toàn quyền tuyệt đối** và không thể bị giới hạn bằng IAM policy. Nếu bị chiếm, kẻ tấn công kiểm soát toàn bộ tài khoản.
+
+Rào chắn duy nhất đến từ **AWS Organizations**: service control policy (**SCP**) có giới hạn được root user của **tài khoản thành viên (member account)**, nhưng không bao giờ tác động đến **management account**.
 
 Quy tắc bảo vệ root:
 

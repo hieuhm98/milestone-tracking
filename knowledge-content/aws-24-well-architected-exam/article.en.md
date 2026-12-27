@@ -44,15 +44,18 @@ Well-Architected recommends general principles for every cloud system:
 A **free** tool in the Console that lets you **review a workload** by answering a set of questions per pillar. The result is a list of risks (high/medium risk) with improvement recommendations. This is a tool to **self-assess your architecture**, not to monitor operations.
 
 ### AWS Trusted Advisor
-Provides recommendations across **5 check categories**:
+Provides recommendations across **6 check categories**:
 
 1. **Cost Optimization** — detects idle resources, suggests Reserved Instances.
 2. **Security** — warns about wide-open security groups, MFA on root, exposed access keys.
 3. **Fault Tolerance** — checks Multi-AZ, backups, redundancy configuration.
 4. **Performance** — detects sub-optimally configured resources.
 5. **Service Limits** — warns when you are approaching a service quota.
+6. **Operational Excellence** — checks operational best practices.
 
-> **Exam note:** Basic/Developer accounts only see a **subset** of the checks. To use **all checks in full**, you need the **Business or Enterprise Support** plan.
+Basic Support sees all **Service Limits** checks plus selected Security and Fault Tolerance checks. The full set needs **Business Support+, Enterprise Support or Unified Operations**. Developer, Business and Enterprise On-Ramp support end on 1 January 2027.
+
+> **Exam note:** older questions say there are 5 categories and that the full set needs **Business or Enterprise Support** (Developer counts as the limited tier).
 
 ### AWS Cost Explorer & AWS Budgets
 - **`Cost Explorer`**: visualize and analyze cost/usage over time and forecast future spend.
@@ -67,6 +70,17 @@ Uses machine learning on real metrics to **recommend right-sizing** for `EC2`, `
 
 ### Step 1 — Read the QUALIFIER in the question carefully
 AWS always plants a decisive keyword in the prompt. It tells you **which pillar** is being prioritized:
+
+Read the qualifiers in this question:
+
+```predict
+{
+ "question": "\"Deliver clickstream data to S3 in near real time (a few minutes of delay is fine) with the LEAST operational overhead.\" What do you choose?",
+ "options": ["Kinesis Data Streams with a custom consumer on EC2", "Amazon Data Firehose writing straight to S3", "A self-managed Apache Kafka cluster on EC2"],
+ "answer": 1,
+ "explanation": "\"Near real time\" allows buffering, and \"least overhead\" removes options where you run consumers or clusters. Firehose (formerly Kinesis Data Firehose) is fully managed."
+}
+```
 
 | Qualifier in the question | Prioritized pillar | Answer direction |
 |---------------------------|--------------------|------------------|
@@ -102,6 +116,20 @@ Common trap patterns:
 | "deliver static content globally, low latency" | `CloudFront` |
 | "work queue, asynchronous processing" | `SQS` + `Lambda`/`ASG` |
 
+Practise elimination on a cost question:
+
+```scenario
+{
+ "situation": "A nightly image-processing job runs in containers for about 2 hours. It splits into small parts that can be rerun if interrupted. The requirement is MOST cost-effective.",
+ "choices": [
+  {"label": "One Lambda function running the whole job", "outcome": "The invocation stops at the 30-minute limit (15 on older exams) and the job never finishes.", "tradeoff": "No servers, but it fails the requirement.", "verdict": "bad"},
+  {"label": "AWS Batch on Spot Instances", "outcome": "Batch schedules the parts on Spot, retries reclaimed ones and scales to zero afterwards.", "tradeoff": "Much cheaper, though completion time can vary.", "verdict": "best"},
+  {"label": "AWS Batch on On-Demand", "outcome": "Runs steadily with no interruptions.", "tradeoff": "Full price for a job that tolerates interruption.", "verdict": "ok"},
+  {"label": "1-year Reserved Instance running 24/7", "outcome": "The machine idles about 22 hours a day and is still billed.", "tradeoff": "The hourly discount cannot make up for the idle time.", "verdict": "bad"}
+ ]
+}
+```
+
 ---
 
 ## 6. Scenario Recap
@@ -120,13 +148,31 @@ Common trap patterns:
 
 This scenario shows how **multiple services combine** to achieve both HA (Multi-AZ + ELB + ASG + Route 53) and cost optimization (CloudFront caching, Spot, S3 tiering).
 
+Follow one request through this architecture:
+
+```flow
+{
+ "title": "A request through the 3-tier web app",
+ "actors": ["User", "CloudFront", "ALB", "EC2 (ASG)", "Data"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "HTTPS GET /products", "note": "Route 53 has already pointed the domain at CloudFront. Cached static files are answered at the edge."},
+  {"from": 1, "to": 2, "label": "Forward dynamic request to origin", "note": "Only uncacheable requests reach the ALB."},
+  {"from": 2, "to": 3, "label": "Pick a healthy target", "note": "Instances in a failed AZ get no traffic."},
+  {"from": 3, "to": 4, "label": "Ask ElastiCache first", "note": "On a cache hit, RDS is not touched."},
+  {"from": 3, "to": 4, "label": "Cache miss: query RDS", "note": "The application writes the result to the cache: the cache-aside pattern."},
+  {"from": 4, "to": 3, "label": "Return the data", "note": "The Multi-AZ standby takes over only if the primary fails."},
+  {"from": 3, "to": 0, "label": "Respond via ALB and CloudFront", "note": "EC2 holds no session, so the next request can hit any instance."}
+ ]
+}
+```
+
 ---
 
 ## Key exam points
 
 - **Memorize the 6 pillars** and the focus of each: Operational Excellence, Security, Reliability, Performance Efficiency, Cost Optimization, Sustainability.
 - **Map qualifier → pillar:** "cost-effective" → Cost, "highly available" → Reliability, "least operational overhead" → Operational Excellence/serverless, "most secure" → Security, "performance/real-time" → Performance.
-- **Trusted Advisor has 5 check categories:** Cost Optimization, Security, Fault Tolerance, Performance, Service Limits — the **full** set requires a Business/Enterprise Support plan.
+- **Trusted Advisor has 6 check categories:** Cost Optimization, Security, Fault Tolerance, Performance, Service Limits, Operational Excellence — the **full** set requires Business Support+, Enterprise or Unified Operations (older questions: 5 categories, Business/Enterprise).
 - **Well-Architected Tool** is used to **review a workload** (free), not a monitoring tool.
 - **Compute Optimizer** recommends right-sizing for `EC2`, `ASG`, `EBS`, and `Lambda`.
 - **Spot distractors:** eliminate over-engineered answers, the wrong tool, or deprecated technology (CLB, EC2 when serverless fits better).
@@ -136,5 +182,5 @@ This scenario shows how **multiple services combine** to achieve both HA (Multi-
 - The Well-Architected Framework is a 6-pillar model for designing systems that are secure, reliable, high-performing, and cost-optimized.
 - In SAA-C03, the key is to read the **qualifier** to identify which pillar is being asked about, then map it to the appropriate service.
 - Core principles: stop guessing capacity, automate, test at real scale, drive decisions with data, and run game days.
-- Tools to remember: **Well-Architected Tool** (review), **Trusted Advisor** (5 check categories), **Cost Explorer/Budgets** (cost), **Compute Optimizer** (right-sizing).
+- Tools to remember: **Well-Architected Tool** (review), **Trusted Advisor** (6 check categories), **Cost Explorer/Budgets** (cost), **Compute Optimizer** (right-sizing).
 - Use the **keyword → service** table (decouple→SQS, fan-out→SNS, cache→ElastiCache, PII→Macie, DDoS→Shield…) to choose quickly and avoid traps.

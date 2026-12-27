@@ -10,7 +10,7 @@ Key services to know for SAA-C03:
 - **AWS Fargate** – a serverless engine to run containers with **no server management** (shared by both ECS and EKS).
 - **Amazon ECR** – a registry to store Docker images, private/public, integrated with IAM.
 - **Amazon EKS** – managed Kubernetes (managed control plane) when you want standard open-source Kubernetes.
-- **AWS App Runner** – the simplest way to deploy a containerized web app/API.
+- **AWS App Runner** – a very simple way to deploy a containerized web app/API (now closed to new customers; AWS recommends **ECS Express Mode**).
 
 Core exam takeaways: **Fargate = no server management (serverless containers)**; **ECS = AWS-native orchestration**; **EKS = managed Kubernetes**; **ECR = image registry**; the **ECS Task Role** grants containers permission to call AWS services; use **EFS** for persistent storage with ECS/Fargate; **App Runner** for the simplest web app.
 
@@ -51,7 +51,43 @@ ECS supports two launch types:
 | Task placement | Yes (`binpack`, `spread`, `random`) | Not applicable |
 | Best when | Need control/cost optimization at steady scale | Want least ops, variable workloads |
 
+These two are the ones the exam compares. ECS also offers **ECS Managed Instances** (EC2 instances that AWS manages for you) and the **External** launch type for your own on-premises servers.
+
 Exam tip: questions like "**least operational overhead / no server management**" → choose **`Fargate`**.
+
+Apply it to a situation:
+
+```scenario
+{
+  "situation": "A report container runs for about 40 minutes, once a night. A two-person team does not want to patch or manage servers.",
+  "choices": [
+    {
+      "label": "ECS scheduled task on Fargate",
+      "outcome": "EventBridge starts the task on schedule; you pay only while it runs.",
+      "tradeoff": "Less control of the infrastructure, and each run waits for the image pull.",
+      "verdict": "best"
+    },
+    {
+      "label": "ECS on an always-on EC2 instance",
+      "outcome": "It works and can keep the image cached.",
+      "tradeoff": "You pay all day for 40 minutes of work and patch the instance yourself.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Lambda with a container image",
+      "outcome": "The job is cut off at the timeout.",
+      "tradeoff": "One Lambda invocation runs for at most 30 minutes (15 in older exam questions).",
+      "verdict": "bad"
+    },
+    {
+      "label": "Build an EKS cluster for this job",
+      "outcome": "A CronJob would work, but now you operate Kubernetes.",
+      "tradeoff": "Control plane fee and complexity that one job does not need.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ## 5. IAM Roles – Instance Role vs Task Role
 
@@ -61,6 +97,21 @@ This is an important exam distinction.
 - **ECS `Task Role`**: a role attached to **each Task Definition**, granting *the container itself* permission to call AWS services (e.g. read/write S3, query DynamoDB, send SQS messages). This is the correct way for a container to access AWS resources, following least privilege per task.
 
 Exam tip: a container needs access to S3/DynamoDB → use the **`Task Role`**, **not** the instance role. Task Role works with **both Fargate and EC2**.
+
+Review this shortened task definition:
+
+```bughunt
+{
+  "question": "The container needs to read the `reports` bucket. Which lines create a security problem?",
+  "code": "{\n  \"family\": \"report-api\",\n  \"containerDefinitions\": [{\n    \"name\": \"app\",\n    \"image\": \"example.com/report-api:1.4\",\n    \"environment\": [\n      {\"name\": \"BUCKET\", \"value\": \"reports\"},\n      {\"name\": \"AWS_ACCESS_KEY_ID\", \"value\": \"AKIAEXAMPLE\"},\n      {\"name\": \"AWS_SECRET_ACCESS_KEY\", \"value\": \"abc123\"}\n    ]\n  }]\n}",
+  "bugs": [
+    8,
+    9
+  ],
+  "explanation": "Long-term access keys sit inside the task definition: anyone who can read it sees them, and you must rotate them yourself. Remove them and attach a Task Role; the AWS SDK in the container picks up temporary credentials.",
+  "fix": "\"taskRoleArn\": \"arn:aws:iam::123456789012:role/report-reader\""
+}
+```
 
 ## 6. ECS Service Auto Scaling & ALB integration
 
@@ -81,6 +132,21 @@ Applies only to the **EC2 launch type** (Fargate doesn't need it since AWS handl
 You can combine strategies with **task placement constraints** (e.g. `distinctInstance`, or by attribute). Exam tip: want to **reduce EC2 count / optimize cost** → `binpack`; want **HA across AZs** → `spread`.
 
 ## 8. Data storage (EFS for persistent storage)
+
+Predict before reading on:
+
+```predict
+{
+  "question": "An ECS service on Fargate saves user uploads to the task's local disk. The task is replaced by a new one. What happens to the files?",
+  "options": [
+    "The new task sees them because it uses the same task definition",
+    "They are copied to ECR with the image automatically",
+    "They are gone with the old task"
+  ],
+  "answer": 2,
+  "explanation": "Local storage is ephemeral and lives only as long as the task. A task definition is a blueprint and holds no data. Data you need to keep must live outside the task, for example on EFS or S3."
+}
+```
 
 By default a container is **stateless** — data written inside a task is lost when the task stops. With Fargate especially, there is no long-lived persistent disk.
 
@@ -114,11 +180,15 @@ Exam tip: a requirement mentioning **Kubernetes / multi-cloud / existing k8s too
 
 **AWS App Runner** is a **fully managed** service to quickly deploy containerized **web apps and APIs**.
 
+App Runner is **closed to new customers**: existing customers can keep using it, but AWS plans no new features. For new deployments AWS recommends **Amazon ECS Express Mode**, where you give a container image and two IAM roles and ECS creates a Fargate service, an ALB, auto scaling and networking in your account.
+
+> **Exam note:** older exam questions still expect App Runner as the answer for the simplest containerized web app.
+
 - Deploy directly from a **container image (ECR)** or from **source code** (automatic build).
 - Automatically handles **auto scaling, load balancing, TLS/HTTPS, health checks** with minimal configuration — no need to build ECS/cluster/ALB manually.
 - Ideal for simple microservices/web services when you want the **fastest deployment with the least configuration**.
 
-Exam tip: "**the simplest way to run a containerized web app, low ops, don't want to manage orchestration**" → choose **App Runner**.
+Exam tip: "**the simplest way to run a containerized web app, low ops, don't want to manage orchestration**" → choose **App Runner** (for a new system today: **ECS Express Mode**).
 
 ## 12. ECS vs EKS vs Fargate vs App Runner
 
@@ -127,7 +197,7 @@ Exam tip: "**the simplest way to run a containerized web app, low ops, don't wan
 | **ECS** | AWS-native orchestrator | EC2 (self-managed) or Fargate | Containers on AWS, simple, deep AWS integration |
 | **EKS** | Managed Kubernetes | EC2 nodes or Fargate | Need standard Kubernetes, multi-cloud, k8s tooling |
 | **Fargate** | Serverless compute engine (for ECS/EKS) | None (serverless) | Run tasks/pods without managing infrastructure |
-| **App Runner** | Fully managed container PaaS | None (fully hidden) | Simple web app/API, fastest deployment |
+| **App Runner** | Fully managed container PaaS | None (fully hidden) | Simple web app/API, fastest deployment (existing customers only) |
 
 Note: **Fargate is not an orchestrator** — it is a *launch type / compute engine* used underneath ECS or EKS.
 
@@ -143,7 +213,7 @@ Note: **Fargate is not an orchestrator** — it is a *launch type / compute engi
 - **ECS Service Auto Scaling** uses **Target Tracking** on CPU/memory/**ALBRequestCountPerTarget**.
 - **ALB + dynamic port mapping** lets multiple tasks run per instance; the ALB maps dynamic ports automatically.
 - **Task placement `binpack`** → fewest instances → **cost savings**; `spread` → HA across AZs (EC2 launch type only).
-- **App Runner** = the **simplest** way to deploy a containerized web app/API (auto scaling + LB built in).
+- **App Runner** = the **simplest** way to deploy a containerized web app/API (auto scaling + LB built in). Closed to new customers → new builds use **ECS Express Mode**.
 
 ## Summary
 
@@ -151,5 +221,5 @@ Note: **Fargate is not an orchestrator** — it is a *launch type / compute engi
 - **ECS** is the AWS-native orchestrator with `Task Definition` (blueprint), `Task` (instance), and `Service` (maintains N tasks + ALB).
 - Two launch types: **EC2** (self-managed instances) and **`Fargate`** (serverless, least ops, pay per task).
 - Use the **`Task Role`** to grant AWS permissions to a container; use **EFS** for persistent/shared storage with ECS and Fargate.
-- **EKS** for managed Kubernetes; **App Runner** for the simplest containerized web app; **ECR** is the image registry with IAM and scanning.
+- **EKS** for managed Kubernetes; **App Runner** for the simplest containerized web app (existing customers; new ones use ECS Express Mode); **ECR** is the image registry with IAM and scanning.
 - Auto scaling uses Target Tracking (CPU/memory/ALB requests); `binpack` optimizes cost, `spread` increases HA.

@@ -36,8 +36,8 @@
       "AWS CloudHSM"
     ],
     "answer": 1,
-    "explanation": "Secrets Manager hỗ trợ xoay vòng tự động qua Lambda và tích hợp native với RDS. Parameter Store không có rotation sẵn; KMS chỉ quản lý khóa, không lưu/xoay mật khẩu ứng dụng.",
-    "explanationEn": "Secrets Manager supports automatic rotation via Lambda and integrates natively with RDS. Parameter Store has no built-in rotation; KMS only manages keys, it does not store/rotate application passwords."
+    "explanation": "Secrets Manager hỗ trợ xoay vòng tự động (managed rotation cho mật khẩu master của RDS, hoặc qua Lambda) và tích hợp native với RDS. Parameter Store không có rotation sẵn; KMS chỉ quản lý khóa, không lưu/xoay mật khẩu ứng dụng.",
+    "explanationEn": "Secrets Manager supports automatic rotation (managed rotation for the RDS master password, or via Lambda) and integrates natively with RDS. Parameter Store has no built-in rotation; KMS only manages keys, it does not store/rotate application passwords."
   },
   {
     "id": "q3",
@@ -81,8 +81,8 @@
   },
   {
     "id": "q5",
-    "question": "Kiến trúc sư muốn bật HTTPS trực tiếp trên một EC2 instance dùng chứng chỉ do ACM cấp và gắn thẳng vào instance. Vì sao cách này KHÔNG khả thi?",
-    "questionEn": "An architect wants to enable HTTPS directly on an EC2 instance using an ACM-issued certificate attached straight to the instance. Why is this NOT feasible?",
+    "question": "Kiến trúc sư muốn bật HTTPS trực tiếp trên một EC2 instance dùng chứng chỉ public ACM thông thường (non-exportable) và gắn thẳng vào instance. Vì sao cách này KHÔNG khả thi?",
+    "questionEn": "An architect wants to enable HTTPS directly on an EC2 instance using a standard (non-exportable) ACM public certificate attached straight to the instance. Why is this NOT feasible?",
     "options": [
       "Chứng chỉ ACM chỉ hoạt động ở region us-east-1",
       "ACM giữ private key, máy chủ không tự cài được",
@@ -96,8 +96,8 @@
       "ACM only issues certificates for .com domains"
     ],
     "answer": 1,
-    "explanation": "ACM không cho phép xuất private key ra EC2, nên không gắn trực tiếp chứng chỉ ACM lên EC2. Giải pháp là đưa ELB hoặc CloudFront (tích hợp ACM) ra phía trước EC2.",
-    "explanationEn": "ACM does not allow exporting the private key to EC2, so you cannot attach an ACM certificate directly to EC2. The solution is to front EC2 with an ELB or CloudFront (which integrate with ACM)."
+    "explanation": "Chứng chỉ ACM non-exportable không cho xuất private key, nên không cài được lên EC2. Giải pháp là đặt ELB hoặc CloudFront (tích hợp ACM) phía trước EC2. Từ tháng 6/2025 còn có exportable public certificate, phải chọn khi yêu cầu chứng chỉ.",
+    "explanationEn": "A non-exportable ACM certificate does not release its private key, so it cannot be installed on EC2. The solution is to front EC2 with an ELB or CloudFront (which integrate with ACM). Since June 2025 there are also exportable public certificates, chosen when you request the certificate."
   },
   {
     "id": "q6",
@@ -221,8 +221,8 @@
   },
   {
     "id": "q12",
-    "question": "Yêu cầu tuân thủ bắt buộc một Hardware Security Module chuyên dụng, single-tenant, đạt FIPS 140-2 Level 3, và khách hàng phải kiểm soát hoàn toàn khóa. Dịch vụ nào?",
-    "questionEn": "A compliance requirement mandates a dedicated, single-tenant Hardware Security Module at FIPS 140-2 Level 3, where the customer must fully control the keys. Which service?",
+    "question": "Yêu cầu tuân thủ bắt buộc một Hardware Security Module chuyên dụng, single-tenant, đạt FIPS 140-3 Level 3, và khách hàng phải kiểm soát hoàn toàn khóa. Dịch vụ nào?",
+    "questionEn": "A compliance requirement mandates a dedicated, single-tenant Hardware Security Module at FIPS 140-3 Level 3, where the customer must fully control the keys. Which service?",
     "options": [
       "AWS KMS với customer-managed key",
       "AWS CloudHSM",
@@ -236,8 +236,8 @@
       "SSM Parameter Store"
     ],
     "answer": 1,
-    "explanation": "CloudHSM cung cấp HSM chuyên dụng single-tenant, FIPS 140-2 Level 3, khách hàng tự kiểm soát khóa hoàn toàn. KMS là multi-tenant và AWS quản lý hạ tầng khóa.",
-    "explanationEn": "CloudHSM provides a dedicated single-tenant HSM at FIPS 140-2 Level 3 where the customer fully controls the keys. KMS is multi-tenant and AWS manages the key infrastructure."
+    "explanation": "CloudHSM cung cấp HSM chuyên dụng single-tenant, FIPS 140-3 Level 3, khách hàng tự kiểm soát khóa hoàn toàn. KMS là multi-tenant và AWS quản lý hạ tầng khóa. Đề cũ có thể ghi FIPS 140-2 Level 3.",
+    "explanationEn": "CloudHSM provides a dedicated single-tenant HSM at FIPS 140-3 Level 3 where the customer fully controls the keys. KMS is multi-tenant and AWS manages the key infrastructure. Older questions may say FIPS 140-2 Level 3."
   },
   {
     "id": "q13",

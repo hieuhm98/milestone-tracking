@@ -27,11 +27,60 @@ Quy tắc nhớ nhanh: **User Pool = "ai được đăng nhập"**; **Identity P
 | Kiểm soát quyền | Groups, scopes trên token | IAM roles (auth / guest) |
 | Federation | Social + SAML/OIDC làm IdP đăng nhập | Đổi token IdP lấy credentials AWS |
 
+Chọn thiết kế cho tình huống sau:
+
+```scenario
+{
+  "situation": "App mobile cho người dùng đăng nhập bằng Google, sau đó dùng AWS SDK đọc/ghi trực tiếp ảnh của chính họ trên S3.",
+  "choices": [
+    {
+      "label": "User Pool đăng nhập, Identity Pool cấp credential",
+      "outcome": "App nhận credential tạm thời; IAM policy giới hạn mỗi người vào prefix riêng.",
+      "tradeoff": "Phải cấu hình hai thành phần và viết IAM policy cẩn thận.",
+      "verdict": "best"
+    },
+    {
+      "label": "User Pool + API trả presigned URL",
+      "outcome": "An toàn, backend kiểm soát từng lần upload/download.",
+      "tradeoff": "Phải viết thêm API Gateway + Lambda, và app không gọi S3 bằng SDK với credential của mình.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Chỉ User Pool, gửi JWT thẳng tới S3",
+      "outcome": "S3 từ chối request.",
+      "tradeoff": "S3 xác thực bằng credential AWS (SigV4), không nhận JWT của User Pool.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Nhúng access key của IAM user vào app",
+      "outcome": "Chạy được cho tới khi có người trích xuất key.",
+      "tradeoff": "Mọi người dùng chung một key dài hạn; lộ là mất hết và khó thu hồi.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ## 3. AWS Step Functions – Điều phối workflow
 
 `AWS Step Functions` điều phối nhiều bước thành một **workflow (state machine)** được định nghĩa bằng JSON (Amazon States Language). Nó quản lý trạng thái, thứ tự, retry, error handling và rẽ nhánh — thay vì viết logic điều phối phức tạp bên trong Lambda.
 
 Các loại state hay dùng: `Task` (gọi Lambda hoặc dịch vụ AWS khác), `Choice` (rẽ nhánh), `Parallel` (chạy song song), `Map` (lặp trên danh sách), `Wait`, `Retry`/`Catch`. Có sẵn tích hợp trực tiếp với nhiều dịch vụ AWS, và **giao diện trực quan** để theo dõi từng bước — rất hữu ích để audit và debug.
+
+Đoán trước khi xem bảng so sánh:
+
+```predict
+{
+  "question": "Một Express workflow được gọi bất đồng bộ, có bước trừ tiền thẻ không idempotent. Rủi ro nào cần tính tới?",
+  "options": [
+    "Không có: mỗi workflow luôn chạy đúng một lần",
+    "Workflow có thể chạy hơn một lần và trừ tiền hai lần",
+    "Workflow chỉ gọi được Lambda nên không gọi được cổng thanh toán"
+  ],
+  "answer": 1,
+  "explanation": "Express bất đồng bộ là at-least-once, nên bước không idempotent có thể lặp lại. Dùng Standard workflow (exactly-once, trừ khi bạn cấu hình Retry) hoặc làm cho bước thanh toán idempotent."
+}
+```
 
 Step Functions có **hai loại workflow**:
 
@@ -66,6 +115,59 @@ Kiến trúc serverless tốt là **event-driven** và **loosely coupled** — t
 - **`Amazon SQS`** – hàng đợi (queue), mô hình **pull**. Producer đẩy message vào queue, consumer (Lambda) lấy ra xử lý theo nhịp của mình → **đệm tải (buffer)** và **tách rời** producer/consumer. Có Standard (throughput cao, at-least-once) và FIFO (đúng thứ tự, exactly-once). Dùng khi cần **một** hệ xử lý message và chịu tải spike.
 - **`Amazon SNS`** – pub/sub, mô hình **push**. Một message được **fan-out** tới nhiều subscriber (Lambda, SQS, HTTP, email). Dùng khi **nhiều** hệ cần nhận cùng một sự kiện. Mẫu phổ biến **SNS + SQS fan-out**: SNS đẩy tới nhiều queue SQS để mỗi consumer có buffer riêng.
 - **`Amazon EventBridge`** – event bus, định tuyến sự kiện theo **rule/pattern** tới nhiều target, tích hợp sẵn nhiều SaaS và dịch vụ AWS. Phù hợp cho kiến trúc **event-driven** cần lọc/định tuyến theo nội dung sự kiện và schema registry.
+
+Xem mẫu SNS + SQS fan-out hoạt động:
+
+```flow
+{
+  "title": "Một đơn hàng, hai consumer độc lập",
+  "actors": [
+    "Order API",
+    "SNS topic",
+    "Email queue",
+    "Stock queue",
+    "Stock Lambda"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Publish OrderCreated",
+      "note": "Producer chỉ biết topic, không biết ai đang nghe."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Gửi một bản sao",
+      "note": "Queue email đã subscribe topic."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Gửi một bản sao",
+      "note": "Queue kho nhận message của riêng nó."
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "Poll theo batch",
+      "note": "Lambda event source mapping kéo message từ queue."
+    },
+    {
+      "from": 4,
+      "to": 4,
+      "label": "Xử lý lỗi",
+      "note": "Message không bị xoá và sẽ hiện lại sau visibility timeout."
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "Giao lại message",
+      "note": "Queue email không bị ảnh hưởng; lỗi lặp lại nhiều lần thì có thể chuyển vào DLQ."
+    }
+  ]
+}
+```
 
 ## 6. Các kiến trúc serverless tham chiếu phổ biến
 

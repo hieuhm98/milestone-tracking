@@ -25,6 +25,24 @@ Event-driven architecture lets components **communicate asynchronously** without
 
 **Classic fan-out pattern:** `SNS` → multiple `SQS` queues → each queue has its own consumer. One event is processed in parallel by many systems without the producer knowing.
 
+Watch fan-out cope with a failing consumer:
+
+```flow
+{
+ "title": "SNS fan-out to two SQS queues",
+ "actors": ["Order API", "SNS", "SQS email", "SQS billing", "Billing"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "Publish OrderCreated", "note": "The producer publishes once and does not know who listens."},
+  {"from": 1, "to": 2, "label": "Deliver one copy", "note": "The email queue has its own consumer."},
+  {"from": 1, "to": 3, "label": "Deliver one copy", "note": "The queue policy must allow the SNS topic to send messages."},
+  {"from": 4, "to": 3, "label": "Poll and receive", "note": "The message is hidden for the visibility timeout."},
+  {"from": 4, "to": 4, "label": "Processing fails, no delete", "note": "The email path is unaffected."},
+  {"from": 3, "to": 4, "label": "Message reappears, redelivered", "note": "After repeated failures, a redrive policy can move it to a dead-letter queue."},
+  {"from": 4, "to": 3, "label": "DeleteMessage", "note": "Delete only after successful processing."}
+ ]
+}
+```
+
 **When to choose which?**
 - Need **content/rule-based routing** across many sources → `EventBridge`.
 - Need to **fan-out** one message to many targets → `SNS`.
@@ -63,6 +81,18 @@ Decoupling makes systems **more fault-tolerant** and lets them **scale independe
 
 This is a **heavily trapped** topic. Each tool operates at a different layer:
 
+Predict before reading the comparison:
+
+```predict
+{
+ "question": "A subnet's NACL has the inbound rules below. What happens to an HTTPS request from 203.0.113.7?",
+ "code": "100  ALLOW  TCP 443  0.0.0.0/0\n200  DENY   TCP 443  203.0.113.7/32\n*    DENY   all      0.0.0.0/0",
+ "options": ["Blocked, because DENY beats ALLOW", "Allowed, because rule 100 matches first", "Blocked, because the more specific rule is chosen"],
+ "answer": 1,
+ "explanation": "A NACL evaluates rules from the lowest number and stops at the first match. To block this IP, the DENY rule needs a number below 100, such as 90."
+}
+```
+
 | Tool | Layer | Block a specific IP? | Characteristics |
 |------|-------|----------------------|-----------------|
 | `Security Group` | Instance (ENI) | CANNOT deny | **ALLOW rules only**, stateful, no "deny" |
@@ -99,6 +129,18 @@ http://169.254.169.254/latest/meta-data/
 - **IMDSv1**: direct query (less secure — vulnerable to exploitation via SSRF).
 - **IMDSv2** (recommended): requires a session token, defending against SSRF. AWS recommends **enforcing IMDSv2**.
 
+Find the fault in this script:
+
+```bughunt
+{
+ "question": "The instance enforces IMDSv2. This script to read the instance ID gets a 401 error. Which line is wrong?",
+ "code": "BASE=http://169.254.169.254/latest\nTOKEN=$(curl -s -X PUT \"$BASE/api/token\" \\\n  -H \"X-aws-ec2-metadata-token-ttl-seconds: 21600\")\n\nID=$(curl -s \"$BASE/meta-data/instance-id\")\necho \"$ID\"",
+ "bugs": [5],
+ "explanation": "The script obtains a token but does not send it with the metadata request. When IMDSv2 is required, a GET without the token header gets a 401.",
+ "fix": "ID=$(curl -s \"$BASE/meta-data/instance-id\" \\\n  -H \"X-aws-ec2-metadata-token: $TOKEN\")"
+}
+```
+
 **Exam trap:** "a more secure way to access metadata / defend against SSRF" → **IMDSv2**.
 
 ---
@@ -111,7 +153,7 @@ http://169.254.169.254/latest/meta-data/
 | `AWS CDK` | Define infrastructure in a programming language (TypeScript, Python...), synthesizes to CloudFormation |
 | `Elastic Beanstalk` | PaaS: deploy apps quickly, AWS manages the platform underneath; developer-focused |
 | `Amazon SES` | Send email (transactional & marketing) at scale |
-| `Amazon Pinpoint` | Customer engagement: SMS/email/push campaigns, segmentation & analytics |
+| `Amazon Pinpoint` | Customer engagement: SMS/email/push campaigns, segmentation & analytics. **Support ended 30 October 2026** (engagement moves to Amazon Connect; SMS/push APIs to AWS End User Messaging) |
 | `AWS Amplify` | Fullstack web/mobile hosting + backend (auth, API, storage) |
 | `AWS Batch` | Run large-scale batch computing on ECS/EC2/Fargate/Spot |
 | `AWS AppSync` | Managed GraphQL API |
@@ -122,10 +164,12 @@ http://169.254.169.254/latest/meta-data/
 | `CodeDeploy` | Deploy to EC2 / Lambda / ECS |
 | `CodePipeline` | Orchestrate the whole CI/CD pipeline |
 | `CodeArtifact` | Manage packages/artifacts (npm, Maven, PyPI...) |
-| `CodeGuru` | ML-based code review & performance profiling |
+| `CodeGuru` | ML-based code review & performance profiling (CodeGuru Reviewer takes no new repository associations since 7 November 2025) |
 | `AWS SAM` | IaC dedicated to serverless (an extension of CloudFormation) |
 | `Amazon WorkSpaces` | Managed virtual desktops (VDI) in the cloud |
-| `AppStream 2.0` | Stream desktop applications through a browser |
+| `AppStream 2.0` | Stream desktop applications through a browser (now named **Amazon WorkSpaces Applications**) |
+
+> **Exam note:** older questions may still offer Pinpoint for multichannel campaigns and use the name AppStream 2.0.
 
 **Details on a few commonly asked services:**
 

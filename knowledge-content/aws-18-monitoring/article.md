@@ -17,6 +17,17 @@ Ngoài ra `EventBridge` (tên cũ là CloudWatch Events) đóng vai trò xương
 
 ## 2. Amazon CloudWatch Metrics
 
+Đoán trước khi đọc tiếp:
+
+```predict
+{
+ "question": "Bạn cần scale một Auto Scaling group theo mức dùng bộ nhớ, nên đã bật detailed monitoring cho EC2. CloudWatch sẽ có thêm gì?",
+ "options": ["Metric bộ nhớ, mỗi 1 phút một điểm dữ liệu", "Metric bộ nhớ, mỗi 5 phút một điểm dữ liệu", "Các metric EC2 sẵn có ở chu kỳ 1 phút, vẫn không có bộ nhớ", "Cả bộ nhớ lẫn dung lượng đĩa còn trống, mỗi 1 phút"],
+ "answer": 2,
+ "explanation": "Detailed monitoring chỉ tăng tần suất của metric có sẵn. Bộ nhớ nằm trong guest OS, phải cài CloudWatch Agent để đẩy lên, rồi mới tạo được scaling policy theo metric đó."
+}
+```
+
 `CloudWatch` thu thập **metrics** (số liệu hiệu năng) theo thời gian.
 
 - **Namespace**: nhóm chứa metrics, ví dụ `AWS/EC2`, `AWS/RDS`. Metric tùy chỉnh (custom) đặt trong namespace riêng.
@@ -41,7 +52,7 @@ Ngoài ra `EventBridge` (tên cũ là CloudWatch Events) đóng vai trò xương
 - **Log group**: nhóm log của một ứng dụng/dịch vụ. **Log stream**: chuỗi log từ một nguồn (một instance, một container).
 - **Retention**: mặc định giữ **vô thời hạn** (never expire) — nên cấu hình thời gian giữ (1 ngày → 10 năm) để tiết kiệm chi phí.
 - **CloudWatch Logs Insights**: ngôn ngữ truy vấn tương tác để phân tích log (lọc, thống kê, tìm lỗi) mà không cần export sang công cụ ngoài.
-- **Subscription filters**: stream log gần thời gian thực tới `Kinesis Data Streams`, `Kinesis Data Firehose`, hoặc `Lambda` để xử lý/chuyển tiếp.
+- **Subscription filters**: stream log gần thời gian thực tới `Kinesis Data Streams`, `Amazon Data Firehose` (trước đây là Kinesis Data Firehose), hoặc `Lambda` để xử lý/chuyển tiếp.
 - **Unified CloudWatch Agent**: đẩy cả **logs và metrics** (kể cả memory/disk) từ EC2 hoặc máy chủ **on-premises** lên CloudWatch. Đây là cách chuẩn để tập trung log từ hạ tầng lai (hybrid).
 
 Nguồn log phổ biến: SDK, Lambda, VPC Flow Logs, API Gateway, ECS, ElasticBeanstalk.
@@ -80,6 +91,10 @@ Nguồn log phổ biến: SDK, Lambda, VPC Flow Logs, API Gateway, ECS, ElasticB
 - **Rules**: khớp sự kiện theo mẫu (event pattern) hoặc theo **lịch**:
   - **cron** — lịch cố định (ví dụ 8h sáng mỗi ngày).
   - **rate** — lịch định kỳ (ví dụ mỗi 5 phút).
+
+Hiện AWS xếp scheduled rule trên event bus vào loại tính năng **legacy** và khuyến nghị dùng **EventBridge Scheduler** cho lịch mới.
+
+> **Lưu ý khi thi:** đề cũ trả lời tình huống "chạy job theo lịch" bằng EventBridge (CloudWatch Events) rule với cron hoặc rate. Cách đó vẫn hoạt động.
 - **Targets**: `Lambda`, `SQS`, `SNS`, `Step Functions`, Kinesis... Một rule có thể fan-out tới nhiều target.
 - **Schema registry**: khám phá và lưu cấu trúc (schema) sự kiện, sinh code binding.
 - Dùng để **giải ghép nối** (decouple) các thành phần: dịch vụ A phát sự kiện, EventBridge định tuyến tới dịch vụ B mà A không cần biết B.
@@ -91,6 +106,17 @@ Ghi nhớ: cần **lập lịch chạy định kỳ** (cron job serverless) hay 
 ## 7. AWS CloudTrail
 
 `CloudTrail` phục vụ **quản trị (governance), tuân thủ và kiểm toán** — ghi lại **AI đã gọi API GÌ, khi nào, từ đâu**.
+
+Thử đoán một tình huống điều tra:
+
+```predict
+{
+ "question": "Tài khoản chỉ dùng cấu hình CloudTrail mặc định. Hôm qua một object trong S3 bị xóa. Bạn tìm được ai đã xóa ở đâu?",
+ "options": ["Trong Event history, vì nó giữ mọi API call trong 90 ngày", "Không có bản ghi, vì DeleteObject là data event chưa được bật", "Trong timeline của AWS Config cho bucket đó", "Trong metric của S3 trên CloudWatch"],
+ "answer": 1,
+ "explanation": "Event history mặc định chỉ chứa management event. Thao tác trên object là data event, phải bật trên trail từ trước và không thể ghi bù cho quá khứ."
+}
+```
 
 - **Bật mặc định**: có sẵn **Event history** lưu 90 ngày các sự kiện quản lý gần nhất. Để lưu lâu hơn/liên tục, phải tạo một **Trail** giao log về `S3` (và tùy chọn CloudWatch Logs).
 - **Loại sự kiện**:
@@ -118,6 +144,23 @@ Ghi nhớ: cần **lập lịch chạy định kỳ** (cron job serverless) hay 
 - **Theo từng vùng (per-region)** — nếu muốn phủ toàn tài khoản phải bật ở mỗi region (có thể tổng hợp qua aggregator).
 - **QUAN TRỌNG**: Config **KHÔNG ngăn chặn** hành động — nó chỉ **ghi nhận và đánh giá** sau khi việc đã xảy ra (không phải chốt chặn phòng ngừa như IAM/SCP).
 
+Luồng dưới đây cho thấy Config phát hiện và sửa vi phạm sau khi nó đã xảy ra:
+
+```flow
+{
+ "title": "Config tự sửa Security Group mở SSH",
+ "actors": ["Người dùng", "EC2", "Config", "SSM"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "Mở port 22 cho 0.0.0.0/0", "note": "Lệnh thành công vì Config không chặn hành động. Muốn chặn từ đầu phải dùng IAM hoặc SCP."},
+  {"from": 1, "to": 2, "label": "Ghi nhận thay đổi cấu hình", "note": "Config lưu một configuration item mới cho Security Group."},
+  {"from": 2, "to": 2, "label": "Rule đánh giá: NON_COMPLIANT", "note": "Managed rule restricted-ssh phát hiện SSH mở cho cả Internet."},
+  {"from": 2, "to": 3, "label": "Kích hoạt remediation", "note": "Rule được gắn một SSM Automation document và một IAM role để thực thi."},
+  {"from": 3, "to": 1, "label": "Gỡ rule đang mở", "note": "Có một khoảng thời gian port đã mở trước khi được đóng lại."},
+  {"from": 1, "to": 2, "label": "Đánh giá lại: COMPLIANT", "note": "Timeline của Config còn giữ cả trạng thái vi phạm để phục vụ kiểm toán."}
+ ]
+}
+```
+
 ---
 
 ## 9. AWS X-Ray
@@ -128,6 +171,10 @@ Ghi nhớ: cần **lập lịch chạy định kỳ** (cron job serverless) hay 
 - **Trace** gồm nhiều **segment** (một dịch vụ) và **subsegment** (một thao tác nhỏ như query DB, gọi API).
 - **Sampling**: chỉ lấy mẫu một phần request để giảm chi phí và tải, vẫn đủ đại diện.
 - **Tích hợp**: `Lambda`, `API Gateway`, `ECS`, `EC2`, Elastic Beanstalk (thường qua X-Ray SDK và/hoặc X-Ray daemon).
+
+**X-Ray SDK và daemon** đã ở **maintenance mode** từ 25/2/2026 (chỉ vá bảo mật) và hết hỗ trợ vào 25/2/2027. Bản thân dịch vụ X-Ray vẫn tiếp tục. Với instrumentation mới, AWS khuyến nghị **OpenTelemetry**, ví dụ AWS Distro for OpenTelemetry.
+
+> **Lưu ý khi thi:** đề cũ mong đợi đáp án "instrument code bằng X-Ray SDK và chạy X-Ray daemon".
 - Dùng khi cần phân tích **độ trễ end-to-end** và tìm dịch vụ nào làm request chậm.
 
 ---

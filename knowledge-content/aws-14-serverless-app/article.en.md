@@ -27,11 +27,60 @@ Quick rule to remember: **User Pool = "who is allowed to sign in"**; **Identity 
 | Permission control | Groups, token scopes | IAM roles (auth / guest) |
 | Federation | Social + SAML/OIDC as sign-in IdP | Exchange IdP token for AWS credentials |
 
+Pick a design for this case:
+
+```scenario
+{
+  "situation": "A mobile app lets users sign in with Google, then uses the AWS SDK to read and write their own photos in S3 directly.",
+  "choices": [
+    {
+      "label": "User Pool to sign in, Identity Pool for credentials",
+      "outcome": "The app gets temporary credentials; an IAM policy limits each person to their own prefix.",
+      "tradeoff": "Two components to configure and an IAM policy to get right.",
+      "verdict": "best"
+    },
+    {
+      "label": "User Pool plus an API that returns presigned URLs",
+      "outcome": "Secure, and the backend controls every upload and download.",
+      "tradeoff": "You build API Gateway and Lambda, and the app does not use the SDK with its own credentials.",
+      "verdict": "ok"
+    },
+    {
+      "label": "User Pool only, sending the JWT straight to S3",
+      "outcome": "S3 rejects the request.",
+      "tradeoff": "S3 authenticates AWS credentials (SigV4), not User Pool JWTs.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Embed an IAM user's access key in the app",
+      "outcome": "It works until someone extracts the key.",
+      "tradeoff": "Everyone shares one long-term key; one leak exposes it all and revoking breaks the app.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ## 3. AWS Step Functions – Workflow orchestration
 
 `AWS Step Functions` orchestrates multiple steps into a **workflow (state machine)** defined in JSON (Amazon States Language). It manages state, ordering, retries, error handling, and branching — instead of writing complex orchestration logic inside Lambda.
 
 Common state types: `Task` (invoke Lambda or another AWS service), `Choice` (branching), `Parallel` (run in parallel), `Map` (iterate over a list), `Wait`, `Retry`/`Catch`. It has direct integrations with many AWS services and a **visual interface** to track each step — very useful for audit and debugging.
+
+Predict before reading the comparison:
+
+```predict
+{
+  "question": "An Express workflow started asynchronously has a non-idempotent card charge step. Which risk must you plan for?",
+  "options": [
+    "None: every workflow runs exactly once",
+    "The workflow can run more than once and charge twice",
+    "The workflow can only call Lambda, so it cannot reach a payment gateway"
+  ],
+  "answer": 1,
+  "explanation": "Asynchronous Express is at-least-once, so a non-idempotent step can repeat. Use a Standard workflow (exactly-once unless you configure Retry) or make the charge idempotent."
+}
+```
 
 Step Functions offers **two workflow types**:
 
@@ -66,6 +115,59 @@ A good serverless architecture is **event-driven** and **loosely coupled** — c
 - **`Amazon SQS`** – a queue, **pull** model. Producers push messages into the queue; consumers (Lambda) pull them at their own pace → **buffers load** and **decouples** producer/consumer. It has Standard (high throughput, at-least-once) and FIFO (strict ordering, exactly-once). Use when **one** system needs to process messages and absorb spikes.
 - **`Amazon SNS`** – pub/sub, **push** model. A message is **fanned out** to many subscribers (Lambda, SQS, HTTP, email). Use when **many** systems must receive the same event. A common pattern is **SNS + SQS fan-out**: SNS pushes to multiple SQS queues so each consumer has its own buffer.
 - **`Amazon EventBridge`** – an event bus that routes events by **rule/pattern** to many targets, with built-in integrations for many SaaS and AWS services. Ideal for **event-driven** architectures needing content-based filtering/routing and a schema registry.
+
+See the SNS + SQS fan-out pattern at work:
+
+```flow
+{
+  "title": "One order, two independent consumers",
+  "actors": [
+    "Order API",
+    "SNS topic",
+    "Email queue",
+    "Stock queue",
+    "Stock Lambda"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Publish OrderCreated",
+      "note": "The producer knows the topic, not who is listening."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Deliver a copy",
+      "note": "The email queue is subscribed to the topic."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Deliver a copy",
+      "note": "The stock queue gets its own message."
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "Poll a batch",
+      "note": "A Lambda event source mapping pulls messages from the queue."
+    },
+    {
+      "from": 4,
+      "to": 4,
+      "label": "Processing fails",
+      "note": "The message is not deleted and reappears after the visibility timeout."
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "label": "Redeliver message",
+      "note": "The email path is unaffected; repeated failures can move the message to a DLQ."
+    }
+  ]
+}
+```
 
 ## 6. Common serverless reference architectures
 

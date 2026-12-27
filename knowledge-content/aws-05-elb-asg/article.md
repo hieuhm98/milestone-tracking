@@ -45,6 +45,62 @@ AWS có 4 loại: **ALB, NLB, GWLB** (thế hệ mới) và **CLB** (legacy, kh�
 - Hỗ trợ **redirect** (HTTP → HTTPS) và **fixed response**.
 - Chuyển thông tin client qua header **`X-Forwarded-For`** (vì ALB làm proxy nên IP nguồn nhìn thấy là của ALB).
 
+```flow
+{
+  "title": "ALB định tuyến theo đường dẫn",
+  "actors": [
+    "Client",
+    "ALB",
+    "Nhóm API",
+    "Nhóm ảnh"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "HTTPS GET /api/users",
+      "note": "Client chỉ biết một DNS name của ALB."
+    },
+    {
+      "from": 1,
+      "to": 1,
+      "label": "Giải mã TLS, khớp rule /api",
+      "note": "ALB hiểu HTTP nên đọc được đường dẫn."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Chuyển tới target healthy",
+      "note": "Kèm header X-Forwarded-For chứa IP của client."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "200 OK",
+      "note": "Target trả lời cho ALB."
+    },
+    {
+      "from": 1,
+      "to": 0,
+      "label": "200 OK",
+      "note": "ALB trả response về client."
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "label": "GET /images/logo.png",
+      "note": "Cùng ALB, đường dẫn khác."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Rule /images: nhóm ảnh",
+      "note": "Mỗi target group scale độc lập."
+    }
+  ]
+}
+```
+
 **Dùng khi**: web app / microservices HTTP cần định tuyến theo nội dung, dùng container hoặc Lambda backend.
 
 ---
@@ -104,6 +160,19 @@ AWS có 4 loại: **ALB, NLB, GWLB** (thế hệ mới) và **CLB** (legacy, kh�
 
 **ASG** đảm bảo luôn có đúng số lượng instance mong muốn, tự thay thế instance chết và scale theo tải.
 
+```predict
+{
+  "question": "ASG chạy sau ALB và chỉ dùng health check loại EC2. Trên một instance, tiến trình app bị crash nhưng hệ điều hành vẫn chạy bình thường. Chuyện gì xảy ra? (Các instance khác vẫn healthy.)",
+  "options": [
+    "ALB ngừng gửi request tới nó, nhưng ASG không thay instance",
+    "ASG terminate instance đó và tạo instance mới ngay",
+    "ALB vẫn gửi request tới nó và người dùng nhận lỗi mãi"
+  ],
+  "answer": 0,
+  "explanation": "ALB có health check riêng nên loại target ra. ASG chỉ nhìn trạng thái EC2, vốn vẫn ổn, nên giữ lại một instance vô dụng. Bật health check loại ELB để ASG thay nó."
+}
+```
+
 - **Launch Template** (được ưu tiên; **launch configuration đã deprecated**) định nghĩa: AMI, instance type, key pair, security group, user data, versioning, hỗ trợ mix instance type / spot.
 - Ba tham số dung lượng:
   - **Minimum**: số instance tối thiểu luôn duy trì.
@@ -126,6 +195,32 @@ AWS có 4 loại: **ALB, NLB, GWLB** (thế hệ mới) và **CLB** (legacy, kh�
 | **Scheduled** | Scale theo lịch định trước (tải có quy luật thời gian) | 9h sáng thứ Hai tăng desired lên 10 |
 | **Predictive** | ML dự đoán tải tương lai dựa lịch sử và scale trước | Chuẩn bị công suất trước giờ cao điểm |
 
+```scenario
+{
+  "situation": "Hệ thống nội bộ bị dồn tải đúng 9 giờ sáng thứ Hai hằng tuần: lượng request tăng gấp 5 trong vài phút. Instance mới cần khoảng 6 phút để sẵn sàng.",
+  "choices": [
+    {
+      "label": "Scheduled scaling tăng desired trước 9 giờ, giữ thêm target tracking",
+      "outcome": "Đủ máy trước khi tải đến; target tracking lo phần chênh lệch ngoài dự kiến.",
+      "tradeoff": "Trả thêm tiền cho vài phút chạy sớm, và phải sửa lịch khi thói quen dùng thay đổi.",
+      "verdict": "best"
+    },
+    {
+      "label": "Chỉ dùng target tracking theo CPU 50%",
+      "outcome": "ASG chỉ phản ứng sau khi CPU đã cao, rồi còn chờ 6 phút: người dùng chậm mỗi sáng thứ Hai.",
+      "tradeoff": "Cấu hình đơn giản nhất, nhưng luôn đi sau tải.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Đổi sang một instance thật lớn và bỏ auto scaling",
+      "outcome": "Cả tuần trả tiền cho máy lớn, và một instance hỏng là hệ thống dừng.",
+      "tradeoff": "Ít thứ phải cấu hình, đổi lại mất HA và co giãn.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 - **Target Tracking** là dễ cấu hình và phổ biến nhất.
 - **Scheduled** phù hợp khi biết trước thời điểm tải cao (ví dụ giờ hành chính).
 - **Predictive** phù hợp khi tải có tính chu kỳ nhưng biến động, giúp scale **chủ động** thay vì phản ứng.
@@ -141,7 +236,7 @@ AWS có 4 loại: **ALB, NLB, GWLB** (thế hệ mới) và **CLB** (legacy, kh�
 - **Cross-zone**: ALB **luôn bật & miễn phí**; NLB **tắt mặc định** và **tính phí data giữa AZ** khi bật.
 - **SNI** (nhiều cert/nhiều domain) chỉ trên **ALB và NLB**, không có ở CLB.
 - **Connection Draining (CLB) / Deregistration Delay (ALB/NLB)**: cho request đang chạy hoàn tất trước khi gỡ instance.
-- **Launch Template được ưu tiên**, **launch configuration deprecated**.
+- **Launch Template được ưu tiên**, **launch configuration deprecated**. Tài khoản tạo từ 1/10/2024 trở đi không tạo được launch configuration nữa.
 - ASG: nhớ **min / desired / max**, **health check ELB** để phát hiện app lỗi, và **cooldown** để tránh scale dồn dập.
 - **Target Tracking** = đơn giản nhất; **Predictive** = scale chủ động bằng ML; **Scheduled** = tải có quy luật thời gian.
 - ASG **trải nhiều AZ** để đạt HA; nó **thay thế** instance unhealthy tự động.

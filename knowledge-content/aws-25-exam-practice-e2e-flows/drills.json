@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI thay đổi giúp kiến trúc web sẵn sàng cao hơn.",
+      "promptEn": "Pick TWO changes that make a web architecture more highly available.",
+      "options": [
+        "Trải Auto Scaling group trên nhiều AZ",
+        "Đổi sang một instance lớn hơn",
+        "Bật Multi-AZ cho database",
+        "Tăng dung lượng EBS của web server",
+        "Đặt mọi thứ vào cùng một AZ cho độ trễ thấp"
+      ],
+      "optionsEn": [
+        "Spread the Auto Scaling group over several AZs",
+        "Move to one larger instance",
+        "Turn on Multi-AZ for the database",
+        "Grow the web server's EBS volume",
+        "Keep everything in one AZ for low latency"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Sẵn sàng cao là loại bỏ điểm lỗi đơn lẻ: nhiều AZ cho tầng ứng dụng và Multi-AZ cho database. Instance to hơn hay ổ đĩa lớn hơn vẫn là một điểm lỗi.",
+      "explanationEn": "High availability means removing single points of failure: several AZs for the app and Multi-AZ for the database. A bigger instance or disk is still one point of failure."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI dịch vụ có gateway VPC endpoint.",
+      "promptEn": "Pick TWO services that offer a gateway VPC endpoint.",
+      "options": [
+        "Amazon S3",
+        "Amazon SQS",
+        "Amazon DynamoDB",
+        "AWS Secrets Manager",
+        "Amazon SNS"
+      ],
+      "optionsEn": [
+        "Amazon S3",
+        "Amazon SQS",
+        "Amazon DynamoDB",
+        "AWS Secrets Manager",
+        "Amazon SNS"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chỉ S3 và DynamoDB có gateway endpoint. Các dịch vụ còn lại dùng interface endpoint (PrivateLink).",
+      "explanationEn": "Only S3 and DynamoDB have gateway endpoints. The others use interface endpoints (PrivateLink)."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Bản ghi Route 53 nào trỏ được zone apex vào một load balancer?",
+      "promptEn": "Which Route 53 record type can point a zone apex at a load balancer?",
+      "answer": "Alias",
+      "answerEn": "Alias",
+      "accept": [
+        "alias",
+        "alias record",
+        "ban ghi alias",
+        "a alias",
+        "alias a record"
+      ],
+      "explanation": "Bản ghi Alias. CNAME không được phép đặt ở zone apex.",
+      "explanationEn": "An Alias record. A CNAME is not allowed at the zone apex."
+    },
+    {
+      "id": "d4",
+      "type": "recall",
+      "prompt": "Điểm quy đổi tối thiểu để đỗ SAA-C03 là bao nhiêu?",
+      "promptEn": "What is the minimum scaled score needed to pass SAA-C03?",
+      "answer": "720",
+      "answerEn": "720",
+      "accept": [
+        "720",
+        "720 1000"
+      ],
+      "explanation": "720 trên thang 100 đến 1000. Đây là điểm quy đổi, không phải phần trăm câu đúng.",
+      "explanationEn": "720 on a scale of 100 to 1000. It is a scaled score, not a percentage of correct answers."
+    },
+    {
+      "id": "d5",
+      "type": "match",
+      "prompt": "Ghép mỗi từ khoá với hướng giải tương ứng.",
+      "promptEn": "Match each keyword to the direction it points.",
+      "pairs": [
+        {
+          "left": "least operational overhead",
+          "leftEn": "least operational overhead",
+          "right": "Dịch vụ managed hoặc serverless",
+          "rightEn": "A managed or serverless service"
+        },
+        {
+          "left": "fault-tolerant",
+          "leftEn": "fault-tolerant",
+          "right": "Nhiều AZ với Auto Scaling và load balancer",
+          "rightEn": "Several AZs with Auto Scaling and a load balancer"
+        },
+        {
+          "left": "decouple",
+          "leftEn": "decouple",
+          "right": "Hàng đợi hoặc pub/sub ở giữa",
+          "rightEn": "A queue or pub/sub in between"
+        },
+        {
+          "left": "least privilege",
+          "leftEn": "least privilege",
+          "right": "IAM role chỉ cấp đúng quyền cần",
+          "rightEn": "An IAM role granting only what is needed"
+        }
+      ],
+      "explanation": "Từ khoá ràng buộc cho biết phương án nào nên loại trước và hướng nào nên ưu tiên.",
+      "explanationEn": "A constraint keyword shows which options to drop first and which direction to favour."
+    },
+    {
+      "id": "d6",
+      "type": "order",
+      "prompt": "Xếp đúng đường đi của một request qua kiến trúc 3 tầng.",
+      "promptEn": "Put a request's path through a three-tier architecture in order.",
+      "items": [
+        {
+          "text": "Route 53 phân giải tên miền",
+          "textEn": "Route 53 resolves the domain name"
+        },
+        {
+          "text": "Load balancer nhận request",
+          "textEn": "The load balancer receives the request"
+        },
+        {
+          "text": "Một EC2 trong Auto Scaling group xử lý",
+          "textEn": "An EC2 instance in the Auto Scaling group handles it"
+        },
+        {
+          "text": "RDS hoặc Aurora đọc ghi dữ liệu",
+          "textEn": "RDS or Aurora reads and writes the data"
+        }
+      ],
+      "explanation": "DNS → load balancer → compute → database. Security group của mỗi tầng chỉ nhận traffic từ tầng đứng trước.",
+      "explanationEn": "DNS → load balancer → compute → database. Each tier's security group accepts traffic only from the tier before it."
+    },
+    {
+      "id": "d7",
+      "type": "truefalse",
+      "prompt": "Bản standby của một Multi-AZ DB instance có thể phục vụ truy vấn đọc để giảm tải.",
+      "promptEn": "The standby of a Multi-AZ DB instance deployment can serve read queries to offload the primary.",
+      "answer": false,
+      "explanation": "Sai. Nó chỉ chờ failover. Muốn giảm tải đọc thì dùng read replica.",
+      "explanationEn": "False. It only waits for failover. Use a read replica to offload reads."
+    },
+    {
+      "id": "d8",
+      "type": "truefalse",
+      "prompt": "Trong đề SAA-C03, trả lời sai không bị trừ điểm.",
+      "promptEn": "On SAA-C03, a wrong answer does not cost you any marks.",
+      "answer": true,
+      "explanation": "Đúng, vì vậy không nên để trống câu nào.",
+      "explanationEn": "True, so never leave a question blank."
+    },
+    {
+      "id": "d9",
+      "type": "truefalse",
+      "prompt": "Global Accelerator cache nội dung tại edge giống như CloudFront.",
+      "promptEn": "Global Accelerator caches content at the edge just as CloudFront does.",
+      "answer": false,
+      "explanation": "Sai. Global Accelerator không cache; nó đưa traffic vào mạng AWS qua IP anycast tĩnh.",
+      "explanationEn": "False. Global Accelerator does not cache; it brings traffic onto the AWS network through static anycast IPs."
+    },
+    {
+      "id": "d10",
+      "type": "fill",
+      "prompt": "Điền đúng vai trò của hai tính năng database.",
+      "promptEn": "Fill in the role of each database feature.",
+      "text": "Dùng [[1]] để tự failover khi mất AZ, và dùng [[2]] để gánh traffic đọc.",
+      "textEn": "Use [[1]] to fail over when an AZ is lost, and use [[2]] to take read traffic.",
+      "options": [
+        "read replica",
+        "Multi-AZ",
+        "snapshot",
+        "sharding"
+      ],
+      "optionsEn": [
+        "read replica",
+        "Multi-AZ",
+        "snapshot",
+        "sharding"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Multi-AZ phục vụ tính sẵn sàng, read replica phục vụ khả năng đọc.",
+      "explanationEn": "Multi-AZ is for availability, read replicas are for read capacity."
+    },
+    {
+      "id": "d11",
+      "type": "fill",
+      "prompt": "Điền tỉ trọng của hai domain.",
+      "promptEn": "Fill in the weights of two domains.",
+      "text": "Trong SAA-C03, domain Secure chiếm [[1]] còn domain Cost-Optimized chiếm [[2]].",
+      "textEn": "In SAA-C03, the Secure domain is worth [[1]] and the Cost-Optimized domain [[2]].",
+      "options": [
+        "20%",
+        "24%",
+        "26%",
+        "30%"
+      ],
+      "optionsEn": [
+        "20%",
+        "24%",
+        "26%",
+        "30%"
+      ],
+      "answers": [
+        3,
+        0
+      ],
+      "explanation": "Secure 30%, Resilient 26%, High-Performing 24%, Cost-Optimized 20%.",
+      "explanationEn": "Secure 30%, Resilient 26%, High-Performing 24%, Cost-Optimized 20%."
+    },
+    {
+      "id": "d12",
+      "type": "spot",
+      "prompt": "Chọn MỘT câu sai trong bản thiết kế.",
+      "promptEn": "Pick the ONE wrong statement in this design.",
+      "context": "Web bán hàng cần sẵn sàng cao và bảo mật:",
+      "contextEn": "An online shop that must be highly available and secure:",
+      "statements": [
+        "Route 53 dùng bản ghi Alias trỏ tới ALB.",
+        "ALB chuyển request tới Auto Scaling group trên hai AZ.",
+        "Security group của database mở cổng cho 0.0.0.0/0 để instance mới luôn kết nối được.",
+        "Session của người dùng lưu trong ElastiCache.",
+        "RDS bật Multi-AZ."
+      ],
+      "statementsEn": [
+        "Route 53 uses an Alias record pointing at the ALB.",
+        "The ALB forwards requests to an Auto Scaling group in two AZs.",
+        "The database security group opens its port to 0.0.0.0/0 so new instances can always connect.",
+        "User sessions are stored in ElastiCache.",
+        "RDS has Multi-AZ turned on."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Database chỉ nên nhận traffic từ security group của tầng ứng dụng. Instance mới dùng chung security group đó nên vẫn kết nối được.",
+      "explanationEn": "The database should accept traffic only from the application tier's security group. New instances share that group, so they still connect."
+    }
+  ]
+}

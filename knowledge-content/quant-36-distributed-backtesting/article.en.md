@@ -359,7 +359,7 @@ The Batch step waits for the whole array to finish using the `.sync` integration
 }
 ```
 
-For many **short** tasks there is also the **Distributed Map** state: it reads a list of items (for example the objects under an S3 prefix) and starts a child workflow per item or per batch of items — by default up to 10,000 running in parallel. Each child can call Lambda (15-minute limit), ECS or Batch. Rule of thumb: Lambda for seconds-to-minutes jobs, Batch for longer or heavier ones.
+For many **short** tasks there is also the **Distributed Map** state: it reads a list of items (for example the objects under an S3 prefix) and starts a child workflow per item or per batch of items — by default up to 10,000 running in parallel. Each child can call Lambda (30-minute limit), ECS or Batch. Rule of thumb: Lambda for seconds-to-minutes jobs, Batch for longer or heavier ones.
 
 Airflow, Prefect or Dagster do the same job if your team already runs them; the principle — a recorded, retryable pipeline instead of a script on someone's laptop — is what matters.
 
@@ -467,7 +467,7 @@ A Batch child appends its rows to `s3://…/results/all.csv` (download, append, 
 
 Match each workload to Ray, Dask, AWS Batch or Step Functions Distributed Map: (a) 40 GB of Parquet features to aggregate with pandas-like code; (b) 2,000 independent 20-minute container jobs overnight, cheapest possible; (c) 50,000 independent 30-second tasks reading one S3 object each; (d) a hyper-parameter search that keeps a shared, stateful simulator in memory.
 
-**Answer:** (a) **Dask** DataFrame — pandas API over partitions. (b) **AWS Batch** array job on Spot — no cluster to keep running. (c) **Step Functions Distributed Map** with Lambda (fits the 15-minute limit, batch items to reduce overhead), or Batch if the work grows. (d) **Ray** with an actor holding the simulator (Ray Tune for the search).
+**Answer:** (a) **Dask** DataFrame — pandas API over partitions. (b) **AWS Batch** array job on Spot — no cluster to keep running. (c) **Step Functions Distributed Map** with Lambda (fits the 30-minute limit, batch items to reduce overhead), or Batch if the work grows. (d) **Ray** with an actor holding the simulator (Ray Tune for the search).
 
 ### Exercise 6 — Estimate the cost
 

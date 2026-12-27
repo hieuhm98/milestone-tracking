@@ -25,6 +25,24 @@ Kiến trúc event-driven giúp các thành phần **giao tiếp bất đồng b
 
 **Mẫu fan-out kinh điển:** `SNS` → nhiều `SQS` queue → mỗi queue có consumer riêng. Một sự kiện được xử lý song song bởi nhiều hệ thống mà producer không cần biết.
 
+Xem fan-out xử lý một consumer bị lỗi:
+
+```flow
+{
+ "title": "SNS fan-out tới hai SQS queue",
+ "actors": ["Order API", "SNS", "SQS email", "SQS billing", "Billing"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "Publish OrderCreated", "note": "Producer publish một lần và không cần biết ai đang nghe."},
+  {"from": 1, "to": 2, "label": "Đẩy một bản sao", "note": "Queue email có consumer riêng, chạy độc lập."},
+  {"from": 1, "to": 3, "label": "Đẩy một bản sao", "note": "Queue policy phải cho phép SNS topic gửi message."},
+  {"from": 4, "to": 3, "label": "Poll và nhận message", "note": "Message bị ẩn trong thời gian visibility timeout."},
+  {"from": 4, "to": 4, "label": "Xử lý lỗi, không xóa message", "note": "Queue email không bị ảnh hưởng."},
+  {"from": 3, "to": 4, "label": "Message hiện lại, giao lại", "note": "Sau nhiều lần lỗi, redrive policy có thể chuyển nó sang dead-letter queue."},
+  {"from": 4, "to": 3, "label": "DeleteMessage", "note": "Chỉ xóa sau khi xử lý thành công."}
+ ]
+}
+```
+
 **Khi nào chọn cái nào?**
 - Cần **định tuyến theo nội dung/rule**, tích hợp nhiều nguồn → `EventBridge`.
 - Cần **fan-out** một message tới nhiều đích → `SNS`.
@@ -63,6 +81,18 @@ Decoupling giúp hệ thống **chịu lỗi tốt hơn** và **scale độc l�
 
 Đây là chủ đề **rất hay bị bẫy**. Mỗi công cụ hoạt động ở tầng khác nhau:
 
+Thử đoán trước khi xem bảng so sánh:
+
+```predict
+{
+ "question": "NACL của subnet có các inbound rule dưới đây. Request HTTPS từ 203.0.113.7 sẽ ra sao?",
+ "code": "100  ALLOW  TCP 443  0.0.0.0/0\n200  DENY   TCP 443  203.0.113.7/32\n*    DENY   all      0.0.0.0/0",
+ "options": ["Bị chặn, vì DENY ưu tiên hơn ALLOW", "Được cho qua, vì rule 100 khớp trước", "Bị chặn, vì rule cụ thể hơn được chọn"],
+ "answer": 1,
+ "explanation": "NACL xét rule theo số từ nhỏ đến lớn và dừng ở rule khớp đầu tiên. Muốn chặn IP này, rule DENY phải có số nhỏ hơn 100, ví dụ 90."
+}
+```
+
 | Công cụ | Tầng | Chặn IP cụ thể? | Đặc điểm |
 |---------|------|-----------------|----------|
 | `Security Group` | Instance (ENI) | KHÔNG deny được | **Chỉ có rule ALLOW**, stateful, không có "deny" |
@@ -99,6 +129,18 @@ http://169.254.169.254/latest/meta-data/
 - **IMDSv1**: truy vấn trực tiếp (kém an toàn — dễ bị khai thác qua SSRF).
 - **IMDSv2** (khuyến nghị): yêu cầu token theo phiên (session token), chống tấn công SSRF. AWS khuyến nghị **bắt buộc dùng IMDSv2**.
 
+Tìm lỗi trong script sau:
+
+```bughunt
+{
+ "question": "Instance bắt buộc IMDSv2. Script lấy instance ID nhận về lỗi 401. Dòng nào sai?",
+ "code": "BASE=http://169.254.169.254/latest\nTOKEN=$(curl -s -X PUT \"$BASE/api/token\" \\\n  -H \"X-aws-ec2-metadata-token-ttl-seconds: 21600\")\n\nID=$(curl -s \"$BASE/meta-data/instance-id\")\necho \"$ID\"",
+ "bugs": [5],
+ "explanation": "Script đã xin token nhưng không gửi kèm khi đọc metadata. Với IMDSv2 bắt buộc, request GET thiếu header token bị trả 401.",
+ "fix": "ID=$(curl -s \"$BASE/meta-data/instance-id\" \\\n  -H \"X-aws-ec2-metadata-token: $TOKEN\")"
+}
+```
+
 **Bẫy thi:** "cách an toàn hơn để truy cập metadata / chống SSRF" → **IMDSv2**.
 
 ---
@@ -111,7 +153,7 @@ http://169.254.169.254/latest/meta-data/
 | `AWS CDK` | Định nghĩa hạ tầng bằng ngôn ngữ lập trình (TypeScript, Python...), tổng hợp (synthesize) ra CloudFormation |
 | `Elastic Beanstalk` | PaaS: deploy ứng dụng nhanh, AWS quản lý platform bên dưới; hướng developer |
 | `Amazon SES` | Gửi email (transactional & marketing) quy mô lớn |
-| `Amazon Pinpoint` | Tương tác khách hàng: chiến dịch SMS/email/push, phân khúc & analytics |
+| `Amazon Pinpoint` | Tương tác khách hàng: chiến dịch SMS/email/push, phân khúc & analytics. **Đã ngừng hỗ trợ từ 30/10/2026** (phần tương tác khách hàng chuyển sang Amazon Connect; API SMS/push sang AWS End User Messaging) |
 | `AWS Amplify` | Hosting web/mobile fullstack + backend (auth, API, storage) |
 | `AWS Batch` | Chạy batch computing quy mô lớn trên ECS/EC2/Fargate/Spot |
 | `AWS AppSync` | GraphQL API được quản lý (managed) |
@@ -122,10 +164,12 @@ http://169.254.169.254/latest/meta-data/
 | `CodeDeploy` | Deploy lên EC2 / Lambda / ECS |
 | `CodePipeline` | Điều phối (orchestrate) toàn bộ pipeline CI/CD |
 | `CodeArtifact` | Quản lý package/artifact (npm, Maven, PyPI...) |
-| `CodeGuru` | Review code & profiling hiệu năng bằng ML |
+| `CodeGuru` | Review code & profiling hiệu năng bằng ML (CodeGuru Reviewer không nhận liên kết repository mới từ 7/11/2025) |
 | `AWS SAM` | IaC chuyên cho serverless (mở rộng của CloudFormation) |
 | `Amazon WorkSpaces` | Desktop ảo (VDI) được quản lý trên cloud |
-| `AppStream 2.0` | Stream ứng dụng desktop qua trình duyệt |
+| `AppStream 2.0` | Stream ứng dụng desktop qua trình duyệt (nay có tên **Amazon WorkSpaces Applications**) |
+
+> **Lưu ý khi thi:** đề cũ vẫn có thể đưa Pinpoint cho chiến dịch đa kênh và dùng tên AppStream 2.0.
 
 **Chi tiết vài dịch vụ hay hỏi:**
 

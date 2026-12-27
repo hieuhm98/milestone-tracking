@@ -64,16 +64,16 @@
         "amazon quicksight",
         "aws quicksight"
       ],
-      "explanation": "Amazon QuickSight. Đây là tầng BI cuối cùng: dữ liệu đi từ S3 → Glue → Athena/Redshift → QuickSight.",
-      "explanationEn": "Amazon QuickSight. It is the final BI layer: data flows S3 to Glue to Athena or Redshift and finally to QuickSight.",
+      "explanation": "Amazon QuickSight. Đây là tầng BI cuối cùng: dữ liệu đi từ S3 → Glue → Athena/Redshift → QuickSight (nay là AWS Quick Sight).",
+      "explanationEn": "Amazon QuickSight. It is the final BI layer: data flows S3 to Glue to Athena or Redshift and finally to QuickSight. It is now named AWS Quick Sight.",
       "id": "d3"
     },
     {
       "type": "recall",
       "prompt": "Dịch vụ nào nhận dữ liệu streaming rồi tự động nạp vào S3, Redshift hoặc OpenSearch mà không cần viết consumer?",
       "promptEn": "Which service takes streaming data and loads it into S3, Redshift or OpenSearch with no consumer code to write?",
-      "answer": "Kinesis Data Firehose",
-      "answerEn": "Kinesis Data Firehose",
+      "answer": "Amazon Data Firehose",
+      "answerEn": "Amazon Data Firehose",
       "accept": [
         "firehose",
         "kinesis data firehose",
@@ -81,8 +81,8 @@
         "data firehose",
         "amazon data firehose"
       ],
-      "explanation": "Kinesis Data Firehose. Khác với Data Streams, Firehose hoàn toàn được quản lý, gần thời gian thực (tối thiểu 60 giây) và KHÔNG lưu dữ liệu lại để phát lại.",
-      "explanationEn": "Kinesis Data Firehose. Unlike Data Streams it is fully managed, near real time (a 60-second minimum buffer) and stores nothing for replay.",
+      "explanation": "Amazon Data Firehose. Khác với Data Streams, Firehose hoàn toàn được quản lý, gần thời gian thực (có buffer, interval nay đặt được bằng 0) và KHÔNG lưu dữ liệu lại để phát lại.",
+      "explanationEn": "Amazon Data Firehose. Unlike Data Streams it is fully managed, near real time (it buffers, and the interval can now be set to 0) and stores nothing for replay.",
       "id": "d4"
     },
     {
@@ -125,8 +125,8 @@
       "promptEn": "Put a typical AWS analytics pipeline into order.",
       "items": [
         {
-          "text": "Kinesis Data Firehose nhận dữ liệu streaming và ghi vào S3",
-          "textEn": "Kinesis Data Firehose ingests the stream and writes it to S3"
+          "text": "Amazon Data Firehose nhận dữ liệu streaming và ghi vào S3",
+          "textEn": "Amazon Data Firehose ingests the stream and writes it to S3"
         },
         {
           "text": "Glue crawler dò lược đồ và điền vào Data Catalog",
@@ -166,11 +166,11 @@
     {
       "id": "d9",
       "type": "truefalse",
-      "prompt": "Kinesis Data Streams nhận được message lớn hơn MSK, nên phù hợp hơn cho payload lớn.",
-      "promptEn": "Kinesis Data Streams accepts larger messages than MSK, so it suits big payloads better.",
+      "prompt": "Kinesis Data Streams không bao giờ nhận được record lớn hơn 1 MB.",
+      "promptEn": "Kinesis Data Streams can never carry a record larger than 1 MB.",
       "answer": false,
-      "explanation": "Sai, ngược lại. Message của Kinesis giới hạn khoảng 1 MB, còn MSK (Kafka) có thể cấu hình message lớn hơn.",
-      "explanationEn": "False — it is the other way round. Kinesis messages are limited to about 1 MB, while MSK (Kafka) can be configured for larger messages."
+      "explanation": "Sai. Record mặc định tối đa 1 MiB nhưng có thể nâng tới 10 MiB cho từng stream (đề cũ coi 1 MB là giới hạn cứng).",
+      "explanationEn": "False. A record is limited to 1 MiB by default, but a stream can be raised to 10 MiB (older exam questions treat 1 MB as a hard limit)."
     },
     {
       "id": "d10",
@@ -249,8 +249,8 @@
         3,
         4
       ],
-      "explanation": "Với truy vấn phức tạp lặp lại, Redshift nhanh hơn Athena tới khoảng 10 lần vì dữ liệu đã được load và index. Lake Formation hỗ trợ phân quyền chi tiết tới cột, dòng và bảng.",
-      "explanationEn": "For complex repeated queries, Redshift is up to about 10x faster than Athena because data is already loaded and indexed. Lake Formation supports fine-grained permissions down to column, row and table."
+      "explanation": "Với truy vấn phức tạp lặp lại, Redshift nhanh hơn Athena tới khoảng 10 lần vì dữ liệu đã được load sẵn vào cluster và sắp xếp theo sort key. Lake Formation hỗ trợ phân quyền chi tiết tới cột, dòng và bảng.",
+      "explanationEn": "For complex repeated queries, Redshift is up to about 10x faster than Athena because data is already loaded and organised with sort keys. Lake Formation supports fine-grained permissions down to column, row and table."
     }
   ]
 }

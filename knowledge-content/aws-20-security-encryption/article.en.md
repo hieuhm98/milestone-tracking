@@ -26,11 +26,22 @@ Two families of encryption algorithms:
 |---|---|---|---|
 | **AWS-owned** | Owned by AWS, shared across accounts | AWS handles it | Not visible, no control |
 | **AWS-managed** (`aws/service`) | Created by AWS for a service | Automatic, mandatory | Visible, policy not editable |
-| **Customer-managed (CMK)** | You create & manage | **Can enable/disable, automatic yearly** | Full key policy control |
+| **Customer-managed (CMK)** | You create & manage | **Optional automatic (default yearly, 90–2560 days) + on-demand** | Full key policy control |
+
+Guess what happens when a key rotates:
+
+```predict
+{
+ "question": "You enable automatic rotation on a customer-managed symmetric key. After it rotates, what happens to data encrypted earlier?",
+ "options": ["KMS re-encrypts all old data with the new key material", "It cannot be decrypted unless you re-encrypted it first", "It still decrypts, because KMS keeps the old key material", "The application must switch to a new key ID to read it"],
+ "answer": 2,
+ "explanation": "Rotation only adds new key material for later encryptions. The key ID stays the same, KMS picks the matching old material on decrypt, and no data is re-encrypted."
+}
+```
 
 - **Symmetric vs asymmetric:** `KMS` supports both **symmetric** (default, used to encrypt data) and **asymmetric** keys (public/private pair for digital signatures or encryption outside AWS where the KMS API cannot be called).
 - **Access control:** combines a **key policy** (mandatory, attached directly to the key) + **IAM policy** + **grants** (temporary delegation). If the key policy does not allow it, IAM alone cannot grant access.
-- **Key rotation:** for a **customer-managed key**, you can enable **automatic rotation** – KMS generates new key material **once per year**, transparently to the application.
+- **Key rotation:** for a **customer-managed key**, you can enable **automatic rotation** – KMS generates new key material **once per year** by default (the period is configurable from 90 to 2560 days), transparently to the application. You can also rotate **on demand**. Older exam questions treat the automatic period as fixed at one year.
 - **Per-region:** `KMS` keys are **scoped to a region** – you cannot use a key from one region in another. **Multi-Region Keys** are replicas of a key (same key ID) copied across regions, used for DR / global tables / cross-region data replication.
 - **4KB limit:** the direct `Encrypt`/`Decrypt` API can only encrypt data up to **4KB**.
 
@@ -43,6 +54,24 @@ Because of the 4KB limit, to encrypt large data you use **envelope encryption** 
 3. Store the **encrypted data key** alongside the encrypted data.
 4. To decrypt: call `Decrypt` so KMS unwraps the data key, then decrypt the data locally.
 
+Envelope encryption from end to end:
+
+```flow
+{
+ "title": "Envelope encryption of a 1 GB file",
+ "actors": ["App", "KMS", "S3"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "GenerateDataKey", "note": "The app sends only the KMS key ID, never the file."},
+  {"from": 1, "to": 0, "label": "Plaintext key + encrypted key", "note": "The same data key in two forms."},
+  {"from": 0, "to": 0, "label": "Encrypt file, wipe plaintext key", "note": "Encryption happens locally, so the KMS 4KB limit no longer matters."},
+  {"from": 0, "to": 2, "label": "Store ciphertext + encrypted key", "note": "Storing them together is safe: the encrypted key is useless without kms:Decrypt."},
+  {"from": 2, "to": 0, "label": "Read both back", "note": "To decrypt, the app fetches the data and its encrypted key."},
+  {"from": 0, "to": 1, "label": "Decrypt(encrypted key)", "note": "KMS checks permissions, then returns the plaintext data key."},
+  {"from": 0, "to": 0, "label": "Decrypt the file locally", "note": "The large file never passes through KMS."}
+ ]
+}
+```
+
 This way large data never passes through KMS – only the small data key does – which is both fast and bypasses the 4KB limit.
 
 **Integrations:** `KMS` is used by `EBS`, `S3` (SSE-KMS), `RDS`, `EFS`, `Secrets Manager`, `DynamoDB`, and more to encrypt data at rest.
@@ -53,7 +82,10 @@ This way large data never passes through KMS – only the small data key does �
 
 - **Public certificates are FREE** and **auto-renew** when issued by ACM.
 - Integrates directly with **`ELB` (ALB/NLB), `CloudFront`, `API Gateway`** – no manual certificate installation needed.
-- **Does NOT attach directly to `EC2`:** ACM cannot expose the private key to EC2. For HTTPS on EC2 you typically front it with an ELB/CloudFront or use a self-installed certificate.
+- **Does NOT attach directly to `EC2`:** a standard (non-exportable) ACM certificate keeps its private key inside AWS. For HTTPS on EC2 you typically front it with an ELB/CloudFront.
+- **Exportable public certificates** (since June 2025): if you request the certificate as exportable, you can export it with its private key and install it on EC2 or on-premises. ACM renews it, but you must deploy the renewed certificate yourself.
+
+> **Exam note:** older questions assume an ACM public certificate can never be installed on EC2.
 - **Imported certificates** (bought elsewhere then imported): ACM stores them but does **NOT auto-renew** – you must re-import before expiry.
 
 ## 4. SSM Parameter Store vs AWS Secrets Manager
@@ -64,7 +96,7 @@ Both store configuration/secrets, but the biggest differences are **rotation** a
 |---|---|---|
 | Purpose | Config + secrets | Dedicated to sensitive secrets |
 | Encryption | `SecureString` encrypted via `KMS` | Always encrypted via `KMS` |
-| **Automatic rotation** | **Not built in** (do it yourself) | **Yes – automatic via Lambda** |
+| **Automatic rotation** | **Not built in** (do it yourself) | **Yes – managed rotation for RDS/Aurora master passwords, or via Lambda** |
 | DB integration | Not native | **Native `RDS`, `Redshift`, `DocumentDB`** |
 | Cost | **Cheaper** (standard tier free) | **More expensive** (per secret + API calls) |
 | Best for | App config, environment parameters | DB passwords needing periodic rotation |
@@ -79,10 +111,12 @@ Both store configuration/secrets, but the biggest differences are **rotation** a
 |---|---|---|
 | Model | Multi-tenant, managed | **Single-tenant, dedicated hardware** |
 | Who holds the keys | AWS-managed (you configure) | **You fully control the keys** |
-| Compliance | FIPS 140-2 Level 2 (Level 3 for some) | **FIPS 140-2 Level 3** |
+| Compliance | FIPS 140-3 Level 3 validated HSMs (except China Regions) | **FIPS 140-3 Level 3** (hsm2m.medium) |
 | Use when | Ordinary encryption needs | Strict compliance, self-managed keys |
 
 Choose `CloudHSM` when you have a compliance mandate for a dedicated HSM or you must be the sole controller of the keys.
+
+> **Exam note:** older questions say "FIPS 140-2 Level 3" to point at CloudHSM and may describe KMS as only Level 2. KMS HSMs are now Level 3 too, so decide on **single-tenant** and **who controls the keys**.
 
 ## 6. AWS Shield – DDoS Protection
 
@@ -91,7 +125,7 @@ Choose `CloudHSM` when you have a compliance mandate for a dedicated HSM or you 
 | Tier | Cost | Protection | Characteristics |
 |---|---|---|---|
 | **Shield Standard** | **Free, automatic** | **L3/L4** (SYN flood, UDP reflection) | Enabled for every account |
-| **Shield Advanced** | **Paid** (~$3000/month) | Adds **L7** | 24/7 **DRT team**, **cost protection** (refunds scaling costs from DDoS), advanced reporting |
+| **Shield Advanced** | **Paid** (~$3000/month) | Adds **L7** | 24/7 **Shield Response Team (SRT, formerly DRT)**, **cost protection** (refunds scaling costs from DDoS), advanced reporting |
 
 ## 7. AWS WAF – Web Application Firewall (Layer 7)
 
@@ -104,9 +138,23 @@ Choose `CloudHSM` when you have a compliance mandate for a dedicated HSM or you 
 - **Rate-based rules** – limit requests per IP over a time window (defends against brute-force, L7 floods).
 - **IP sets** – whitelist/blacklist by IP address.
 
-**Attaches to:** `ALB`, `API Gateway`, `CloudFront`, `AppSync`.
+**Attaches to:** `ALB`, `API Gateway`, `CloudFront`, `AppSync`, plus Cognito user pools, App Runner, Verified Access and Amplify.
 
 **Exam note:** `WAF` is **NOT** for L3/L4 (that's `Shield`'s job). WAF only filters HTTP/HTTPS. WAF does **not** attach directly to an NLB (L4).
+
+Apply this to an application-layer attack:
+
+```scenario
+{
+ "situation": "A login page behind an ALB receives thousands of POST requests per minute from a constantly changing set of IPs. Stop it with little operational work and reasonable cost.",
+ "choices": [
+  {"label": "Add a NACL DENY rule for each IP", "outcome": "New IPs appear faster than you add rules, and NACLs have a rule limit.", "tradeoff": "No cost, but constant manual work.", "verdict": "bad"},
+  {"label": "WAF rate-based rule on the ALB", "outcome": "Any IP over the request threshold is blocked automatically until its rate drops.", "tradeoff": "You pay per Web ACL, rule and request. Tune the threshold to avoid false blocks.", "verdict": "best"},
+  {"label": "Rely on the built-in Shield Standard", "outcome": "Well-formed HTTP requests still reach the application.", "tradeoff": "Free, but it only protects L3/L4.", "verdict": "bad"},
+  {"label": "Subscribe to Shield Advanced", "outcome": "You get DDoS response support and cost protection; L7 filtering still uses WAF rules.", "tradeoff": "About 3000 USD a month with a 1-year commitment, more than this needs.", "verdict": "ok"}
+ ]
+}
+```
 
 ## 8. AWS Firewall Manager
 
@@ -151,18 +199,18 @@ Choose `CloudHSM` when you have a compliance mandate for a dedicated HSM or you 
 ## Key exam points
 
 - **`KMS`** manages keys; the direct API encrypts only up to **4KB** → large data must use **envelope encryption** via **`GenerateDataKey`**.
-- **Customer-managed keys** support **automatic yearly rotation**; `KMS` keys are **per-region**, use **Multi-Region Keys** for cross-region needs.
+- **Customer-managed keys** support **automatic rotation** (yearly by default, 90–2560 days) and on-demand rotation; `KMS` keys are **per-region**, use **Multi-Region Keys** for cross-region needs.
 - Need **automatic DB password rotation** (especially RDS) → **`Secrets Manager`**. Just need cheap config storage with no rotation → **`Parameter Store`** (SecureString).
-- **`ACM`** issues **free + auto-renewing** certificates for **`ELB`/`CloudFront`/`API Gateway`**, but **does not attach directly to EC2**; imported certificates do **not** auto-renew.
+- **`ACM`** issues **free + auto-renewing** certificates for **`ELB`/`CloudFront`/`API Gateway`**, but **does not attach directly to EC2** (only an exportable certificate can be installed there, by you); imported certificates do **not** auto-renew.
 - **`Shield`** = DDoS (Standard free, L3/L4); **`WAF`** = L7 filtering (SQLi/XSS/rate-based/geo). Don't confuse the two.
 - **`GuardDuty`** = threat detection; **`Inspector`** = vulnerability scanning (CVEs); **`Macie`** = PII discovery in `S3`.
-- **`CloudHSM`** = dedicated **single-tenant** HSM, FIPS 140-2 **Level 3**, you fully control the keys (unlike multi-tenant `KMS`).
+- **`CloudHSM`** = dedicated **single-tenant** HSM, FIPS 140-3 **Level 3**, you fully control the keys (unlike multi-tenant `KMS`).
 
 ## Summary
 
 - `KMS` is the central key management service; **envelope encryption** (`GenerateDataKey`) is how you encrypt data larger than 4KB.
 - Choose **`Secrets Manager`** when you need **automatic rotation** (native RDS); choose **`Parameter Store`** when you only need cheap config/secret storage.
-- **In transit**: `ACM` issues free, auto-renewing TLS certificates for ELB/CloudFront/API Gateway (not directly for EC2).
+- **In transit**: `ACM` issues free, auto-renewing TLS certificates for ELB/CloudFront/API Gateway (not attached directly to EC2; exportable certificates can be installed there manually).
 - Attack defense: **`Shield`** for DDoS (L3/L4), **`WAF`** for Layer 7 filtering (SQLi, XSS, rate, geo), **`Firewall Manager`** for centralized multi-account management.
 - Security monitoring: **`GuardDuty`** detects threats, **`Inspector`** scans for vulnerabilities, **`Macie`** discovers PII in S3.
 - **`CloudHSM`** is for dedicated, single-tenant HSM requirements where you fully control the keys.

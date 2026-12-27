@@ -16,9 +16,25 @@ Bộ ba cốt lõi của serverless trên AWS:
 
 `Lambda` chạy code của bạn để phản hồi một **sự kiện** (event) mà không cần bạn cấp phát server. Bạn nạp code dạng function; Lambda tự động mở rộng theo số lượng sự kiện đến.
 
+Đoán trước khi đọc các giới hạn:
+
+```predict
+{
+  "question": "Một function xử lý ảnh (nặng CPU) chạy chậm ở 512 MB, dù chỉ dùng 100 MB. Cách trực tiếp nhất để cấp thêm CPU là gì?",
+  "options": [
+    "Tăng memory của function",
+    "Chỉnh riêng tham số vCPU của function",
+    "Bật Provisioned concurrency",
+    "Tăng Reserved concurrency"
+  ],
+  "answer": 0,
+  "explanation": "Lambda cấp CPU tỉ lệ với memory và không có nút chỉnh CPU riêng, nên tăng memory dù không dùng hết RAM. Provisioned concurrency chỉ xử lý cold start; Reserved concurrency chỉ điều khiển số lần chạy đồng thời."
+}
+```
+
 **Giới hạn và đặc điểm chính (nhớ cho thi):**
 
-- **Thời gian chạy tối đa: 15 phút** cho mỗi lần gọi. Tác vụ dài hơn phải chuyển sang `Step Functions`, `ECS`/`Fargate`, hay `EC2`.
+- **Thời gian chạy tối đa: 30 phút** cho mỗi lần gọi. Tác vụ dài hơn phải chuyển sang `Step Functions`, `ECS`/`Fargate`, hay `EC2`.
 - **Bộ nhớ: 128 MB – 10 GB.** CPU được cấp tỉ lệ theo bộ nhớ (tăng RAM = tăng CPU).
 - **Ngôn ngữ:** Node.js, Python, Java, Go, Ruby, .NET; hoặc custom runtime qua container image / Lambda.
 - **Kích hoạt (triggers):** `API Gateway`, `S3`, `DynamoDB Streams`, `SQS`, `SNS`, `EventBridge`, `Kinesis`, `ALB`...
@@ -27,6 +43,8 @@ Bộ ba cốt lõi của serverless trên AWS:
 - **Layers:** đóng gói thư viện/dependency dùng chung để tái sử dụng giữa nhiều function, giảm kích thước gói triển khai.
 - **Concurrency:** số lần gọi đồng thời. `Reserved concurrency` giới hạn/đảm bảo dung lượng cho một function; `Provisioned concurrency` giữ sẵn instance đã khởi tạo để **loại bỏ cold start**.
 - **Giá:** trả theo **số lần gọi + thời gian chạy × bộ nhớ** (GB-giây). Không dùng thì không tốn tiền.
+
+> **Lưu ý khi thi:** trước tháng 11/2026 giới hạn là 15 phút. Đề cũ coi mọi job dài hơn 15 phút là không chạy được trên Lambda.
 
 ## 3. Amazon DynamoDB
 
@@ -66,6 +84,40 @@ Ghi nhớ: **1 RCU** = 1 strongly-consistent read/giây item tới 4 KB (hoặc 
 - **TTL (Time To Live):** tự động xóa item hết hạn dựa trên timestamp — miễn phí, dùng dọn dữ liệu cũ (session, log).
 - **Backups:** `PITR` (Point-In-Time Recovery) khôi phục tới bất kỳ giây nào trong 35 ngày; và on-demand backup thủ công.
 
+Bây giờ hãy quyết định:
+
+```scenario
+{
+  "situation": "Bảng `Orders` đã chạy production, partition key `CustomerId`. Tính năng mới cần truy vấn thường xuyên các đơn theo `Status` trên mọi khách hàng.",
+  "choices": [
+    {
+      "label": "Thêm GSI với partition key `Status`",
+      "outcome": "Query trực tiếp theo trạng thái, thêm được trên bảng đang chạy.",
+      "tradeoff": "Tốn thêm storage và write capacity, đọc chỉ eventually consistent; `Status` ít giá trị nên có thể gây hot partition khi ghi nhiều.",
+      "verdict": "best"
+    },
+    {
+      "label": "Tự duy trì bảng thứ hai qua Streams + Lambda",
+      "outcome": "Đọc theo trạng thái được, thiết kế key tuỳ ý.",
+      "tradeoff": "Tự viết code đồng bộ, backfill và xử lý lỗi cho việc GSI đã làm sẵn.",
+      "verdict": "ok"
+    },
+    {
+      "label": "`Scan` cả bảng kèm filter expression",
+      "outcome": "Kết quả đúng nhưng chậm dần khi bảng lớn lên.",
+      "tradeoff": "Filter áp dụng sau khi đọc, nên vẫn tính tiền cho toàn bộ item đã đọc.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Thêm LSI với sort key `Status`",
+      "outcome": "Không làm được trên bảng đã tồn tại.",
+      "tradeoff": "LSI chỉ tạo lúc tạo bảng, và vẫn bắt buộc query theo `CustomerId`.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
+
 ## 4. Amazon API Gateway
 
 `API Gateway` là **cửa ngõ được quản lý** cho các API, thường đặt trước `Lambda` để tạo backend serverless. Nó lo xác thực, throttling, caching, phiên bản (stages) và giám sát.
@@ -99,9 +151,61 @@ Luồng ví dụ (xử lý ảnh):
 
 Ưu điểm: **không có server để quản lý**, tự mở rộng theo lượng upload, chỉ trả tiền khi có file thật sự được xử lý. Đây là ví dụ điển hình của kiến trúc **event-driven** trong đề thi.
 
+Sơ đồ dưới đây ghép các bước lại:
+
+```flow
+{
+  "title": "Upload ảnh và tạo thumbnail",
+  "actors": [
+    "User",
+    "S3",
+    "Lambda",
+    "DynamoDB"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Upload ảnh",
+      "note": "File gốc được lưu vào bucket."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Event ObjectCreated",
+      "note": "S3 invoke Lambda bất đồng bộ; user không phải chờ xử lý."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Đọc ảnh gốc",
+      "note": "Event chỉ chứa thông tin bucket và key, không chứa file."
+    },
+    {
+      "from": 2,
+      "to": 2,
+      "label": "Tạo thumbnail",
+      "note": "Xử lý phải xong trong giới hạn 30 phút."
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "label": "Ghi sang bucket khác",
+      "note": "Ghi vào đúng nơi đang trigger có thể tạo vòng lặp gọi đệ quy."
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "label": "Lưu metadata",
+      "note": "Ứng dụng đọc metadata từ DynamoDB thay vì liệt kê bucket."
+    }
+  ]
+}
+```
+
 ## Điểm thi quan trọng
 
-- `Lambda` chạy **tối đa 15 phút**/lần gọi; tác vụ dài hơn → `Step Functions`, `Fargate`, hoặc `EC2`.
+- `Lambda` chạy **tối đa 30 phút**/lần gọi (đề cũ: 15 phút); tác vụ dài hơn → `Step Functions`, `Fargate`, hoặc `EC2`.
 - Bộ nhớ Lambda **128 MB–10 GB**; tăng RAM cũng tăng CPU. `/tmp` mặc định 512 MB (tối đa 10 GB), không bền vững.
 - `Provisioned concurrency` để **loại bỏ cold start**; `Reserved concurrency` để giới hạn/đảm bảo dung lượng.
 - DynamoDB **On-Demand** cho lưu lượng bất định/đột biến; **Provisioned (RCU/WCU)** rẻ hơn khi tải ổn định, dự đoán được.
@@ -115,7 +219,7 @@ Luồng ví dụ (xử lý ảnh):
 ## Tóm tắt
 
 - Serverless = không quản lý server, tự co giãn, trả theo mức dùng — nền tảng gồm `Lambda`, `DynamoDB`, `API Gateway`.
-- `Lambda`: event-driven, tối đa 15 phút, 128 MB–10 GB, có layers, env vars, concurrency và cold start cần lưu ý.
+- `Lambda`: event-driven, tối đa 30 phút, 128 MB–10 GB, có layers, env vars, concurrency và cold start cần lưu ý.
 - `DynamoDB`: NoSQL độ trễ mili-giây; chọn capacity mode đúng, dùng GSI/LSI, DAX, Streams, Global Tables, TTL và PITR hợp lý.
 - `API Gateway`: chọn REST / HTTP / WebSocket theo nhu cầu; quản lý throttling, caching, stages, authorizers.
 - Ghép chúng lại tạo backend co giãn, rẻ, không hạ tầng — ví dụ điển hình là mẫu **S3 → Lambda → DynamoDB**.

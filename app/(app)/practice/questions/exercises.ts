@@ -774,7 +774,7 @@ const awsServerless: Exercise = {
 
 **Đánh đổi (trade‑offs)**
 - **Cold start**: lần gọi đầu sau khi hàm "ngủ" có độ trễ khởi tạo. Giảm bằng runtime nhẹ, **Provisioned Concurrency** cho route nóng, giữ hàm nhỏ.
-- **Giới hạn**: Lambda có timeout tối đa (15 phút) và bộ nhớ giới hạn — việc chạy rất lâu nên đưa sang Step Functions / hàng đợi.
+- **Giới hạn**: Lambda có timeout tối đa (30 phút) và bộ nhớ giới hạn — việc chạy rất lâu nên đưa sang Step Functions / hàng đợi.
 - **Mô hình dữ liệu DynamoDB**: phải thiết kế quanh **access pattern** (chọn partition key/sort key đúng); truy vấn linh hoạt kiểu SQL (JOIN, ad‑hoc) không phải thế mạnh của nó.
 - Kết nối RDS từ Lambda cần **RDS Proxy** để gộp connection; thường DynamoDB "serverless‑native" hơn.
 
@@ -794,7 +794,7 @@ const awsServerless: Exercise = {
 
 **Trade‑offs**
 - **Cold start**: the first call after a function idles pays init latency. Mitigate with a lightweight runtime, **Provisioned Concurrency** on hot routes, and small functions.
-- **Limits**: Lambda has a max timeout (15 min) and bounded memory — very long jobs belong in Step Functions / a queue.
+- **Limits**: Lambda has a max timeout (30 min) and bounded memory — very long jobs belong in Step Functions / a queue.
 - **DynamoDB data model**: you must design around your **access patterns** (choose the right partition/sort keys); flexible SQL‑style querying (JOINs, ad‑hoc) is not its strength.
 - Connecting Lambda to RDS needs **RDS Proxy** to pool connections; DynamoDB is usually more "serverless‑native".
 

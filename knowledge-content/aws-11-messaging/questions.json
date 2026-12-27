@@ -7,13 +7,13 @@
       "SQS Standard queue với content-based deduplication",
       "SQS FIFO queue với tên kết thúc `.fifo`",
       "SNS Standard topic",
-      "Kinesis Data Firehose"
+      "Amazon Data Firehose"
     ],
     "optionsEn": [
       "SQS Standard queue with content-based deduplication",
       "SQS FIFO queue with a name ending in `.fifo`",
       "SNS Standard topic",
-      "Kinesis Data Firehose"
+      "Amazon Data Firehose"
     ],
     "answer": 1,
     "explanation": "FIFO queue đảm bảo đúng thứ tự (first-in-first-out) và exactly-once processing với deduplication; tên queue bắt buộc kết thúc `.fifo`. Standard queue chỉ best-effort ordering và có thể trùng.",
@@ -86,13 +86,13 @@
     "options": [
       "Một SQS queue duy nhất để cả ba hệ thống cùng poll song song",
       "Fan-out: S3 event → SNS topic → mỗi hệ thống một SQS queue",
-      "S3 event → Kinesis Data Firehose → ba prefix trên S3",
+      "S3 event → Amazon Data Firehose → ba prefix trên S3",
       "S3 event → một SQS FIFO queue với ba message group"
     ],
     "optionsEn": [
       "One SQS queue that all three systems poll in parallel",
       "Fan-out: S3 event → SNS topic → one SQS queue per system",
-      "S3 event → Kinesis Data Firehose → three S3 prefixes",
+      "S3 event → Amazon Data Firehose → three S3 prefixes",
       "S3 event → a single SQS FIFO queue with three message groups"
     ],
     "answer": 1,
@@ -166,13 +166,13 @@
     "options": [
       "Amazon SQS Standard queue",
       "Kinesis Data Streams",
-      "Kinesis Data Firehose",
+      "Amazon Data Firehose",
       "Amazon SNS Standard topic"
     ],
     "optionsEn": [
       "Amazon SQS Standard queue",
       "Kinesis Data Streams",
-      "Kinesis Data Firehose",
+      "Amazon Data Firehose",
       "Amazon SNS Standard topic"
     ],
     "answer": 1,
@@ -185,19 +185,19 @@
     "questionEn": "You need to load streaming data into Amazon S3 and Redshift with minimal management effort, with NO need for replay or shard management. Which service is MOST suitable?",
     "options": [
       "Kinesis Data Streams",
-      "Kinesis Data Firehose",
+      "Amazon Data Firehose",
       "Amazon SQS + Lambda consumer",
       "Amazon MQ"
     ],
     "optionsEn": [
       "Kinesis Data Streams",
-      "Kinesis Data Firehose",
+      "Amazon Data Firehose",
       "Amazon SQS + Lambda consumer",
       "Amazon MQ"
     ],
     "answer": 1,
-    "explanation": "Firehose là dịch vụ fully managed, không shard, chuyên nạp dữ liệu streaming vào S3/Redshift/OpenSearch/Splunk (có thể transform bằng Lambda). Nó không hỗ trợ replay — đúng yêu cầu.",
-    "explanationEn": "Firehose is fully managed with no shards, purpose-built to load streaming data into S3/Redshift/OpenSearch/Splunk (with optional Lambda transform). It has no replay — matching the requirement."
+    "explanation": "Amazon Data Firehose (tên cũ Kinesis Data Firehose) là dịch vụ fully managed, không shard, chuyên nạp dữ liệu streaming vào S3/Redshift/OpenSearch/Splunk (có thể transform bằng Lambda). Nó không hỗ trợ replay — đúng yêu cầu.",
+    "explanationEn": "Amazon Data Firehose (formerly Kinesis Data Firehose) is fully managed with no shards, purpose-built to load streaming data into S3/Redshift/OpenSearch/Splunk (with optional Lambda transform). It has no replay — matching the requirement."
   },
   {
     "id": "q11",
@@ -241,23 +241,23 @@
   },
   {
     "id": "q13",
-    "question": "Ứng dụng cần gửi message có kích thước 2MB qua SQS, vượt giới hạn 256KB. Cách xử lý phù hợp NHẤT là gì?",
-    "questionEn": "An application needs to send a 2MB message through SQS, exceeding the 256KB limit. What is the MOST suitable approach?",
+    "question": "Ứng dụng cần gửi message có kích thước 2MB qua SQS, vượt giới hạn kích thước message. Cách xử lý phù hợp NHẤT là gì?",
+    "questionEn": "An application needs to send a 2MB message through SQS, exceeding the message size limit. What is the MOST suitable approach?",
     "options": [
       "Tăng maximum message size của queue lên 2 MB trong cấu hình",
       "Lưu payload trên S3, message chỉ chứa con trỏ tới object",
-      "Chia thành nhiều phần 256KB và tự ghép lại ở consumer",
+      "Chia thành nhiều phần nhỏ và tự ghép lại ở consumer",
       "Chuyển sang Amazon MQ vì SQS không chở được payload lớn"
     ],
     "optionsEn": [
       "Raise the queue's maximum message size to 2 MB in its settings",
       "Store the payload in S3 and put just a pointer in the queue",
-      "Split it into 256KB chunks and reassemble them in the consumer",
+      "Split it into small chunks and reassemble them in the consumer",
       "Move to Amazon MQ, since SQS cannot carry large payloads"
     ],
     "answer": 1,
-    "explanation": "SQS giới hạn message 256KB; với payload lớn hơn, dùng SQS Extended Client lưu nội dung trên S3 và chỉ gửi tham chiếu trong message — cách chính thức và đơn giản nhất.",
-    "explanationEn": "SQS limits messages to 256KB; for larger payloads, use the SQS Extended Client to store the content in S3 and send only a reference in the message — the official, simplest approach."
+    "explanation": "SQS giới hạn message 1 MiB (trước tháng 8/2025 là 256 KB, đề cũ vẫn có thể dùng con số này); với payload lớn hơn, dùng SQS Extended Client lưu nội dung trên S3 và chỉ gửi tham chiếu trong message — cách chính thức và đơn giản nhất.",
+    "explanationEn": "SQS limits messages to 1 MiB (256 KB before August 2025, a figure older questions may still use); for larger payloads, use the SQS Extended Client to store the content in S3 and send only a reference in the message — the official, simplest approach."
   },
   {
     "id": "q14",
@@ -266,13 +266,13 @@
     "options": [
       "SNS Standard topic với SQS Standard queue",
       "SNS FIFO topic với SQS FIFO queue",
-      "Kinesis Data Firehose giao vào S3 bucket",
+      "Amazon Data Firehose giao vào S3 bucket",
       "SNS Standard topic với Kinesis Data Streams"
     ],
     "optionsEn": [
       "SNS Standard topic with SQS Standard queues",
       "SNS FIFO topic with SQS FIFO queues",
-      "Kinesis Data Firehose delivering to S3 buckets",
+      "Amazon Data Firehose delivering to S3 buckets",
       "SNS Standard topic with Kinesis Data Streams"
     ],
     "answer": 1,

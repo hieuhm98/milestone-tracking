@@ -15,24 +15,43 @@ Tách rời (decoupling) là nguyên tắc cốt lõi trong kiến trúc AWS: th
 - **SQS** — hàng đợi để decouple, mỗi message được **một** consumer xử lý rồi xóa.
 - **SNS** — pub/sub fan-out, **mỗi** subscriber nhận **một bản sao** của message.
 - **Kinesis Data Streams** — streaming real-time, cho phép **replay** và **nhiều consumer** đọc cùng dữ liệu.
-- **Kinesis Data Firehose** — nạp dữ liệu streaming vào storage (S3/Redshift/OpenSearch/Splunk), **không replay**.
+- **Kinesis Data Firehose** (nay là **Amazon Data Firehose**) — nạp dữ liệu streaming vào storage (S3/Redshift/OpenSearch/Splunk), **không replay**.
 - **Amazon MQ** — message broker được quản lý (ActiveMQ/RabbitMQ) để **migrate** app cũ dùng chuẩn AMQP/MQTT/JMS/STOMP.
 
 ## 2. Amazon SQS: Standard vs FIFO
 
-SQS (Simple Queue Service) là hàng đợi message được quản lý hoàn toàn. **Producer** gửi message vào queue, **consumer** poll message ra để xử lý rồi gọi `DeleteMessage`. Message tối đa `256KB`; muốn lớn hơn dùng S3 + **SQS Extended Client Library** (lưu payload trên S3, chỉ để tham chiếu trong message).
+SQS (Simple Queue Service) là hàng đợi message được quản lý hoàn toàn. **Producer** gửi message vào queue, **consumer** poll message ra để xử lý rồi gọi `DeleteMessage`. Message tối đa `1 MiB`; muốn lớn hơn dùng S3 + **SQS Extended Client Library** (lưu payload trên S3, chỉ để tham chiếu trong message).
+
+> **Lưu ý khi thi:** trước tháng 8/2025 giới hạn là 256 KB. Đề cũ vẫn coi message trên 256 KB là phải dùng Extended Client Library.
 
 | Tiêu chí | Standard Queue | FIFO Queue |
 |---|---|---|
-| Throughput | Gần như không giới hạn | Đến 300 msg/s (3000 msg/s khi batching) |
+| Throughput | Gần như không giới hạn | 300 msg/s (3000 khi batching); cao hơn nhiều ở chế độ high throughput |
 | Thứ tự | Best-effort (không đảm bảo) | Đảm bảo đúng thứ tự (FIFO) |
 | Delivery | At-least-once (có thể trùng) | Exactly-once processing |
 | Trùng lặp | Có thể có bản sao | Deduplication (khử trùng) |
 | Tên queue | Tùy ý | Bắt buộc kết thúc `.fifo` |
 
+FIFO queue còn có **chế độ high throughput**: tới 70.000 lời gọi API/giây khi không batching (700.000 message/giây khi batching) ở các Region lớn nhất, các Region khác thấp hơn. Muốn tận dụng thì phải chia message ra nhiều message group ID.
+
+> **Lưu ý khi thi:** đề cũ chỉ nêu giới hạn FIFO là 300 / 3.000 message/giây.
+
 Chọn **FIFO** khi cần **đúng thứ tự** và **không trùng** (ví dụ giao dịch tài chính, lệnh phải xử lý theo trình tự). Chọn **Standard** khi cần throughput cực cao và thứ tự không quan trọng.
 
 ## 3. SQS: các khái niệm quan trọng
+
+```predict
+{
+  "question": "Visibility timeout là 30 giây. Consumer mất 45 giây để xử lý một message rồi mới gọi DeleteMessage. Điều gì có thể xảy ra?",
+  "options": [
+    "SQS tự gia hạn timeout vì consumer còn đang chạy",
+    "Message hiện lại và một consumer khác xử lý nó lần nữa",
+    "Message bị chuyển ngay vào DLQ"
+  ],
+  "answer": 1,
+  "explanation": "SQS không biết consumer còn đang làm việc. Hết 30 giây, message hiện lại. Hãy đặt timeout dài hơn thời gian xử lý (hoặc gọi ChangeMessageVisibility) và làm cho việc xử lý idempotent."
+}
+```
 
 - **`visibility timeout`** (mặc định `30s`): khi một consumer nhận message, message bị ẩn khỏi các consumer khác trong khoảng thời gian này. Nếu consumer xử lý xong và gọi `DeleteMessage` kịp thì message biến mất; nếu **không xóa kịp**, message **hiện lại** và có thể bị xử lý lần hai (double processing). Cần tinh chỉnh timeout đủ dài để tránh xử lý trùng.
 - **`DLQ` (Dead Letter Queue)**: message xử lý thất bại nhiều lần (vượt `maxReceiveCount`) được chuyển sang một queue riêng để phân tích, tránh làm nghẽn queue chính. Đây là cách xử lý **poison messages**. Có thể dùng **redrive** để đẩy message từ DLQ trở lại queue gốc sau khi sửa lỗi.
@@ -51,7 +70,41 @@ SQS kết hợp với Auto Scaling để tự điều chỉnh số lượng cons
 
 ## 5. Amazon SNS: pub/sub
 
-SNS (Simple Notification Service) là dịch vụ **pub/sub**. Producer publish message vào một **topic**; SNS đẩy (push) message tới **tất cả subscriber** của topic đó. Message tối đa `256KB`.
+SNS (Simple Notification Service) là dịch vụ **pub/sub**. Producer publish message vào một **topic**; SNS đẩy (push) message tới **tất cả subscriber** của topic đó. Message tối đa mặc định là `256KB`; có thể nâng từng topic lên `1 MiB` (khi đó chỉ dùng được subscriber SQS, Lambda và Firehose).
+
+> **Lưu ý khi thi:** đề cũ coi 256 KB là giới hạn cố định của SNS.
+
+```scenario
+{
+  "situation": "Khi có đơn hàng mới, ba dịch vụ (email, kho, phân tích) đều phải nhận được. Một dịch vụ có thể ngừng vài giờ để bảo trì mà không được mất đơn.",
+  "choices": [
+    {
+      "label": "SNS topic đẩy vào ba SQS queue, mỗi dịch vụ một queue",
+      "outcome": "Mỗi dịch vụ có bản sao riêng; dịch vụ đang ngừng sẽ xử lý phần tồn khi chạy lại.",
+      "tradeoff": "Nhiều tài nguyên hơn, và consumer phải chịu được message trùng.",
+      "verdict": "best"
+    },
+    {
+      "label": "Kinesis Data Streams với ba consumer",
+      "outcome": "Cả ba đọc cùng dữ liệu và đọc lại được trong thời gian retention.",
+      "tradeoff": "Phải tính shard hoặc trả theo on-demand, consumer tự quản vị trí đọc: thừa cho luồng đơn hàng nhỏ.",
+      "verdict": "ok"
+    },
+    {
+      "label": "Một SQS queue chung cho cả ba dịch vụ",
+      "outcome": "Mỗi đơn chỉ được một dịch vụ lấy và xóa; hai dịch vụ kia không thấy.",
+      "tradeoff": "Đơn giản nhất nhưng sai mô hình: queue là point-to-point.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Dịch vụ đặt hàng gọi HTTP lần lượt tới cả ba",
+      "outcome": "Một dịch vụ ngừng là đơn hàng bị lỗi hoặc thông tin bị mất.",
+      "tradeoff": "Không cần hạ tầng message, nhưng các dịch vụ bị gắn chặt vào nhau.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Các loại subscriber được hỗ trợ:**
 
@@ -60,7 +113,7 @@ SNS (Simple Notification Service) là dịch vụ **pub/sub**. Producer publish 
 - HTTP/HTTPS endpoint
 - Email / Email-JSON
 - SMS (tin nhắn điện thoại)
-- Kinesis Data Firehose
+- Amazon Data Firehose
 
 **Message filtering**: gán **filter policy** (JSON) cho từng subscription để subscriber chỉ nhận message có thuộc tính khớp — ví dụ chỉ nhận đơn hàng ở "region": "us-east-1". Nhờ đó phân luồng message mà không cần nhiều topic.
 
@@ -69,6 +122,50 @@ SNS (Simple Notification Service) là dịch vụ **pub/sub**. Producer publish 
 ## 6. Fan-out pattern (SNS → nhiều SQS)
 
 Fan-out là pattern gửi **một** message tới SNS topic, rồi topic đẩy **một bản sao** tới **nhiều** SQS queue subscribe cùng lúc — mỗi queue nhận đủ bản sao của mình.
+
+```flow
+{
+  "title": "Fan-out: một ảnh, hai luồng xử lý",
+  "actors": [
+    "S3",
+    "SNS topic",
+    "Queue thumbnail",
+    "Queue index"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Event: có ảnh mới",
+      "note": "S3 chỉ cần biết topic."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Đẩy một bản sao",
+      "note": "Queue này có consumer và DLQ riêng."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Đẩy một bản sao",
+      "note": "Mỗi queue subscribe đều nhận đủ message."
+    },
+    {
+      "from": 2,
+      "to": 2,
+      "label": "Worker tạo thumbnail",
+      "note": "Chậm hay lỗi ở đây không ảnh hưởng luồng kia."
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "label": "Worker lập chỉ mục",
+      "note": "Chạy theo tốc độ của riêng nó."
+    }
+  ]
+}
+```
 
 Ưu điểm:
 
@@ -91,17 +188,19 @@ Kinesis Data Streams là dịch vụ **streaming real-time** cho dữ liệu l�
 
 ## 8. Kinesis Data Firehose
 
-Firehose là dịch vụ **near-real-time** (đệm theo buffer), **fully managed**, dùng để **nạp dữ liệu streaming vào nơi lưu trữ**.
+Firehose là dịch vụ **near-real-time** (đệm theo buffer), **fully managed**, dùng để **nạp dữ liệu streaming vào nơi lưu trữ**. Tháng 2/2024 AWS đổi tên Kinesis Data Firehose thành **Amazon Data Firehose**; cách hoạt động không đổi.
+
+> **Lưu ý khi thi:** đề có thể dùng một trong hai tên.
 
 - Đích đến: **S3, Redshift, OpenSearch, Splunk** (và một số đích HTTP của bên thứ ba).
 - Có thể **transform** dữ liệu bằng **Lambda** trước khi ghi (đổi định dạng, làm giàu).
 - **Không có shard**, không cần quản lý capacity — hoàn toàn tự động.
 - **Không replay**: dữ liệu chỉ được đẩy tới đích rồi thôi, không giữ lại để đọc lại.
-- Đệm theo kích thước hoặc thời gian (buffer size/interval) nên có độ trễ nhẹ (near-real-time).
+- Đệm theo kích thước hoặc thời gian (buffer size/interval) nên có độ trễ nhẹ (near-real-time). Hiện có thể đặt buffer interval thấp tới 0 giây, nhưng Firehose vẫn không phải stream đọc lại được.
 
 ## 9. Kinesis Data Streams vs Firehose
 
-| Tiêu chí | Kinesis Data Streams | Kinesis Data Firehose |
+| Tiêu chí | Kinesis Data Streams | Amazon Data Firehose |
 |---|---|---|
 | Độ trễ | Real-time (~200ms) | Near-real-time (buffer) |
 | Quản lý | Tự quản shard | Fully managed, không shard |
@@ -144,7 +243,7 @@ Amazon MQ là **message broker được quản lý** cho **ActiveMQ** và **Rabb
 - **SNS message filtering** (filter policy) để mỗi subscriber chỉ nhận message khớp thuộc tính.
 - **Auto Scaling** consumer theo `ApproximateNumberOfMessagesVisible` (độ sâu hàng đợi).
 - **Amazon MQ** để **migrate** app cũ dùng **AMQP/MQTT/JMS/STOMP**; app cloud-native mới dùng SQS/SNS.
-- Message **> `256KB`** → dùng **S3 + SQS Extended Client**.
+- Message **> `1 MiB`** → dùng **S3 + SQS Extended Client** (đề cũ: > `256KB`).
 
 ## Tóm tắt
 

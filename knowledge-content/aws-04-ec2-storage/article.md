@@ -20,17 +20,21 @@ Một máy chủ `EC2` cần nơi để lưu dữ liệu: hệ điều hành, �
 
 Đặc điểm quan trọng nhất cần nhớ:
 
-- `EBS` **bị khóa trong một Availability Zone (AZ) duy nhất**. Một volume tạo ở `us-east-1a` không thể gắn trực tiếp vào instance ở `us-east-1b`.
+- Một volume `EBS` tiêu chuẩn **bị khóa trong một Availability Zone (AZ) duy nhất**. Một volume tạo ở `us-east-1a` không thể gắn trực tiếp vào instance ở `us-east-1b`.
 - Mặc định, một volume **chỉ gắn được vào một instance tại một thời điểm** (trừ tính năng Multi-Attach của `io1`/`io2`).
 - Dữ liệu tồn tại **lâu dài**: khi bạn stop hoặc terminate instance, volume có thể được giữ lại (tùy cấu hình `DeleteOnTermination`).
 - Để chuyển volume sang AZ khác → tạo **snapshot**, rồi khôi phục snapshot vào AZ mới.
 - Có thể thay đổi kích thước (resize) và loại volume khi đang chạy.
 
+Từ tháng 11/2026, `gp3` và `io2` còn có thể được tạo dạng **Multi-AZ volume**: mỗi lần ghi được sao chép đồng bộ sang bản standby ở AZ thứ hai. I/O chỉ được phục vụ ở AZ đang active, và bạn tự kích hoạt failover. Loại này không hỗ trợ Multi-Attach, Auto Scaling group hay Spot Instance.
+
+> **Lưu ý khi thi:** câu hỏi SAA-C03 mặc định volume EBS nằm trong một AZ: muốn chuyển đi thì dùng snapshot, muốn chia sẻ file giữa các AZ thì dùng EFS hoặc FSx.
+
 ---
 
 ## 3. Các loại volume EBS
 
-Có hai nhóm chính: **SSD** (tối ưu cho IOPS – số thao tác I/O mỗi giây) và **HDD** (tối ưu cho throughput – lưu lượng MB/s). Chỉ SSD (`gp2`/`gp3`/`io1`/`io2`) mới dùng được làm ổ khởi động (boot volume).
+Có hai nhóm chính: **SSD** (tối ưu cho IOPS – số thao tác I/O mỗi giây) và **HDD** (tối ưu cho throughput – lưu lượng MB/s). Chỉ các loại SSD (`gp2`/`gp3`/`io1`/`io2`, và loại mới `gp3a`/`io2a`) mới dùng được làm ổ khởi động (boot volume).
 
 | Loại | Nhóm | Đặc điểm | Trường hợp dùng |
 |------|------|----------|-----------------|
@@ -40,7 +44,11 @@ Có hai nhóm chính: **SSD** (tối ưu cho IOPS – số thao tác I/O mỗi g
 | `st1` | HDD Throughput-optimized | Throughput cao, giá rẻ; **không** làm boot volume | Big data, data warehouse, xử lý log, streaming |
 | `sc1` | HDD Cold | Rẻ nhất, throughput thấp; **không** làm boot volume | Dữ liệu ít truy cập, lưu trữ chi phí thấp |
 
-Điểm khác biệt then chốt của `gp3`: bạn có thể tăng IOPS (tới 16.000) và throughput (tới 1.000 MB/s) **mà không cần tăng dung lượng**. Với `gp2` đời cũ, muốn nhiều IOPS hơn thì buộc phải mua volume lớn hơn.
+Điểm khác biệt then chốt của `gp3`: bạn có thể tăng IOPS (tới 80.000) và throughput (tới 2.000 MiB/s) **mà không cần tăng dung lượng** (volume `gp3` có thể lên tới 64 TiB). Với `gp2` đời cũ, muốn nhiều IOPS hơn thì buộc phải mua volume lớn hơn.
+
+> **Lưu ý khi thi:** câu hỏi cũ mặc định giới hạn trước đây của `gp3`: 16.000 IOPS, 1.000 MB/s và 16 TiB.
+
+AWS còn có **Adaptive Volumes** (`gp3a`, `io2a`), tính tiền theo dữ liệu thực lưu thay vì dung lượng đã cấp phát.
 
 ---
 
@@ -60,7 +68,7 @@ Có hai nhóm chính: **SSD** (tối ưu cho IOPS – số thao tác I/O mỗi g
 
 `Multi-Attach` cho phép **một volume EBS gắn vào nhiều instance cùng lúc**.
 
-- Chỉ hỗ trợ với `io1` và `io2`.
+- Chỉ hỗ trợ với SSD Provisioned IOPS: `io1` và `io2` (và loại mới `io2a`).
 - Tất cả instance phải nằm **trong cùng một AZ**.
 - Tối đa **16 instance** cùng gắn một volume tại một thời điểm.
 - Mỗi instance có toàn quyền đọc/ghi (read/write).
@@ -79,6 +87,22 @@ Khi bật mã hóa cho một volume `EBS` (dùng `KMS` – Key Management Servic
 
 Việc mã hóa/giải mã diễn ra **tự động, gần như không ảnh hưởng độ trễ**. Để mã hóa một volume chưa mã hóa: tạo snapshot → copy snapshot và bật encryption → tạo volume mới từ snapshot đã mã hóa.
 
+Các bước mã hóa một volume đang không mã hóa như sau.
+
+```flow
+{
+  "title": "Mã hóa một EBS volume có sẵn",
+  "actors": ["Bạn", "Volume cũ", "Snapshot", "Volume mới", "EC2"],
+  "steps": [
+    {"from": 1, "to": 2, "label": "Tạo snapshot", "note": "Snapshot của volume không mã hóa cũng chưa được mã hóa."},
+    {"from": 2, "to": 2, "label": "Copy và bật mã hóa", "note": "Khi copy snapshot, chọn mã hóa với một KMS key."},
+    {"from": 2, "to": 3, "label": "Tạo volume", "note": "Volume tạo từ snapshot đã mã hóa cũng được mã hóa; chọn đúng AZ của instance."},
+    {"from": 0, "to": 4, "label": "Stop instance", "note": "Dừng ghi để thay volume an toàn (cần thời gian gián đoạn)."},
+    {"from": 3, "to": 4, "label": "Gắn volume mới", "note": "Detach volume cũ, attach volume mới vào cùng device name rồi start."}
+  ]
+}
+```
+
 ---
 
 ## 7. AMI (Amazon Machine Image)
@@ -93,6 +117,22 @@ Việc mã hóa/giải mã diễn ra **tự động, gần như không ảnh hư
 ---
 
 ## 8. EC2 Instance Store
+
+Đoán xem dữ liệu còn hay mất trước khi đọc.
+
+```predict
+{
+  "question": "Ứng dụng ghi file tạm vào Instance Store. Trường hợp nào dữ liệu vẫn còn?",
+  "options": [
+    "Sau khi reboot instance",
+    "Sau khi stop rồi start lại instance",
+    "Sau khi terminate với DeleteOnTermination = false",
+    "Sau khi phần cứng host bị hỏng"
+  ],
+  "answer": 0,
+  "explanation": "Reboot giữ nguyên instance trên cùng host nên dữ liệu còn. Stop/start, terminate hoặc hỏng phần cứng đều làm mất; DeleteOnTermination là thiết lập của EBS, không áp dụng cho Instance Store."
+}
+```
 
 `Instance Store` là ổ đĩa **gắn vật lý trực tiếp** vào máy chủ vật lý host của instance (không phải ổ mạng như EBS).
 
@@ -114,7 +154,7 @@ Bạn tự chịu trách nhiệm sao lưu và nhân bản dữ liệu nếu dùn
 - Chỉ dùng cho **Linux** (giao thức NFS, tuân thủ POSIX). **Không** dùng cho Windows.
 - **Tự động mở rộng** dung lượng theo nhu cầu — không cần cấp phát trước; **trả tiền theo lượng dùng** (pay-per-use).
 - Giá **đắt hơn** `EBS gp2` (tính trên mỗi GB), nhưng bù lại linh hoạt và dùng chung được.
-- **Storage Classes**: `Standard` (truy cập thường xuyên) và `Infrequent Access – IA` (rẻ hơn, cho file ít truy cập). **Lifecycle policy** tự động chuyển file sang IA sau N ngày không truy cập.
+- **Storage Classes**: `Standard` (truy cập thường xuyên) và `Infrequent Access – IA` (rẻ hơn, cho file ít truy cập). **Lifecycle policy** tự động chuyển file sang IA sau N ngày không truy cập. Nó còn có thể chuyển tiếp sang `Archive`, lớp rẻ nhất, cho file chỉ đọc vài lần một năm hoặc ít hơn.
 
 Trường hợp dùng điển hình: chia sẻ nội dung giữa nhiều web server, hệ quản trị nội dung (CMS), thư mục dữ liệu dùng chung, workflow xử lý dữ liệu.
 
@@ -125,12 +165,46 @@ Trường hợp dùng điển hình: chia sẻ nội dung giữa nhiều web ser
 | Tiêu chí | `EBS` | `EFS` | `Instance Store` |
 |----------|-------|-------|------------------|
 | Loại | Ổ block (network) | File system (NFS) | Ổ block (vật lý, cục bộ) |
-| Phạm vi | Một AZ | Đa AZ (một region) | Gắn với host vật lý |
+| Phạm vi | Một AZ (`gp3`/`io2` có thể Multi-AZ) | Đa AZ (một region) | Gắn với host vật lý |
 | Nhiều instance | Không (trừ Multi-Attach `io1`/`io2`) | Có, hàng trăm/nghìn đồng thời | Không |
 | Hệ điều hành | Linux & Windows | Chỉ Linux (POSIX/NFS) | Linux & Windows |
 | Tính bền vững | Lâu dài (persistent) | Lâu dài (persistent) | **Tạm thời (ephemeral)** |
 | Hiệu năng | Cao (io2 rất cao) | Cao, mở rộng tự động | **Cao nhất** (IOPS lớn) |
 | Trường hợp dùng | Boot volume, database | File dùng chung đa AZ | Cache, buffer, scratch |
+
+Thử áp dụng bảng trên vào một yêu cầu thực tế.
+
+```scenario
+{
+  "situation": "Một CMS chạy trên nhiều instance Linux trong Auto Scaling Group trải trên 3 AZ. Mọi instance phải đọc và ghi cùng một thư mục ảnh upload qua đường dẫn file. Bạn chọn gì?",
+  "choices": [
+    {
+      "label": "Một file system EFS mount vào mọi instance",
+      "outcome": "Instance ở cả 3 AZ thấy cùng dữ liệu, dung lượng tự tăng.",
+      "tradeoff": "Giá mỗi GB cao hơn EBS; lifecycle sang IA giúp giảm chi phí.",
+      "verdict": "best"
+    },
+    {
+      "label": "Một volume io2 bật Multi-Attach",
+      "outcome": "Không gắn được cho instance ở AZ khác.",
+      "tradeoff": "Còn cần cluster file system; ext4 hay XFS thường sẽ làm hỏng dữ liệu.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Mỗi instance một volume gp3, đồng bộ bằng cron",
+      "outcome": "Ảnh mới upload có lúc hiện ở instance này mà thiếu ở instance khác.",
+      "tradeoff": "Phải tự xử lý xung đột và mất dữ liệu khi scale in.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Lưu ảnh lên S3 qua SDK thay vì thư mục chung",
+      "outcome": "Rẻ, bền, scale tốt và là thiết kế hay cho ứng dụng mới.",
+      "tradeoff": "Phải sửa code của CMS vì yêu cầu hiện tại là truy cập qua đường dẫn file.",
+      "verdict": "ok"
+    }
+  ]
+}
+```
 
 ---
 
@@ -145,7 +219,7 @@ Trường hợp dùng điển hình: chia sẻ nội dung giữa nhiều web ser
 
 ## Điểm thi quan trọng
 
-- `EBS` = **một AZ**, mặc định **một instance** tại một thời điểm. Muốn chuyển sang AZ khác → snapshot.
+- `EBS` = **một AZ**, mặc định **một instance** tại một thời điểm. Muốn chuyển sang AZ khác → snapshot. (Đã có volume `gp3`/`io2` Multi-AZ từ tháng 11/2026; đề thi mặc định một AZ.)
 - **Multi-Attach** chỉ dành cho `io1`/`io2`, tối đa **16 instance**, **cùng AZ**, và chỉ cho ứng dụng cluster-aware.
 - `gp3` cho phép provision **IOPS và throughput độc lập** với dung lượng; `gp2` thì IOPS gắn với dung lượng.
 - `st1`/`sc1` là HDD, **không dùng làm boot volume**. `st1` cho throughput, `sc1` cho dữ liệu lạnh (cold).

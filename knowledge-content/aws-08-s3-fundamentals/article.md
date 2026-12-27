@@ -14,17 +14,57 @@ S3 được thiết kế cho khả năng mở rộng gần như vô hạn và đ
 - Bucket là thùng chứa object, **tên phải là duy nhất trên toàn cầu (globally unique)** trên tất cả tài khoản AWS — không hai bucket nào được trùng tên.
 - Bucket được **định nghĩa ở cấp Region** (dữ liệu nằm trong Region đã chọn), dù namespace của tên là toàn cầu.
 - Quy tắc đặt tên: 3–63 ký tự, chữ thường và số, không có dấu gạch dưới, không viết hoa, không giống định dạng địa chỉ IP.
+- Từ tháng 3/2026 bạn có thể tạo bucket trong **account regional namespace** (tên kết thúc bằng account ID, Region và `-an`), chỉ tài khoản của bạn dùng được. Namespace toàn cầu dùng chung vẫn là mặc định.
+
+> **Lưu ý khi thi:** cứ coi tên bucket là duy nhất toàn cầu.
 
 ### Object
 - Mỗi object có một **key**. Key chính là **đường dẫn đầy đủ**: `prefix (tiền tố) + tên object`. Ví dụ với `s3://my-bucket/folder1/photo.jpg` thì key là `folder1/photo.jpg`.
 - S3 **không có thư mục thật sự** — cấu trúc "folder" chỉ là prefix trong key. Dấu `/` chỉ giúp gom nhóm hiển thị.
-- **Kích thước tối đa 1 object là 5 TB.**
+- **Kích thước tối đa 1 object là 50 TB.**
 - Upload nhiều phần (**multipart upload**) là **bắt buộc với object lớn hơn 5 GB**, và **được khuyến nghị khi object lớn hơn 100 MB** để tăng tốc và chịu lỗi tốt hơn.
+
+> **Lưu ý khi thi:** trước tháng 12/2025 giới hạn là 5 TB, câu hỏi cũ vẫn dùng con số 5 TB.
+
 - Object còn có: **metadata** (cặp key-value), **tags** (dùng để phân loại, phân quyền, lifecycle), và **version ID** (khi bật versioning).
 
 ---
 
 ## 3. Storage Classes
+
+Chọn storage class cho tình huống sau.
+
+```scenario
+{
+  "situation": "Bệnh viện lưu ảnh chụp X-quang 7 năm. Sau tháng đầu, mỗi ảnh chỉ được mở khoảng một lần mỗi năm, nhưng khi bác sĩ mở thì phải có ngay. Sau 30 ngày nên chuyển sang lớp nào để rẻ nhất mà đạt yêu cầu?",
+  "choices": [
+    {
+      "label": "Glacier Instant Retrieval",
+      "outcome": "Lưu trữ giá thấp, vẫn đọc trong mili giây.",
+      "tradeoff": "Phí lấy dữ liệu cao hơn Standard-IA và tính tối thiểu 90 ngày.",
+      "verdict": "best"
+    },
+    {
+      "label": "Glacier Deep Archive",
+      "outcome": "Lưu trữ rẻ nhất, nhưng bác sĩ phải chờ nhiều giờ.",
+      "tradeoff": "Không đạt yêu cầu đọc ngay.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Standard-IA",
+      "outcome": "Đọc ngay, đáp ứng yêu cầu.",
+      "tradeoff": "Giá lưu trữ cao hơn Glacier Instant Retrieval trong suốt 7 năm.",
+      "verdict": "ok"
+    },
+    {
+      "label": "One Zone-IA",
+      "outcome": "Đọc ngay và rẻ hơn Standard-IA.",
+      "tradeoff": "Chỉ nằm ở một AZ: mất AZ là mất hồ sơ y tế không tạo lại được.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 Tất cả các storage class đều có **11 số 9 durability**; điểm khác nhau nằm ở **availability**, số AZ, chi phí lưu trữ, phí truy xuất và thời gian truy xuất.
 
@@ -47,6 +87,22 @@ Tất cả các storage class đều có **11 số 9 durability**; điểm khác
 ---
 
 ## 4. Versioning
+
+Đoán thử trước khi đọc về delete marker.
+
+```predict
+{
+  "question": "Bucket đã bật versioning. Bạn xóa report.pdf bằng lệnh delete thông thường, không chỉ định version ID. Điều gì xảy ra?",
+  "options": [
+    "Mọi version của report.pdf bị xóa vĩnh viễn",
+    "Chỉ version mới nhất bị xóa vĩnh viễn, version trước trở thành hiện hành",
+    "Request bị từ chối cho tới khi tạm dừng versioning",
+    "Một delete marker được thêm vào; các version cũ vẫn còn"
+  ],
+  "answer": 3,
+  "explanation": "GET bình thường sẽ trả 404 vì version hiện hành là delete marker. Xóa delete marker thì object xuất hiện lại; chỉ xóa kèm version ID mới là xóa vĩnh viễn."
+}
+```
 
 **Versioning** được bật **ở cấp bucket**, giúp lưu nhiều phiên bản của cùng một object → bảo vệ khỏi xóa nhầm và ghi đè.
 
@@ -71,6 +127,22 @@ Rules có thể áp dụng cho toàn bucket hoặc lọc theo **prefix** và **t
 ---
 
 ## 6. S3 Replication (CRR / SRR)
+
+Trả lời trước khi đọc các giới hạn của replication.
+
+```predict
+{
+  "question": "Bucket A đã có 1.000 object. Bạn bật versioning trên A và B, tạo rule replicate A sang B, rồi upload thêm 10 object vào A. B sẽ tự nhận được gì?",
+  "options": [
+    "Cả 1.010 object",
+    "Chỉ 10 object mới",
+    "1.000 object cũ, còn 10 object mới chờ lần đồng bộ sau",
+    "Không có gì cho tới khi chạy S3 Batch Replication"
+  ],
+  "answer": 1,
+  "explanation": "Replication rule chỉ áp dụng cho object tạo sau khi bật. 1.000 object cũ cần S3 Batch Replication."
+}
+```
 
 **Replication** sao chép object **bất đồng bộ (async)** giữa các bucket. Điều kiện tiên quyết: **phải bật versioning trên CẢ bucket nguồn VÀ bucket đích**.
 
@@ -125,7 +197,7 @@ S3 có thể host **website tĩnh** (HTML, CSS, JS, ảnh) và phục vụ trự
 - Access pattern **khó đoán** → **Intelligent-Tiering** (không phí retrieval, tự tier).
 - **Replication yêu cầu versioning bật ở cả nguồn và đích**, là **async**, **không chaining**; object cũ cần **S3 Batch Replication**.
 - **Versioning** đã bật chỉ có thể **suspend**, không disable.
-- **Multipart** bắt buộc > 5 GB (khuyến nghị > 100 MB); object tối đa **5 TB**.
+- **Multipart** bắt buộc > 5 GB (khuyến nghị > 100 MB); object tối đa **50 TB** (đề thi cũ: 5 TB).
 - **Transfer Acceleration** dùng **CloudFront edge locations** để tăng tốc truyền tải.
 
 ---

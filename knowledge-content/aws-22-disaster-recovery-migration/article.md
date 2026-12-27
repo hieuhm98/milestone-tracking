@@ -14,6 +14,17 @@ Trong kỳ thi **SAA-C03**, hai chủ đề này thường xuất hiện dưới
 
 Mọi quyết định về DR đều xoay quanh hai chỉ số này. Đề thi hay cố tình đảo lộn định nghĩa để đánh lừa.
 
+Thử tính trên một sự cố cụ thể:
+
+```predict
+{
+ "question": "Database được backup lúc 00:00 mỗi ngày. Sự cố xảy ra lúc 18:00 và khôi phục mất 3 giờ. Thiệt hại thực tế là gì?",
+ "options": ["Mất 3 giờ dữ liệu, downtime 18 giờ", "Mất 18 giờ dữ liệu, downtime 3 giờ", "Mất 24 giờ dữ liệu, downtime 3 giờ", "Mất 18 giờ dữ liệu, downtime 21 giờ"],
+ "answer": 1,
+ "explanation": "Dữ liệu ghi sau bản backup lúc 00:00 bị mất, tức 18 giờ. Hệ thống ngừng từ lúc sự cố đến khi khôi phục xong, tức 3 giờ. Lịch backup hằng ngày chỉ đáp ứng được RPO 24 giờ trở lên."
+}
+```
+
 - **RPO (Recovery Point Objective)** — *mức mất mát dữ liệu tối đa chấp nhận được*, đo bằng **thời gian lùi về quá khứ**. Nếu RPO = 1 giờ, hệ thống phải sao lưu/nhân bản sao cho khi thảm họa xảy ra, bạn mất tối đa 1 giờ dữ liệu gần nhất. RPO nhỏ → cần backup/nhân bản thường xuyên hơn.
 - **RTO (Recovery Time Objective)** — *thời gian gián đoạn tối đa chấp nhận được*, đo bằng **thời gian khôi phục**. Nếu RTO = 30 phút, hệ thống phải hoạt động trở lại trong vòng 30 phút kể từ khi sự cố xảy ra. RTO nhỏ → cần hạ tầng luôn sẵn sàng hơn.
 
@@ -68,6 +79,20 @@ AWS định nghĩa 4 chiến lược DR, xếp theo thứ tự **chi phí tăng 
 
 > Thứ tự cần nhớ: **Backup & Restore < Pilot Light < Warm Standby < Multi-Site** — chi phí tăng dần, RTO/RPO giảm dần.
 
+Chọn chiến lược theo yêu cầu và ngân sách:
+
+```scenario
+{
+ "situation": "Hệ thống đặt hàng cần RTO vài phút và RPO dưới 1 phút khi mất cả một Region. Ban lãnh đạo muốn chi phí thấp nhất vẫn đạt được yêu cầu.",
+ "choices": [
+  {"label": "Backup & Restore, copy snapshot mỗi giờ", "outcome": "Có thể mất gần 1 giờ đơn hàng và mất hàng giờ để dựng lại hạ tầng.", "tradeoff": "Rẻ nhất, nhưng không đạt cả RTO lẫn RPO.", "verdict": "bad"},
+  {"label": "Pilot Light: chỉ database replicate", "outcome": "RPO đạt được, nhưng compute phải tạo hoặc khởi động rồi mới phục vụ.", "tradeoff": "Rẻ hơn, đổi lại RTO thường lên tới hàng chục phút.", "verdict": "ok"},
+  {"label": "Warm Standby thu nhỏ, sẵn sàng scale", "outcome": "Ứng dụng đã chạy sẵn: chuyển traffic bằng Route 53 rồi scale up.", "tradeoff": "Trả tiền liên tục cho một stack nhỏ ở Region thứ hai.", "verdict": "best"},
+  {"label": "Multi-Site Active-Active", "outcome": "Đạt yêu cầu với khoảng dư lớn.", "tradeoff": "Đắt nhất và phải xử lý ghi dữ liệu ở hai Region.", "verdict": "ok"}
+ ]
+}
+```
+
 ---
 
 ## 4. Công cụ Migration của AWS
@@ -79,16 +104,39 @@ AWS định nghĩa 4 chiến lược DR, xếp theo thứ tự **chi phí tăng 
 - Hỗ trợ **CDC (Change Data Capture)** — tiếp tục sao chép các thay đổi phát sinh, cho phép cutover với RPO rất thấp.
 - Khi **đổi engine** (heterogeneous), dùng kèm **`AWS SCT` (Schema Conversion Tool)** để chuyển đổi schema/stored procedure/code trước, rồi DMS chuyển dữ liệu.
 
+Luồng chuyển Oracle sang Aurora khi hệ thống vẫn đang chạy:
+
+```flow
+{
+ "title": "Oracle sang Aurora PostgreSQL",
+ "actors": ["Oracle", "SCT", "DMS", "Aurora"],
+ "steps": [
+  {"from": 1, "to": 0, "label": "Đọc schema và code PL/SQL", "note": "SCT báo cáo phần nào chuyển tự động được, phần nào phải sửa tay."},
+  {"from": 1, "to": 3, "label": "Tạo schema đã chuyển đổi", "note": "Làm trước khi chuyển dữ liệu."},
+  {"from": 2, "to": 0, "label": "Full load dữ liệu hiện có", "note": "Nguồn vẫn phục vụ đọc và ghi bình thường."},
+  {"from": 2, "to": 3, "label": "Ghi dữ liệu vào đích", "note": "DMS chạy trên một replication instance hoặc dạng serverless."},
+  {"from": 0, "to": 2, "label": "CDC: thay đổi mới phát sinh", "note": "Những giao dịch xảy ra trong lúc migrate được bắt từ log."},
+  {"from": 2, "to": 3, "label": "Áp thay đổi đến khi đuổi kịp", "note": "Khi độ trễ gần 0, dừng ghi vào nguồn trong chốc lát rồi trỏ app sang Aurora."}
+ ]
+}
+```
+
 ### 4.2. `AWS Application Migration Service` (MGN)
 
 - Công cụ **lift-and-shift (rehost)** chuẩn hiện nay: chuyển nguyên máy chủ vật lý/ảo lên **EC2** mà không cần viết lại ứng dụng.
 - Dùng **nhân bản mức block (block-level replication)** liên tục, giúp cutover nhanh và ít downtime.
 - **Thay thế** cho `AWS SMS` (Server Migration Service) và `CloudEndure` đã cũ.
+- Đổi tên thành **AWS Transform MGN** từ tháng 6/2026; tính năng không đổi.
+
+> **Lưu ý khi thi:** đề thi dùng tên cũ "Application Migration Service" hoặc "MGN".
 
 ### 4.3. Các công cụ khác
 
 - **`AWS DataSync`** — chuyển và **đồng bộ dữ liệu trực tuyến (online)** giữa on-premises (NFS/SMB/HDFS) và các dịch vụ lưu trữ AWS (`S3`, `EFS`, `FSx`); tự động, có mã hóa và kiểm tra toàn vẹn.
 - **`AWS Snow Family`** (Snowcone, Snowball, Snowmobile) — di trú **hàng loạt ngoại tuyến (offline)** bằng thiết bị vật lý; dùng khi dữ liệu quá lớn/đường truyền quá chậm để chuyển qua mạng.
+  Snowcone và Snowmobile đã ngừng, Snowball Edge không nhận khách hàng mới, và hỗ trợ Snowball kết thúc sau 31/12/2026. AWS gợi ý thay bằng DataSync, AWS Data Transfer Terminal hoặc đối tác.
+
+> **Lưu ý khi thi:** đề cũ vẫn mong đợi Snow Family cho việc chuyển dữ liệu lớn offline.
 - **`AWS Storage Gateway`** — kết nối **hybrid**, cho phép ứng dụng on-premises dùng lưu trữ AWS như thể lưu trữ cục bộ (File/Volume/Tape Gateway).
 - **`AWS Backup`** — quản lý **backup tập trung** theo chính sách cho nhiều dịch vụ (`EBS`, `RDS`, `DynamoDB`, `EFS`, `S3`…), hỗ trợ sao chép cross-Region/cross-account phục vụ DR.
 
@@ -100,7 +148,7 @@ AWS định nghĩa 4 chiến lược DR, xếp theo thứ tự **chi phí tăng 
 | `AWS SCT` | Chuyển đổi schema | Dùng khi **đổi engine** (heterogeneous) trước khi chạy DMS |
 | `AWS Application Migration Service` (MGN) | Lift-and-shift server lên EC2 | Nhân bản mức block; thay thế SMS/CloudEndure |
 | `AWS DataSync` | Chuyển/đồng bộ dữ liệu online | On-prem ⇄ S3/EFS/FSx, tự động, có mã hóa |
-| `AWS Snow Family` | Di trú hàng loạt offline | Thiết bị vật lý cho dữ liệu rất lớn / mạng yếu |
+| `AWS Snow Family` | Di trú hàng loạt offline | Thiết bị vật lý cho dữ liệu rất lớn / mạng yếu (đang ngừng) |
 | `AWS Storage Gateway` | Lưu trữ hybrid | On-prem dùng lưu trữ AWS như local |
 | `AWS Backup` | Backup tập trung | Chính sách, cross-Region/account cho DR |
 

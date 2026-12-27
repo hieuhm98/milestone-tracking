@@ -18,7 +18,7 @@ Ba mô hình khác nhau ở mức độ bạn tự quản lý so với nhà cung
 |---------|-------------|----------------------|-----------|
 | **IaaS** (Infrastructure as a Service) | OS, runtime, ứng dụng, dữ liệu | Ảo hóa, server vật lý, mạng, lưu trữ | `EC2`, `VPC`, `EBS` |
 | **PaaS** (Platform as a Service) | Ứng dụng, dữ liệu | OS, runtime, hạ tầng | `Elastic Beanstalk`, `RDS` |
-| **SaaS** (Software as a Service) | Chỉ cấu hình/dữ liệu người dùng | Toàn bộ phần còn lại | `Amazon WorkMail`, Gmail |
+| **SaaS** (Software as a Service) | Chỉ cấu hình/dữ liệu người dùng | Toàn bộ phần còn lại | `Amazon WorkMail` (ngừng hỗ trợ ngày 31/3/2027), Gmail |
 
 Quy tắc nhớ nhanh: đi từ **IaaS → PaaS → SaaS** thì bạn quản lý **ngày càng ít**, nhà cung cấp lo **ngày càng nhiều**.
 
@@ -40,6 +40,22 @@ AWS nhấn mạnh 6 lợi ích chính (thường xuất hiện trong đề thi):
 ---
 
 ## 4. Region (Vùng)
+
+Đoán thử trước khi đọc tiếp.
+
+```predict
+{
+  "question": "Ứng dụng ghi file vào một bucket S3 Standard ở ap-southeast-1. Bạn không cấu hình gì thêm. Nếu cả Region này gián đoạn, bạn truy cập file từ đâu?",
+  "options": [
+    "Từ một Region lân cận, vì S3 tự sao chép sang đó",
+    "Từ Edge Location, vì mọi object đều được lưu sẵn ở đó",
+    "Không có bản nào ngoài Region đó; bạn phải chờ Region hồi phục",
+    "Từ bất kỳ Region nào, vì tên bucket là duy nhất toàn cầu"
+  ],
+  "answer": 2,
+  "explanation": "S3 Standard sao lưu trên nhiều AZ nhưng vẫn trong một Region. Muốn có bản ở Region khác bạn phải tự cấu hình, ví dụ Cross-Region Replication; tên duy nhất toàn cầu không có nghĩa dữ liệu ở khắp nơi."
+}
+```
 
 **Region** là một khu vực địa lý riêng biệt trên thế giới (ví dụ `us-east-1` — N. Virginia, `ap-southeast-1` — Singapore).
 
@@ -86,6 +102,40 @@ Bốn yếu tố chính khi chọn Region (nhớ theo **4 tiêu chí**):
 
 Mẹo thi: nếu đề nói "dữ liệu phải ở lại trong nước" → chọn theo **compliance**; nếu nói "giảm độ trễ cho người dùng" → chọn theo **latency**.
 
+Thử ra quyết định với tình huống sau.
+
+```scenario
+{
+  "situation": "Một công ty Đức phải giữ dữ liệu khách hàng trong lãnh thổ Đức. Phần lớn người dùng ở Đức, một số ở Mỹ phàn nàn trang tải chậm. Bạn thiết kế thế nào?",
+  "choices": [
+    {
+      "label": "Chạy ở eu-central-1 (Frankfurt), đặt CloudFront phía trước",
+      "outcome": "Dữ liệu gốc nằm ở Đức; người dùng Mỹ lấy nội dung tĩnh từ edge gần họ.",
+      "tradeoff": "Request động vẫn phải về Frankfurt. Cần kiểm soát để không cache dữ liệu cá nhân ở edge.",
+      "verdict": "best"
+    },
+    {
+      "label": "Chạy toàn bộ ở us-east-1 vì giá thường rẻ nhất",
+      "outcome": "Hóa đơn có thể thấp hơn, nhưng dữ liệu rời khỏi Đức.",
+      "tradeoff": "Vi phạm yêu cầu bắt buộc; giá không bù được lỗi compliance.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Chạy active-active ở Frankfurt và us-east-1, replicate database",
+      "outcome": "Người dùng Mỹ nhanh hơn, nhưng bản sao dữ liệu khách hàng nằm ở Mỹ.",
+      "tradeoff": "Vi phạm yêu cầu lưu trú dữ liệu, lại tăng chi phí và độ phức tạp.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Chỉ chạy ở eu-central-1, không dùng CDN",
+      "outcome": "Tuân thủ và đơn giản, người dùng Đức vẫn nhanh.",
+      "tradeoff": "Người dùng Mỹ vẫn chậm vì mọi file phải đi qua Đại Tây Dương.",
+      "verdict": "ok"
+    }
+  ]
+}
+```
+
 ---
 
 ## 8. Global vs Region-scoped services
@@ -105,6 +155,22 @@ Lưu ý: `S3` bucket được tạo **trong một Region** (dữ liệu lưu ở
 ---
 
 ## 9. Mô hình trách nhiệm chung (Shared Responsibility Model)
+
+Đoán thử trước khi đọc phần phân chia trách nhiệm.
+
+```predict
+{
+  "question": "Hệ điều hành Linux trên một EC2 instance của bạn có lỗ hổng cần vá. Ai phải vá?",
+  "options": [
+    "AWS, vì instance chạy trên phần cứng của AWS",
+    "Bạn, vì hệ điều hành bên trong instance thuộc phần \"in the cloud\"",
+    "AWS, nếu bạn dùng AMI do AWS cung cấp",
+    "Không ai cả, instance tự nhận bản vá khi đang chạy"
+  ],
+  "answer": 1,
+  "explanation": "Với EC2, khách hàng quản lý hệ điều hành khách, kể cả khi AMI gốc do AWS cung cấp. AWS vá hạ tầng bên dưới như phần cứng và lớp ảo hóa."
+}
+```
 
 AWS chia trách nhiệm bảo mật thành hai phần:
 
@@ -129,11 +195,14 @@ Cả ba đều gọi tới cùng bộ **AWS API** phía sau. CLI và SDK dùng *
 
 ## 11. AWS Free Tier
 
-**Free Tier** cho phép dùng thử nhiều dịch vụ miễn phí ở mức giới hạn, chia làm 3 loại:
+**Free Tier** cho phép dùng thử nhiều dịch vụ miễn phí ở mức giới hạn. Quyền lợi tùy vào thời điểm tạo tài khoản. Tài khoản tạo từ ngày 15/7/2025 nhận **100 USD credit**, có thể kiếm thêm tối đa **100 USD**, và chọn gói khi đăng ký:
 
-- **12 tháng miễn phí (12-month free)** — miễn phí trong 12 tháng đầu kể từ khi đăng ký (ví dụ `EC2` t2.micro 750 giờ/tháng, `S3` 5GB).
-- **Always Free (miễn phí vĩnh viễn)** — luôn miễn phí trong giới hạn (ví dụ `Lambda` 1 triệu request/tháng, `DynamoDB` 25GB).
-- **Trials (dùng thử)** — miễn phí trong thời gian ngắn kể từ lần kích hoạt đầu tiên.
+- **Gói Free (Free account plan)** — không bị tính phí trong tối đa 6 tháng hoặc đến khi hết credit, tùy điều nào đến trước; một số dịch vụ không dùng được.
+- **Gói Paid (Paid account plan)** — trừ credit trước, sau đó tính phí pay-as-you-go bình thường.
+
+Cả hai gói đều có ưu đãi **Always Free (miễn phí vĩnh viễn)** trong hạn mức hằng tháng (ví dụ `Lambda` 1 triệu request/tháng); tài khoản gói Paid còn có thể dùng **Trials (dùng thử)** ngắn hạn.
+
+> **Lưu ý khi thi:** câu hỏi cũ mô tả mô hình dành cho tài khoản tạo trước 15/7/2025, gồm 3 loại: **12 tháng miễn phí** (ví dụ `EC2` t2.micro 750 giờ/tháng, `S3` 5GB), **Always Free** và **Trials**.
 
 Free Tier giúp học và thử nghiệm mà không tốn phí — nhưng phải **theo dõi mức dùng** để không bị tính tiền khi vượt hạn mức.
 

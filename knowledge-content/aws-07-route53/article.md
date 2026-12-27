@@ -10,7 +10,9 @@
 - **Domain Registrar** — bạn có thể mua/đăng ký tên miền trực tiếp trên Route 53.
 - Cung cấp cả **health check** để giám sát endpoint.
 
-Điểm nổi bật thi hay hỏi: Route 53 là dịch vụ AWS **duy nhất cam kết SLA 100%** availability.
+Điểm nổi bật thi hay hỏi: Route 53 cam kết **SLA 100%** availability (được hoàn credit khi uptime hằng tháng của hosted zone dưới 100%).
+
+> **Lưu ý khi thi:** câu hỏi cũ có thể nói Route 53 là dịch vụ AWS duy nhất có SLA 100%. Thực ra không phải duy nhất (Amazon Application Recovery Controller cũng có).
 
 ---
 
@@ -28,6 +30,23 @@ Các loại bản ghi (record type) quan trọng cho SAA-C03:
 | `NS` | Nameserver của hosted zone (server nào trả lời cho domain) | `ns-123.awsdns-45.com` |
 
 Ngoài ra còn có `MX` (mail server), `TXT` (xác minh domain, `SPF`, `DKIM`)... nhưng bốn loại trên là trọng tâm.
+
+Theo dõi một lần phân giải khi chưa có gì trong cache.
+
+```flow
+{
+  "title": "Phân giải app.example.com",
+  "actors": ["Client", "Resolver", "Root", "TLD .com", "Route 53"],
+  "steps": [
+    {"from": 0, "to": 1, "label": "Hỏi IP của app.example.com", "note": "Client chỉ hỏi resolver và chờ kết quả cuối cùng."},
+    {"from": 1, "to": 2, "label": "Hỏi root server", "note": "Root trả về nameserver của .com."},
+    {"from": 1, "to": 3, "label": "Hỏi TLD server", "note": "TLD trả về các NS của example.com mà bạn khai báo ở registrar."},
+    {"from": 1, "to": 4, "label": "Hỏi authoritative server", "note": "Route 53 tìm record trong public hosted zone và áp dụng routing policy."},
+    {"from": 4, "to": 1, "label": "Trả IP kèm TTL", "note": "Resolver cache câu trả lời trong khoảng TTL."},
+    {"from": 1, "to": 0, "label": "Trả IP cho client", "note": "Các lần hỏi sau trong thời gian TTL được trả từ cache, không tới Route 53."}
+  ]
+}
+```
 
 ---
 
@@ -58,6 +77,22 @@ Lưu ý quan trọng: với **Alias record**, bạn **không đặt được TTL
 ---
 
 ## 5. CNAME vs Alias
+
+Đoán thử trước khi đọc bảng so sánh.
+
+```predict
+{
+  "question": "Bạn cần trỏ example.com (không có www) tới một Application Load Balancer. Cách nào làm được trong Route 53?",
+  "options": [
+    "Record CNAME từ example.com tới DNS name của ALB",
+    "Record A chứa địa chỉ IP hiện tại của ALB",
+    "Record Alias kiểu A trỏ tới ALB",
+    "Record NS trỏ tới DNS name của ALB"
+  ],
+  "answer": 2,
+  "explanation": "DNS không cho đặt CNAME ở zone apex. IP của ALB có thể thay đổi nên ghi cứng vào record A sẽ hỏng; Alias tự theo IP hiện tại của ALB."
+}
+```
 
 Đây là chủ đề gần như chắc chắn xuất hiện trong đề thi.
 
@@ -94,7 +129,9 @@ Chia traffic theo **trọng số (weight)** giữa nhiều tài nguyên. Ví d�
 
 ### Failover (active-passive)
 
-Có một tài nguyên **primary** và một **secondary (dự phòng)**. Route 53 **BẮT BUỘC** phải có **health check gắn trên primary**; khi primary unhealthy, Route 53 tự chuyển traffic sang secondary.
+Có một tài nguyên **primary** và một **secondary (dự phòng)**. Route 53 phải biết được primary có khỏe không: **health check gắn trên bản ghi primary**, hoặc với bản ghi **Alias** thì bật **Evaluate Target Health** (ví dụ trên ALB). Khi primary unhealthy, Route 53 tự chuyển traffic sang secondary.
+
+> **Lưu ý khi thi:** câu hỏi cũ mặc định primary luôn bắt buộc phải có health check.
 
 ### Geolocation (theo vị trí địa lý)
 
@@ -102,7 +139,9 @@ Có một tài nguyên **primary** và một **secondary (dự phòng)**. Route 
 
 ### Geoproximity (theo khoảng cách + bias)
 
-Định tuyến dựa trên vị trí địa lý của **người dùng và tài nguyên**, nhưng cho phép đặt **bias** để **mở rộng/thu hẹp** vùng phục vụ của một tài nguyên, dịch chuyển traffic có chủ đích. Cần bật **Route 53 Traffic Flow** để dùng.
+Định tuyến dựa trên vị trí địa lý của **người dùng và tài nguyên**, nhưng cho phép đặt **bias** để **mở rộng/thu hẹp** vùng phục vụ của một tài nguyên, dịch chuyển traffic có chủ đích. Từ tháng 1/2024 có thể cấu hình trực tiếp trên bản ghi như các policy khác; **Route 53 Traffic Flow** chỉ cần khi muốn dùng trình soạn trực quan và traffic policy.
+
+> **Lưu ý khi thi:** câu hỏi cũ nói Geoproximity bắt buộc phải dùng Traffic Flow.
 
 ### Multi-Value Answer
 
@@ -115,10 +154,44 @@ Trả về **tối đa 8 bản ghi healthy** cho mỗi truy vấn; client tự c
 | **Simple** | 1 bản ghi (có thể nhiều giá trị), client chọn ngẫu nhiên | Không hỗ trợ | Trỏ đơn giản tới 1 tài nguyên |
 | **Weighted** | Chia traffic theo trọng số | Có | Canary, A/B, chuyển dần |
 | **Latency** | Region có latency thấp nhất | Có | Tối ưu tốc độ đa Region |
-| **Failover** | Active-passive; primary + secondary | **Bắt buộc** trên primary | Dự phòng, disaster recovery |
+| **Failover** | Active-passive; primary + secondary | **Bắt buộc** trên primary (hoặc Evaluate Target Health với Alias) | Dự phòng, disaster recovery |
 | **Geolocation** | Theo vị trí thật của user | Có | Bản địa hóa, tuân thủ pháp lý |
 | **Geoproximity** | Theo khoảng cách + bias dịch traffic | Có | Dịch chuyển traffic giữa Region |
 | **Multi-Value** | Tối đa 8 bản ghi healthy, client chọn | Có | LB phía client đơn giản |
+
+Chọn routing policy cho tình huống sau.
+
+```scenario
+{
+  "situation": "Ứng dụng chạy ở eu-west-1 và us-east-1. Yêu cầu pháp lý: người dùng ở EU luôn được trả về endpoint tại eu-west-1; mọi người dùng khác về us-east-1. Bạn dùng policy nào?",
+  "choices": [
+    {
+      "label": "Geolocation: record cho Europe, thêm record default",
+      "outcome": "Câu trả lời dựa trên vị trí người dùng (ước lượng theo IP); phần còn lại rơi vào default.",
+      "tradeoff": "\"Europe\" là cả châu lục, rộng hơn EU; muốn chính xác phải khai theo từng quốc gia.",
+      "verdict": "best"
+    },
+    {
+      "label": "Latency-based routing",
+      "outcome": "Đa số người dùng EU sẽ tới eu-west-1 vì độ trễ thấp.",
+      "tradeoff": "Không bảo đảm: đường mạng thay đổi có thể đưa một người dùng EU sang us-east-1.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Weighted routing 50/50",
+      "outcome": "Tải chia đều hai Region, bất kể người dùng ở đâu.",
+      "tradeoff": "Khoảng một nửa truy vấn từ EU sẽ sang Mỹ.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Geoproximity với bias nghiêng về eu-west-1",
+      "outcome": "Phần lớn khu vực quanh châu Âu được hút về eu-west-1.",
+      "tradeoff": "Ranh giới theo khoảng cách và bias, không theo quốc gia, nên khó chứng minh tuân thủ.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 
@@ -144,7 +217,7 @@ Health check giám sát "sức khỏe" của tài nguyên và cho phép Route 53
 - `Alias` **miễn phí**, chỉ trỏ tới **tài nguyên AWS**, luôn kiểu `A`/`AAAA`, và **không đặt được TTL**.
 - `CNAME` trỏ tới hostname bất kỳ nhưng **không dùng được ở zone apex**.
 - **Latency-based** = Region có **độ trễ thấp nhất** (không phải gần nhất về địa lý). **Geolocation** = theo **vị trí thật của người dùng** và nên có **bản ghi mặc định**.
-- **Failover** routing **BẮT BUỘC** có **health check gắn trên primary**.
+- **Failover** routing **BẮT BUỘC** có **health check gắn trên primary** (hoặc bật **Evaluate Target Health** với bản ghi Alias).
 - **Multi-Value Answer** trả tối đa **8 bản ghi healthy**, hoạt động phía client, **không thay thế ELB**.
 - Health check cho **tài nguyên private** → dùng **CloudWatch Alarm health check**.
 - Route 53 cam kết **SLA 100%** availability.

@@ -15,24 +15,43 @@ Decoupling is a core principle in AWS architecture: instead of components callin
 - **SQS** — a queue for decoupling; each message is processed by **one** consumer and then deleted.
 - **SNS** — pub/sub fan-out; **each** subscriber receives **a copy** of the message.
 - **Kinesis Data Streams** — real-time streaming, supports **replay** and **multiple consumers** reading the same data.
-- **Kinesis Data Firehose** — loads streaming data into storage (S3/Redshift/OpenSearch/Splunk), **no replay**.
+- **Kinesis Data Firehose** (now **Amazon Data Firehose**) — loads streaming data into storage (S3/Redshift/OpenSearch/Splunk), **no replay**.
 - **Amazon MQ** — managed message broker (ActiveMQ/RabbitMQ) to **migrate** legacy apps using standard AMQP/MQTT/JMS/STOMP.
 
 ## 2. Amazon SQS: Standard vs FIFO
 
-SQS (Simple Queue Service) is a fully managed message queue. A **producer** sends messages into the queue, a **consumer** polls messages out to process them, then calls `DeleteMessage`. Max message size is `256KB`; for larger payloads use S3 + the **SQS Extended Client Library** (store the payload in S3, keep only a reference in the message).
+SQS (Simple Queue Service) is a fully managed message queue. A **producer** sends messages into the queue, a **consumer** polls messages out to process them, then calls `DeleteMessage`. Max message size is `1 MiB`; for larger payloads use S3 + the **SQS Extended Client Library** (store the payload in S3, keep only a reference in the message).
+
+> **Exam note:** the limit was 256 KB until August 2025. Older exam questions still treat anything over 256 KB as needing the Extended Client Library.
 
 | Criteria | Standard Queue | FIFO Queue |
 |---|---|---|
-| Throughput | Nearly unlimited | Up to 300 msg/s (3000 msg/s with batching) |
+| Throughput | Nearly unlimited | 300 msg/s (3000 with batching); much higher in high throughput mode |
 | Ordering | Best-effort (not guaranteed) | Guaranteed in order (FIFO) |
 | Delivery | At-least-once (may duplicate) | Exactly-once processing |
 | Duplicates | Possible duplicates | Deduplication |
 | Queue name | Any | Must end in `.fifo` |
 
+FIFO queues also have a **high throughput mode**: up to 70,000 API calls per second without batching (700,000 messages/s with batching) in the largest Regions, less elsewhere. Spread messages across many message group IDs to use it.
+
+> **Exam note:** older exam questions quote only 300 / 3,000 messages per second as the FIFO limit.
+
 Choose **FIFO** when you need **strict ordering** and **no duplicates** (e.g., financial transactions, commands that must be processed in sequence). Choose **Standard** when you need extremely high throughput and ordering doesn't matter.
 
 ## 3. SQS: Key Concepts
+
+```predict
+{
+  "question": "The visibility timeout is 30 seconds. A consumer takes 45 seconds to process a message before calling DeleteMessage. What can happen?",
+  "options": [
+    "SQS extends the timeout because the consumer is still working",
+    "The message reappears and another consumer processes it again",
+    "The message goes straight to the DLQ"
+  ],
+  "answer": 1,
+  "explanation": "SQS cannot tell that the consumer is still working. After 30 seconds the message is visible again. Set the timeout above the processing time (or call ChangeMessageVisibility) and make processing idempotent."
+}
+```
 
 - **`visibility timeout`** (default `30s`): when a consumer receives a message, it is hidden from other consumers for this period. If the consumer finishes and calls `DeleteMessage` in time, the message disappears; if it is **not deleted in time**, the message **reappears** and may be processed a second time (double processing). Tune the timeout to be long enough to avoid duplicate processing.
 - **`DLQ` (Dead Letter Queue)**: messages that fail processing too many times (exceeding `maxReceiveCount`) are moved to a separate queue for analysis, keeping the main queue unclogged. This is how you handle **poison messages**. You can use **redrive** to push messages from the DLQ back to the source queue after fixing the bug.
@@ -51,7 +70,41 @@ This is the classic pattern for decoupling application tiers: the web tier pushe
 
 ## 5. Amazon SNS: Pub/Sub
 
-SNS (Simple Notification Service) is a **pub/sub** service. A producer publishes a message to a **topic**; SNS pushes the message to **all subscribers** of that topic. Max message size is `256KB`.
+SNS (Simple Notification Service) is a **pub/sub** service. A producer publishes a message to a **topic**; SNS pushes the message to **all subscribers** of that topic. Max message size is `256KB` by default; a topic can raise it to `1 MiB` (only with SQS, Lambda and Firehose subscriptions).
+
+> **Exam note:** older exam questions treat 256 KB as the fixed SNS limit.
+
+```scenario
+{
+  "situation": "When an order arrives, three services (email, inventory, analytics) must each receive it. Any one may be down for a few hours of maintenance without losing orders.",
+  "choices": [
+    {
+      "label": "An SNS topic feeding three SQS queues, one per service",
+      "outcome": "Each service gets its own copy; a stopped one works through its backlog when it returns.",
+      "tradeoff": "More resources to manage, and consumers must tolerate duplicates.",
+      "verdict": "best"
+    },
+    {
+      "label": "Kinesis Data Streams with three consumers",
+      "outcome": "All three read the same data and can replay it within the retention period.",
+      "tradeoff": "Shards to size or on-demand pricing, and consumers track positions: more than a small order flow needs.",
+      "verdict": "ok"
+    },
+    {
+      "label": "One SQS queue shared by all three services",
+      "outcome": "Each order is taken and deleted by one service; the other two never see it.",
+      "tradeoff": "Simplest, but the wrong model: a queue is point-to-point.",
+      "verdict": "bad"
+    },
+    {
+      "label": "The order service calls all three over HTTP in turn",
+      "outcome": "When one is down, the order fails or the notification is lost.",
+      "tradeoff": "No messaging infrastructure, but the services are tightly coupled.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 **Supported subscriber types:**
 
@@ -60,7 +113,7 @@ SNS (Simple Notification Service) is a **pub/sub** service. A producer publishes
 - HTTP/HTTPS endpoint
 - Email / Email-JSON
 - SMS (text messages)
-- Kinesis Data Firehose
+- Amazon Data Firehose
 
 **Message filtering**: assign a **filter policy** (JSON) to each subscription so a subscriber only receives messages with matching attributes — e.g., only orders where "region": "us-east-1". This routes messages without needing many topics.
 
@@ -69,6 +122,50 @@ SNS (Simple Notification Service) is a **pub/sub** service. A producer publishes
 ## 6. Fan-out Pattern (SNS → multiple SQS)
 
 Fan-out is a pattern where **one** message is sent to an SNS topic, and the topic pushes **a copy** to **multiple** subscribed SQS queues at once — each queue receives its own full copy.
+
+```flow
+{
+  "title": "Fan-out: one image, two pipelines",
+  "actors": [
+    "S3",
+    "SNS topic",
+    "Thumbnail queue",
+    "Index queue"
+  ],
+  "steps": [
+    {
+      "from": 0,
+      "to": 1,
+      "label": "Event: new image",
+      "note": "S3 only needs to know the topic."
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "Push a copy",
+      "note": "This queue has its own consumer and DLQ."
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "label": "Push a copy",
+      "note": "Every subscribed queue gets the full message."
+    },
+    {
+      "from": 2,
+      "to": 2,
+      "label": "Worker makes a thumbnail",
+      "note": "Slowness or failure here does not touch the other pipeline."
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "label": "Worker indexes it",
+      "note": "It runs at its own pace."
+    }
+  ]
+}
+```
 
 Advantages:
 
@@ -91,17 +188,19 @@ Kinesis Data Streams is a **real-time streaming** service for large, continuous 
 
 ## 8. Kinesis Data Firehose
 
-Firehose is a **near-real-time** (buffered), **fully managed** service used to **load streaming data into storage**.
+Firehose is a **near-real-time** (buffered), **fully managed** service used to **load streaming data into storage**. AWS renamed it from Kinesis Data Firehose to **Amazon Data Firehose** in February 2024; the service works the same.
+
+> **Exam note:** exam questions may use either name.
 
 - Destinations: **S3, Redshift, OpenSearch, Splunk** (and some third-party HTTP endpoints).
 - Can **transform** data with **Lambda** before writing (format conversion, enrichment).
 - **No shards**, no capacity to manage — fully automatic.
 - **No replay**: data is delivered to the destination and that's it; nothing is kept for re-reading.
-- Buffers by size or time (buffer size/interval), so there is slight latency (near-real-time).
+- Buffers by size or time (buffer size/interval), so there is slight latency (near-real-time). The buffer interval can now be set as low as 0 seconds, but it is still not a replayable stream.
 
 ## 9. Kinesis Data Streams vs Firehose
 
-| Criteria | Kinesis Data Streams | Kinesis Data Firehose |
+| Criteria | Kinesis Data Streams | Amazon Data Firehose |
 |---|---|---|
 | Latency | Real-time (~200ms) | Near-real-time (buffered) |
 | Management | You manage shards | Fully managed, no shards |
@@ -144,7 +243,7 @@ Amazon MQ is a **managed message broker** for **ActiveMQ** and **RabbitMQ**. It 
 - **SNS message filtering** (filter policy) so each subscriber only receives messages matching attributes.
 - **Auto Scaling** consumers based on `ApproximateNumberOfMessagesVisible` (queue depth).
 - **Amazon MQ** to **migrate** legacy apps using **AMQP/MQTT/JMS/STOMP**; new cloud-native apps use SQS/SNS.
-- Message **> `256KB`** → use **S3 + SQS Extended Client**.
+- Message **> `1 MiB`** → use **S3 + SQS Extended Client** (older questions: > `256KB`).
 
 ## Summary
 

@@ -10,7 +10,9 @@
 - **Domain Registrar** — you can buy/register domain names directly in Route 53.
 - Provider of **health checks** to monitor endpoints.
 
-An often-tested highlight: Route 53 is the **only AWS service that offers a 100% availability SLA**.
+An often-tested highlight: Route 53 offers a **100% availability SLA** (service credits apply when monthly uptime of a hosted zone falls below 100%).
+
+> **Exam note:** older questions may call Route 53 the only AWS service with a 100% SLA. It is not the only one (Amazon Application Recovery Controller has one too).
 
 ---
 
@@ -28,6 +30,23 @@ Record types important for SAA-C03:
 | `NS` | Nameservers of the hosted zone (which servers answer for the domain) | `ns-123.awsdns-45.com` |
 
 There are also `MX` (mail server), `TXT` (domain verification, `SPF`, `DKIM`)... but the four above are the focus.
+
+Follow one lookup when nothing is cached yet.
+
+```flow
+{
+  "title": "Resolving app.example.com",
+  "actors": ["Client", "Resolver", "Root", "TLD .com", "Route 53"],
+  "steps": [
+    {"from": 0, "to": 1, "label": "Ask for app.example.com", "note": "The client asks only the resolver and waits for the final answer."},
+    {"from": 1, "to": 2, "label": "Ask a root server", "note": "The root refers it to the .com name servers."},
+    {"from": 1, "to": 3, "label": "Ask a TLD server", "note": "The TLD returns the NS records of example.com that you set at the registrar."},
+    {"from": 1, "to": 4, "label": "Ask the authoritative server", "note": "Route 53 looks up the record in the public hosted zone and applies the routing policy."},
+    {"from": 4, "to": 1, "label": "Return IP and TTL", "note": "The resolver caches the answer for the TTL."},
+    {"from": 1, "to": 0, "label": "Return IP to the client", "note": "Later lookups within the TTL are served from cache and never reach Route 53."}
+  ]
+}
+```
 
 ---
 
@@ -58,6 +77,22 @@ Important note: with an **Alias record** you **cannot set the TTL** — Route 53
 ---
 
 ## 5. CNAME vs Alias
+
+Guess before reading the comparison.
+
+```predict
+{
+  "question": "You need to point example.com (no www) at an Application Load Balancer. Which approach works in Route 53?",
+  "options": [
+    "A CNAME record from example.com to the ALB DNS name",
+    "An A record holding the ALB's current IP address",
+    "An Alias record of type A that targets the ALB",
+    "An NS record pointing at the ALB DNS name"
+  ],
+  "answer": 2,
+  "explanation": "DNS does not allow a CNAME at the zone apex. ALB IP addresses can change, so hard-coding them breaks; an Alias follows the ALB's current addresses."
+}
+```
 
 This topic is almost guaranteed to appear on the exam.
 
@@ -94,7 +129,9 @@ Routes to the **Region with the lowest latency** for the user. Note: it's the **
 
 ### Failover (active-passive)
 
-There is a **primary** resource and a **secondary (standby)**. Route 53 **REQUIRES** a **health check attached to the primary**; when the primary becomes unhealthy, Route 53 automatically shifts traffic to the secondary.
+There is a **primary** resource and a **secondary (standby)**. Route 53 must be able to tell whether the primary is healthy: a **health check attached to the primary** record, or, for an **Alias** record, **Evaluate Target Health** (for example on an ALB). When the primary becomes unhealthy, Route 53 automatically shifts traffic to the secondary.
+
+> **Exam note:** older questions assume a health check on the primary is always mandatory.
 
 ### Geolocation
 
@@ -102,7 +139,9 @@ Routes based on the **user's physical location** (by continent, country, or US s
 
 ### Geoproximity (distance + bias)
 
-Routes based on the geographic location of **users and resources**, but lets you set a **bias** to **expand/shrink** a resource's serving area, deliberately shifting traffic. Requires **Route 53 Traffic Flow** to be enabled.
+Routes based on the geographic location of **users and resources**, but lets you set a **bias** to **expand/shrink** a resource's serving area, deliberately shifting traffic. Since January 2024 it can be set directly on records like any other policy; **Route 53 Traffic Flow** is only needed for its visual editor and traffic policies.
+
+> **Exam note:** older questions say Geoproximity requires Traffic Flow.
 
 ### Multi-Value Answer
 
@@ -115,10 +154,44 @@ Returns **up to 8 healthy records** per query; the client picks. It uses health 
 | **Simple** | 1 record (may hold multiple values), client picks at random | Not supported | Simple pointer to 1 resource |
 | **Weighted** | Split traffic by weight | Yes | Canary, A/B, gradual shift |
 | **Latency** | Region with lowest latency | Yes | Speed optimization across Regions |
-| **Failover** | Active-passive; primary + secondary | **Required** on primary | Standby, disaster recovery |
+| **Failover** | Active-passive; primary + secondary | **Required** on primary (or Evaluate Target Health for Alias) | Standby, disaster recovery |
 | **Geolocation** | Based on the user's real location | Yes | Localization, legal compliance |
 | **Geoproximity** | Distance + bias to shift traffic | Yes | Shift traffic between Regions |
 | **Multi-Value** | Up to 8 healthy records, client picks | Yes | Simple client-side LB |
+
+Choose a routing policy for this situation.
+
+```scenario
+{
+  "situation": "An application runs in eu-west-1 and us-east-1. A legal requirement says users in the EU must always be answered with the eu-west-1 endpoint, and everyone else with us-east-1. Which policy?",
+  "choices": [
+    {
+      "label": "Geolocation: a record for Europe plus a default record",
+      "outcome": "The answer follows the user's location (estimated from IP); everyone else falls to the default.",
+      "tradeoff": "\"Europe\" is the whole continent, wider than the EU; for precision, add per-country records.",
+      "verdict": "best"
+    },
+    {
+      "label": "Latency-based routing",
+      "outcome": "Most EU users reach eu-west-1 because it is faster.",
+      "tradeoff": "No guarantee: network conditions can send an EU user to us-east-1.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Weighted routing 50/50",
+      "outcome": "Load is split evenly, wherever the user is.",
+      "tradeoff": "About half of the EU queries go to the US.",
+      "verdict": "bad"
+    },
+    {
+      "label": "Geoproximity with a bias toward eu-west-1",
+      "outcome": "Most of the area around Europe is drawn to eu-west-1.",
+      "tradeoff": "The boundary comes from distance and bias, not borders, so compliance is hard to prove.",
+      "verdict": "bad"
+    }
+  ]
+}
+```
 
 ---
 
@@ -144,7 +217,7 @@ Health checks monitor the "health" of resources and let Route 53 automatically d
 - `Alias` is **free**, points only to **AWS resources**, is always type `A`/`AAAA`, and has **no settable TTL**.
 - `CNAME` points to any hostname but **cannot be used at the zone apex**.
 - **Latency-based** = the Region with the **lowest latency** (not the geographically nearest). **Geolocation** = based on the **user's real location** and should have a **default record**.
-- **Failover** routing **REQUIRES** a **health check attached to the primary**.
+- **Failover** routing **REQUIRES** a **health check attached to the primary** (or, for an Alias record, **Evaluate Target Health**).
 - **Multi-Value Answer** returns up to **8 healthy records**, works client-side, and does **not replace an ELB**.
 - Health checks for **private resources** → use a **CloudWatch Alarm health check**.
 - Route 53 offers a **100% availability SLA**.

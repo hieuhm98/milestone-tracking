@@ -40,6 +40,17 @@ Các thành phần chính:
 
 `SCP` là chính sách gắn ở cấp **OU hoặc tài khoản** để xác định **quyền tối đa** (maximum permissions / guardrail) mà các principal (user, role) trong tài khoản đó được phép có.
 
+Thử đoán trước khi đọc các nguyên tắc:
+
+```predict
+{
+ "question": "SCP gắn ở root của Organization có explicit Deny cho ec2:TerminateInstances. Một admin (IAM cho phép ec2:*) trong management account gọi lệnh terminate. Kết quả?",
+ "options": ["Bị chặn, vì explicit deny luôn thắng", "Thành công, vì SCP không tác động lên management account", "Bị chặn, trừ khi admin đăng nhập bằng root user"],
+ "answer": 1,
+ "explanation": "Explicit deny chỉ thắng khi policy đó thực sự áp dụng cho principal. SCP không áp dụng cho user và role trong management account, dù gắn ở root. Vì vậy không nên chạy workload ở account này."
+}
+```
+
 **Nguyên tắc CỰC KỲ quan trọng cho thi:**
 
 - **SCP KHÔNG cấp quyền.** Nó chỉ đặt trần (rào chắn). Muốn thực sự có quyền, principal vẫn cần **IAM policy** cấp quyền tương ứng.
@@ -89,6 +100,23 @@ Nói ngắn gọn: nếu đề hỏi "cách nhanh nhất để dựng môi trư�
 2. Gắn IAM policy vào role đó để cấp quyền trên tài nguyên của B.
 3. Principal ở tài khoản A gọi **`sts:AssumeRole`** trỏ tới role của B → nhận credentials tạm thời → thao tác trên tài nguyên của B.
 
+Cùng quy trình đó, nhìn theo từng lời gọi:
+
+```flow
+{
+ "title": "Truy cập cross-account bằng AssumeRole",
+ "actors": ["App (A)", "STS", "Role (B)", "S3 (B)"],
+ "steps": [
+  {"from": 0, "to": 1, "label": "AssumeRole(RoleArn)", "note": "Principal ở account A cần identity policy cho phép sts:AssumeRole trên role của B."},
+  {"from": 1, "to": 2, "label": "Kiểm tra trust policy", "note": "Trust policy của role phải tin account A. Với bên thứ ba, thêm điều kiện External ID."},
+  {"from": 1, "to": 0, "label": "Trả credentials tạm thời", "note": "Gồm access key id, secret key và session token, tự hết hạn."},
+  {"from": 0, "to": 3, "label": "GetObject bằng credentials mới", "note": "Khi dùng role, app tạm bỏ quyền gốc ở account A."},
+  {"from": 3, "to": 3, "label": "Xét permission policy của role", "note": "Trust policy quyết định ai được assume. Permission policy quyết định role làm được gì."},
+  {"from": 3, "to": 0, "label": "Trả object", "note": "CloudTrail ở cả hai phía giúp truy được ai đã assume role."}
+ ]
+}
+```
+
 **Khái niệm bổ sung:**
 
 - **External ID**: chuỗi bí mật thêm vào trust policy khi cấp quyền cho **bên thứ ba** (ví dụ nhà cung cấp SaaS), chống tấn công "confused deputy".
@@ -123,6 +151,20 @@ Federation nghĩa là **không lưu long-term credentials** trong AWS cho từng
 - **User Pools**: thư mục người dùng để **đăng nhập/đăng ký** (sign-in/sign-up) cho ứng dụng. Xử lý mật khẩu, MFA, xác minh email/SĐT, và trả về **token (JWT)**. Có thể liên kết social/SAML. Thường dùng làm authorizer cho `API Gateway`.
 - **Identity Pools (Federated Identities)**: đổi danh tính (từ User Pool, social login, SAML...) lấy **AWS credentials tạm thời** để truy cập trực tiếp dịch vụ AWS (ví dụ upload thẳng lên `S3`, đọc `DynamoDB`).
 
+Chọn cách cấp quyền cho một ứng dụng di động:
+
+```scenario
+{
+ "situation": "App di động cho người dùng đăng ký bằng email, sau đó dùng AWS SDK upload ảnh thẳng lên thư mục riêng của họ trong S3. Bạn thiết kế thế nào?",
+ "choices": [
+  {"label": "Nhúng access key của một IAM user vào app", "outcome": "Ai dịch ngược app cũng lấy được key dài hạn và truy cập bucket.", "tradeoff": "Làm nhanh, nhưng không phân biệt được người dùng và rất khó thu hồi.", "verdict": "bad"},
+  {"label": "Cognito User Pool + Identity Pool", "outcome": "User Pool xác thực và trả JWT. Identity Pool đổi JWT lấy credentials tạm theo IAM role.", "tradeoff": "Cần viết IAM policy giới hạn mỗi người vào prefix của chính họ.", "verdict": "best"},
+  {"label": "Tạo user trong IAM Identity Center", "outcome": "Công cụ này dành cho SSO của nhân viên, không phải đăng ký công khai.", "tradeoff": "Phải quản lý khách hàng như nhân viên nội bộ.", "verdict": "bad"},
+  {"label": "Chỉ User Pool, backend cấp presigned URL", "outcome": "Hoạt động tốt và app không cần AWS credentials.", "tradeoff": "Phải vận hành thêm API, và không đúng yêu cầu gọi S3 trực tiếp bằng SDK.", "verdict": "ok"}
+ ]
+}
+```
+
 ### Cognito User Pool vs Identity Pool
 
 | Tiêu chí | User Pool | Identity Pool |
@@ -143,9 +185,11 @@ Federation nghĩa là **không lưu long-term credentials** trong AWS cho từng
 | --- | --- | --- |
 | **AWS Managed Microsoft AD** | AD thật do AWS quản lý, chạy trên cloud; hỗ trợ **trust** hai chiều với AD on-prem | Cần AD đầy đủ tính năng trên AWS, có thể liên kết với on-prem |
 | **AD Connector** | **Proxy/gateway** chuyển tiếp yêu cầu xác thực về **AD on-prem** (không lưu dữ liệu trên AWS) | Muốn dùng lại AD on-prem hiện có, không muốn nhân bản người dùng lên cloud |
-| **Simple AD** | AD **độc lập, rẻ**, tương thích Samba, tính năng giới hạn | Nhu cầu cơ bản, số user nhỏ, không cần trust với on-prem |
+| **Simple AD** | AD **độc lập, rẻ**, tương thích Samba, tính năng giới hạn | Nhu cầu cơ bản, số user nhỏ, không cần trust với on-prem. **Đóng với khách hàng mới** từ 30/7/2026 |
 
 Điểm mấu chốt: **AD Connector = proxy tới on-prem AD**; **Managed Microsoft AD = AD thật trên AWS**; **Simple AD = rẻ, standalone**.
+
+> **Lưu ý khi thi:** Simple AD không còn nhận khách hàng mới; AWS hướng họ sang AWS Managed Microsoft AD hoặc AD Connector. Đề cũ vẫn có thể mong đợi Simple AD cho nhu cầu directory nhỏ, rẻ, độc lập.
 
 ## 10. AWS Resource Access Manager (RAM)
 

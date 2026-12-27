@@ -20,7 +20,7 @@ export default async function IeltsSpeakingHome() {
 
   return (
     <SpeakingShell toc={toc}>
-      <div className="max-w-4xl space-y-10 pb-10">
+      <div className="space-y-10 pb-10">
         <HomeIntro
           intro={intro}
           stats={toc.stats}

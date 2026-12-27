@@ -212,7 +212,7 @@ export default function ApiPractice({
   };
 
   return (
-    <div className={cn("space-y-5", tab === "client" ? "max-w-6xl" : "max-w-5xl")}>
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">{pick("Luyện tập API", "API Practice")}</h1>
         <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">

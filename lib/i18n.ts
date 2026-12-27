@@ -310,21 +310,6 @@ const vi: Dict = {
   "progress.noSessions": "Chưa có lượt ôn tập nào. Hãy thử một bài test nhanh!",
   "progress.notStarted": "Bạn chưa làm quiz nào. Mở một chủ đề để bắt đầu.",
   "progress.attempts": "lượt làm",
-  "progress.storage": "Nơi lưu dữ liệu",
-  "progress.storageLocal": "Chỉ lưu trong trình duyệt này",
-  "progress.storageSynced": "Đã đồng bộ ra file trên máy chủ",
-  "progress.storageLocalHint":
-    "Máy chủ đang ở chế độ chỉ đọc (ví dụ Vercel), nên tiến độ chỉ nằm trong trình duyệt này. Hãy xuất file để sao lưu hoặc chuyển sang máy khác.",
-  "progress.storageSyncedHint":
-    "Tiến độ được ghi vào data/progress.json. Commit file này để bản build kế tiếp mang theo tiến độ hiện tại.",
-  "progress.lastSynced": "Lần ghi file gần nhất",
-  "progress.export": "Xuất file JSON",
-  "progress.import": "Nhập từ file",
-  "progress.reset": "Xóa toàn bộ",
-  "progress.resetConfirm": "Xóa toàn bộ tiến độ học tập? Không thể hoàn tác.",
-  "progress.imported": "Đã nhập tiến độ.",
-  "progress.importFailed": "File không hợp lệ.",
-
 
   // Blitz
   "blitz.format.mcq": "Trắc nghiệm",
@@ -727,21 +712,6 @@ const en: Dict = {
   "progress.noSessions": "No review sessions yet — try a quick test!",
   "progress.notStarted": "You haven't taken a quiz yet. Open a topic to get started.",
   "progress.attempts": "attempts",
-  "progress.storage": "Where this is stored",
-  "progress.storageLocal": "This browser only",
-  "progress.storageSynced": "Synced to a file on the server",
-  "progress.storageLocalHint":
-    "The server filesystem is read-only (e.g. Vercel), so progress lives in this browser only. Export a file to back it up or move it to another device.",
-  "progress.storageSyncedHint":
-    "Progress is written to data/progress.json. Commit that file and the next build will carry your current progress with it.",
-  "progress.lastSynced": "Last written to file",
-  "progress.export": "Export JSON",
-  "progress.import": "Import file",
-  "progress.reset": "Reset all",
-  "progress.resetConfirm": "Erase all learning progress? This cannot be undone.",
-  "progress.imported": "Progress imported.",
-  "progress.importFailed": "That file isn't valid progress data.",
-
 
   // Blitz
   "blitz.format.mcq": "Multiple choice",

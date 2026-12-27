@@ -91,7 +91,7 @@ export default function EnglishHome() {
   ];
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <h1 className="text-2xl font-bold tracking-tight">{t("english.title")}</h1>
       <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">{t("english.subtitle")}</p>
 

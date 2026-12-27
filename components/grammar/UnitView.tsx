@@ -70,7 +70,7 @@ export default function UnitView({ unit, traps, partTitle, prev, next }: Props) 
   const trapHref = (id: string) => `#${trapAnchor(id)}`;
 
   return (
-    <article className="max-w-4xl space-y-8 pb-10">
+    <article className="space-y-8 pb-10">
       <header>
         <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", tokens.text)}>{partTitle}</p>
 

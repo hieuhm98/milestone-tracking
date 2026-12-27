@@ -18,13 +18,6 @@ import {
 /** Batch rapid answer clicks into a single write-back request. */
 const PUSH_DEBOUNCE_MS = 1500;
 
-interface PushOptions {
-  /** Survive the tab closing (pagehide). */
-  keepalive?: boolean;
-  /** "replace" overwrites the server snapshot instead of merging into it. */
-  mode?: "merge" | "replace";
-}
-
 /** Cross-device sync state for a signed-in, approved account. */
 export type CloudSyncState = "off" | "syncing" | "synced" | "error";
 
@@ -32,14 +25,9 @@ interface ProgressContextValue {
   progress: ProgressData;
   /** False until localStorage + the shipped seed have been reconciled. */
   ready: boolean;
-  /** True when the host can persist the snapshot back to data/progress.json. */
-  writable: boolean;
   lastSyncedAt: string | null;
   cloud: CloudSyncState;
   update: (fn: (prev: ProgressData) => ProgressData) => void;
-  /** Overwrite everything (import / reset), syncing the server in replace mode. */
-  replaceAll: (data: ProgressData) => Promise<void>;
-  reset: () => Promise<void>;
   flush: () => Promise<void>;
 }
 
@@ -48,7 +36,6 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<ProgressData>(emptyProgress);
   const [ready, setReady] = useState(false);
-  const [writable, setWritable] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [cloud, setCloud] = useState<CloudSyncState>("off");
   const { profile } = useAuth();
@@ -67,8 +54,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
    * its next write — logging in is the usual one, since it syncs immediately —
    * would clobber the newer data with what that tab happens to remember.
    * Per entry the newer `updatedAt` wins, and ties go to the caller, so a
-   * retake that deliberately clears a topic still sticks. Only the deliberate
-   * overwrites (import / reset) bypass this.
+   * retake that deliberately clears a topic still sticks.
    */
   const persist = useCallback((next: ProgressData): ProgressData => {
     const stored = loadLocal();
@@ -82,7 +68,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const pushCloud = useCallback(
-    async (mode: "merge" | "replace" = "merge") => {
+    async () => {
       const supabase = getSupabase();
       const userId = cloudUserRef.current;
 
@@ -93,8 +79,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       try {
         // Sync what this browser actually holds, not just what this tab
         // remembers — see `persist`.
-        const sent = mode === "replace" ? progressRef.current : persist(progressRef.current);
-        const merged = await pushCloudProgress(supabase, userId, sent, mode);
+        const sent = persist(progressRef.current);
+        const merged = await pushCloudProgress(supabase, userId, sent);
 
         // Signed out (or switched account) while the request was in flight.
         if (cloudUserRef.current !== userId) return;
@@ -112,15 +98,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [persist]
   );
 
-  const push = useCallback(async (data: ProgressData, opts: PushOptions = {}) => {
+  const push = useCallback(async (data: ProgressData, keepalive = false) => {
     if (!writableRef.current) return;
 
     try {
-      const res = await fetch(opts.mode === "replace" ? "/api/progress?mode=replace" : "/api/progress", {
+      const res = await fetch("/api/progress", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-        keepalive: opts.keepalive ?? false,
+        // Lets the request survive the tab closing (pagehide).
+        keepalive,
       });
 
       if (!res.ok) return;
@@ -164,31 +151,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [commit]
   );
 
-  /**
-   * Overwrite the whole snapshot — an import or a reset. Both bypass the
-   * debounce and tell the server to replace rather than merge, since a merge
-   * would undo the very decision the learner just made.
-   */
-  const replaceAll = useCallback(
-    async (data: ProgressData) => {
-      const next = normalize(data);
-
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-
-      progressRef.current = next;
-      setProgress(next);
-      saveLocal(next);
-
-      await Promise.all([push(next, { mode: "replace" }), pushCloud("replace")]);
-    },
-    [push, pushCloud]
-  );
-
-  const reset = useCallback(() => replaceAll(emptyProgress()), [replaceAll]);
-
   // Reconcile the three sources on mount: the static seed shipped with the
   // build, the snapshot the server holds on disk, and this browser's storage.
   useEffect(() => {
@@ -223,7 +185,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       const merged = mergeProgress(mergeProgress(seed, server), local);
 
       writableRef.current = canWrite;
-      setWritable(canWrite);
       persist(merged);
       setReady(true);
 
@@ -244,7 +205,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
       clearTimeout(timerRef.current);
       timerRef.current = null;
-      void push(progressRef.current, { keepalive: true });
+      void push(progressRef.current, true);
       // Best effort: if the tab dies first, localStorage still holds it and the
       // next load's sign-in sync uploads it.
       void pushCloud();
@@ -304,7 +265,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ProgressContext.Provider
-      value={{ progress, ready, writable, lastSyncedAt, cloud, update, replaceAll, reset, flush }}
+      value={{ progress, ready, lastSyncedAt, cloud, update, flush }}
     >
       {children}
     </ProgressContext.Provider>

@@ -56,7 +56,7 @@ export default function TrapsExplorer({ traps, syllabus }: Props) {
   const unitTitle = (number: number) => allUnits.find((unit) => unit.number === number)?.title ?? "";
 
   return (
-    <div className="max-w-4xl space-y-6 pb-10">
+    <div className="space-y-6 pb-10">
       <header>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Vietnamese Learner Traps</h1>
         <p className="mt-1 text-sm italic text-zinc-500 dark:text-zinc-400">Lỗi thường gặp của người Việt</p>

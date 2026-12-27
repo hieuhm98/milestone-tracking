@@ -57,7 +57,7 @@ export default function ExamTracks() {
   );
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="space-y-5">
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("exam.indexSubtitle")}</p>
 
       {loading ? (

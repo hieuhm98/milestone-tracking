@@ -152,7 +152,7 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-4">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">{pick("Quản lý người dùng", "Users")}</h1>
         <p className="text-sm text-zinc-500 mt-1">

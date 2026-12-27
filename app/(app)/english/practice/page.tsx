@@ -279,7 +279,7 @@ export default function EnglishPracticePage() {
 
   if (stage === "running" && deck.length > 0) {
     return (
-      <div className="max-w-3xl space-y-4">
+      <div className="space-y-4">
         <button
           type="button"
           onClick={() => setStage("setup")}
@@ -311,7 +311,7 @@ export default function EnglishPracticePage() {
     const correct = result.answered.length - missed.length;
 
     return (
-      <div className="max-w-3xl space-y-5">
+      <div className="space-y-5">
         <div className={cn("card border-l-4", result.pct >= 70 ? "border-l-green-500" : "border-l-amber-500")}>
           <div className="text-3xl font-bold">{result.pct}%</div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
@@ -368,7 +368,7 @@ export default function EnglishPracticePage() {
   const drawSize = Math.min(count, eligibleCount, MAX_DECK);
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="space-y-6">
       <div>
         {/* This page lives in the English half now — back goes to its home. */}
         <Link href="/english" className="inline-block py-2 -my-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">

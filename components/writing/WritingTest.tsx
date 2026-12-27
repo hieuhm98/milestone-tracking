@@ -180,7 +180,7 @@ export default function WritingTest() {
   const prompts = PROMPTS.filter((p) => p.task === task);
 
   return (
-    <div className="max-w-4xl space-y-6 pb-10">
+    <div className="space-y-6 pb-10">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">{pick("IELTS Writing — thi thử", "IELTS Writing — mock test")}</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">

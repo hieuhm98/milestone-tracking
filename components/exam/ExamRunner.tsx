@@ -241,7 +241,7 @@ export default function ExamRunner({ group, topics }: Props) {
     const poolNote = `${topics.length} ${t("exam.topicsCovered")}`;
 
     return (
-      <div className="max-w-3xl space-y-6">
+      <div className="space-y-6">
         <div>
           <Link href="/knowledge?tab=exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
             {t("exam.backToTracks")}
@@ -379,7 +379,7 @@ export default function ExamRunner({ group, topics }: Props) {
     const lowOnTime = timed && secondsLeft <= 60;
 
     return (
-      <div className="max-w-3xl space-y-4">
+      <div className="space-y-4">
         {/* Status bar. Sticky so the clock and Submit stay reachable on a long paper. */}
         {/* Below the mobile top bar (3.5rem + safe area); flush to the top from lg, where there is none. */}
         <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-zinc-50/95 dark:bg-zinc-950/95 supports-[backdrop-filter]:backdrop-blur border-b border-zinc-200 dark:border-zinc-800">
@@ -555,7 +555,7 @@ export default function ExamRunner({ group, topics }: Props) {
   const breakdown = topicBreakdown(paper.map((q) => q.slug), correctFlags);
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/knowledge?tab=exam" className="text-sm text-blue-600 dark:text-blue-400 py-2 -my-2 inline-block hover:underline">
           {t("exam.backToTracks")}

@@ -74,7 +74,7 @@ export default function GrammarHome({
   const reference = syllabus.reference.filter((entry) => referenceSlugs.includes(entry.slug));
 
   return (
-    <div className="max-w-4xl space-y-10 pb-10">
+    <div className="space-y-10 pb-10">
       <header>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Grammar for Writing</h1>
 

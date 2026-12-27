@@ -58,7 +58,7 @@ export default async function Part1TopicPage({ params }: Props) {
       activeSlug={topic.slug}
       breadcrumb={`Part 1 › ${topic.group} › ${topic.label} — ${topic.title}`}
     >
-      <div className="max-w-4xl space-y-6 pb-10">
+      <div className="space-y-6 pb-10">
         <header>
           <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${PART.part1.text}`}>
             Part 1 › {topic.group}

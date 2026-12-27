@@ -66,7 +66,7 @@ export default function StudyPathPage() {
   ];
 
   return (
-    <div className="max-w-6xl space-y-8">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{pick("Khoá học của tôi", "My courses")}</h1>

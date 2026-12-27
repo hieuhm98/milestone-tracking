@@ -60,7 +60,7 @@ export default function LearnTopicPage() {
   const nextOne = topic.lessons.find((l) => !progress.lessons[lessonKey(topic.slug, l.id)]?.completed);
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         <Link
           href={group ? `/learn/course/${group.id}` : "/learn"}

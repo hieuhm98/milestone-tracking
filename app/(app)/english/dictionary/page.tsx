@@ -177,7 +177,7 @@ export default function DictionaryPage() {
     );
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <h1 className="text-2xl font-bold tracking-tight">{t("dict.title")}</h1>
       <p className="text-sm text-zinc-500 mt-1">{t("dict.subtitle")}</p>
 

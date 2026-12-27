@@ -143,13 +143,13 @@ Both tests deliberately mix the current lesson with everything before it, so old
 The split lives in **`knowledge-content/<slug>/lessons.json`** — a list of mini-lessons, each mapping a contiguous run of the article's `## ` sections plus the question ids that belong to it. **The articles are never modified**; they are sliced at render time. Constraints: section ranges must tile `1..N` exactly, every question id must be used exactly once, and the VI and EN articles must keep identical `## ` counts (they do in all 24 topics). Any topic without a `lessons.json` simply has no study mode — the BA/PO/PM track still works as a full article + quiz, and can be split later by adding the file.
 
 ### Learning progress
-There are no accounts, so progress is stored in three cooperating layers:
+Progress is stored in three cooperating layers, plus Supabase for signed-in accounts:
 
 1. **`localStorage` (key `progress:v1`)** — the live source of truth in the browser. Quiz answers are saved as you click and restored when you reopen a topic; finished review sessions feed the daily streak.
 2. **`data/progress.json`** — a **committed snapshot**. `scripts/sync-progress.mjs` copies it to `public/progress.json` on every `yarn dev` / `yarn build`, so the file travels into each new build and seeds a browser that has no stored progress. `public/progress.json` is generated and git-ignored; `data/progress.json` is the one you commit.
 3. **`PUT /api/progress`** — write-back to `data/progress.json`, debounced 1.5s. **Enabled only where the filesystem is writable**: local dev, Railway/Render/Fly, a VPS, Docker. It is automatically off on Vercel (read-only runtime FS) and can be forced off anywhere with `PROGRESS_FILE_WRITES=off`.
 
-On mount the three sources are merged — newest `updatedAt` wins per topic, best scores are never lowered, and review sessions are unioned by timestamp. `/progress` shows the streak, per-topic scores and session history, plus **Export / Import JSON** for moving progress between browsers or devices.
+On mount the three sources are merged — newest `updatedAt` wins per topic, best scores are never lowered, and review sessions are unioned by timestamp. `/progress` shows the streak, per-topic scores and session history. A signed-in account also syncs the same snapshot to Supabase, which is how progress moves between browsers and devices.
 
 > **Deploying to Vercel:** progress stays in each visitor's browser. To carry your own progress forward, run locally (which writes `data/progress.json`), commit that file, and push — the next build ships it as the seed. For real server-side persistence, deploy somewhere with a disk, or swap `/api/progress` for a hosted store (Turso, Vercel KV, Postgres).
 

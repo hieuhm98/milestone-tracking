@@ -244,7 +244,7 @@ export default function ReviewSetup({
   ];
 
   return (
-    <div className="max-w-6xl space-y-5">
+    <div className="space-y-5">
       <p className="text-zinc-600 dark:text-zinc-400 text-sm">
         {pick(
           "Chọn chủ đề, chọn kiểu ôn và số câu, rồi bấm Bắt đầu. Mỗi khoá cũng có nút “5 câu” để test nhanh.",

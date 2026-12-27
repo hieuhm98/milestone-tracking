@@ -39,7 +39,7 @@ export default function ExamPage({ params }: { params: { group: string } }) {
 
   if (!group) {
     return (
-      <div className="max-w-2xl space-y-3">
+      <div className="space-y-3">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {pick("Không tìm thấy khoá thi này.", "This exam track does not exist.")}
         </p>

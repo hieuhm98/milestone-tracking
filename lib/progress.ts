@@ -438,40 +438,13 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   };
 }
 
-// ------------------------------------------------------------- import merging
-//
-// Importing a backup must never cost the learner work, in either direction.
-// A file is not a replacement for what this browser holds and this browser is
-// not a replacement for the file — the two are folded together entry by entry,
-// always keeping the bigger progress:
-//
-//   * A topic, lesson, or question only one side has is carried straight over.
-//   * A quiz answered on both sides keeps the union of the answers, so a topic
-//     half-finished here and half-finished there ends up further along than
-//     either side was alone.
-//   * Monotonic facts — best score, attempt counts, completion, recall tallies —
-//     take the larger value, so nothing ever moves backwards.
-//   * Only the fields that describe *the most recent attempt* (last score, the
-//     answers chosen for a question both sides answered) follow recency, and
-//     they are settled per entry so a stale file cannot undo a fresh answer.
-//
-// The per-course comparison is what the import *shows* — which track each side
-// is further ahead on, and what the merge adds to it — but the courses do not
-// decide anything, because deciding at that level would mean discarding a newer
-// topic just for sharing a course with an older one.
-
-/** slug → group id, as served by `/api/knowledge`. */
-export type TopicGroups = Record<string, string>;
-
-/** Bucket for progress whose topic is no longer in the catalogue. */
-export const UNKNOWN_COURSE = "__unknown";
+// ------------------------------------------------------------------ course keys
 
 /**
  * Sections outside the IT curriculum store their progress in the same object
  * under a namespaced slug (`grammar:01-present-time`). They are real progress —
- * they merge, export and sync like everything else — but they are not topics in
- * the curriculum, so the IT dashboard, the /progress topic list and the course
- * comparison all step over them.
+ * they merge and sync like everything else — but they are not topics in
+ * the curriculum, so the IT dashboard and the /progress topic list step over them.
  */
 export function isCurriculumTopic(key: string): boolean {
   return !keySlug(key).includes(":");
@@ -484,17 +457,6 @@ export function keySlug(key: string): string {
   return hash === -1 ? key : key.slice(0, hash);
 }
 
-export function courseOf(key: string, groups: TopicGroups): string {
-  const slug = keySlug(key);
-  const namespace = slug.indexOf(":");
-
-  // A namespaced slug belongs to a section outside the curriculum, so it gets
-  // its own bucket ("grammar") rather than landing in "outside the catalogue".
-  if (namespace > 0) return slug.slice(0, namespace);
-
-  return groups[slug] ?? UNKNOWN_COURSE;
-}
-
 /**
  * Blitz records are keyed by `${group}:${seconds}`, so unlike every other key
  * in the store the course is the prefix rather than a slug that has to be
@@ -502,125 +464,6 @@ export function courseOf(key: string, groups: TopicGroups): string {
  */
 export function blitzKey(group: string, seconds: number): string {
   return `${group}:${seconds}`;
-}
-
-export function blitzCourse(key: string): string {
-  const colon = key.indexOf(":");
-
-  return colon === -1 ? key : key.slice(0, colon);
-}
-
-/** What one course holds in a snapshot — the unit the import preview compares. */
-export interface CourseSnapshot {
-  course: string;
-  /** Latest activity anywhere in the course; "" when it holds nothing. */
-  updatedAt: string;
-  topics: number;
-  answered: number;
-  lessonsCompleted: number;
-  /** Best final-exam score for this course (0-100); 0 when never sat. */
-  examBestPct: number;
-  /** Best Blitz score for this course, across every duration; 0 when never run. */
-  blitzBestScore: number;
-}
-
-export function courseSnapshots(data: ProgressData, groups: TopicGroups): Map<string, CourseSnapshot> {
-  const out = new Map<string, CourseSnapshot>();
-
-  function bucket(course: string): CourseSnapshot {
-    const existing = out.get(course);
-
-    if (existing) return existing;
-
-    const fresh: CourseSnapshot = {
-      course,
-      updatedAt: "",
-      topics: 0,
-      answered: 0,
-      lessonsCompleted: 0,
-      examBestPct: 0,
-      blitzBestScore: 0,
-    };
-
-    out.set(course, fresh);
-
-    return fresh;
-  }
-
-  for (const [slug, topic] of Object.entries(data.topics)) {
-    const snap = bucket(courseOf(slug, groups));
-
-    snap.topics += 1;
-    snap.answered += Object.keys(topic.answers).length;
-
-    if (topic.updatedAt > snap.updatedAt) snap.updatedAt = topic.updatedAt;
-  }
-
-  for (const [key, lesson] of Object.entries(data.lessons)) {
-    const snap = bucket(courseOf(key, groups));
-
-    if (lesson.completed) snap.lessonsCompleted += 1;
-
-    if (lesson.updatedAt > snap.updatedAt) snap.updatedAt = lesson.updatedAt;
-  }
-
-  for (const [key, stat] of Object.entries(data.recall)) {
-    const snap = bucket(courseOf(key, groups));
-
-    if (stat.lastAt > snap.updatedAt) snap.updatedAt = stat.lastAt;
-  }
-
-  // Exams are already keyed by course, so unlike everything above they need no
-  // slug lookup — and they are the one entry a course can hold with no topics.
-  for (const [course, exam] of Object.entries(data.exams)) {
-    const snap = bucket(course);
-
-    snap.examBestPct = Math.max(snap.examBestPct, exam.bestPct);
-
-    if (exam.updatedAt > snap.updatedAt) snap.updatedAt = exam.updatedAt;
-  }
-
-  // Blitz keys carry their course as a prefix, so they bucket directly too —
-  // and the per-duration records of one track all fold into that track's row.
-  for (const [key, run] of Object.entries(data.blitz)) {
-    const snap = bucket(blitzCourse(key));
-
-    snap.blitzBestScore = Math.max(snap.blitzBestScore, run.bestScore);
-
-    if (run.updatedAt > snap.updatedAt) snap.updatedAt = run.updatedAt;
-  }
-
-  return out;
-}
-
-/** Which side of a course has been studied more recently. */
-export type CourseSide = "local" | "imported" | "equal";
-
-/** What the import adds to one course. */
-export interface CourseGain {
-  topics: number;
-  answered: number;
-  lessonsCompleted: number;
-  /** Points the import adds to this course's best exam score. */
-  examBestPct: number;
-  /** Points the import adds to this course's best Blitz score. */
-  blitzBestScore: number;
-}
-
-export interface CourseDiff {
-  course: string;
-  /** Context only — being behind never costs a course anything. */
-  ahead: CourseSide;
-  local: CourseSnapshot | null;
-  imported: CourseSnapshot | null;
-  gain: CourseGain;
-}
-
-export interface CourseMerge {
-  data: ProgressData;
-  courses: CourseDiff[];
-  /** Review sessions the file adds that this browser did not already have. */
-  newReviews: number;
 }
 
 /** Fold `b` into `a`, reconciling the keys both of them hold. */
@@ -658,52 +501,16 @@ function earliest(a: string | null, b: string | null): string | null {
 }
 
 /**
- * Two records of the same topic. The answer maps are unioned so neither side
- * loses a question it answered; where both answered the *same* question, the
- * more recent sitting is the one that counts.
- */
-function mergeTopic(a: TopicProgress, b: TopicProgress): TopicProgress {
-  const newer = a.updatedAt >= b.updatedAt ? a : b;
-  const older = newer === a ? b : a;
-
-  return {
-    answers: { ...older.answers, ...newer.answers },
-    total: Math.max(a.total, b.total),
-    // `correct` describes the latest attempt, so it comes from that attempt.
-    correct: newer.correct,
-    bestPct: Math.max(a.bestPct, b.bestPct),
-    attempts: Math.max(a.attempts, b.attempts),
-    updatedAt: newer.updatedAt,
-  };
-}
-
-function mergeLesson(a: LessonProgress, b: LessonProgress): LessonProgress {
-  const newer = a.updatedAt >= b.updatedAt ? a : b;
-  const older = newer === a ? b : a;
-
-  return {
-    // A "last score" of 0 means that side never ran the phase — not a result.
-    warmupPct: newer.warmupPct || older.warmupPct,
-    lastCheckPct: newer.lastCheckPct || older.lastCheckPct,
-    bestCheckPct: Math.max(a.bestCheckPct, b.bestCheckPct),
-    attempts: Math.max(a.attempts, b.attempts),
-    completed: a.completed || b.completed,
-    completedAt: earliest(a.completedAt, b.completedAt),
-    updatedAt: newer.updatedAt,
-  };
-}
-
-/**
  * Recall is a pair of lifetime tallies. An export is usually an earlier copy of
  * the same history rather than a separate one, so the larger tally is the true
- * count — summing them would double-count a re-imported backup.
+ * count — summing them would double-count it.
  */
 /**
  * Which of two sittings is the later one.
  *
  * `updatedAt` decides it almost always, but two records can carry the same
  * millisecond, and falling back to argument order there would make the merge
- * direction-dependent — importing A into B would not match importing B into A.
+ * direction-dependent — merging A into B would not match merging B into A.
  * So the tie runs down every field the winner supplies, and only records that
  * agree on all of them are treated as interchangeable.
  */
@@ -752,7 +559,7 @@ function mergeExam(a: ExamProgress | undefined, b: ExamProgress): ExamProgress {
 /**
  * Which of two Blitz records is the later one. Same reasoning as `laterExam`:
  * two records can share a millisecond, and breaking that tie by argument order
- * would make `mergeImport(a, b)` disagree with `mergeImport(b, a)`.
+ * would make `mergeProgress(a, b)` disagree with `mergeProgress(b, a)`.
  */
 function laterBlitz(a: BlitzProgress, b: BlitzProgress): BlitzProgress {
   if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
@@ -808,89 +615,6 @@ function mergeRecall(a: RecallStat, b: RecallStat): RecallStat {
     lastAt: newer.lastAt,
     ...(lastCorrect !== undefined ? { lastCorrect } : {}),
   };
-}
-
-/**
- * Compare the two snapshots course by course and report what the merge does to
- * each — this is what the import preview renders before anything is written.
- */
-export function diffCourses(
-  local: ProgressData,
-  imported: ProgressData,
-  merged: ProgressData,
-  groups: TopicGroups
-): CourseDiff[] {
-  const mine = courseSnapshots(local, groups);
-  const theirs = courseSnapshots(imported, groups);
-  const after = courseSnapshots(merged, groups);
-  const ids = new Set(Array.from(mine.keys()).concat(Array.from(theirs.keys())));
-
-  return Array.from(ids).map((course) => {
-    const a = mine.get(course) ?? null;
-    const b = theirs.get(course) ?? null;
-    const end = after.get(course) ?? null;
-    const at = a?.updatedAt ?? "";
-    const bt = b?.updatedAt ?? "";
-
-    let ahead: CourseSide = "equal";
-
-    if (bt > at) {
-      ahead = "imported";
-    } else if (at > bt) {
-      ahead = "local";
-    }
-
-    return {
-      course,
-      ahead,
-      local: a,
-      imported: b,
-      gain: {
-        topics: (end?.topics ?? 0) - (a?.topics ?? 0),
-        answered: (end?.answered ?? 0) - (a?.answered ?? 0),
-        lessonsCompleted: (end?.lessonsCompleted ?? 0) - (a?.lessonsCompleted ?? 0),
-        examBestPct: (end?.examBestPct ?? 0) - (a?.examBestPct ?? 0),
-        blitzBestScore: (end?.blitzBestScore ?? 0) - (a?.blitzBestScore ?? 0),
-      },
-    };
-  });
-}
-
-/** True when an import leaves a course exactly as it was. */
-export function isUnchanged(gain: CourseGain): boolean {
-  return (
-    gain.topics === 0 &&
-    gain.answered === 0 &&
-    gain.lessonsCompleted === 0 &&
-    gain.examBestPct === 0 &&
-    gain.blitzBestScore === 0
-  );
-}
-
-/**
- * Merge an imported snapshot into the current one. Returns the merged data
- * alongside the per-course comparison, so the UI can show what it will do
- * before the learner commits to it.
- */
-export function mergeImport(local: ProgressData, imported: ProgressData, groups: TopicGroups): CourseMerge {
-  const known = new Set(local.reviews.map((r) => r.at));
-  const added = imported.reviews.filter((r) => !known.has(r.at));
-
-  const data: ProgressData = {
-    version: PROGRESS_VERSION,
-    updatedAt: new Date().toISOString(),
-    topics: union(local.topics, imported.topics, mergeTopic),
-    reviews: local.reviews.concat(added).sort((x, y) => y.at.localeCompare(x.at)).slice(0, MAX_REVIEWS),
-    lessons: union(local.lessons, imported.lessons, mergeLesson),
-    recall: union(local.recall, imported.recall, mergeRecall),
-    exams: union(local.exams, imported.exams, (x, y) => mergeExam(x, y)),
-    blitz: union(local.blitz, imported.blitz, (x, y) => mergeBlitz(x, y)),
-    sqlChallenges: union(local.sqlChallenges, imported.sqlChallenges, mergeSqlChallenge),
-    warmups: union(local.warmups, imported.warmups, laterIso),
-    warmupLog: unionLog(local.warmupLog, imported.warmupLog),
-  };
-
-  return { data, courses: diffCourses(local, imported, data, groups), newReviews: added.length };
 }
 
 // ---------------------------------------------------------------- localStorage

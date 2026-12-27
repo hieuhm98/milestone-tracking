@@ -206,7 +206,7 @@ export default function ReviewSession({ quick = false }: Props) {
   // ---- Results screen ----
   if (showResults) {
     return (
-      <div className={cn("space-y-6", dual ? "max-w-5xl" : "max-w-2xl")}>
+      <div className="space-y-6">
         <h2 className="text-xl font-bold">{pick("Kết quả ôn tập", "Review results")}</h2>
 
         <div className="card">
@@ -348,7 +348,7 @@ export default function ReviewSession({ quick = false }: Props) {
   // ---- Question screen ----
   if (localized.length === 0) {
     return (
-      <div className="max-w-2xl space-y-4">
+      <div className="space-y-4">
         <p className="text-zinc-600 dark:text-zinc-400 text-sm">{t("review.noQuestions")}</p>
         <button type="button" onClick={() => setStarted(false)} className="btn-secondary text-sm">
           {t("review.exit")}
@@ -360,7 +360,7 @@ export default function ReviewSession({ quick = false }: Props) {
   const currentQ = localized[currentIdx];
 
   return (
-    <div className={cn("space-y-4", dual ? "max-w-5xl" : "max-w-2xl")}>
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold">{quick ? t("review.quickTitle") : t("review.title")}</h2>
         <button type="button" onClick={exitSession} className="inline-block py-2 -my-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">{t("review.exit")}</button>

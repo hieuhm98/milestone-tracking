@@ -61,7 +61,7 @@ export default function PracticeHomePage() {
   const { pick } = useLang();
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold">{pick("Luyện tập", "Practice")}</h1>
         <p className="text-zinc-600 dark:text-zinc-400 text-sm mt-1">

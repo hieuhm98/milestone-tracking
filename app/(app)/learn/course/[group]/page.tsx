@@ -115,7 +115,7 @@ export default function CoursePage() {
   const actionTarget = course.resume ?? { topic: course.topics[0], lesson: course.topics[0].lessons[0] };
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <Link
         href="/learn"
         className="inline-block py-2 -my-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"

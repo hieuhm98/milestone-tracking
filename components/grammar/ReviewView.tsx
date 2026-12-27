@@ -53,7 +53,7 @@ export default function ReviewView({ review, part, traps }: Props) {
   const itemsCorrect = review.items.filter((item) => score.answers[selfCheckKey(item.id)] === 1).length;
 
   return (
-    <div className="max-w-4xl space-y-8 pb-10">
+    <div className="space-y-8 pb-10">
       <header>
         <p className={cn("text-xs font-semibold uppercase tracking-[0.2em]", tokens.text)}>
           Part {review.part}

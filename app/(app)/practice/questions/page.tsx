@@ -60,7 +60,7 @@ export default function PracticeQuestionsPage() {
   }, []);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="mb-5">
         <h1 className="text-2xl font-bold">
           {pick("Bài tập thiết kế", "Design Exercises")}

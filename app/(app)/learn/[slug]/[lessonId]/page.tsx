@@ -325,7 +325,7 @@ export default function LessonPlayerPage() {
     .filter((q): q is Question => q !== undefined);
 
   return (
-    <div className={cn("space-y-6", bilingual && phase === "read" ? "max-w-6xl" : "max-w-3xl")}>
+    <div className="space-y-6">
       {/* Header */}
       <div>
         <nav aria-label={pick("Đường dẫn", "Breadcrumb")} className="flex min-w-0 items-center gap-1 text-xs text-zinc-500">
@@ -444,16 +444,31 @@ export default function LessonPlayerPage() {
       {!built && <PageLoading className="min-h-[12rem]" />}
 
       {built && phase === "warmup" && warmupQs.length > 0 && (
-        <LessonTest
-          questions={warmupQs}
-          heading={pick("Khởi động", "Warm-up")}
-          blurb={pick(
-            "Khởi động của hôm nay cho khóa này: mỗi bài bạn đã học có một câu ôn. Làm xong một lần là các bài sau trong ngày bỏ qua bước này. Sai cũng không sao — đây là để đo, không phải để chấm.",
-            "Today's warm-up for this course: one question from each lesson you have finished. Do it once and the rest of today's lessons skip it. Getting these wrong is fine — it is a gauge, not a grade."
-          )}
-          ctaLabel={pick("Bắt đầu đọc →", "Start reading →")}
-          onFinish={finishWarmup}
-        />
+        <div className="space-y-3">
+          <LessonTest
+            questions={warmupQs}
+            heading={pick("Khởi động", "Warm-up")}
+            blurb={pick(
+              "Khởi động của hôm nay cho khóa này: mỗi bài bạn đã học có một câu ôn. Làm xong một lần là các bài sau trong ngày bỏ qua bước này. Sai cũng không sao — đây là để đo, không phải để chấm.",
+              "Today's warm-up for this course: one question from each lesson you have finished. Do it once and the rest of today's lessons skip it. Getting these wrong is fine — it is a gauge, not a grade."
+            )}
+            ctaLabel={pick("Bắt đầu đọc →", "Start reading →")}
+            onFinish={finishWarmup}
+          />
+          {/* Nothing is recorded, so a skipped warm-up neither counts toward
+              the streak nor marks the course as warmed up today. Emptying the
+              set also drops the step from the rail instead of ticking it. */}
+          <button
+            type="button"
+            onClick={() => {
+              setWarmupQs([]);
+              setPhase("read");
+            }}
+            className="inline-block py-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+          >
+            {pick("Bỏ qua khởi động →", "Skip warm-up →")}
+          </button>
+        </div>
       )}
 
       {built && phase === "read" && (

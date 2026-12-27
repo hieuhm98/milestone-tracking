@@ -32,7 +32,7 @@ export default function ReferenceView({ page }: { page: ReferencePage }) {
   const all = page.tables.reduce((count, table) => count + table.rows.length, 0);
 
   return (
-    <div className="max-w-4xl space-y-6 pb-10">
+    <div className="space-y-6 pb-10">
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
           {t("grammar.home.reference")}

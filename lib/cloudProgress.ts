@@ -27,23 +27,15 @@ async function writeCloudProgress(supabase: SupabaseClient, userId: string, data
 }
 
 /**
- * Push this device's progress. In "merge" mode the cloud copy is re-read and
- * folded in first, so another device's writes since our last sync survive;
- * the merged result is returned for the caller to adopt locally. "replace"
- * (import / reset) writes the snapshot verbatim.
+ * Push this device's progress. The cloud copy is re-read and folded in first,
+ * so another device's writes since our last sync survive; the merged result is
+ * returned for the caller to adopt locally.
  */
 export async function pushCloudProgress(
   supabase: SupabaseClient,
   userId: string,
-  local: ProgressData,
-  mode: "merge" | "replace" = "merge"
+  local: ProgressData
 ): Promise<ProgressData> {
-  if (mode === "replace") {
-    await writeCloudProgress(supabase, userId, local);
-
-    return local;
-  }
-
   const remote = await fetchCloudProgress(supabase, userId);
   // Local goes last so this device wins ties, as with the file snapshot.
   const merged = remote ? mergeProgress(remote, local) : local;

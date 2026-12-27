@@ -34,7 +34,7 @@ export default function SqlChallengesPage() {
     );
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div>
       <Link href="/practice/sql" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">
         {pick("← Luyện tập SQL", "← SQL Practice")}
       </Link>

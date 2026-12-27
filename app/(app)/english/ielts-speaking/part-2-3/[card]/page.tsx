@@ -65,7 +65,7 @@ export default async function CardPage({ params }: Props) {
       activeSlug={card.slug}
       breadcrumb={`Part 2 & 3 › ${card.group} › Card ${card.number} — ${card.title}`}
     >
-      <div className="max-w-4xl space-y-6 pb-10">
+      <div className="space-y-6 pb-10">
         <header>
           <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${PART.part23.text}`}>
             Part 2 &amp; 3 › {card.group}

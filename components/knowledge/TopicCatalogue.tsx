@@ -87,7 +87,7 @@ export default function TopicCatalogue() {
   if (error) return <PageError onRetry={() => setAttempt((n) => n + 1)} />;
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="space-y-5">
       <p className="text-zinc-600 dark:text-zinc-400 text-sm">{t("knowledge.subtitle")}</p>
 
       {grouped.length === 0 && (

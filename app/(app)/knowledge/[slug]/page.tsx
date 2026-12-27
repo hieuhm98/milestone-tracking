@@ -80,7 +80,7 @@ export default function ArticlePage() {
   const accent = getGroup(article.group)?.accent;
 
   return (
-    <div className={bilingual ? "max-w-6xl" : "max-w-3xl"}>
+    <div>
       <div className="mb-6">
         <Link href="/knowledge" className="inline-block py-2 -my-2 text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">
           {t("article.back")}

@@ -48,7 +48,7 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div className="max-w-6xl space-y-5">
+    <div className="space-y-5">
       <h1 className="text-2xl font-bold">{pick("Kiến thức & Ôn tập", "Knowledge & Review")}</h1>
 
       <div

@@ -279,7 +279,7 @@ export default function SqlPracticePage() {
   }
 
   return (
-    <div className="max-w-6xl">
+    <div>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 max-w-3xl">
           <h1 className="text-2xl font-bold">{pick("Luyện tập SQL", "SQL Practice")}</h1>

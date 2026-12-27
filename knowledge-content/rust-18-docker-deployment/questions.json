@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao production của Taskboard chỉ cần một tiến trình ứng dụng cho cả API và front end?",
+    "questionEn": "Why does Taskboard need only one application process for both API and front end?",
+    "options": [
+      "Axum phục vụ luôn các file tĩnh đã build",
+      "Trunk chạy bên trong server như một thư viện phụ trợ",
+      "Module Wasm được chạy trên server rồi gửi HTML ra",
+      "SQLite tự phục vụ file tĩnh qua cổng của nó"
+    ],
+    "optionsEn": [
+      "Axum also serves the built static files",
+      "Trunk runs inside the server as an embedded library",
+      "The Wasm module runs on the server and sends HTML",
+      "SQLite serves the static files on its own port"
+    ],
+    "answer": 0,
+    "explanation": "Một tiến trình, một origin, không cần CORS.",
+    "explanationEn": "One process, one origin, no CORS.",
+    "optionExplanations": [
+      "Đúng: STATIC_DIR bật fallback phục vụ file.",
+      "Sai: Trunk chỉ dùng lúc build.",
+      "Sai: Wasm chạy trong trình duyệt.",
+      "Sai: SQLite là thư viện, không nghe cổng nào."
+    ],
+    "optionExplanationsEn": [
+      "Correct: STATIC_DIR enables the file fallback.",
+      "Wrong: Trunk is only used at build time.",
+      "Wrong: the Wasm runs in the browser.",
+      "Wrong: SQLite is a library and listens nowhere."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Bạn build `server` trên MacBook rồi chép file sang máy chủ Linux và nó không chạy. Vì sao?",
+    "questionEn": "You build `server` on a MacBook, copy it to a Linux host and it will not run. Why?",
+    "options": [
+      "Bản release luôn bị khoá vào số serial của đúng chiếc máy đã build ra nó",
+      "Server Linux phải cài rustc để thông dịch file đó",
+      "Nó là mã máy cho đúng hệ điều hành và CPU đã build",
+      "`strip = true` đã xoá mất phần khởi động chương trình"
+    ],
+    "optionsEn": [
+      "A release build is always locked to the serial number of the machine that built it",
+      "The Linux host needs rustc to interpret the file",
+      "It is native code for the OS and CPU of the build",
+      "`strip = true` removed the program's entry point"
+    ],
+    "answer": 2,
+    "explanation": "Muốn chạy ở đâu thì build cho đúng target đó.",
+    "explanationEn": "Build for the target you will run on.",
+    "optionExplanations": [
+      "Sai: không có cơ chế khoá máy.",
+      "Sai: Rust không cần thông dịch.",
+      "Đúng: cần build cho Linux, ví dụ trong container.",
+      "Sai: strip chỉ bỏ symbol."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no machine lock.",
+      "Wrong: Rust is not interpreted.",
+      "Correct: build for Linux, for example in a container.",
+      "Wrong: strip only removes symbols."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bật `lto = true` và `codegen-units = 1` đánh đổi điều gì?",
+    "questionEn": "What is the trade-off of `lto = true` and `codegen-units = 1`?",
+    "options": [
+      "Chương trình chạy chậm hơn để đổi lấy việc biên dịch nhanh hơn hẳn",
+      "Tốn nhiều RAM lúc chạy để giảm dung lượng đĩa",
+      "Build lâu hơn để có chương trình nhỏ và nhanh hơn",
+      "Mất kiểm tra an toàn bộ nhớ để tăng tốc độ"
+    ],
+    "optionsEn": [
+      "The program runs more slowly in exchange for much faster compilation",
+      "More memory at run time to use less disk space",
+      "Longer builds in exchange for a smaller, faster program",
+      "Losing memory safety checks to gain speed"
+    ],
+    "answer": 2,
+    "explanation": "Chỉ nên bật ở profile release.",
+    "explanationEn": "Keep these in the release profile.",
+    "optionExplanations": [
+      "Sai: ngược lại với thực tế.",
+      "Sai: đây là thiết lập lúc biên dịch.",
+      "Đúng: trình biên dịch có nhiều cơ hội tối ưu hơn.",
+      "Sai: tối ưu không tắt an toàn của Rust."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it is the other way round.",
+      "Wrong: these are compile-time settings.",
+      "Correct: the compiler gets more room to optimise.",
+      "Wrong: optimisation does not disable safety."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Dockerfile dùng `cargo build --release -p server`. Cờ `-p server` mang lại gì?",
+    "questionEn": "The Dockerfile runs `cargo build --release -p server`. What does `-p server` achieve?",
+    "options": [
+      "Không biên dịch crate desktop cần thư viện đồ hoạ",
+      "Cho phép chỉ chép mỗi thư mục `server/` vào image của stage build",
+      "Đặt số cổng mà server sẽ lắng nghe khi nó chạy",
+      "Bỏ qua crate `shared` để build nhanh hơn"
+    ],
+    "optionsEn": [
+      "It avoids compiling the desktop crate and its GUI libraries",
+      "It lets you copy nothing but the `server/` folder into the build stage image",
+      "It sets the port number that the server will listen on at run time",
+      "It skips the `shared` crate to build faster"
+    ],
+    "answer": 0,
+    "explanation": "-p chọn package trong workspace.",
+    "explanationEn": "-p selects a package in the workspace.",
+    "optionExplanations": [
+      "Đúng: image không có webkit2gtk.",
+      "Sai: Cargo vẫn cần Cargo.toml của mọi thành viên.",
+      "Sai: -p là package, không phải port.",
+      "Sai: server phụ thuộc shared."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the image has no webkit2gtk.",
+      "Wrong: Cargo still needs every member's manifest.",
+      "Wrong: -p means package, not port.",
+      "Wrong: server depends on shared."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Mục đích chính của stage thứ hai `FROM debian:bookworm-slim` là gì?",
+    "questionEn": "What is the main purpose of the second stage, `FROM debian:bookworm-slim`?",
+    "options": [
+      "Biên dịch lại lần hai để kiểm tra kết quả giống nhau",
+      "Chạy unit test trong môi trường sạch trước khi giao",
+      "Để server có thể tự cài Rust khi cần cập nhật",
+      "Image cuối không mang theo bộ công cụ và mã nguồn"
+    ],
+    "optionsEn": [
+      "To compile again and check the result is identical",
+      "To run unit tests in a clean environment before release",
+      "So the server can install Rust when it needs updating",
+      "The final image carries no toolchain and no source"
+    ],
+    "answer": 3,
+    "explanation": "Nhỏ hơn, tải nhanh hơn, ít bề mặt tấn công hơn.",
+    "explanationEn": "Smaller, faster to pull, less to attack.",
+    "optionExplanations": [
+      "Sai: stage này không biên dịch gì.",
+      "Sai: không có test nào ở đó.",
+      "Sai: image chạy không cài Rust.",
+      "Đúng: chỉ file nhị phân và dist được chép sang."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this stage compiles nothing.",
+      "Wrong: no tests run there.",
+      "Wrong: the runtime image never installs Rust.",
+      "Correct: only the binary and dist are copied over."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Đổi `CMD [\"./server\"]` thành dạng shell `CMD ./server` có thể gây ra điều gì?",
+    "questionEn": "What can go wrong if `CMD [\"./server\"]` becomes the shell form `CMD ./server`?",
+    "options": [
+      "Server chạy bằng root dù đã khai báo `USER app`",
+      "Tín hiệu dừng tới shell thay vì server, mất tắt êm",
+      "Biến môi trường trong `ENV` không còn được đọc",
+      "Image build thất bại vì thiếu dấu ngoặc vuông"
+    ],
+    "optionsEn": [
+      "The server runs as root despite `USER app`",
+      "The stop signal reaches a shell, not the server",
+      "Variables set with `ENV` are no longer visible",
+      "The image fails to build without the brackets"
+    ],
+    "answer": 1,
+    "explanation": "Dạng exec cho tiến trình của bạn nhận tín hiệu trực tiếp.",
+    "explanationEn": "The exec form delivers signals straight to your process.",
+    "optionExplanations": [
+      "Sai: USER vẫn áp dụng.",
+      "Đúng: server có thể bị giết sau thời gian chờ.",
+      "Sai: biến vẫn được kế thừa.",
+      "Sai: dạng shell là hợp lệ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: USER still applies.",
+      "Correct: the server may be killed after the timeout.",
+      "Wrong: variables are still inherited.",
+      "Wrong: the shell form is valid."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Server trong container lắng nghe `127.0.0.1:3000` và cổng đã publish. Vì sao không truy cập được?",
+    "questionEn": "The containerised server listens on `127.0.0.1:3000` and the port is published. Why is it unreachable?",
+    "options": [
+      "Loopback đó chỉ thuộc riêng container, bên ngoài không tới được",
+      "Docker cấm dùng cổng 3000 cho ứng dụng Rust",
+      "Thiếu `EXPOSE` nên Docker chặn mọi kết nối vào",
+      "User không phải root thì không được phép mở bất kỳ cổng nào"
+    ],
+    "optionsEn": [
+      "That loopback is private to the container, out of outside reach",
+      "Docker reserves port 3000 and blocks Rust programs",
+      "Without `EXPOSE`, Docker blocks every connection",
+      "A user that is not root is never allowed to open any port at all"
+    ],
+    "answer": 0,
+    "explanation": "Trong container, nghe trên 0.0.0.0.",
+    "explanationEn": "Inside a container, listen on 0.0.0.0.",
+    "optionExplanations": [
+      "Đúng: phải nghe trên 0.0.0.0.",
+      "Sai: không có giới hạn đó.",
+      "Sai: EXPOSE chỉ mang tính khai báo.",
+      "Sai: cổng trên 1024 thì được."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it must listen on 0.0.0.0.",
+      "Wrong: no such restriction exists.",
+      "Wrong: EXPOSE is only documentation.",
+      "Wrong: ports above 1024 are allowed."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Nếu bỏ `.env` khỏi `.dockerignore`, rủi ro nào xuất hiện với Dockerfile này?",
+    "questionEn": "If `.env` is removed from `.dockerignore`, what risk appears with this Dockerfile?",
+    "options": [
+      "Server sẽ đọc file đó lúc khởi động và đè lên mọi biến `ENV`",
+      "Image cuối cùng tự chép `.env` vào `/app`",
+      "`COPY . .` đưa bí mật vào một layer của stage build",
+      "Trunk in toàn bộ nội dung file vào trang web"
+    ],
+    "optionsEn": [
+      "The server reads that file at startup and overrides every `ENV` value",
+      "The final image copies `.env` into `/app` by itself",
+      "`COPY . .` puts the secrets into a build-stage layer",
+      "Trunk prints the file contents into the web page"
+    ],
+    "answer": 2,
+    "explanation": "Build context nên chỉ chứa những gì cần để build.",
+    "explanationEn": "The build context should hold only what the build needs.",
+    "optionExplanations": [
+      "Sai: server không đọc file .env.",
+      "Sai: stage chạy chỉ chép hai thứ.",
+      "Đúng: layer và cache build có thể bị chia sẻ.",
+      "Sai: Trunk không nhúng .env."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the server reads no .env file.",
+      "Wrong: the run stage copies only two things.",
+      "Correct: layers and build cache can be shared.",
+      "Wrong: Trunk does not embed .env."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Sửa một dòng trong `server/src/tasks.rs` rồi build lại với Dockerfile mẫu. Chuyện gì xảy ra?",
+    "questionEn": "You change one line in `server/src/tasks.rs` and rebuild with the sample Dockerfile. What happens?",
+    "options": [
+      "Chỉ file `tasks.rs` được biên dịch và ghép vào image cũ",
+      "Mọi dependency bị biên dịch lại",
+      "Toàn bộ image nền `rust:1-bookworm` phải được tải lại từ đầu",
+      "Trunk bị cài lại từ đầu trước khi biên dịch"
+    ],
+    "optionsEn": [
+      "Only `tasks.rs` is compiled and patched into the old image",
+      "All dependencies recompile",
+      "The whole `rust:1-bookworm` base image has to be downloaded again",
+      "Trunk is installed from scratch before compiling"
+    ],
+    "answer": 1,
+    "explanation": "Thứ tự lệnh quyết định cache.",
+    "explanationEn": "Instruction order decides what stays cached.",
+    "optionExplanations": [
+      "Sai: Docker không cache ở mức file trong một lệnh RUN.",
+      "Đúng: đầu vào của layer COPY đổi nên các layer sau mất cache.",
+      "Sai: image nền đã có sẵn.",
+      "Sai: layer cài Trunk đứng trước COPY nên được giữ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Docker does not cache per file inside a RUN.",
+      "Correct: the COPY layer changed, so later layers are rebuilt.",
+      "Wrong: the base image is already there.",
+      "Wrong: the Trunk layer precedes COPY and is reused."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "`${JWT_SECRET:?set JWT_SECRET}` trong compose làm gì khi biến chưa được đặt?",
+    "questionEn": "What does `${JWT_SECRET:?set JWT_SECRET}` in Compose do when the variable is unset?",
+    "options": [
+      "Compose dùng chuỗi `set JWT_SECRET` làm bí mật",
+      "Compose tự sinh một chuỗi ngẫu nhiên an toàn",
+      "Server khởi động với bí mật rỗng và ghi cảnh báo",
+      "Compose dừng với thông báo lỗi và không khởi động"
+    ],
+    "optionsEn": [
+      "Compose uses `set JWT_SECRET` as the secret",
+      "Compose generates a safe random string",
+      "The server starts with an empty secret and warns",
+      "Compose stops with that message and starts nothing"
+    ],
+    "answer": 3,
+    "explanation": "Thất bại sớm tốt hơn chạy với bí mật yếu.",
+    "explanationEn": "Failing early beats running with a weak secret.",
+    "optionExplanations": [
+      "Sai: đó là thông báo lỗi, không phải mặc định.",
+      "Sai: nó không sinh gì cả.",
+      "Sai: Compose chặn trước khi server chạy.",
+      "Đúng: cú pháp :? bắt buộc phải có giá trị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it is the error message, not a default.",
+      "Wrong: it generates nothing.",
+      "Wrong: Compose blocks it before the server runs.",
+      "Correct: the :? syntax makes the value mandatory."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Lệnh nào xoá dữ liệu người dùng của Taskboard?",
+    "questionEn": "Which command deletes Taskboard's user data?",
+    "options": [
+      "`docker compose down`",
+      "`docker compose restart app`",
+      "`docker compose up -d --build`",
+      "`docker compose down -v`"
+    ],
+    "optionsEn": [
+      "`docker compose down`",
+      "`docker compose restart app`",
+      "`docker compose up -d --build`",
+      "`docker compose down -v`"
+    ],
+    "answer": 3,
+    "explanation": "Cẩn thận với -v trên server.",
+    "explanationEn": "Be careful with -v on a server.",
+    "optionExplanations": [
+      "Sai: volume được giữ lại.",
+      "Sai: chỉ khởi động lại container.",
+      "Sai: thay container, giữ volume.",
+      "Đúng: -v xoá volume đã khai báo."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: volumes are kept.",
+      "Wrong: it only restarts the container.",
+      "Wrong: it replaces containers and keeps volumes.",
+      "Correct: -v removes the declared volumes."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn đổi volume có tên thành bind mount `./data:/data` và server báo không mở được cơ sở dữ liệu. Nguyên nhân hợp lý nhất?",
+    "questionEn": "You replace the named volume with a bind mount `./data:/data` and the server cannot open the database. Most likely cause?",
+    "options": [
+      "SQLite hoàn toàn không hỗ trợ file nằm trên bind mount",
+      "User 10001 không ghi được",
+      "`DATABASE_URL` phải đổi thành đường dẫn `./data`",
+      "Bind mount làm server chạy bằng user root"
+    ],
+    "optionsEn": [
+      "SQLite cannot use database files on any kind of bind mount",
+      "User 10001 cannot write it",
+      "`DATABASE_URL` must now point at `./data`",
+      "A bind mount makes the server run as root"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ volume có tên còn trống mới được chép quyền từ image.",
+    "explanationEn": "Only an empty named volume inherits ownership from the image.",
+    "optionExplanations": [
+      "Sai: trên Linux, bind mount cục bộ dùng được.",
+      "Đúng: bind mount giữ nguyên quyền của host.",
+      "Sai: trong container đường dẫn vẫn là /data.",
+      "Sai: mount không đổi user."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a local bind mount on Linux works.",
+      "Correct: a bind mount keeps host permissions.",
+      "Wrong: inside the container it is still /data.",
+      "Wrong: mounts do not change the user."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Vì sao không đặt `ENV JWT_SECRET=...` trong Dockerfile?",
+    "questionEn": "Why not put `ENV JWT_SECRET=...` in the Dockerfile?",
+    "options": [
+      "Lệnh `ENV` không chấp nhận chuỗi dài hơn 32 ký tự",
+      "Server chỉ đọc bí mật từ file, không bao giờ đọc môi trường",
+      "Ai có được image đều có thể đọc lại giá trị đó",
+      "Biến `ENV` bị xoá khi stage build kết thúc"
+    ],
+    "optionsEn": [
+      "`ENV` rejects strings longer than 32 characters",
+      "The server reads its secrets from files and never from the environment",
+      "Whoever holds the image can read the value back",
+      "`ENV` values vanish when the build stage ends"
+    ],
+    "answer": 2,
+    "explanation": "Bí mật được đưa vào lúc chạy, không đóng vào image.",
+    "explanationEn": "Inject secrets at run time, never bake them in.",
+    "optionExplanations": [
+      "Sai: không có giới hạn đó.",
+      "Sai: mã đọc env::var(\"JWT_SECRET\").",
+      "Đúng: cấu hình image lưu biến ENV.",
+      "Sai: ENV ở stage cuối được giữ trong image."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no such limit.",
+      "Wrong: the code calls env::var(\"JWT_SECRET\").",
+      "Correct: the image configuration stores ENV values.",
+      "Wrong: ENV in the final stage persists."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Reverse proxy \"kết thúc TLS\" nghĩa là gì?",
+    "questionEn": "What does it mean that the reverse proxy \"terminates TLS\"?",
+    "options": [
+      "Nó giải mã HTTPS rồi chuyển HTTP thường vào mạng riêng",
+      "Nó cắt mọi kết nối mã hoá không có token",
+      "Nó mã hoá thêm một lớp nữa trước khi gửi response ra trình duyệt",
+      "Nó tắt HTTPS sau khi đăng nhập thành công"
+    ],
+    "optionsEn": [
+      "It decrypts HTTPS and passes plain HTTP inward",
+      "It drops encrypted connections that lack a token",
+      "It adds a second layer of encryption to every response before sending",
+      "It turns HTTPS off after a successful login"
+    ],
+    "answer": 0,
+    "explanation": "TLS kết thúc ở proxy; phía sau là mạng riêng của Compose.",
+    "explanationEn": "TLS ends at the proxy; behind it is Compose's private network.",
+    "optionExplanations": [
+      "Đúng: ứng dụng không phải lo chứng chỉ.",
+      "Sai: kiểm tra token do ứng dụng làm.",
+      "Sai: không có lớp mã hoá kép.",
+      "Sai: mọi request đều qua HTTPS."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the app never handles certificates.",
+      "Wrong: token checks are done by the app.",
+      "Wrong: there is no double encryption.",
+      "Wrong: every request stays on HTTPS."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong `Caddyfile`, vì sao viết `reverse_proxy app:3000` mà không phải `localhost:3000`?",
+    "questionEn": "Why does the `Caddyfile` say `reverse_proxy app:3000` rather than `localhost:3000`?",
+    "options": [
+      "Caddy không hỗ trợ viết từ `localhost` trong file cấu hình",
+      "`localhost` ở đó là chính Caddy",
+      "`app` là tên miền công khai của ứng dụng",
+      "`localhost` chỉ dùng được cho HTTPS"
+    ],
+    "optionsEn": [
+      "Caddy does not accept the word `localhost` anywhere in its config",
+      "`localhost` there is Caddy",
+      "`app` is the public domain name of the service",
+      "`localhost` only works over HTTPS connections"
+    ],
+    "answer": 1,
+    "explanation": "Compose đặt tên DNS theo tên dịch vụ.",
+    "explanationEn": "Compose names services in its internal DNS.",
+    "optionExplanations": [
+      "Sai: Caddy chấp nhận, nhưng nó trỏ sai chỗ.",
+      "Đúng: mỗi container có loopback riêng.",
+      "Sai: tên miền công khai là tasks.example.com.",
+      "Sai: không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it accepts it, but it points to the wrong place.",
+      "Correct: each container has its own loopback.",
+      "Wrong: the public name is tasks.example.com.",
+      "Wrong: unrelated."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Sau khi thêm Caddy, vì sao bỏ luôn `ports` của `app`?",
+    "questionEn": "After adding Caddy, why remove the `ports` section of `app`?",
+    "options": [
+      "Vì hai dịch vụ trong Compose không thể cùng dùng một mạng",
+      "Vì Caddy chiếm cổng 3000 của máy chủ",
+      "Để server khởi động nhanh hơn khi deploy",
+      "Để bên ngoài không gọi thẳng được cổng HTTP thường"
+    ],
+    "optionsEn": [
+      "Because two services in one Compose file cannot share a network",
+      "Because Caddy takes over host port 3000",
+      "So the server starts faster during deploys",
+      "So outsiders cannot call the plain HTTP port"
+    ],
+    "answer": 3,
+    "explanation": "Chỉ publish đúng những cổng phải công khai.",
+    "explanationEn": "Publish only the ports that must be public.",
+    "optionExplanations": [
+      "Sai: chúng dùng chung mạng mặc định.",
+      "Sai: Caddy dùng 80 và 443.",
+      "Sai: không ảnh hưởng tốc độ.",
+      "Đúng: cổng publish có thể vượt qua ufw."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: they share the default network.",
+      "Wrong: Caddy uses 80 and 443.",
+      "Wrong: it has no effect on speed.",
+      "Correct: published ports can bypass ufw."
+    ]
+  }
+]

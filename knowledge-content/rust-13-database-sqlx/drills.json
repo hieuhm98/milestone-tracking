@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI việc `connect` trong sample thực hiện.",
+      "promptEn": "Pick TWO things the sample's `connect` does.",
+      "options": [
+        "Tạo file database nếu chưa có",
+        "Xoá dữ liệu cũ khi khởi động",
+        "Chạy các migration còn thiếu",
+        "Sinh struct Rust từ các bảng"
+      ],
+      "optionsEn": [
+        "Creates the database file if missing",
+        "Wipes old data on startup",
+        "Runs any pending migrations",
+        "Generates Rust structs from tables"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "create_if_missing(true) và migrate!(...).run.",
+      "explanationEn": "create_if_missing(true) and migrate!(...).run.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ KHÔNG thể truyền bằng `bind`.",
+      "promptEn": "Pick TWO things that `bind` can NOT supply.",
+      "options": [
+        "Tên bảng",
+        "Email trong mệnh đề WHERE",
+        "Tên cột sau ORDER BY",
+        "Tiêu đề task trong INSERT"
+      ],
+      "optionsEn": [
+        "A table name",
+        "An email in a WHERE clause",
+        "A column name after ORDER BY",
+        "A task title in an INSERT"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Placeholder chỉ thay cho giá trị, không thay cho định danh.",
+      "explanationEn": "Placeholders stand for values, not identifiers.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Method nào của sqlx trả `Option`, `None` khi không có dòng?",
+      "promptEn": "Which sqlx method returns an `Option`, `None` when there is no row?",
+      "answer": "fetch_optional",
+      "answerEn": "fetch_optional",
+      "accept": [
+        "fetch_optional",
+        "fetch_optional()",
+        "fetch optional"
+      ],
+      "explanation": "fetch_one sẽ trả lỗi RowNotFound.",
+      "explanationEn": "fetch_one would return RowNotFound instead.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Muốn thêm cột vào bảng đã có trên production, cách đúng là sửa migration đầu tiên.",
+      "promptEn": "To add a column to a table already in production, edit the first migration.",
+      "answer": false,
+      "explanation": "Sai. Thêm migration mới; file đã áp dụng không được đổi.",
+      "explanationEn": "False. Add a new migration; applied files must not change.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Với `sqlx::migrate!`, image chạy production không cần chép thư mục `migrations/`.",
+      "promptEn": "With `sqlx::migrate!`, the production image does not need the `migrations/` folder.",
+      "answer": true,
+      "explanation": "Đúng. SQL đã nằm trong binary.",
+      "explanationEn": "True. The SQL is inside the binary.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`query_as` trong sample được compiler kiểm tra SQL với schema.",
+      "promptEn": "The compiler checks the sample's `query_as` SQL against the schema.",
+      "answer": false,
+      "explanation": "Sai. Chỉ macro query! mới làm việc đó; query_as kiểm tra lúc chạy.",
+      "explanationEn": "False. Only the query! macros do that; query_as is checked at runtime.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về việc cập nhật một phần.",
+      "promptEn": "Fill in the blanks about partial updates.",
+      "text": "`None` được bind thành [[1]], và hàm [[2]] khi đó giữ giá trị cũ của cột.",
+      "textEn": "`None` is bound as [[1]], and the [[2]] function then keeps the column's old value.",
+      "options": [
+        "`NULL`",
+        "`COALESCE`",
+        "`RETURNING`",
+        "chuỗi rỗng",
+        "`CASCADE`"
+      ],
+      "optionsEn": [
+        "`NULL`",
+        "`COALESCE`",
+        "`RETURNING`",
+        "an empty string",
+        "`CASCADE`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "COALESCE trả đối số đầu tiên khác NULL.",
+      "explanationEn": "COALESCE returns the first argument that is not NULL.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về transaction.",
+      "promptEn": "Fill in the blanks about transactions.",
+      "text": "Mở bằng [[1]], lưu vĩnh viễn bằng [[2]]; nếu bị drop trước đó thì [[3]].",
+      "textEn": "Open with [[1]], make it permanent with [[2]]; if dropped before that, it is [[3]].",
+      "options": [
+        "`begin`",
+        "`commit`",
+        "rollback",
+        "`connect`",
+        "commit tự động"
+      ],
+      "optionsEn": [
+        "`begin`",
+        "`commit`",
+        "rolled back",
+        "`connect`",
+        "auto-committed"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "begin, commit, và drop không commit là rollback.",
+      "explanationEn": "begin, commit, and drop without commit rolls back.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi method với kết quả của nó.",
+      "promptEn": "Match each method with its result.",
+      "pairs": [
+        {
+          "left": "`execute`",
+          "leftEn": "`execute`",
+          "right": "Số dòng bị ảnh hưởng",
+          "rightEn": "Number of affected rows"
+        },
+        {
+          "left": "`fetch_one`",
+          "leftEn": "`fetch_one`",
+          "right": "Một dòng, lỗi nếu không có",
+          "rightEn": "One row, error if none"
+        },
+        {
+          "left": "`fetch_optional`",
+          "leftEn": "`fetch_optional`",
+          "right": "Một dòng hoặc None",
+          "rightEn": "One row or None"
+        },
+        {
+          "left": "`fetch_all`",
+          "leftEn": "`fetch_all`",
+          "right": "Vec các dòng",
+          "rightEn": "A Vec of rows"
+        }
+      ],
+      "explanation": "Chọn method theo số dòng mong đợi.",
+      "explanationEn": "Pick the method by the number of rows expected.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú thiết kế tầng dữ liệu. Chọn HAI câu sai.",
+      "promptEn": "Design notes for the data layer. Pick the TWO wrong statements.",
+      "statements": [
+        "Mỗi truy vấn task lọc theo `user_id` từ token.",
+        "Pool 100 kết nối sẽ cho 100 lệnh ghi SQLite chạy song song.",
+        "Ràng buộc UNIQUE trên email chống đăng ký trùng.",
+        "Ghép email vào SQL bằng `format!` an toàn nếu đã trim.",
+        "`done` lưu dạng 0/1 và giải mã thành `bool`."
+      ],
+      "statementsEn": [
+        "Every task query filters by `user_id` from the token.",
+        "A 100-connection pool runs 100 SQLite writes in parallel.",
+        "The UNIQUE constraint on email prevents duplicate accounts.",
+        "Putting the email into SQL with `format!` is safe once trimmed.",
+        "`done` is stored as 0/1 and decoded into `bool`."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "SQLite chỉ có một writer; trim không chống injection.",
+      "explanationEn": "SQLite has one writer; trimming does not stop injection.",
+      "id": "d10"
+    }
+  ]
+}

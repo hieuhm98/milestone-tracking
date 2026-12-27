@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI dòng biên dịch được (bên trong một hàm).",
+      "promptEn": "Pick TWO lines that compile (inside a function).",
+      "options": [
+        "`let x = 1; let x = \"one\";`",
+        "`let y: u8 = 256;`",
+        "`let mut z = 1; z += 1;`",
+        "`let w: f64 = 1;`",
+        "`if 1 { }`"
+      ],
+      "optionsEn": [
+        "`let x = 1; let x = \"one\";`",
+        "`let y: u8 = 256;`",
+        "`let mut z = 1; z += 1;`",
+        "`let w: f64 = 1;`",
+        "`if 1 { }`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Shadowing được đổi kiểu và mut cho phép cộng dồn. 256 vượt u8, 1 là số nguyên chứ không phải f64, và if cần bool.",
+      "explanationEn": "Shadowing may change the type and mut allows +=. 256 does not fit u8, 1 is an integer rather than an f64, and if needs a bool.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về `const`.",
+      "promptEn": "Pick TWO true statements about `const`.",
+      "options": [
+        "Bắt buộc ghi kiểu",
+        "Được thêm `mut`",
+        "Được khai báo ngoài hàm",
+        "Nhận giá trị đọc từ file lúc chạy"
+      ],
+      "optionsEn": [
+        "It requires a type",
+        "It can be marked `mut`",
+        "It can be declared outside functions",
+        "It can take a value read from a file at run time"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "const là giá trị biết lúc biên dịch.",
+      "explanationEn": "A const is a value known at compile time.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Từ khoá nào cho phép gán lại một biến?",
+      "promptEn": "Which keyword allows a variable to be reassigned?",
+      "answer": "mut",
+      "answerEn": "mut",
+      "accept": [
+        "mut",
+        "let mut"
+      ],
+      "explanation": "`let mut x` khai báo biến thay đổi được.",
+      "explanationEn": "`let mut x` declares a changeable binding.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Bản release mặc định vẫn panic khi cộng số nguyên bị tràn.",
+      "promptEn": "By default a release build still panics on integer addition overflow.",
+      "answer": false,
+      "explanation": "Sai. Mặc định release quay vòng; debug mới panic.",
+      "explanationEn": "False. Release wraps by default; debug panics.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một `char` trong Rust chiếm bốn byte.",
+      "promptEn": "A `char` in Rust takes four bytes.",
+      "answer": true,
+      "explanation": "Đúng: nó giữ một Unicode scalar value.",
+      "explanationEn": "True: it holds one Unicode scalar value.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Trong `if ... { a } else { b }` dùng làm giá trị, `a` và `b` được phép khác kiểu.",
+      "promptEn": "When `if ... { a } else { b }` is used as a value, `a` and `b` may have different types.",
+      "answer": false,
+      "explanation": "Sai. Biểu thức chỉ có một kiểu.",
+      "explanationEn": "False. The expression has a single type.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về range.",
+      "promptEn": "Fill in the blanks about ranges.",
+      "text": "Để in 1, 2, 3, 4, 5 dùng [[1]]; để in 0, 1, 2 dùng [[2]].",
+      "textEn": "To print 1, 2, 3, 4, 5 use [[1]]; to print 0, 1, 2 use [[2]].",
+      "options": [
+        "`1..=5`",
+        "`0..3`",
+        "`1..5`",
+        "`0..=3`"
+      ],
+      "optionsEn": [
+        "`1..=5`",
+        "`0..3`",
+        "`1..5`",
+        "`0..=3`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "`..=` gồm điểm cuối, `..` thì không.",
+      "explanationEn": "`..=` includes the end and `..` does not.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về chuyển kiểu.",
+      "promptEn": "Fill in the blanks about conversion.",
+      "text": "Dùng [[1]] khi giá trị chắc chắn vừa, và [[2]] khi có thể không vừa.",
+      "textEn": "Use [[1]] when the value always fits, and [[2]] when it may not.",
+      "options": [
+        "`from`",
+        "`try_from`",
+        "`unwrap`",
+        "`parse`"
+      ],
+      "optionsEn": [
+        "`from`",
+        "`try_from`",
+        "`unwrap`",
+        "`parse`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "try_from trả về Result.",
+      "explanationEn": "try_from returns a Result.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi phương thức với hành vi khi tràn số.",
+      "promptEn": "Match each operation to its overflow behaviour.",
+      "pairs": [
+        {
+          "left": "`checked_add`",
+          "leftEn": "`checked_add`",
+          "right": "Trả về `None`",
+          "rightEn": "Returns `None`"
+        },
+        {
+          "left": "`wrapping_add`",
+          "leftEn": "`wrapping_add`",
+          "right": "Quay vòng từ đầu",
+          "rightEn": "Wraps around"
+        },
+        {
+          "left": "`saturating_add`",
+          "leftEn": "`saturating_add`",
+          "right": "Dừng ở giá trị lớn nhất",
+          "rightEn": "Stops at the maximum"
+        },
+        {
+          "left": "`+` trong bản debug",
+          "leftEn": "`+` in a debug build",
+          "right": "Panic",
+          "rightEn": "Panics"
+        }
+      ],
+      "explanation": "Chọn phương thức theo ý nghĩa nghiệp vụ.",
+      "explanationEn": "Choose by what the business rule needs.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú của một người mới học. Chọn MỘT câu sai.",
+      "promptEn": "A learner's notes. Pick the ONE wrong statement.",
+      "statements": [
+        "Biến mặc định không gán lại được.",
+        "Chuỗi rỗng được `if` coi là false.",
+        "`break` trong `loop` có thể mang giá trị.",
+        "Kiểu của tham số hàm phải được ghi ra."
+      ],
+      "statementsEn": [
+        "A binding cannot be reassigned by default.",
+        "An empty string counts as false in an `if`.",
+        "A `break` inside `loop` can carry a value.",
+        "Function parameter types must be written."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "Rust không có truthy/falsy.",
+      "explanationEn": "Rust has no truthiness.",
+      "id": "d10"
+    }
+  ]
+}

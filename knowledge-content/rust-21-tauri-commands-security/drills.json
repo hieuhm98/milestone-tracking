@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thiết kế command an toàn hơn.",
+      "promptEn": "Pick the TWO safer command designs.",
+      "options": [
+        "Nhận nội dung, còn tên file cố định trong Rust",
+        "Nhận đường dẫn đầy đủ từ trang",
+        "Kiểm tra dữ liệu vào trước khi dùng",
+        "Nhận một chuỗi lệnh shell để chạy"
+      ],
+      "optionsEn": [
+        "Take the content and fix the file name in Rust",
+        "Take a full path from the page",
+        "Validate the input before using it",
+        "Take a shell command string to run"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Tham số hẹp và được kiểm tra giảm thiệt hại khi trang bị chiếm.",
+      "explanationEn": "Narrow, validated arguments limit the damage if the page is taken over.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ capability kiểm soát theo mặc định.",
+      "promptEn": "Pick TWO things capabilities control by default.",
+      "options": [
+        "API core của Tauri",
+        "Command do bạn tự viết",
+        "API của plugin",
+        "Origin được phép trên server"
+      ],
+      "optionsEn": [
+        "Tauri's core APIs",
+        "The commands you wrote",
+        "Plugin APIs",
+        "Origins allowed on the server"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Command của bạn mặc định để mở; origin trên server là CORS.",
+      "explanationEn": "Your own commands are open by default; server origins are CORS.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Directive CSP nào giới hạn trang được gửi request tới đâu?",
+      "promptEn": "Which CSP directive limits where the page may send requests?",
+      "answer": "connect-src",
+      "answerEn": "connect-src",
+      "accept": [
+        "connect-src",
+        "connect src"
+      ],
+      "explanation": "`connect-src` áp cho fetch, WebSocket và kênh IPC.",
+      "explanationEn": "`connect-src` covers fetch, WebSocket and the IPC channel.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Tham số `app: tauri::AppHandle` phải được trang gửi kèm trong object tham số.",
+      "promptEn": "The `app: tauri::AppHandle` parameter has to be sent by the page in the argument object.",
+      "answer": false,
+      "explanation": "Sai. Tauri tự tiêm nó.",
+      "explanationEn": "False. Tauri injects it.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một command `async` mượn `State` phải trả về `Result`.",
+      "promptEn": "An `async` command that borrows `State` must return a `Result`.",
+      "answer": true,
+      "explanation": "Đúng. Đây là yêu cầu của macro command.",
+      "explanationEn": "True. The command macro requires it.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Cấu hình CORS đúng nghĩa là CSP không cần liệt kê API.",
+      "promptEn": "With correct CORS, the CSP does not need to list the API.",
+      "answer": false,
+      "explanation": "Sai. CSP chặn trước khi request được gửi; cả hai đều phải cho phép.",
+      "explanationEn": "False. CSP blocks before the request is sent; both must allow it.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống để đăng ký command và state.",
+      "promptEn": "Fill in the blanks to register a command and state.",
+      "text": "Đưa command vào macro [[1]] và đưa giá trị dùng chung vào [[2]].",
+      "textEn": "List the command in the [[1]] macro and pass the shared value to [[2]].",
+      "options": [
+        "`generate_handler!`",
+        "`manage`",
+        "`generate_context!`",
+        "`invoke`"
+      ],
+      "optionsEn": [
+        "`generate_handler!`",
+        "`manage`",
+        "`generate_context!`",
+        "`invoke`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "generate_context! đọc cấu hình; invoke là phía trang.",
+      "explanationEn": "generate_context! reads the config; invoke is the page side.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về ba thiết lập phải khớp.",
+      "promptEn": "Fill in the blanks about the three settings that must agree.",
+      "text": "Mã ghép URL từ [[1]], webview cho phép kết nối theo [[2]], còn server khai báo origin trong [[3]].",
+      "textEn": "The code builds URLs from [[1]], the webview permits connections by [[2]], and the server lists origins in [[3]].",
+      "options": [
+        "CORS",
+        "`API_BASE`",
+        "`connect-src`",
+        "`identifier`",
+        "`devUrl`"
+      ],
+      "optionsEn": [
+        "CORS",
+        "`API_BASE`",
+        "`connect-src`",
+        "`identifier`",
+        "`devUrl`"
+      ],
+      "answers": [
+        1,
+        2,
+        0
+      ],
+      "explanation": "Sai một trong ba là app không gọi được API.",
+      "explanationEn": "If any of the three is wrong, the app cannot call the API.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước của một lời gọi export.",
+      "promptEn": "Put the steps of an export call in order.",
+      "items": [
+        {
+          "text": "Trang gọi invoke với tên command và tham số",
+          "textEn": "The page calls invoke with the name and arguments"
+        },
+        {
+          "text": "Tauri deserialise tham số",
+          "textEn": "Tauri deserialises the arguments"
+        },
+        {
+          "text": "Command kiểm tra JSON và ghi file",
+          "textEn": "The command checks the JSON and writes the file"
+        },
+        {
+          "text": "Kết quả được serialise trả về",
+          "textEn": "The result is serialised back"
+        },
+        {
+          "text": "Promise resolve và trang hiện đường dẫn",
+          "textEn": "The promise resolves and the page shows the path"
+        }
+      ],
+      "explanation": "Tham số sai bị chặn trước khi mã command chạy.",
+      "explanationEn": "Bad arguments are stopped before the command code runs.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Đánh giá bảo mật của một đồng nghiệp. Chọn HAI câu sai.",
+      "promptEn": "A teammate's security review. Pick the TWO wrong statements.",
+      "statements": [
+        "Webview nên được coi là không đáng tin.",
+        "Command của app bị chặn cho đến khi liệt kê trong capability.",
+        "Ghi file vào app_data_dir là lựa chọn hợp lý.",
+        "API_BASE được mã hoá nên giấu secret trong đó được.",
+        "Lỗi CSP có thể chỉ lộ ở bản release."
+      ],
+      "statementsEn": [
+        "The webview should be treated as untrusted.",
+        "App commands are blocked until listed in a capability.",
+        "Writing files under app_data_dir is a sensible choice.",
+        "Compiled-in values are encrypted, so secrets can go there.",
+        "CSP mistakes may show only in a release build."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Command của app mặc định được phép, và giá trị biên dịch vào binary đọc lại được.",
+      "explanationEn": "App commands are allowed by default, and values compiled into a binary can be read back.",
+      "id": "d10"
+    }
+  ]
+}

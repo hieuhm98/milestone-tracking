@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Một service chủ yếu chờ database trả lời cho hàng nghìn request. Công cụ nào hợp nhất?",
+    "questionEn": "A service mostly waits on a database for thousands of requests. Which tool fits best?",
+    "options": [
+      "Mỗi request một thread hệ điều hành",
+      "Nhiều async task chạy trên một runtime",
+      "Một thread xử lý lần lượt từng request",
+      "`spawn_blocking` cho mọi truy vấn"
+    ],
+    "optionsEn": [
+      "One OS thread for every request",
+      "Async tasks on a runtime",
+      "One thread serving requests one by one",
+      "`spawn_blocking` around every query"
+    ],
+    "answer": 1,
+    "explanation": "Công việc I/O-bound hợp với async task.",
+    "explanationEn": "I/O-bound work suits async tasks.",
+    "optionExplanations": [
+      "Chạy được nhưng tốn bộ nhớ khi có hàng nghìn request.",
+      "Task đang chờ không chiếm thread nào.",
+      "Request sau phải chờ request trước.",
+      "Dành cho công việc blocking, không phải I/O async."
+    ],
+    "optionExplanationsEn": [
+      "It works but costs much memory at that scale.",
+      "A waiting task occupies no thread.",
+      "Each request would wait for the one before.",
+      "That is for blocking work, not async I/O."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "`thread::scope` cho phép điều gì mà `thread::spawn` không cho?",
+    "questionEn": "What does `thread::scope` allow that `thread::spawn` does not?",
+    "options": [
+      "Các thread được phép mượn biến cục bộ",
+      "Thread chạy tiếp sau khi scope kết thúc",
+      "Thread trong scope chạy theo đúng thứ tự tạo",
+      "Gửi được `Rc` sang thread khác"
+    ],
+    "optionsEn": [
+      "Threads may borrow local variables",
+      "Threads keep running after the scope ends",
+      "Scoped threads run in the order they were made",
+      "An `Rc` can be sent to another thread"
+    ],
+    "answer": 0,
+    "explanation": "Scope bảo đảm mọi thread đã xong khi nó kết thúc.",
+    "explanationEn": "A scope guarantees every thread has finished when it ends.",
+    "optionExplanations": [
+      "Compiler biết thread không sống lâu hơn dữ liệu.",
+      "Ngược lại, scope chờ tất cả.",
+      "Thứ tự chạy không được bảo đảm.",
+      "`Rc` vẫn không an toàn giữa các thread."
+    ],
+    "optionExplanationsEn": [
+      "The compiler knows no thread outlives the data.",
+      "The opposite: the scope waits for them all.",
+      "No running order is guaranteed.",
+      "`Rc` is still not thread safe."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "`main` spawn một thread ghi log rồi trả về ngay, không `join`. Chuyện gì có thể xảy ra?",
+    "questionEn": "`main` spawns a logging thread and returns at once without `join`. What can happen?",
+    "options": [
+      "Log bị thiếu vì thread bị dừng giữa chừng",
+      "Chương trình không biên dịch được",
+      "Rust tự chờ mọi thread trước khi thoát",
+      "Thread tiếp tục chạy nền sau khi tiến trình thoát"
+    ],
+    "optionsEn": [
+      "Lines are lost as the thread is cut off",
+      "The program fails to compile",
+      "Rust waits for all threads before exiting",
+      "The thread lives on after the process exits"
+    ],
+    "answer": 0,
+    "explanation": "Tiến trình thoát khi `main` trả về.",
+    "explanationEn": "The process exits when `main` returns.",
+    "optionExplanations": [
+      "Đúng như vậy: không ai chờ nó.",
+      "Không join vẫn hợp lệ.",
+      "Không có việc chờ tự động.",
+      "Thread không sống ngoài tiến trình."
+    ],
+    "optionExplanationsEn": [
+      "Exactly: nobody waits for it.",
+      "Leaving out join is legal.",
+      "There is no automatic waiting.",
+      "A thread cannot outlive its process."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Ví dụ channel có 3 sender clone từ `tx`. Bỏ dòng `drop(tx)` thì sao?",
+    "questionEn": "The channel example clones `tx` three times. What happens without `drop(tx)`?",
+    "options": [
+      "Mất một trong ba giá trị",
+      "Lỗi biên dịch vì `tx` chưa dùng",
+      "`rx.iter()` chờ mãi mãi",
+      "Panic khi gọi `collect`"
+    ],
+    "optionsEn": [
+      "One of the three values is lost",
+      "A compile error for the unused `tx`",
+      "`rx.iter()` waits forever",
+      "A panic inside `collect`"
+    ],
+    "answer": 2,
+    "explanation": "Receiver chỉ kết thúc khi mọi sender đã mất.",
+    "explanationEn": "The receiver ends only when every sender is gone.",
+    "optionExplanations": [
+      "Cả ba vẫn được gửi tới.",
+      "`tx` đã được dùng để clone.",
+      "`tx` gốc vẫn còn sống nên channel chưa đóng.",
+      "`collect` chỉ chờ, không panic."
+    ],
+    "optionExplanationsEn": [
+      "All three still arrive.",
+      "`tx` was used for cloning.",
+      "The original `tx` is alive, so the channel stays open.",
+      "`collect` only waits."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`mpsc::sync_channel(10)` khác `mpsc::channel()` ở đâu?",
+    "questionEn": "How does `mpsc::sync_channel(10)` differ from `mpsc::channel()`?",
+    "options": [
+      "Tin nhắn thứ mười một bị âm thầm bỏ đi",
+      "Sender phải chờ khi hàng đợi đã đầy",
+      "Chỉ cho phép tối đa mười sender",
+      "Nhiều receiver cùng nhận được mỗi tin"
+    ],
+    "optionsEn": [
+      "The eleventh message is silently dropped",
+      "A sender waits when the queue is full",
+      "At most ten senders are permitted",
+      "Several receivers get each message"
+    ],
+    "answer": 1,
+    "explanation": "Channel có giới hạn tạo ra backpressure.",
+    "explanationEn": "A bounded channel creates backpressure.",
+    "optionExplanations": [
+      "Không tin nào bị mất.",
+      "Bộ nhớ không tăng vô hạn.",
+      "Con số là sức chứa của hàng đợi.",
+      "Vẫn chỉ một receiver."
+    ],
+    "optionExplanationsEn": [
+      "No message is lost.",
+      "Memory cannot grow without limit.",
+      "The number is the queue capacity.",
+      "There is still one receiver."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bảo đảm của `Send`/`Sync` KHÔNG bao gồm điều nào?",
+    "questionEn": "Which problem is NOT covered by the `Send`/`Sync` guarantee?",
+    "options": [
+      "Gửi một `Rc` sang thread khác",
+      "Hai thread ghi vào cùng biến mà không khóa",
+      "Chia sẻ `RefCell` giữa các thread",
+      "Deadlock giữa hai khóa"
+    ],
+    "optionsEn": [
+      "Sending an `Rc` to another thread",
+      "Two threads writing one variable unlocked",
+      "Sharing a `RefCell` between threads",
+      "A deadlock between two locks"
+    ],
+    "answer": 3,
+    "explanation": "Rust ngăn data race, không ngăn mọi lỗi đồng thời.",
+    "explanationEn": "Rust prevents data races, not every concurrency bug.",
+    "optionExplanations": [
+      "Compiler chặn vì `Rc` không `Send`.",
+      "Đó là data race, bị chặn.",
+      "Bị chặn vì `RefCell` không `Sync`.",
+      "Hai thread chờ nhau vẫn biên dịch được."
+    ],
+    "optionExplanationsEn": [
+      "Blocked, since `Rc` is not `Send`.",
+      "That is a data race and is rejected.",
+      "Rejected, since `RefCell` is not `Sync`.",
+      "Two threads waiting on each other still compile."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`send_email();` là lời gọi một `async fn` mà không `.await`. Điều gì xảy ra?",
+    "questionEn": "`send_email();` calls an `async fn` with no `.await`. What happens?",
+    "options": [
+      "Email được gửi nền, giống promise",
+      "Email được gửi và chương trình chờ xong",
+      "Không gửi gì cả, compiler cảnh báo",
+      "Lỗi biên dịch vì thiếu `.await`"
+    ],
+    "optionsEn": [
+      "It is sent in the background, like a promise",
+      "It is sent and the program waits for it",
+      "Nothing is sent, and you get a warning",
+      "A compile error for the missing `.await`"
+    ],
+    "answer": 2,
+    "explanation": "Future là lazy.",
+    "explanationEn": "Futures are lazy.",
+    "optionExplanations": [
+      "Promise của JavaScript chạy ngay, future của Rust thì không.",
+      "Chỉ `.await` mới làm vậy.",
+      "Future bị drop mà chưa từng chạy.",
+      "Chỉ là cảnh báo."
+    ],
+    "optionExplanationsEn": [
+      "A JavaScript promise would; a Rust future does not.",
+      "Only `.await` does that.",
+      "The future is dropped without ever running.",
+      "It is only a warning."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Hai lời gọi mất 200 ms và 300 ms được đặt trong `tokio::join!`. Tổng thời gian xấp xỉ?",
+    "questionEn": "Calls taking 200 ms and 300 ms are put in `tokio::join!`. Roughly how long in total?",
+    "options": [
+      "300 ms",
+      "500 ms",
+      "200 ms",
+      "250 ms"
+    ],
+    "optionsEn": [
+      "300 ms",
+      "500 ms",
+      "200 ms",
+      "250 ms"
+    ],
+    "answer": 0,
+    "explanation": "Hai việc chờ chồng lên nhau.",
+    "explanationEn": "The two waits overlap.",
+    "optionExplanations": [
+      "Bằng lời gọi chậm nhất.",
+      "Đó là khi await lần lượt.",
+      "`join!` chờ cả hai, không lấy cái đầu.",
+      "Thời gian không được lấy trung bình."
+    ],
+    "optionExplanationsEn": [
+      "The time of the slower call.",
+      "That is awaiting one after the other.",
+      "`join!` waits for both.",
+      "Times are not averaged."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Vì sao `tokio::spawn` đòi future phải `Send` và `'static`?",
+    "questionEn": "Why does `tokio::spawn` require a future to be `Send` and `'static`?",
+    "options": [
+      "Task luôn chạy trên một thread hệ điều hành mới",
+      "`'static` nghĩa là task chạy tới hết chương trình",
+      "Để task có thể trả giá trị mà không cần await",
+      "Task có thể đổi thread và sống lâu hơn nơi tạo"
+    ],
+    "optionsEn": [
+      "It always runs on a brand new OS thread",
+      "`'static` means the task runs until exit",
+      "So it can return a value without an await",
+      "It may change threads and outlive its creator"
+    ],
+    "answer": 3,
+    "explanation": "Task được spawn sống độc lập và có thể đổi thread.",
+    "explanationEn": "A spawned task lives on its own and may change threads.",
+    "optionExplanations": [
+      "Task chạy trên các worker có sẵn.",
+      "Nó chỉ cấm mượn dữ liệu ngắn hạn.",
+      "Muốn lấy kết quả vẫn phải await handle.",
+      "Nên nó không được mượn dữ liệu cục bộ."
+    ],
+    "optionExplanationsEn": [
+      "Tasks run on existing workers.",
+      "It only forbids short-lived borrows.",
+      "The handle must still be awaited.",
+      "So it cannot borrow local data."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Nhánh thua trong `tokio::select!` ra sao?",
+    "questionEn": "What happens to the losing branch of `tokio::select!`?",
+    "options": [
+      "Chạy tiếp ở nền cho tới khi xong",
+      "Bị drop và không chạy tiếp",
+      "Được chạy sau khi nhánh thắng kết thúc",
+      "Gây panic vì chưa hoàn thành"
+    ],
+    "optionsEn": [
+      "It keeps running in the background",
+      "It is dropped and never resumes",
+      "It runs after the winning branch ends",
+      "It panics for being unfinished"
+    ],
+    "answer": 1,
+    "explanation": "Future thua bị drop, tức là bị hủy.",
+    "explanationEn": "The losing future is dropped, which cancels it.",
+    "optionExplanations": [
+      "Muốn vậy phải `spawn` thành task riêng.",
+      "Nó dừng tại `.await` cuối cùng.",
+      "Không có hàng đợi nào như vậy.",
+      "Hủy future là bình thường."
+    ],
+    "optionExplanationsEn": [
+      "That would need a separate spawned task.",
+      "It stops at its last `.await`.",
+      "No such queue exists.",
+      "Cancelling a future is normal."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Một handler chạy vòng lặp tính toán 3 giây không có `.await`. Hậu quả?",
+    "questionEn": "A handler runs a 3-second compute loop with no `.await`. What follows?",
+    "options": [
+      "Tokio tự ngắt vòng lặp sau vài ms",
+      "Các task trên worker đó bị kẹt",
+      "Không sao vì hàm đã khai báo `async`",
+      "Compiler báo lỗi vì thiếu `.await`"
+    ],
+    "optionsEn": [
+      "Tokio interrupts the loop after a few ms",
+      "Tasks on that worker are held up",
+      "Nothing, since the function is `async`",
+      "The compiler rejects the missing `.await`"
+    ],
+    "answer": 1,
+    "explanation": "Worker thread không thể chuyển sang task khác.",
+    "explanationEn": "The worker thread cannot switch to another task.",
+    "optionExplanations": [
+      "Tokio không cưỡng chế ngắt task.",
+      "Không có điểm nào để nhường.",
+      "`async` không biến code thành non-blocking.",
+      "Compiler không kiểm tra thời gian chạy."
+    ],
+    "optionExplanationsEn": [
+      "Tokio does not preempt tasks.",
+      "There is no point where it yields.",
+      "`async` does not make code non-blocking.",
+      "The compiler does not measure run time."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Khi nào nên dùng `tokio::sync::Mutex` thay cho `std::sync::Mutex`?",
+    "questionEn": "When is `tokio::sync::Mutex` the better choice over `std::sync::Mutex`?",
+    "options": [
+      "Bất cứ khi nào code nằm trong `async fn`",
+      "Khi muốn khóa nhanh nhất có thể",
+      "Khi cần tránh deadlock hoàn toàn",
+      "Khi buộc phải giữ khóa qua `.await`"
+    ],
+    "optionsEn": [
+      "Whenever the code is inside an `async fn`",
+      "When you want the fastest possible lock",
+      "When deadlocks must be impossible",
+      "When the lock must be held across `.await`"
+    ],
+    "answer": 3,
+    "explanation": "Chỉ khi phải giữ khóa qua một `.await`.",
+    "explanationEn": "Only when the lock must be held across an `.await`.",
+    "optionExplanations": [
+      "Khóa ngắn thì std vẫn ổn.",
+      "Khóa của tokio thường tốn hơn.",
+      "Loại nào cũng có thể deadlock.",
+      "Nó chờ khóa mà không chặn thread."
+    ],
+    "optionExplanationsEn": [
+      "For short locks the std one is fine.",
+      "The tokio lock generally costs more.",
+      "Either kind can deadlock.",
+      "It waits for the lock without blocking the thread."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Trong hàm `remember`, vì sao có cặp ngoặc `{ }` quanh phần khóa?",
+    "questionEn": "In `remember`, why is there a `{ }` block around the locking code?",
+    "options": [
+      "Để guard bị drop trước khi await",
+      "Để khối đó chạy trên thread riêng",
+      "Để `title` bị move vào trong khối",
+      "Để mutex không bao giờ bị poisoned"
+    ],
+    "optionsEn": [
+      "To drop the guard before the await",
+      "To run that block on its own thread",
+      "To move `title` into the block",
+      "To stop the mutex from being poisoned"
+    ],
+    "answer": 0,
+    "explanation": "Guard bị drop ở cuối khối, trước `.await`.",
+    "explanationEn": "The guard is dropped at the end of the block, before the `.await`.",
+    "optionExplanations": [
+      "Khóa được mở sớm và future vẫn `Send`.",
+      "Khối không tạo thread.",
+      "`title` được clone và còn dùng sau.",
+      "Phạm vi không ngăn được panic."
+    ],
+    "optionExplanationsEn": [
+      "The lock is freed early and the future stays `Send`.",
+      "A block creates no thread.",
+      "`title` is cloned and used later.",
+      "Scoping does not prevent panics."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Docker dừng container. Phần nào của `shutdown()` phản ứng?",
+    "questionEn": "Docker stops the container. Which part of `shutdown()` reacts?",
+    "options": [
+      "Nhánh `ctrl_c` nhận tín hiệu ngắt",
+      "Không nhánh nào, tiến trình bị giết ngay",
+      "Nhánh `terminate` nhận `SIGTERM`",
+      "Cả hai nhánh phải cùng hoàn thành"
+    ],
+    "optionsEn": [
+      "The `ctrl_c` branch, on an interrupt",
+      "Neither; the process is killed at once",
+      "The `terminate` branch, on `SIGTERM`",
+      "Both branches must finish together"
+    ],
+    "answer": 2,
+    "explanation": "Docker gửi `SIGTERM` trước.",
+    "explanationEn": "Docker sends `SIGTERM` first.",
+    "optionExplanations": [
+      "`ctrl_c` ứng với `SIGINT` từ terminal.",
+      "Chỉ bị giết nếu quá thời hạn chờ.",
+      "Đó là tín hiệu của `docker stop`.",
+      "`select!` chỉ cần một nhánh."
+    ],
+    "optionExplanationsEn": [
+      "`ctrl_c` is the terminal interrupt.",
+      "It is killed only after the grace period.",
+      "That is the `docker stop` signal.",
+      "`select!` needs just one."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao băm argon2 được đặt trong `spawn_blocking`?",
+    "questionEn": "Why is argon2 hashing placed in `spawn_blocking`?",
+    "options": [
+      "Để việc băm chạy nhanh hơn nhiều lần",
+      "Vì thư viện argon2 là `async`",
+      "Để mật khẩu được mã hóa trên đường truyền",
+      "Nó chiếm CPU lâu mà không nhường"
+    ],
+    "optionsEn": [
+      "To make the hashing many times faster",
+      "Because the argon2 library is `async`",
+      "To encrypt the password in transit",
+      "It holds the CPU for long without yielding"
+    ],
+    "answer": 3,
+    "explanation": "Nó nặng CPU và cố ý chậm.",
+    "explanationEn": "It is CPU-heavy and slow on purpose.",
+    "optionExplanations": [
+      "Chi phí băm không đổi.",
+      "Ngược lại, API của nó là đồng bộ.",
+      "Đường truyền do HTTPS bảo vệ.",
+      "Để worker async còn phục vụ request khác."
+    ],
+    "optionExplanationsEn": [
+      "The hashing cost is the same.",
+      "The opposite: its API is synchronous.",
+      "HTTPS protects transit.",
+      "So async workers keep serving others."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Sau `spawn_blocking(...).await` trong `register` có hai `map_err`. Vì sao?",
+    "questionEn": "After `spawn_blocking(...).await` in `register` there are two `map_err` calls. Why?",
+    "options": [
+      "Một cho lỗi database, một cho lỗi mạng",
+      "Lời gọi thứ hai thử băm lại khi lỗi",
+      "Một cho lỗi join task, một cho lỗi băm",
+      "Một cho email sai, một cho mật khẩu ngắn"
+    ],
+    "optionsEn": [
+      "One for the database, one for the network",
+      "The second call retries a failed hash",
+      "One for joining the task, one for hashing",
+      "One for bad email, one for short password"
+    ],
+    "answer": 2,
+    "explanation": "Kết quả là `Result` lồng trong `Result`.",
+    "explanationEn": "The value is a `Result` inside a `Result`.",
+    "optionExplanations": [
+      "Chỗ này chưa đụng tới database.",
+      "`map_err` chỉ đổi kiểu lỗi.",
+      "Lớp ngoài là `JoinError`, lớp trong là lỗi argon2.",
+      "Phần kiểm tra đó nằm trước, dùng `if`."
+    ],
+    "optionExplanationsEn": [
+      "The database is not touched yet.",
+      "`map_err` only converts an error.",
+      "The outer layer is `JoinError`, the inner is argon2.",
+      "That check comes earlier, in an `if`."
+    ]
+  }
+]

@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI điều đúng về JWT của sample.",
+      "promptEn": "Pick TWO true statements about the sample's JWT.",
+      "options": [
+        "Payload đọc được mà không cần secret",
+        "Server lưu danh sách token đang hoạt động",
+        "Sửa payload làm chữ ký sai",
+        "Token chứa mật khẩu đã hash"
+      ],
+      "optionsEn": [
+        "The payload is readable without the secret",
+        "The server stores a list of live tokens",
+        "Editing the payload breaks the signature",
+        "The token contains the password hash"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Token được ký và không trạng thái.",
+      "explanationEn": "The token is signed and stateless.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ sample CHƯA có.",
+      "promptEn": "Pick TWO things the sample does NOT have.",
+      "options": [
+        "Rate limiting cho đăng nhập",
+        "Hash mật khẩu có salt",
+        "Thu hồi token",
+        "Tham số bind trong SQL"
+      ],
+      "optionsEn": [
+        "Rate limiting on login",
+        "Salted password hashing",
+        "Token revocation",
+        "Bound SQL parameters"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Đây là việc phải bổ sung trước khi chạy production.",
+      "explanationEn": "These must be added before production.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Hàm tokio nào sample dùng để chạy argon2 ngoài các thread async?",
+      "promptEn": "Which tokio function does the sample use to run argon2 off the async threads?",
+      "answer": "spawn_blocking",
+      "answerEn": "spawn_blocking",
+      "accept": [
+        "spawn_blocking",
+        "tokio::task::spawn_blocking",
+        "task::spawn_blocking",
+        "spawn blocking"
+      ],
+      "explanation": "Nó đưa closure sang thread pool dành cho việc chặn.",
+      "explanationEn": "It moves the closure to the blocking thread pool.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Vì token có chữ ký nên không ai đọc được nội dung bên trong.",
+      "promptEn": "Because the token is signed, nobody can read its contents.",
+      "answer": false,
+      "explanation": "Sai. Chữ ký chống sửa đổi, không che nội dung.",
+      "explanationEn": "False. Signing prevents changes; it does not hide content.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Sample không cần cột salt riêng vì salt nằm trong chuỗi hash.",
+      "promptEn": "The sample needs no salt column because the salt is inside the hash string.",
+      "answer": true,
+      "explanation": "Đúng. Chuỗi PHC gồm thuật toán, tham số, salt và hash.",
+      "explanationEn": "True. The PHC string holds algorithm, parameters, salt and hash.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Cookie HttpOnly làm cho XSS trở nên vô hại.",
+      "promptEn": "An HttpOnly cookie makes XSS harmless.",
+      "answer": false,
+      "explanation": "Sai. Script không lấy được token nhưng vẫn gửi request thay người dùng khi trang đang mở.",
+      "explanationEn": "False. The script cannot take the token but can still send requests as the user while the page is open.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về hai lớp bảo vệ.",
+      "promptEn": "Fill in the blanks about two protections.",
+      "text": "Mật khẩu được lưu dưới dạng [[1]] có salt; token được bảo vệ khỏi sửa đổi bằng [[2]].",
+      "textEn": "Passwords are stored as a salted [[1]]; the token is protected against changes by a [[2]].",
+      "options": [
+        "hash",
+        "chữ ký",
+        "cookie",
+        "preflight",
+        "migration"
+      ],
+      "optionsEn": [
+        "hash",
+        "signature",
+        "cookie",
+        "preflight",
+        "migration"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Hash một chiều cho mật khẩu, chữ ký HMAC cho token.",
+      "explanationEn": "A one-way hash for passwords, an HMAC signature for tokens.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền tên rủi ro đúng.",
+      "promptEn": "Fill in the right risk names.",
+      "text": "`localStorage` sợ [[1]], còn cookie tự gửi kèm thì sợ [[2]].",
+      "textEn": "`localStorage` is exposed to [[1]], while an automatically sent cookie is exposed to [[2]].",
+      "options": [
+        "XSS",
+        "CSRF",
+        "SQL injection",
+        "CORS"
+      ],
+      "optionsEn": [
+        "XSS",
+        "CSRF",
+        "SQL injection",
+        "CORS"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "XSS đọc được storage; CSRF lợi dụng việc trình duyệt tự gửi cookie.",
+      "explanationEn": "XSS can read storage; CSRF abuses automatic cookie sending.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước `AuthUser` thực hiện theo đúng thứ tự.",
+      "promptEn": "Order what `AuthUser` does.",
+      "items": [
+        {
+          "text": "Lấy header Authorization",
+          "textEn": "Read the Authorization header"
+        },
+        {
+          "text": "Bỏ tiền tố Bearer",
+          "textEn": "Strip the Bearer prefix"
+        },
+        {
+          "text": "Kiểm tra chữ ký và hạn",
+          "textEn": "Check the signature and expiry"
+        },
+        {
+          "text": "Trả user id cho handler",
+          "textEn": "Hand the user id to the handler"
+        }
+      ],
+      "explanation": "Bước nào thất bại cũng thành 401.",
+      "explanationEn": "A failure at any step becomes 401.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Kế hoạch bảo mật của một nhóm. Chọn HAI câu sai.",
+      "promptEn": "A team's security plan. Pick the TWO wrong statements.",
+      "statements": [
+        "Chạy API sau reverse proxy có HTTPS.",
+        "Đặt `JWT_SECRET` trong file commit lên Git để cả nhóm dùng.",
+        "Thêm rate limit cho login và register.",
+        "Trả thông báo khác nhau cho email sai và mật khẩu sai.",
+        "Dùng access token ngắn hạn kèm refresh token."
+      ],
+      "statementsEn": [
+        "Run the API behind a reverse proxy with HTTPS.",
+        "Commit `JWT_SECRET` in a file so the whole team has it.",
+        "Add rate limits to login and register.",
+        "Return different messages for a bad email and a bad password.",
+        "Use short-lived access tokens with refresh tokens."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Secret không vào Git; thông báo khác nhau giúp dò tài khoản.",
+      "explanationEn": "Secrets stay out of Git; different messages enable enumeration.",
+      "id": "d10"
+    }
+  ]
+}

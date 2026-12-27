@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao component trong Taskboard không tự tạo request HTTP mà gọi qua `api.rs`?",
+    "questionEn": "Why do Taskboard components call `api.rs` instead of building HTTP requests themselves?",
+    "options": [
+      "Vì macro `view!` cấm gọi hàm async nằm cùng file với component",
+      "Vì chỉ file tên `api.rs` mới được Trunk đưa vào module Wasm",
+      "Vì gloo-net chỉ khởi tạo được một lần trong cả chương trình",
+      "Chi tiết URL, header và mã trạng thái nằm ở một chỗ"
+    ],
+    "optionsEn": [
+      "Because the `view!` macro forbids async functions in the same file",
+      "Because Trunk only bundles HTTP code from a file named `api.rs`",
+      "Because gloo-net can only be initialised once per program",
+      "Details such as URLs, headers and status codes live in one place"
+    ],
+    "answer": 3,
+    "explanation": "Đây là tách lớp thông thường: giao diện một nơi, giao tiếp mạng một nơi.",
+    "explanationEn": "This is ordinary layering: UI in one place, networking in another.",
+    "optionExplanations": [
+      "Sai: macro không có luật đó.",
+      "Sai: tên file không có ý nghĩa đặc biệt.",
+      "Sai: gloo-net không cần khởi tạo.",
+      "Đúng: component chỉ nhận Result, đổi API chỉ sửa một module."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the macro has no such rule.",
+      "Wrong: the file name has no special meaning.",
+      "Wrong: gloo-net needs no initialisation.",
+      "Correct: components only receive a Result, so API changes touch one module."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Server đổi tên field `done` thành `completed` trong `shared::Task`. Điều gì xảy ra với front end?",
+    "questionEn": "The field `done` is renamed to `completed` in `shared::Task`. What happens to the front end?",
+    "options": [
+      "Nó không biên dịch được cho tới khi mọi chỗ dùng được sửa",
+      "Nó vẫn chạy và mọi checkbox hiện ở trạng thái chưa đánh dấu",
+      "Nó tự ánh xạ tên cũ sang tên mới nhờ serde",
+      "Chỉ server phải build lại, front end không bị ảnh hưởng"
+    ],
+    "optionsEn": [
+      "It fails to compile until every use has been updated",
+      "It still runs, with every checkbox shown as unticked",
+      "Serde maps the old name to the new one automatically",
+      "Only the server needs rebuilding; the web app is unaffected"
+    ],
+    "answer": 0,
+    "explanation": "Kiểu dùng chung biến lỗi lúc chạy thành lỗi lúc biên dịch.",
+    "explanationEn": "Shared types turn runtime mismatches into compile errors.",
+    "optionExplanations": [
+      "Đúng: cả hai phía dùng cùng một struct.",
+      "Sai: đó là lỗi âm thầm kiểu JavaScript.",
+      "Sai: serde không đoán tên.",
+      "Sai: front end phụ thuộc crate shared."
+    ],
+    "optionExplanationsEn": [
+      "Correct: both sides use the same struct.",
+      "Wrong: that is a silent JavaScript-style failure.",
+      "Wrong: serde does not guess names.",
+      "Wrong: the web crate depends on shared."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "`option_env!(\"API_BASE\")` lấy giá trị vào lúc nào?",
+    "questionEn": "When does `option_env!(\"API_BASE\")` get its value?",
+    "options": [
+      "Lúc trình duyệt tải trang lần đầu tiên",
+      "Mỗi lần hàm `url` được gọi trong ứng dụng",
+      "Lúc biên dịch mã",
+      "Lúc server Axum khởi động và đọc môi trường"
+    ],
+    "optionsEn": [
+      "When the browser first loads the page",
+      "Each time the `url` function is called",
+      "At the moment the code is being compiled",
+      "When the Axum server starts and reads its environment"
+    ],
+    "answer": 2,
+    "explanation": "Muốn đổi địa chỉ API của bản desktop, phải build lại.",
+    "explanationEn": "To change the desktop API address you must rebuild.",
+    "optionExplanations": [
+      "Sai: trình duyệt không có biến môi trường.",
+      "Sai: BASE là hằng số.",
+      "Đúng: giá trị được nhúng vào file Wasm.",
+      "Sai: server không chạy mã của crate web."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: browsers have no environment variables.",
+      "Wrong: BASE is a constant.",
+      "Correct: the value is baked into the Wasm file.",
+      "Wrong: the server does not run web crate code."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "API trả `401 Unauthorized`. `send().await` cho kết quả gì?",
+    "questionEn": "The API answers `401 Unauthorized`. What does `send().await` return?",
+    "options": [
+      "`Err`, vì mọi mã từ 400 trở lên đều bị coi là lỗi",
+      "Panic, vì không parse được body thành `Task`",
+      "`Ok`, chứa response mà `ok()` trả về false",
+      "`Ok` với `ok()` true, mã 401 bị trình duyệt giấu đi"
+    ],
+    "optionsEn": [
+      "`Err`, because any status of 400 and above is an error",
+      "A panic, because the body cannot be parsed as `Task`",
+      "`Ok`, holding a response whose `ok()` is false",
+      "`Ok` with `ok()` true, as the browser hides the 401"
+    ],
+    "answer": 2,
+    "explanation": "Phải kiểm tra response.ok() trước khi parse.",
+    "explanationEn": "Check response.ok() before parsing.",
+    "optionExplanations": [
+      "Sai: gloo-net giống fetch, không làm vậy.",
+      "Sai: send chưa parse gì cả.",
+      "Đúng: đã nhận được response nên không phải lỗi truyền tải.",
+      "Sai: trình duyệt không giấu mã trạng thái."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: gloo-net, like fetch, does not do that.",
+      "Wrong: send parses nothing.",
+      "Correct: a response arrived, so it is not a transport error.",
+      "Wrong: the browser does not hide the status."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một reverse proxy trả `502` kèm trang HTML. Người dùng thấy gì theo mã trong `failure`?",
+    "questionEn": "A reverse proxy returns `502` with an HTML page. Given `failure`, what does the user see?",
+    "options": [
+      "Thông báo `request failed (502)`",
+      "Toàn bộ mã HTML của trang lỗi trong thẻ `<p>`",
+      "Không gì cả, vì lỗi parse bị bỏ qua âm thầm",
+      "Ứng dụng panic do `unwrap` trên JSON sai định dạng"
+    ],
+    "optionsEn": [
+      "A short message saying `request failed (502)`",
+      "The whole HTML error page inside the `<p>` tag",
+      "Nothing, because the parse error is silently ignored",
+      "The app panics on an `unwrap` of invalid JSON"
+    ],
+    "answer": 0,
+    "explanation": "Luôn có đường dự phòng cho body không đúng định dạng.",
+    "explanationEn": "Always have a fallback for an unexpected body.",
+    "optionExplanations": [
+      "Đúng: parse ErrorBody thất bại nên dùng nhánh unwrap_or_else.",
+      "Sai: failure không đọc body dạng text.",
+      "Sai: lỗi parse dẫn tới câu dự phòng.",
+      "Sai: mã dùng unwrap_or_else, không panic."
+    ],
+    "optionExplanationsEn": [
+      "Correct: parsing ErrorBody fails, so unwrap_or_else runs.",
+      "Wrong: failure never reads the body as text.",
+      "Wrong: the parse error leads to the fallback text.",
+      "Wrong: the code uses unwrap_or_else, which cannot panic."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vì sao dùng `spawn_local` chứ không phải `tokio::spawn` trong crate web?",
+    "questionEn": "Why does the web crate use `spawn_local` rather than `tokio::spawn`?",
+    "options": [
+      "Vì `spawn_local` chạy request trên một thread nền riêng",
+      "Vì `spawn_local` chặn cho tới khi có kết quả trả về",
+      "Vì chỉ `spawn_local` mới cho phép dùng dấu `?` trong khối",
+      "Future chạy trên event loop của trình duyệt, một thread"
+    ],
+    "optionsEn": [
+      "Because `spawn_local` runs the request on a background thread",
+      "Because `spawn_local` blocks until the result comes back",
+      "Because only `spawn_local` allows `?` inside the block",
+      "The future runs on the browser's single-threaded event loop"
+    ],
+    "answer": 3,
+    "explanation": "Trong Wasm, event loop của JavaScript đóng vai trò executor.",
+    "explanationEn": "In Wasm the JavaScript event loop acts as the executor.",
+    "optionExplanations": [
+      "Sai: nó không tạo thread.",
+      "Sai: nó trả về ngay.",
+      "Sai: dấu ? không liên quan đến cách spawn.",
+      "Đúng: không có runtime tokio, future không cần Send."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it creates no thread.",
+      "Wrong: it returns immediately.",
+      "Wrong: `?` has nothing to do with how you spawn.",
+      "Correct: there is no tokio runtime and no Send requirement."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`Board` viết `let token = StoredValue::new(token);` để làm gì?",
+    "questionEn": "What is `let token = StoredValue::new(token);` for in `Board`?",
+    "options": [
+      "Để giao diện tự vẽ lại mỗi khi token bị thay đổi",
+      "Có handle `Copy` cho `String` để dùng trong nhiều closure",
+      "Để mã hoá token trước khi lưu vào bộ nhớ trình duyệt",
+      "Để token tự được ghi vào `localStorage` khi đăng xuất"
+    ],
+    "optionsEn": [
+      "So the view redraws whenever the token is changed",
+      "To get a `Copy` handle to the `String` for many closures",
+      "To encrypt the token before it is kept in the browser",
+      "So the token is written to `localStorage` on log out"
+    ],
+    "answer": 1,
+    "explanation": "StoredValue là chỗ chứa không reactive với handle Copy.",
+    "explanationEn": "StoredValue is non-reactive storage with a Copy handle.",
+    "optionExplanations": [
+      "Sai: StoredValue không reactive.",
+      "Đúng: không phải clone trước từng closure.",
+      "Sai: không có mã hoá nào.",
+      "Sai: việc lưu do LocalStorage làm riêng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: StoredValue is not reactive.",
+      "Correct: no need to clone before each closure.",
+      "Wrong: no encryption happens.",
+      "Wrong: storage is handled by LocalStorage separately."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Với `For` có key là `task.id`, khi nào closure `children` được gọi?",
+    "questionEn": "With a `For` keyed by `task.id`, when is the `children` closure called?",
+    "options": [
+      "Khi một key xuất hiện lần đầu",
+      "Mỗi khi bất kỳ field nào của phần tử thay đổi",
+      "Cho tất cả phần tử sau mỗi lần `tasks` đổi",
+      "Chỉ một lần cho cả danh sách khi trang tải"
+    ],
+    "optionsEn": [
+      "When a key first shows up in the list",
+      "Whenever any field of the item changes",
+      "For every item after each change to `tasks`",
+      "Once for the whole list when the page loads"
+    ],
+    "answer": 0,
+    "explanation": "Key quyết định dòng được giữ hay tạo mới.",
+    "explanationEn": "The key decides whether a row is kept or created.",
+    "optionExplanations": [
+      "Đúng: dòng đã có được giữ nguyên.",
+      "Sai: For chỉ so key.",
+      "Sai: đó là map thông thường, không phải For.",
+      "Sai: mỗi phần tử mới đều gọi."
+    ],
+    "optionExplanationsEn": [
+      "Correct: existing rows are kept.",
+      "Wrong: For only compares keys.",
+      "Wrong: that is a plain map, not For.",
+      "Wrong: every new item calls it."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Nếu thêm chức năng sửa tiêu đề mà vẫn giữ key `(task.id, task.done)`, lỗi gì xuất hiện?",
+    "questionEn": "If title editing is added but the key stays `(task.id, task.done)`, what bug appears?",
+    "options": [
+      "Server từ chối vì key không chứa tiêu đề mới",
+      "Mỗi lần sửa tạo thêm một dòng trùng trong danh sách",
+      "Tiêu đề trên màn hình vẫn là tiêu đề cũ sau khi lưu",
+      "Checkbox của mọi dòng khác bị đảo trạng thái"
+    ],
+    "optionsEn": [
+      "The server rejects it as the key lacks the new title",
+      "Each edit adds a duplicate row to the list",
+      "The screen keeps showing the old title after saving",
+      "Every other row's checkbox flips its state"
+    ],
+    "answer": 2,
+    "explanation": "Mọi thứ hiển thị tĩnh trong dòng phải được phản ánh trong key, hoặc dùng signal riêng.",
+    "explanationEn": "Anything shown statically must be reflected in the key, or use per-row signals.",
+    "optionExplanations": [
+      "Sai: key chỉ tồn tại ở client.",
+      "Sai: update thay phần tử tại chỗ.",
+      "Đúng: key không đổi nên dòng không được vẽ lại.",
+      "Sai: các dòng khác không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the key exists only on the client.",
+      "Wrong: update replaces the item in place.",
+      "Correct: the key is unchanged, so the row is not redrawn.",
+      "Wrong: other rows are unaffected."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Vì sao server vẫn gọi `validate_title` dù front end đã gọi?",
+    "questionEn": "Why does the server still call `validate_title` when the front end already did?",
+    "options": [
+      "Vì hàm trong crate shared chỉ chạy được trên server",
+      "Request có thể được gửi mà không qua front end",
+      "Vì Wasm làm sai phép đếm ký tự tiếng Việt",
+      "Vì SQLite yêu cầu hàm này trước mỗi câu INSERT"
+    ],
+    "optionsEn": [
+      "Because shared crate functions only run on the server",
+      "Requests can be sent without using the front end",
+      "Because Wasm miscounts Vietnamese characters",
+      "Because SQLite requires it before every INSERT"
+    ],
+    "answer": 1,
+    "explanation": "Kiểm tra ở client để tiện, ở server để an toàn.",
+    "explanationEn": "Client checks are for comfort, server checks for safety.",
+    "optionExplanations": [
+      "Sai: nó chạy được ở cả hai phía.",
+      "Đúng: curl hay script bỏ qua mọi kiểm tra ở client.",
+      "Sai: chars().count() cho cùng kết quả.",
+      "Sai: SQLite không biết hàm Rust nào."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it runs on both sides.",
+      "Correct: curl or a script skips all client checks.",
+      "Wrong: chars().count() gives the same result.",
+      "Wrong: SQLite knows nothing about Rust functions."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Trong `add`, vì sao `title.set(String::new())` nằm trong nhánh `Ok`?",
+    "questionEn": "In `add`, why is `title.set(String::new())` inside the `Ok` arm?",
+    "options": [
+      "Vì signal chỉ được set bên trong khối async",
+      "Vì set ở ngoài sẽ làm form bị gửi hai lần",
+      "Để server nhận được chuỗi rỗng và từ chối",
+      "Request lỗi thì chữ người dùng gõ vẫn còn đó"
+    ],
+    "optionsEn": [
+      "Because signals can only be set inside async blocks",
+      "Because setting it outside would submit the form twice",
+      "So the server receives an empty string and rejects it",
+      "A failed request keeps what the user typed"
+    ],
+    "answer": 3,
+    "explanation": "Đừng xoá dữ liệu người dùng trước khi biết chắc đã lưu.",
+    "explanationEn": "Do not discard input before you know it was saved.",
+    "optionExplanations": [
+      "Sai: signal set được ở bất kỳ đâu trong handler.",
+      "Sai: set không gửi form.",
+      "Sai: value đã được lấy trước đó.",
+      "Đúng: người dùng thử lại mà không phải gõ lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: signals can be set anywhere in a handler.",
+      "Wrong: set does not submit forms.",
+      "Wrong: the value was taken earlier.",
+      "Correct: the user can retry without retyping."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Khi thêm signal `loading`, đặt `loading.set(false)` chỉ trong nhánh `Ok` thì sao?",
+    "questionEn": "You add a `loading` signal but call `loading.set(false)` only in the `Ok` arm. What happens?",
+    "options": [
+      "Mã không biên dịch vì hai nhánh khác nhau",
+      "Danh sách thành công bị tải hai lần liền",
+      "Thông báo lỗi bị cờ loading ghi đè mất",
+      "Request lỗi thì chữ đang tải hiện mãi"
+    ],
+    "optionsEn": [
+      "It does not compile because the arms differ",
+      "A successful list is loaded two times in a row",
+      "The error message is overwritten by the flag",
+      "A failed request leaves the loading text forever"
+    ],
+    "answer": 3,
+    "explanation": "Tắt cờ sau cả hai nhánh.",
+    "explanationEn": "Clear the flag after both arms.",
+    "optionExplanations": [
+      "Sai: hai nhánh vẫn cùng kiểu ().",
+      "Sai: cờ không gây request.",
+      "Sai: hai signal độc lập.",
+      "Đúng: nhánh Err không bao giờ tắt cờ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both arms still have type ().",
+      "Wrong: the flag triggers no request.",
+      "Wrong: the two signals are independent.",
+      "Correct: the Err arm never clears the flag."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Handler `delete` chỉ gọi `retain` trong nhánh `Ok`. Cách làm này được gọi là gì và đổi lại điều gì?",
+    "questionEn": "The `delete` handler calls `retain` only in the `Ok` arm. What does this trade?",
+    "options": [
+      "Phản hồi tức thì, nhưng có thể phải khôi phục dòng đã xoá",
+      "Màn hình luôn đúng, nhưng phản hồi chậm hơn optimistic update",
+      "Không tốn request, nhưng server không biết dòng đã bị xoá",
+      "Tiết kiệm bộ nhớ, nhưng mất thứ tự của danh sách"
+    ],
+    "optionsEn": [
+      "It reacts instantly but may need to restore a deleted row",
+      "The screen stays truthful but reacts slower than optimistically",
+      "It saves a request but the server never learns of the delete",
+      "It saves memory but loses the order of the list"
+    ],
+    "answer": 1,
+    "explanation": "Chờ server xác nhận là lựa chọn đơn giản và an toàn.",
+    "explanationEn": "Waiting for the server is the simple and safe choice.",
+    "optionExplanations": [
+      "Sai: đó là mô tả optimistic update.",
+      "Đúng: phải chờ một vòng mạng trước khi dòng biến mất.",
+      "Sai: api::remove được gọi trước.",
+      "Sai: retain giữ nguyên thứ tự."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that describes optimistic updates.",
+      "Correct: the row waits a network round trip.",
+      "Wrong: api::remove is called first.",
+      "Wrong: retain preserves order."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Người dùng tải lại trang sau khi đăng nhập và vẫn ở màn hình bảng. Vì sao?",
+    "questionEn": "After logging in, a reload still shows the board. Why?",
+    "options": [
+      "Signal trong Leptos tự được giữ qua các lần tải trang",
+      "Server nhớ địa chỉ IP và gửi trang đã đăng nhập",
+      "Signal `token` được khởi tạo từ `localStorage`",
+      "Trình duyệt tự điền lại mật khẩu rồi gửi form"
+    ],
+    "optionsEn": [
+      "Leptos signals persist across page reloads by default",
+      "The server remembers the IP and sends a signed-in page",
+      "The `token` signal is initialised from `localStorage`",
+      "The browser refills the password and submits the form"
+    ],
+    "answer": 2,
+    "explanation": "Đây cũng là lý do XSS làm lộ được token.",
+    "explanationEn": "It is also why XSS could steal the token.",
+    "optionExplanations": [
+      "Sai: signal mất khi tải lại.",
+      "Sai: server chỉ gửi file tĩnh và JSON.",
+      "Đúng: token được lưu lại khi đăng nhập.",
+      "Sai: không có việc tự gửi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: signals are lost on reload.",
+      "Wrong: the server only sends static files and JSON.",
+      "Correct: the token was saved at login.",
+      "Wrong: nothing is auto-submitted."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Khi phát triển, vì sao request `/api/tasks` từ trang ở cổng 8080 tới được server ở cổng 3000?",
+    "questionEn": "In development, how does `/api/tasks` from the page on port 8080 reach the server on port 3000?",
+    "options": [
+      "Dev server của Trunk chuyển tiếp các đường dẫn `/api`",
+      "Trình duyệt thử cổng khác khi cổng 8080 trả 404",
+      "Server Axum chiếm luôn cổng 8080 khi ở chế độ dev",
+      "`API_BASE` được Trunk tự đặt thành cổng 3000"
+    ],
+    "optionsEn": [
+      "Trunk's dev server forwards paths under `/api`",
+      "The browser tries another port after a 404 on 8080",
+      "The Axum server also binds port 8080 in development",
+      "Trunk sets `API_BASE` to port 3000 automatically"
+    ],
+    "answer": 0,
+    "explanation": "Proxy giữ mọi thứ trên một origin.",
+    "explanationEn": "The proxy keeps everything on one origin.",
+    "optionExplanations": [
+      "Đúng: đó là cấu hình [[proxy]].",
+      "Sai: trình duyệt không tự dò cổng.",
+      "Sai: cổng 8080 là của Trunk.",
+      "Sai: ở bản web BASE để rỗng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the [[proxy]] setting.",
+      "Wrong: browsers never probe ports.",
+      "Wrong: port 8080 belongs to Trunk.",
+      "Wrong: BASE stays empty for the web build."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Vì sao bản web không cần CORS trên production, còn bản desktop thì cần?",
+    "questionEn": "Why does the web build need no CORS in production while the desktop build does?",
+    "options": [
+      "CORS chỉ áp dụng cho ứng dụng đã được đóng gói cài đặt",
+      "Web cùng origin với API; desktop có origin riêng",
+      "Bản web gọi API bằng Wasm nên được miễn CORS",
+      "Bản desktop không dùng được header Authorization"
+    ],
+    "optionsEn": [
+      "CORS applies only to applications that have been installed",
+      "Web shares the API's origin; desktop has its own origin",
+      "The web build calls from Wasm, which is exempt from CORS",
+      "The desktop build cannot use the Authorization header"
+    ],
+    "answer": 1,
+    "explanation": "Cùng origin thì CORS không can thiệp.",
+    "explanationEn": "With one origin CORS never applies.",
+    "optionExplanations": [
+      "Sai: CORS là luật của trình duyệt và webview.",
+      "Đúng: trang desktop được phục vụ từ tauri://localhost hoặc tương tự.",
+      "Sai: Wasm dùng fetch nên chịu cùng luật.",
+      "Sai: nó dùng header này bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: CORS is a browser and webview rule.",
+      "Correct: the desktop page is served from tauri://localhost or similar.",
+      "Wrong: Wasm uses fetch and follows the same rules.",
+      "Wrong: it uses the header normally."
+    ]
+  }
+]

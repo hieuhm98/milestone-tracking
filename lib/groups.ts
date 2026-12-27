@@ -25,7 +25,7 @@ export interface Group {
   descriptionEn: string;
   icon: string;
   /** Tailwind color name used for accents (must exist in the safelist below). */
-  accent: "blue" | "emerald" | "amber" | "rose" | "violet" | "orange" | "cyan" | "indigo" | "teal";
+  accent: "blue" | "emerald" | "amber" | "rose" | "violet" | "orange" | "cyan" | "indigo" | "teal" | "red";
   /** Which of the two course categories it belongs to. */
   category: CategoryId;
 }
@@ -121,8 +121,21 @@ export const GROUPS: Group[] = [
     category: "tech",
   },
   {
-    id: "quant",
+    id: "rust",
     order: 5,
+    label: "Lập trình Rust",
+    labelEn: "Learning Rust",
+    description:
+      "Học Rust từ đầu, rồi xây một ứng dụng thật: API bằng Axum và SQLite, giao diện web bằng Leptos (WebAssembly), triển khai với Docker và CI/CD, và ứng dụng desktop cho macOS, Windows, Linux bằng Tauri.",
+    descriptionEn:
+      "Rust from zero, then one real application: an API with Axum and SQLite, a web front end with Leptos (WebAssembly), deployment with Docker and CI/CD, and a desktop app for macOS, Windows and Linux with Tauri.",
+    icon: "R",
+    accent: "red",
+    category: "tech",
+  },
+  {
+    id: "quant",
+    order: 6,
     label: "Quant Developer",
     labelEn: "Quant Developer",
     description:
@@ -135,7 +148,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "po",
-    order: 6,
+    order: 7,
     label: "Product Owner",
     labelEn: "Product Owner",
     description:
@@ -148,7 +161,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "pm",
-    order: 7,
+    order: 8,
     label: "Project Manager",
     labelEn: "Project Manager",
     description:
@@ -161,7 +174,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "ba",
-    order: 8,
+    order: 9,
     label: "Business Analyst",
     labelEn: "Business Analyst",
     description:
@@ -174,7 +187,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "req",
-    order: 9,
+    order: 10,
     label: "Software Requirements",
     labelEn: "Software Requirements",
     description:
@@ -244,6 +257,11 @@ export const GROUP_ACCENT: Record<Group["accent"], { badge: string; bar: string;
     bar: "bg-teal-500",
     text: "text-teal-600 dark:text-teal-400",
   },
+  red: {
+    badge: "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800",
+    bar: "bg-red-500",
+    text: "text-red-600 dark:text-red-400",
+  },
 };
 
 // Course cover art for the study-path cards: a gradient per accent. Literal
@@ -257,5 +275,6 @@ export const GROUP_COVER: Record<Group["accent"], string> = {
   orange: "from-orange-500 via-orange-600 to-red-600",
   cyan: "from-cyan-500 via-cyan-600 to-blue-700",
   indigo: "from-indigo-500 via-indigo-600 to-violet-700",
+  red: "from-red-500 via-red-600 to-orange-700",
   teal: "from-teal-500 via-teal-600 to-emerald-800",
 };

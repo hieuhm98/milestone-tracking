@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI trường hợp serde báo lỗi khi đọc vào `NewTask { title: String }`.",
+      "promptEn": "Pick TWO cases where serde fails to read `NewTask { title: String }`.",
+      "options": [
+        "`{}`",
+        "`{\"title\": \"a\", \"x\": 1}`",
+        "`{\"title\": null}`",
+        "`{\"title\": \"\"}`"
+      ],
+      "optionsEn": [
+        "`{}`",
+        "`{\"title\": \"a\", \"x\": 1}`",
+        "`{\"title\": null}`",
+        "`{\"title\": \"\"}`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Thiếu field bắt buộc và null cho String đều là lỗi. Field lạ bị bỏ qua; chuỗi rỗng hợp lệ về kiểu, việc từ chối nó là của validation.",
+      "explanationEn": "A missing required field and null for a String both fail. Unknown fields are ignored; an empty string is type-valid, and rejecting it is validation's job.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI response của sample có body dạng `ErrorBody`.",
+      "promptEn": "Pick TWO responses of the sample whose body is an `ErrorBody`.",
+      "options": [
+        "404 khi sửa task không tồn tại",
+        "415 khi thiếu `Content-Type` JSON",
+        "409 khi email đã đăng ký",
+        "405 khi gọi sai method"
+      ],
+      "optionsEn": [
+        "404 when updating a missing task",
+        "415 when the JSON `Content-Type` is missing",
+        "409 when the email is already registered",
+        "405 when the method is wrong"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "ErrorBody chỉ đến từ ApiError. 415 và 405 do Axum tạo ra trước khi code của bạn chạy.",
+      "explanationEn": "ErrorBody only comes from ApiError. 415 and 405 are produced by Axum before your code runs.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Status code sample trả khi xoá task thành công là số nào?",
+      "promptEn": "Which status code does the sample return after deleting a task?",
+      "answer": "204",
+      "answerEn": "204",
+      "accept": [
+        "204",
+        "204 No Content",
+        "No Content"
+      ],
+      "explanation": "204 No Content: thành công và không có body.",
+      "explanationEn": "204 No Content: success with no body.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Vì front end đã chạy `validate_title`, server có thể bỏ bước này.",
+      "promptEn": "Because the front end already runs `validate_title`, the server can skip it.",
+      "answer": false,
+      "explanation": "Sai. Ai cũng gọi được API trực tiếp, nên server là nơi quyết định.",
+      "explanationEn": "False. Anyone can call the API directly, so the server is the authority.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Trong Axum, `Json` phải là tham số cuối vì nó tiêu thụ body của request.",
+      "promptEn": "In Axum, `Json` must be the last argument because it consumes the request body.",
+      "answer": true,
+      "explanation": "Đúng. Body chỉ đọc được một lần.",
+      "explanationEn": "True. The body can only be read once.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một origin không có trong `allow_origin` thì không thể gửi bất kỳ request nào tới server.",
+      "promptEn": "An origin missing from `allow_origin` cannot send any request at all to the server.",
+      "answer": false,
+      "explanation": "Sai. Request đơn giản vẫn tới server, trình duyệt chỉ không cho trang đọc response. CORS không phải tường lửa.",
+      "explanationEn": "False. A simple request still reaches the server; the browser just hides the response from the page. CORS is not a firewall.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về derive của serde.",
+      "promptEn": "Fill in the blanks about serde derives.",
+      "text": "[[1]] đọc JSON vào struct, còn [[2]] ghi struct ra JSON.",
+      "textEn": "[[1]] reads JSON into a struct and [[2]] writes a struct out as JSON.",
+      "options": [
+        "`Serialize`",
+        "`Deserialize`",
+        "`Debug`",
+        "`Clone`"
+      ],
+      "optionsEn": [
+        "`Serialize`",
+        "`Deserialize`",
+        "`Debug`",
+        "`Clone`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "Deserialize là chiều vào, Serialize là chiều ra.",
+      "explanationEn": "Deserialize is the inbound direction, Serialize the outbound.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền status code đúng.",
+      "promptEn": "Fill in the right status codes.",
+      "text": "Tạo task trả [[1]]; đăng ký email đã tồn tại trả [[2]]; JSON thiếu field bắt buộc trả [[3]].",
+      "textEn": "Creating a task returns [[1]]; registering an existing email returns [[2]]; JSON missing a required field returns [[3]].",
+      "options": [
+        "201",
+        "409",
+        "422",
+        "200",
+        "500"
+      ],
+      "optionsEn": [
+        "201",
+        "409",
+        "422",
+        "200",
+        "500"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "201 Created, 409 Conflict, 422 Unprocessable Entity.",
+      "explanationEn": "201 Created, 409 Conflict, 422 Unprocessable Entity.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước xử lý một `POST /api/tasks` cùng origin theo đúng thứ tự.",
+      "promptEn": "Order the steps of a same-origin `POST /api/tasks`.",
+      "items": [
+        {
+          "text": "Router khớp path và method",
+          "textEn": "The router matches path and method"
+        },
+        {
+          "text": "AuthUser kiểm tra token",
+          "textEn": "AuthUser checks the token"
+        },
+        {
+          "text": "Json deserialize body",
+          "textEn": "Json deserializes the body"
+        },
+        {
+          "text": "validate_title kiểm tra tiêu đề",
+          "textEn": "validate_title checks the title"
+        },
+        {
+          "text": "INSERT rồi trả 201",
+          "textEn": "INSERT, then answer 201"
+        }
+      ],
+      "explanation": "Extractor chạy lần lượt theo thứ tự tham số, rồi mới tới thân handler.",
+      "explanationEn": "Extractors run in argument order, then the handler body.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một ghi chú review về API. Chọn HAI câu sai.",
+      "promptEn": "Review notes about the API. Pick the TWO wrong statements.",
+      "statements": [
+        "`Task` được định nghĩa trong crate shared.",
+        "`PATCH` thay toàn bộ task nên phải gửi đủ mọi field.",
+        "Lỗi nội bộ được ghi log còn client chỉ nhận thông báo chung.",
+        "Task của người khác trả 403 để báo rõ lý do.",
+        "`Path<i64>` từ chối id không phải số trước khi handler chạy."
+      ],
+      "statementsEn": [
+        "`Task` is defined in the shared crate.",
+        "`PATCH` replaces the whole task, so every field must be sent.",
+        "Internal errors are logged and the client only gets a generic message.",
+        "Another user's task returns 403 to explain the reason.",
+        "`Path<i64>` rejects a non-numeric id before the handler runs."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "PATCH chỉ đổi field được gửi; task của người khác trả 404.",
+      "explanationEn": "PATCH changes only the fields sent; another user's task returns 404.",
+      "id": "d10"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI kiểu bị move khi gán.",
+      "promptEn": "Pick TWO types that are moved on assignment.",
+      "options": [
+        "`String`",
+        "`u64`",
+        "`Vec<u8>`",
+        "`char`",
+        "`[i32; 3]`"
+      ],
+      "optionsEn": [
+        "`String`",
+        "`u64`",
+        "`Vec<u8>`",
+        "`char`",
+        "`[i32; 3]`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "String và Vec sở hữu heap; các kiểu còn lại là Copy.",
+      "explanationEn": "String and Vec own heap memory; the others are Copy.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI việc được phép với một tham chiếu shared `&String`.",
+      "promptEn": "Pick TWO things allowed through a shared `&String`.",
+      "options": [
+        "Đọc độ dài",
+        "Gọi `push` để thêm ký tự",
+        "Tạo slice từ nó",
+        "Drop chuỗi gốc"
+      ],
+      "optionsEn": [
+        "Read the length",
+        "Call `push` to add a character",
+        "Take a slice of it",
+        "Drop the original string"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Shared chỉ cho đọc.",
+      "explanationEn": "A shared reference only reads.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Phương thức nào tạo bản sao sâu của một `String`?",
+      "promptEn": "Which method makes a deep copy of a `String`?",
+      "answer": "clone",
+      "answerEn": "clone",
+      "accept": [
+        "clone",
+        "clone()",
+        ".clone()"
+      ],
+      "explanation": "`clone()` chép cả dữ liệu heap.",
+      "explanationEn": "`clone()` copies the heap data too.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một tham chiếu bị huỷ sẽ drop luôn giá trị mà nó trỏ tới.",
+      "promptEn": "When a reference goes away, the value it points to is dropped with it.",
+      "answer": false,
+      "explanation": "Sai. Tham chiếu không sở hữu gì.",
+      "explanationEn": "False. A reference owns nothing.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một lần mượn kết thúc sau lần dùng cuối của tham chiếu, dù scope chưa đóng.",
+      "promptEn": "A borrow ends after the reference's last use, even if the scope is still open.",
+      "answer": true,
+      "explanation": "Đúng.",
+      "explanationEn": "True.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Có thể cắt `&s[0..n]` ở bất kỳ byte nào của chuỗi mà không gặp vấn đề.",
+      "promptEn": "You can cut `&s[0..n]` at any byte of a string without trouble.",
+      "answer": false,
+      "explanation": "Sai. Cắt giữa một ký tự sẽ panic.",
+      "explanationEn": "False. Cutting inside a character panics.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền quy tắc borrowing.",
+      "promptEn": "Fill in the borrowing rule.",
+      "text": "Được có nhiều [[1]] hoặc đúng một [[2]].",
+      "textEn": "You may have many [[1]] or exactly one [[2]].",
+      "options": [
+        "`&T`",
+        "`&mut T`",
+        "`Box<T>`",
+        "owner"
+      ],
+      "optionsEn": [
+        "`&T`",
+        "`&mut T`",
+        "`Box<T>`",
+        "owner"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Nhiều reader hoặc một writer.",
+      "explanationEn": "Many readers or one writer.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về bộ nhớ của `String`.",
+      "promptEn": "Fill in the blanks about a `String` in memory.",
+      "text": "Con trỏ và độ dài nằm trên [[1]], còn các ký tự nằm trên [[2]].",
+      "textEn": "The pointer and length sit on the [[1]], while the characters sit on the [[2]].",
+      "options": [
+        "stack",
+        "heap",
+        "disk",
+        "register"
+      ],
+      "optionsEn": [
+        "stack",
+        "heap",
+        "disk",
+        "register"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Header ở stack, nội dung ở heap.",
+      "explanationEn": "Header on the stack, contents on the heap.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi thao tác với kết quả đối với `let s: String`.",
+      "promptEn": "Match each operation to its effect on `let s: String`.",
+      "pairs": [
+        {
+          "left": "`let t = s;`",
+          "leftEn": "`let t = s;`",
+          "right": "Chuyển quyền sở hữu",
+          "rightEn": "Moves ownership"
+        },
+        {
+          "left": "`let t = s.clone();`",
+          "leftEn": "`let t = s.clone();`",
+          "right": "Hai chuỗi độc lập",
+          "rightEn": "Two independent strings"
+        },
+        {
+          "left": "`let t = &s;`",
+          "leftEn": "`let t = &s;`",
+          "right": "Mượn để đọc",
+          "rightEn": "Borrows for reading"
+        },
+        {
+          "left": "`let t = &s[..2];`",
+          "leftEn": "`let t = &s[..2];`",
+          "right": "Mượn một phần",
+          "rightEn": "Borrows a part"
+        }
+      ],
+      "explanation": "Cú pháp cho biết quyền sở hữu đi đâu.",
+      "explanationEn": "The syntax shows where ownership goes.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú review code. Chọn MỘT câu sai.",
+      "promptEn": "Code review notes. Pick the ONE wrong statement.",
+      "statements": [
+        "Hàm chỉ đọc nên nhận `&str`.",
+        "`clone` cấp phát thêm trên heap với `String`.",
+        "Sau khi move một `Vec`, tên cũ vẫn đọc được.",
+        "`&mut` cần biến gốc khai báo `mut`."
+      ],
+      "statementsEn": [
+        "A function that only reads should take `&str`.",
+        "`clone` on a `String` allocates more heap memory.",
+        "After moving a `Vec`, the old name can still be read.",
+        "`&mut` needs the original variable declared `mut`."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Đọc biến đã bị move là lỗi E0382.",
+      "explanationEn": "Reading a moved variable is error E0382.",
+      "id": "d10"
+    }
+  ]
+}

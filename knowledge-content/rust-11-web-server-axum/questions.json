@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Server trả status nhóm `4xx`. Điều đó nói gì?",
+    "questionEn": "A server answers with a `4xx` status. What does it say?",
+    "options": [
+      "Request có vấn đề cần client sửa",
+      "Server gặp lỗi nội bộ khi xử lý",
+      "Request thành công nhưng không có body",
+      "Client được chuyển sang địa chỉ khác"
+    ],
+    "optionsEn": [
+      "The request has a problem to fix",
+      "The server hit an internal fault",
+      "It succeeded but has no body",
+      "The client is sent elsewhere"
+    ],
+    "answer": 0,
+    "explanation": "`4xx` là lỗi phía request, `5xx` là lỗi phía server.",
+    "explanationEn": "`4xx` blames the request, `5xx` blames the server.",
+    "optionExplanations": [
+      "Ví dụ thiếu token hoặc dữ liệu sai.",
+      "Đó là nhóm `5xx`.",
+      "Đó là `204`, thuộc nhóm `2xx`.",
+      "Chuyển hướng thuộc nhóm `3xx`."
+    ],
+    "optionExplanationsEn": [
+      "For example a missing token or bad data.",
+      "That is the `5xx` family.",
+      "That is `204`, in the `2xx` family.",
+      "Redirects are `3xx`."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao taskboard tách `lib.rs` (dựng router) khỏi `main.rs`?",
+    "questionEn": "Why does the taskboard split `lib.rs` (builds the router) from `main.rs`?",
+    "options": [
+      "Test gọi được router mà không mở port",
+      "Để server chạy được nhiều request cùng lúc",
+      "Vì Axum cấm khai báo route trong `main`",
+      "Để chương trình biên dịch ra hai file chạy"
+    ],
+    "optionsEn": [
+      "Tests can call the router with no port",
+      "So the server handles requests concurrently",
+      "Because Axum forbids routes inside `main`",
+      "So that two executables get built"
+    ],
+    "answer": 0,
+    "explanation": "Test dùng được router như một thư viện.",
+    "explanationEn": "Tests can use the router as a library.",
+    "optionExplanations": [
+      "Test nằm ngoài crate binary vẫn dùng được `app`.",
+      "Đồng thời do tokio và Axum đảm nhiệm.",
+      "Ví dụ đầu tiên khai báo ngay trong `main`.",
+      "`lib.rs` tạo thư viện, không phải file chạy."
+    ],
+    "optionExplanationsEn": [
+      "Integration tests can use `app`.",
+      "Concurrency comes from tokio and Axum.",
+      "The first example does exactly that.",
+      "`lib.rs` produces a library, not an executable."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "HTTP không lưu trạng thái. Taskboard nhận ra người dùng ở request kế tiếp bằng cách nào?",
+    "questionEn": "HTTP is stateless. How does the taskboard know the user on the next request?",
+    "options": [
+      "Server nhớ địa chỉ IP sau khi đăng nhập",
+      "Kết nối TCP giữ phiên đăng nhập mãi",
+      "Client gửi token trong header `Authorization`",
+      "Email được gửi lại trong mỗi URL"
+    ],
+    "optionsEn": [
+      "The server remembers the IP after login",
+      "The TCP connection keeps the session",
+      "The client sends a token in `Authorization`",
+      "The email is repeated in every URL"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi request cần bảo vệ đều mang token.",
+    "explanationEn": "Every protected request carries the token.",
+    "optionExplanations": [
+      "IP không xác định được người dùng.",
+      "Ứng dụng không dựa vào kết nối.",
+      "Server kiểm tra token mỗi lần.",
+      "Email trong URL không chứng minh được gì."
+    ],
+    "optionExplanationsEn": [
+      "An IP does not identify a user.",
+      "The app does not rely on the connection.",
+      "The server verifies it every time.",
+      "An email in a URL proves nothing."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Với route `/api/tasks`, `get(tasks::list).post(tasks::create)` nghĩa là gì?",
+    "questionEn": "For `/api/tasks`, what does `get(tasks::list).post(tasks::create)` mean?",
+    "options": [
+      "`list` chạy trước rồi tới `create`",
+      "GET chạy `list`, POST chạy `create`",
+      "`create` chỉ chạy khi `list` thất bại",
+      "Đăng ký hai path khác nhau"
+    ],
+    "optionsEn": [
+      "`list` runs first and then `create`",
+      "GET runs `list`, POST runs `create`",
+      "`create` runs only if `list` fails",
+      "Two different paths are registered"
+    ],
+    "answer": 1,
+    "explanation": "Một path, mỗi method một handler.",
+    "explanationEn": "One path, one handler per method.",
+    "optionExplanations": [
+      "Đây không phải chuỗi xử lý nối tiếp.",
+      "Method quyết định handler.",
+      "Không có cơ chế dự phòng ở đây.",
+      "Chỉ có một path."
+    ],
+    "optionExplanationsEn": [
+      "This is not a processing chain.",
+      "The method picks the handler.",
+      "There is no fallback here.",
+      "There is only one path."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Đăng ký `.route(\"/api/tasks/:id\", ...)` trong Axum 0.8 thì sao?",
+    "questionEn": "What happens with `.route(\"/api/tasks/:id\", ...)` in Axum 0.8?",
+    "options": [
+      "Lỗi biên dịch ở dòng đó",
+      "Hoạt động giống `{id}`",
+      "Mọi request tới đó nhận 405",
+      "Panic khi dựng router"
+    ],
+    "optionsEn": [
+      "A compile error on that line",
+      "It works just like `{id}`",
+      "Requests to it all get 405",
+      "It panics while building"
+    ],
+    "answer": 3,
+    "explanation": "0.8 dùng `{id}`; cú pháp cũ gây panic khi dựng router.",
+    "explanationEn": "0.8 uses `{id}`; the old syntax panics when the router is built.",
+    "optionExplanations": [
+      "Path là chuỗi nên compiler không kiểm tra.",
+      "Cú pháp cũ không còn được nhận.",
+      "Router không dựng được nên chưa có request nào.",
+      "Lỗi lộ ra ngay lúc khởi động."
+    ],
+    "optionExplanationsEn": [
+      "The path is a string, unchecked by the compiler.",
+      "The old form is no longer accepted.",
+      "The router never gets built.",
+      "The fault shows at startup."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Handler trả `Result<StatusCode, ApiError>`. Điều kiện để `Err(ApiError::NotFound)` thành response `404`?",
+    "questionEn": "A handler returns `Result<StatusCode, ApiError>`. What lets `Err(ApiError::NotFound)` become a `404`?",
+    "options": [
+      "Axum đoán status từ tên biến thể",
+      "Mọi `Err` tự động là `404`",
+      "`ApiError` hiện thực `IntoResponse`",
+      "`TraceLayer` chuyển lỗi thành status"
+    ],
+    "optionsEn": [
+      "Axum guesses from the variant name",
+      "Every `Err` is a `404` by default",
+      "`ApiError` implements `IntoResponse`",
+      "`TraceLayer` converts the error"
+    ],
+    "answer": 2,
+    "explanation": "Cả hai vế của `Result` đều phải là `IntoResponse`.",
+    "explanationEn": "Both sides of the `Result` must be `IntoResponse`.",
+    "optionExplanations": [
+      "Framework không đọc tên biến thể.",
+      "Không có mặc định nào như vậy.",
+      "Trong đó nó chọn status cho từng biến thể.",
+      "`TraceLayer` chỉ ghi log."
+    ],
+    "optionExplanationsEn": [
+      "The framework never reads variant names.",
+      "No such default exists.",
+      "There it picks a status for each variant.",
+      "`TraceLayer` only logs."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trả `(StatusCode::CREATED, Json(task))` cho ra response nào?",
+    "questionEn": "What response does `(StatusCode::CREATED, Json(task))` give?",
+    "options": [
+      "Status `201` với body JSON của task",
+      "Status `200` với body là mảng hai phần tử",
+      "Status `201` với body rỗng",
+      "Lỗi biên dịch vì handler trả hai giá trị"
+    ],
+    "optionsEn": [
+      "Status `201` with the task as JSON",
+      "Status `200` with a two-element array",
+      "Status `201` with an empty body",
+      "A compile error for returning two values"
+    ],
+    "answer": 0,
+    "explanation": "Cặp status và body được ghép lại.",
+    "explanationEn": "The pair combines a status and a body.",
+    "optionExplanations": [
+      "Đúng ý nghĩa của cặp này.",
+      "Tuple này được hiểu là status và body.",
+      "`Json(task)` là body.",
+      "Tuple hiện thực `IntoResponse`."
+    ],
+    "optionExplanationsEn": [
+      "That is what the pair means.",
+      "The tuple is read as status plus body.",
+      "`Json(task)` is the body.",
+      "The tuple implements `IntoResponse`."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Client gửi JSON đúng cú pháp nhưng thiếu field `title` tới `POST /api/tasks` (có token). Status?",
+    "questionEn": "A client sends well-formed JSON without the `title` field to `POST /api/tasks`, with a token. Status?",
+    "options": [
+      "`415`",
+      "`500`",
+      "`201`",
+      "`422`"
+    ],
+    "optionsEn": [
+      "`415`",
+      "`500`",
+      "`201`",
+      "`422`"
+    ],
+    "answer": 3,
+    "explanation": "JSON hợp lệ nhưng sai cấu trúc cho `422`.",
+    "explanationEn": "Valid JSON of the wrong shape gives `422`.",
+    "optionExplanations": [
+      "`415` là khi `Content-Type` không phải JSON.",
+      "Đây là lỗi của client, không phải server.",
+      "Handler còn chưa được chạy.",
+      "Không deserialize được thành `NewTask`."
+    ],
+    "optionExplanationsEn": [
+      "`415` is for a non-JSON `Content-Type`.",
+      "This is the client's fault.",
+      "The handler never runs.",
+      "It cannot deserialize into `NewTask`."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Vì sao `Json<T>` phải là tham số cuối của handler?",
+    "questionEn": "Why must `Json<T>` be the last argument of a handler?",
+    "options": [
+      "Vì parse JSON chậm nên phải chạy sau cùng",
+      "Nó tiêu thụ body, mà body chỉ đọc một lần",
+      "Để `State` được clone trước khi đọc dữ liệu",
+      "Vì Rust bắt tham số có generic đứng cuối"
+    ],
+    "optionsEn": [
+      "Parsing JSON is slow, so it goes last",
+      "It consumes the body, which is read once",
+      "So `State` is cloned before reading data",
+      "Rust requires generic arguments to be last"
+    ],
+    "answer": 1,
+    "explanation": "Nó tiêu thụ body, thứ chỉ đọc được một lần.",
+    "explanationEn": "It consumes the body, which can be read only once.",
+    "optionExplanations": [
+      "Đây là quy tắc về kiểu, không phải tốc độ.",
+      "Các extractor trước chỉ đọc phần đầu request.",
+      "`State` không phụ thuộc vào body.",
+      "Rust không có luật đó."
+    ],
+    "optionExplanationsEn": [
+      "It is a type rule, not about speed.",
+      "Earlier extractors read only the request head.",
+      "`State` does not depend on the body.",
+      "Rust has no such rule."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Request `PATCH /api/tasks/5` không có token, body hỏng. Client nhận gì?",
+    "questionEn": "`PATCH /api/tasks/5` arrives with no token and a broken body. What does the client get?",
+    "options": [
+      "`400` vì body hỏng",
+      "`401`, body chưa được xem tới",
+      "`404` vì không tìm thấy task",
+      "`500` vì hai lỗi cùng lúc"
+    ],
+    "optionsEn": [
+      "`400` for the broken body",
+      "`401`, with the body never read",
+      "`404` for a missing task",
+      "`500` for two faults at once"
+    ],
+    "answer": 1,
+    "explanation": "`AuthUser` đứng trước `Json` nên thất bại trước.",
+    "explanationEn": "`AuthUser` comes before `Json`, so it fails first.",
+    "optionExplanations": [
+      "`Json` đứng sau `AuthUser`.",
+      "Lỗi đầu tiên kết thúc request.",
+      "Handler chưa chạy.",
+      "Chỉ lỗi đầu tiên được trả."
+    ],
+    "optionExplanationsEn": [
+      "`Json` comes after `AuthUser`.",
+      "The first failure ends the request.",
+      "The handler never runs.",
+      "Only the first failure is returned."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao `AppState` cần `#[derive(Clone)]` và field rẻ khi clone?",
+    "questionEn": "Why does `AppState` derive `Clone` and hold fields that are cheap to clone?",
+    "options": [
+      "Mỗi request cần database riêng",
+      "Để handler sửa secret an toàn",
+      "Vì `with_state` chỉ nhận kiểu `Copy`",
+      "State được clone cho mỗi request"
+    ],
+    "optionsEn": [
+      "Each request needs its own database",
+      "So handlers can safely edit the secret",
+      "Because `with_state` takes only `Copy`",
+      "The state is cloned for each request"
+    ],
+    "answer": 3,
+    "explanation": "Axum clone state cho mỗi request.",
+    "explanationEn": "Axum clones the state for each request.",
+    "optionExplanations": [
+      "Các bản clone dùng chung một pool.",
+      "Secret không bao giờ bị sửa.",
+      "Yêu cầu là `Clone`, không phải `Copy`.",
+      "Clone pool và `Arc` chỉ tăng bộ đếm tham chiếu."
+    ],
+    "optionExplanationsEn": [
+      "The clones share one pool.",
+      "The secret is never edited.",
+      "The bound is `Clone`, not `Copy`.",
+      "Cloning a pool or `Arc` just bumps a count."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Có `.layer(cors).layer(TraceLayer)`. Layer nào thấy request trước?",
+    "questionEn": "Given `.layer(cors).layer(TraceLayer)`, which layer sees a request first?",
+    "options": [
+      "`TraceLayer`",
+      "`CorsLayer`",
+      "Cả hai cùng lúc",
+      "Tùy từng request"
+    ],
+    "optionsEn": [
+      "`TraceLayer`",
+      "`CorsLayer`",
+      "Both at the same time",
+      "It varies per request"
+    ],
+    "answer": 0,
+    "explanation": "Layer thêm sau bọc ngoài.",
+    "explanationEn": "The layer added later wraps the others.",
+    "optionExplanations": [
+      "Nó được thêm sau nên ở ngoài cùng.",
+      "Nó được thêm trước nên nằm bên trong.",
+      "Layer lồng vào nhau theo thứ tự.",
+      "Thứ tự cố định khi dựng router."
+    ],
+    "optionExplanationsEn": [
+      "Added last, so it is outermost.",
+      "Added first, so it sits inside.",
+      "Layers nest in an order.",
+      "The order is fixed when built."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`STATIC_DIR` được đặt và người dùng mở `/settings`, không có file tên đó. Server trả gì?",
+    "questionEn": "`STATIC_DIR` is set and a user opens `/settings`; no such file exists. What is served?",
+    "options": [
+      "`404` với body rỗng",
+      "`405` vì sai method",
+      "Nội dung `index.html`",
+      "Danh sách file trong thư mục"
+    ],
+    "optionsEn": [
+      "A `404` with an empty body",
+      "A `405` for the wrong method",
+      "The content of `index.html`",
+      "A listing of the folder"
+    ],
+    "answer": 2,
+    "explanation": "Fallback cuối cùng là `index.html`.",
+    "explanationEn": "The last fallback is `index.html`.",
+    "optionExplanations": [
+      "`fallback(index)` thay thế việc đó.",
+      "Không route nào khớp path này.",
+      "Để front end tự định tuyến.",
+      "`ServeDir` không liệt kê thư mục."
+    ],
+    "optionExplanationsEn": [
+      "`fallback(index)` replaces that.",
+      "No route matches this path.",
+      "So the front end can route it.",
+      "`ServeDir` does not list folders."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Server chạy trong container với `HOST` mặc định, bên ngoài không gọi được. Vì sao?",
+    "questionEn": "In a container with the default `HOST`, nothing outside can reach the server. Why?",
+    "options": [
+      "Port `3000` bị cấm dùng bên trong container",
+      "Thiếu `STATIC_DIR` nên server không mở port",
+      "Axum chỉ chạy được trên máy phát triển",
+      "`127.0.0.1` chỉ nhận kết nối từ bên trong container"
+    ],
+    "optionsEn": [
+      "Port `3000` is forbidden inside a container",
+      "Without `STATIC_DIR` no port is opened",
+      "Axum only runs on a development machine",
+      "`127.0.0.1` only accepts traffic from inside it"
+    ],
+    "answer": 3,
+    "explanation": "`127.0.0.1` chỉ nhận kết nối nội bộ.",
+    "explanationEn": "`127.0.0.1` accepts local connections only.",
+    "optionExplanations": [
+      "Port này dùng được.",
+      "Biến này chỉ liên quan tới file tĩnh.",
+      "Axum chạy bình thường trong container.",
+      "Cần đặt `HOST=0.0.0.0`."
+    ],
+    "optionExplanationsEn": [
+      "The port is fine.",
+      "It only concerns static files.",
+      "Axum runs fine in containers.",
+      "Set `HOST=0.0.0.0`."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Chạy `cargo run -p server` mà không đặt `JWT_SECRET`. Kết quả?",
+    "questionEn": "You run `cargo run -p server` without `JWT_SECRET`. What happens?",
+    "options": [
+      "Server tự sinh secret ngẫu nhiên",
+      "Server chạy, chỉ đăng nhập bị lỗi",
+      "Server dừng với lỗi thiếu biến",
+      "Server chạy với secret `dev-secret`"
+    ],
+    "optionsEn": [
+      "It generates a random secret itself",
+      "It runs and only login is broken",
+      "It exits saying the variable is unset",
+      "It runs using the secret `dev-secret`"
+    ],
+    "answer": 2,
+    "explanation": "`main` trả lỗi ngay.",
+    "explanationEn": "`main` returns an error at once.",
+    "optionExplanations": [
+      "Code không làm điều đó.",
+      "Nó dừng trước khi mở port.",
+      "Cố ý không có giá trị mặc định.",
+      "`dev-secret` chỉ là ví dụ bạn tự đặt."
+    ],
+    "optionExplanationsEn": [
+      "The code does not do that.",
+      "It stops before opening a port.",
+      "There is deliberately no default.",
+      "`dev-secret` is just the value you set."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Gọi `curl -i /api/tasks` không token mà nhận `401`. Kết luận hợp lý?",
+    "questionEn": "`curl -i /api/tasks` without a token returns `401`. What is the sensible reading?",
+    "options": [
+      "Server đang lỗi và cần khởi động lại",
+      "Route được bảo vệ đúng thiết kế",
+      "Path sai nên router không tìm thấy",
+      "Database chưa được tạo nên bị từ chối"
+    ],
+    "optionsEn": [
+      "The server is broken and needs a restart",
+      "The route is protected as intended",
+      "The path is wrong and was not found",
+      "The database is missing, so it refuses"
+    ],
+    "answer": 1,
+    "explanation": "Route được bảo vệ đúng như thiết kế.",
+    "explanationEn": "The route is protected as designed.",
+    "optionExplanations": [
+      "Server lỗi sẽ trả `5xx`.",
+      "`AuthUser` từ chối request.",
+      "Path sai cho `404`.",
+      "Request bị chặn trước khi chạm database."
+    ],
+    "optionExplanationsEn": [
+      "A failing server answers `5xx`.",
+      "`AuthUser` rejected the request.",
+      "A wrong path gives `404`.",
+      "It is stopped before touching the database."
+    ]
+  }
+]

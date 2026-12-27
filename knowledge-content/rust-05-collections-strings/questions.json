@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Kiểu nào phù hợp nhất để giữ một danh sách task mà số lượng thay đổi khi chạy?",
+    "questionEn": "Which type fits a list of tasks whose length changes while the program runs?",
+    "options": [
+      "`[Task; 10]`",
+      "`HashSet<Task>`",
+      "`Vec<Task>`",
+      "`&[Task]`"
+    ],
+    "optionsEn": [
+      "`[Task; 10]`",
+      "`HashSet<Task>`",
+      "`Vec<Task>`",
+      "`&[Task]`"
+    ],
+    "answer": 2,
+    "explanation": "`Vec<T>` là danh sách có thứ tự, co giãn được trên heap.",
+    "explanationEn": "`Vec<T>` is the ordered, growable list on the heap.",
+    "optionExplanations": [
+      "Sai: mảng có độ dài cố định lúc biên dịch.",
+      "Sai: tập hợp không giữ thứ tự.",
+      "Đúng: danh sách co giãn, giữ thứ tự.",
+      "Sai: slice chỉ mượn, không tự lớn thêm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an array has a length fixed at compile time.",
+      "Wrong: a set keeps no order.",
+      "Correct: a growable list that keeps order.",
+      "Wrong: a slice only borrows and cannot grow."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Biến `v` là `Vec<i32>` rỗng và khai báo `mut`. `v.pop()` trả về gì?",
+    "questionEn": "`v` is an empty `Vec<i32>` declared `mut`. What does `v.pop()` return?",
+    "options": [
+      "`None`, và chương trình chạy tiếp",
+      "`0`, giá trị mặc định của kiểu `i32`",
+      "Nó panic vì vector đang rỗng",
+      "`undefined`, giống mảng JavaScript"
+    ],
+    "optionsEn": [
+      "`None`, and the program carries on",
+      "`0`, the default value of type `i32`",
+      "It panics because the vector is empty",
+      "`undefined`, like a JavaScript array"
+    ],
+    "answer": 0,
+    "explanation": "`pop` trả về `Option<T>`; vector rỗng cho `None`.",
+    "explanationEn": "`pop` returns `Option<T>`; an empty vector gives `None`.",
+    "optionExplanations": [
+      "Đúng: không có gì để lấy nên là `None`.",
+      "Sai: Rust không tự bịa giá trị mặc định.",
+      "Sai: panic xảy ra với `v[i]`, không phải `pop`.",
+      "Sai: Rust không có `undefined`."
+    ],
+    "optionExplanationsEn": [
+      "Correct: there is nothing to take, so it is `None`.",
+      "Wrong: Rust does not invent a default value.",
+      "Wrong: panics come from `v[i]`, not from `pop`.",
+      "Wrong: Rust has no `undefined`."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Index `i` do người dùng nhập. Nên đọc phần tử của `v` thế nào?",
+    "questionEn": "The index `i` is typed by a user. How should you read the element of `v`?",
+    "options": [
+      "Dùng `v[i]` vì compiler sẽ kiểm tra `i`",
+      "Dùng `v.remove(i)` để tránh bị lỗi",
+      "Dùng `&v[i]` vì reference không panic",
+      "Dùng `v.get(i)` rồi xử lý trường hợp `None`"
+    ],
+    "optionsEn": [
+      "Use `v[i]` because the compiler checks `i`",
+      "Use `v.remove(i)` to avoid an error",
+      "Use `&v[i]` because references never panic",
+      "Use `v.get(i)` and handle the `None` case"
+    ],
+    "answer": 3,
+    "explanation": "Dữ liệu ngoài có thể sai, nên dùng `get` và xử lý `None`.",
+    "explanationEn": "Outside input can be wrong, so use `get` and handle `None`.",
+    "optionExplanations": [
+      "Sai: compiler không biết `i` lúc biên dịch; sẽ panic lúc chạy.",
+      "Sai: `remove` cũng panic và còn xoá phần tử.",
+      "Sai: phép index vẫn diễn ra và vẫn panic.",
+      "Đúng: index sai trở thành một giá trị bạn xử lý được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the compiler cannot know `i`; it panics at run time.",
+      "Wrong: `remove` also panics, and it deletes.",
+      "Wrong: the indexing still happens and still panics.",
+      "Correct: a bad index becomes a value you can handle."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Code: `let first = &v[0]; v.push(4); println!(\"{first}\");` Vì sao compiler từ chối?",
+    "questionEn": "Code: `let first = &v[0]; v.push(4); println!(\"{first}\");` Why does the compiler reject it?",
+    "options": [
+      "Không được lấy reference tới phần tử đầu tiên của vector",
+      "`push` cần mutable borrow khi `first` còn đang được dùng",
+      "`println!` chỉ nhận giá trị có sở hữu, không nhận reference",
+      "Vector có ba phần tử thì không thể `push` thêm phần tử nữa"
+    ],
+    "optionsEn": [
+      "You may not take a reference to a vector's first element",
+      "`push` needs `v` mutably while `first` lives",
+      "`println!` only accepts owned values, never references",
+      "A vector with three elements cannot be pushed to again"
+    ],
+    "answer": 1,
+    "explanation": "`push` cần mượn mutable cả vector trong khi `first` còn đang mượn.",
+    "explanationEn": "`push` needs a mutable borrow of the whole vector while `first` still borrows it.",
+    "optionExplanations": [
+      "Sai: lấy reference là hợp lệ.",
+      "Đúng: vector có thể cấp phát lại và làm `first` treo.",
+      "Sai: `println!` in reference bình thường.",
+      "Sai: vector lớn thêm được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: taking the reference is legal.",
+      "Correct: the vector may reallocate and leave `first` dangling.",
+      "Wrong: `println!` prints references fine.",
+      "Wrong: vectors grow."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một hàm chỉ đọc văn bản. Kiểu tham số nên dùng là gì?",
+    "questionEn": "A function only reads some text. Which parameter type should it use?",
+    "options": [
+      "`&str`",
+      "`String`",
+      "`&String`",
+      "`&mut String`"
+    ],
+    "optionsEn": [
+      "`&str`",
+      "`String`",
+      "`&String`",
+      "`&mut String`"
+    ],
+    "answer": 0,
+    "explanation": "`&str` nhận được literal, `&String` và slice.",
+    "explanationEn": "`&str` accepts literals, `&String` and slices.",
+    "optionExplanations": [
+      "Đúng: linh hoạt nhất và không cấp phát.",
+      "Sai: bắt người gọi giao quyền sở hữu hoặc clone.",
+      "Sai: literal không truyền vào trực tiếp được.",
+      "Sai: đòi quyền sửa mà hàm không cần."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the most flexible and allocates nothing.",
+      "Wrong: forces the caller to give up or clone the value.",
+      "Wrong: a literal cannot be passed directly.",
+      "Wrong: asks for write access it does not need."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "`let s = \"Việt\";` thì `s.len()` và `s.chars().count()` lần lượt là bao nhiêu?",
+    "questionEn": "For `let s = \"Việt\";`, what are `s.len()` and `s.chars().count()`?",
+    "options": [
+      "4 và 4",
+      "4 và 6",
+      "6 và 4",
+      "8 và 4"
+    ],
+    "optionsEn": [
+      "4 and 4",
+      "4 and 6",
+      "6 and 4",
+      "8 and 4"
+    ],
+    "answer": 2,
+    "explanation": "`ệ` chiếm ba byte, ba chữ còn lại mỗi chữ một byte.",
+    "explanationEn": "`ệ` takes three bytes and the other three letters one each.",
+    "optionExplanations": [
+      "Sai: `len()` đếm byte chứ không đếm ký tự.",
+      "Sai: bị đảo ngược.",
+      "Đúng: 6 byte, 4 char.",
+      "Sai: chỉ `ệ` dùng nhiều byte."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `len()` counts bytes, not characters.",
+      "Wrong: the two are swapped.",
+      "Correct: 6 bytes, 4 chars.",
+      "Wrong: only `ệ` uses more than one byte."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao `s[0]` không biên dịch được khi `s` là `String`?",
+    "questionEn": "Why does `s[0]` fail to compile when `s` is a `String`?",
+    "options": [
+      "`String` được lưu trên stack nên không thể đánh chỉ số vào",
+      "Một ký tự UTF-8 dài 1 đến 4 byte, index theo số dễ gây hiểu sai",
+      "Chuỗi Rust kết thúc bằng byte 0 nên vị trí 0 được dành riêng",
+      "Chỉ có kiểu `&str` mới cho phép viết `s[0]` để lấy ký tự"
+    ],
+    "optionsEn": [
+      "`String` lives on the stack, so it cannot be indexed at all",
+      "Characters are 1 to 4 bytes wide in UTF-8",
+      "Rust strings end in a zero byte, so position 0 is reserved",
+      "Only the `&str` type allows writing `s[0]` to get a character"
+    ],
+    "answer": 1,
+    "explanation": "Chuỗi là UTF-8 độ rộng thay đổi, nên byte thứ 0 chưa chắc là một ký tự trọn vẹn.",
+    "explanationEn": "Strings are variable-width UTF-8, so a byte position is not a character position.",
+    "optionExplanations": [
+      "Sai: nội dung `String` nằm trên heap.",
+      "Đúng: vì thế Rust bắt bạn nói rõ byte hay char.",
+      "Sai: chuỗi Rust lưu độ dài, không có byte kết thúc.",
+      "Sai: `&str` cũng không cho."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a `String`'s contents are on the heap.",
+      "Correct: so Rust makes you say bytes or chars.",
+      "Wrong: Rust strings store a length, not a terminator.",
+      "Wrong: `&str` does not allow it either."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`&s[0..2]` chạy trên chuỗi có điểm cắt nằm giữa một ký tự. Điều gì xảy ra?",
+    "questionEn": "`&s[0..2]` runs on a string where the end falls inside a character. What happens?",
+    "options": [
+      "Nó trả về nửa ký tự đó",
+      "Nó tự làm tròn đến hết ký tự",
+      "Compiler báo lỗi trước khi chạy",
+      "Chương trình panic lúc chạy"
+    ],
+    "optionsEn": [
+      "It returns half of the character",
+      "It rounds up to the whole character",
+      "The compiler rejects it first",
+      "The program panics at run time"
+    ],
+    "answer": 3,
+    "explanation": "Cắt theo byte phải rơi đúng ranh giới ký tự, nếu không sẽ panic.",
+    "explanationEn": "A byte range must fall on character boundaries or the program panics.",
+    "optionExplanations": [
+      "Sai: `&str` luôn phải là UTF-8 hợp lệ.",
+      "Sai: không có làm tròn tự động.",
+      "Sai: nội dung chuỗi thường chỉ biết lúc chạy.",
+      "Đúng: dùng `s.get(0..2)` để nhận `None`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a `&str` must always be valid UTF-8.",
+      "Wrong: there is no automatic rounding.",
+      "Wrong: the contents are usually known only at run time.",
+      "Correct: use `s.get(0..2)` to get `None` instead."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`let url = format!(\"{path}/{id}\");` ảnh hưởng gì đến `path`?",
+    "questionEn": "What does `let url = format!(\"{path}/{id}\");` do to `path`?",
+    "options": [
+      "`path` bị move vào `url` và không dùng được nữa",
+      "`path` bị sửa tại chỗ để thêm `/` và `id` vào cuối",
+      "`path` phải được khai báo `mut` thì dòng này mới chạy",
+      "`path` vẫn dùng được, `format!` chỉ mượn nó"
+    ],
+    "optionsEn": [
+      "`path` is moved into `url` and cannot be used again",
+      "`path` is changed in place to end with `/` and the id",
+      "`path` must be declared `mut` for this line to work",
+      "`path` stays usable; `format!` only borrows it"
+    ],
+    "answer": 3,
+    "explanation": "`format!` chỉ mượn đối số và tạo một `String` mới.",
+    "explanationEn": "`format!` only borrows its arguments and builds a new `String`.",
+    "optionExplanations": [
+      "Sai: đó là hành vi của `path + &x`.",
+      "Sai: muốn sửa tại chỗ phải dùng `push_str`.",
+      "Sai: chỉ đọc nên không cần `mut`.",
+      "Đúng: không mất quyền sở hữu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is what `path + &x` does.",
+      "Wrong: changing in place needs `push_str`.",
+      "Wrong: it is only read, so `mut` is not needed.",
+      "Correct: ownership stays where it was."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "`owners` là `HashMap<String, u32>`. `owners.get(\"chi\")` trả về gì khi không có khoá `chi`?",
+    "questionEn": "`owners` is a `HashMap<String, u32>`. What does `owners.get(\"chi\")` return when there is no key `chi`?",
+    "options": [
+      "`Some(0)`",
+      "`None`",
+      "Một lỗi panic",
+      "`Err(NotFound)`"
+    ],
+    "optionsEn": [
+      "`Some(0)`",
+      "`None`",
+      "A panic",
+      "`Err(NotFound)`"
+    ],
+    "answer": 1,
+    "explanation": "`get` trả về `Option<&V>`.",
+    "explanationEn": "`get` returns `Option<&V>`.",
+    "optionExplanations": [
+      "Sai: không có giá trị mặc định ngầm.",
+      "Đúng: thiếu khoá là một giá trị bạn phải xử lý.",
+      "Sai: `get` không panic; `map[key]` mới panic.",
+      "Sai: nó trả `Option`, không phải `Result`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no implicit default.",
+      "Correct: a missing key is a value you must handle.",
+      "Wrong: `get` does not panic; `map[key]` does.",
+      "Wrong: it returns an `Option`, not a `Result`."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`*counts.entry(word).or_insert(0) += 1;` làm gì?",
+    "questionEn": "What does `*counts.entry(word).or_insert(0) += 1;` do?",
+    "options": [
+      "Đặt số đếm của `word` thành 1 mỗi lần, ghi đè giá trị cũ",
+      "Chỉ thêm `word` khi chưa có, còn có rồi thì không làm gì",
+      "Tăng số đếm của `word`, bắt đầu từ 0 nếu chưa có khoá đó",
+      "Panic ở lần đầu gặp `word` vì khoá chưa tồn tại trong map"
+    ],
+    "optionsEn": [
+      "Sets the count for `word` to 1 each time, overwriting it",
+      "Adds `word` only when new and otherwise does nothing",
+      "Adds one to the count for `word`, starting at 0 if absent",
+      "Panics the first time, because the key is not in the map"
+    ],
+    "answer": 2,
+    "explanation": "`or_insert` chèn 0 nếu chưa có rồi trả mutable reference để cộng.",
+    "explanationEn": "`or_insert` adds 0 when missing and returns a mutable reference to add to.",
+    "optionExplanations": [
+      "Sai: `or_insert` không ghi đè giá trị đã có.",
+      "Sai: `+= 1` chạy trong cả hai trường hợp.",
+      "Đúng: đúng mẫu đếm quen thuộc.",
+      "Sai: `entry` xử lý khoá chưa có."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `or_insert` never overwrites an existing value.",
+      "Wrong: `+= 1` runs in both cases.",
+      "Correct: the usual counting pattern.",
+      "Wrong: `entry` handles the missing key."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn in một `HashMap` hai lần chạy và thấy thứ tự khoá khác nhau. Nên hiểu thế nào?",
+    "questionEn": "You print a `HashMap` in two runs and the key order differs. What does that mean?",
+    "options": [
+      "Bình thường; cần khoá theo thứ tự thì dùng `BTreeMap`",
+      "Có bug data race trong phần code chèn vào map",
+      "Map đã làm mất một phần dữ liệu khi cấp phát lại",
+      "Phải gọi `sort()` trên chính `HashMap` trước khi in"
+    ],
+    "optionsEn": [
+      "Normal; use `BTreeMap` if you need ordered keys",
+      "There is a data race in the code that inserts",
+      "The map lost some data when it reallocated",
+      "You must call `sort()` on the `HashMap` first"
+    ],
+    "answer": 0,
+    "explanation": "`HashMap` không quy định thứ tự; cần thứ tự thì dùng `BTreeMap`.",
+    "explanationEn": "A `HashMap` specifies no order; use `BTreeMap` for sorted keys.",
+    "optionExplanations": [
+      "Đúng: thứ tự duyệt không được bảo đảm.",
+      "Sai: chương trình một thread cũng như vậy.",
+      "Sai: chỉ thứ tự khác, dữ liệu vẫn đủ.",
+      "Sai: `HashMap` không có `sort`."
+    ],
+    "optionExplanationsEn": [
+      "Correct: iteration order is not guaranteed.",
+      "Wrong: a single-threaded program does the same.",
+      "Wrong: only the order differs; nothing is lost.",
+      "Wrong: `HashMap` has no `sort`."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Sau vòng `for name in names { ... }` với `names: Vec<String>`, `names` ở trạng thái nào?",
+    "questionEn": "After `for name in names { ... }` with `names: Vec<String>`, what state is `names` in?",
+    "options": [
+      "Còn nguyên và dùng tiếp bình thường",
+      "Đã bị move nên không dùng lại được",
+      "Còn đó nhưng đã thành vector rỗng",
+      "Còn dùng được nhưng chỉ để đọc"
+    ],
+    "optionsEn": [
+      "Intact and usable as before",
+      "Moved, so it cannot be used again",
+      "Still there, but now an empty vector",
+      "Usable, but only for reading"
+    ],
+    "answer": 1,
+    "explanation": "Duyệt theo giá trị gọi `into_iter` và move vector.",
+    "explanationEn": "Looping by value calls `into_iter` and moves the vector.",
+    "optionExplanations": [
+      "Sai: đó là `for name in &names`.",
+      "Đúng: muốn giữ thì duyệt `&names`.",
+      "Sai: biến không còn hợp lệ, không phải rỗng.",
+      "Sai: move không để lại quyền đọc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `for name in &names`.",
+      "Correct: loop over `&names` to keep it.",
+      "Wrong: the variable is invalid, not empty.",
+      "Wrong: a move leaves no read access."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Muốn tăng mọi phần tử của `prices: Vec<i32>` lên 1 tại chỗ, vòng lặp nào đúng?",
+    "questionEn": "To add 1 to every element of `prices: Vec<i32>` in place, which loop is right?",
+    "options": [
+      "`for p in &prices { *p += 1; }`",
+      "`for mut p in prices { p += 1; }`",
+      "`for p in prices.iter() { p += 1; }`",
+      "`for p in &mut prices { *p += 1; }`"
+    ],
+    "optionsEn": [
+      "`for p in &prices { *p += 1; }`",
+      "`for mut p in prices { p += 1; }`",
+      "`for p in prices.iter() { p += 1; }`",
+      "`for p in &mut prices { *p += 1; }`"
+    ],
+    "answer": 3,
+    "explanation": "`&mut prices` cho `&mut i32`, sửa qua `*p`.",
+    "explanationEn": "`&mut prices` yields `&mut i32`, changed through `*p`.",
+    "optionExplanations": [
+      "Sai: shared reference không cho sửa.",
+      "Sai: chỉ sửa bản sao và còn move vector.",
+      "Sai: `iter` cho `&i32`, không sửa được.",
+      "Đúng: mượn mutable từng phần tử."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a shared reference cannot be written.",
+      "Wrong: changes a copy and moves the vector.",
+      "Wrong: `iter` yields `&i32`, which cannot be changed.",
+      "Correct: borrows each element mutably."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao `validate_title` kiểm tra bằng `title.chars().count()` thay vì `title.len()`?",
+    "questionEn": "Why does `validate_title` check `title.chars().count()` instead of `title.len()`?",
+    "options": [
+      "Giới hạn tính theo ký tự, còn `len()` đếm byte UTF-8",
+      "`len()` không tồn tại trên `&str`, chỉ có trên `String`",
+      "`chars().count()` chạy nhanh hơn `len()` trên chuỗi dài",
+      "`len()` tính cả khoảng trắng đã bị `trim` cắt bỏ ở trên"
+    ],
+    "optionsEn": [
+      "The limit is in characters, while `len()` counts UTF-8 bytes",
+      "`len()` does not exist on `&str`, only on `String`",
+      "`chars().count()` runs faster than `len()` on long text",
+      "`len()` would include the spaces that `trim` removed"
+    ],
+    "answer": 0,
+    "explanation": "Giới hạn tính theo ký tự; `len()` sẽ từ chối sớm tiêu đề có dấu.",
+    "explanationEn": "The limit is in characters; `len()` would reject accented titles too early.",
+    "optionExplanations": [
+      "Đúng: tiêu đề tiếng Việt dùng nhiều byte hơn số chữ.",
+      "Sai: `&str` có `len()`.",
+      "Sai: ngược lại: `len()` tức thì, đếm char phải duyệt.",
+      "Sai: cả hai đều đọc chuỗi đã trim."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Vietnamese titles use more bytes than letters.",
+      "Wrong: `&str` has `len()`.",
+      "Wrong: the reverse: `len()` is instant; counting scans.",
+      "Wrong: both read the trimmed slice."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "`rows.into_iter().map(to_task).collect()` dùng `into_iter` để làm gì?",
+    "questionEn": "What does `into_iter` achieve in `rows.into_iter().map(to_task).collect()`?",
+    "options": [
+      "Giữ `rows` nguyên vẹn để dùng lại lần sau",
+      "Chạy `to_task` song song trên nhiều thread",
+      "Move từng dòng ra, nên chuỗi không phải clone",
+      "Sắp xếp các dòng trước khi chuyển đổi"
+    ],
+    "optionsEn": [
+      "Keeps `rows` intact for later use",
+      "Runs `to_task` in parallel on threads",
+      "Moves each row out, so strings are not cloned",
+      "Sorts the rows before converting them"
+    ],
+    "answer": 2,
+    "explanation": "Lấy quyền sở hữu từng dòng nên `String` bên trong được move sang `Task`.",
+    "explanationEn": "It takes each row by value, so its strings move into the `Task`.",
+    "optionExplanations": [
+      "Sai: `into_iter` tiêu thụ `rows`.",
+      "Sai: iterator chuẩn chạy tuần tự.",
+      "Đúng: `rows` không còn cần nữa.",
+      "Sai: thứ tự đến từ câu SQL."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `into_iter` consumes `rows`.",
+      "Wrong: standard iterators run sequentially.",
+      "Correct: `rows` is not needed afterwards.",
+      "Wrong: the order comes from the SQL query."
+    ]
+  }
+]

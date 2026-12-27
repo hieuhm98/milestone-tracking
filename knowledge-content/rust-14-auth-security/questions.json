@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Trong sample, việc \"người dùng này có được sửa task này không\" được quyết định ở đâu?",
+    "questionEn": "In the sample, where is \"may this user edit this task\" decided?",
+    "options": [
+      "Lúc argon2 kiểm tra mật khẩu",
+      "Trong danh sách origin của CORS",
+      "Điều kiện user_id trong câu SQL",
+      "Trong chữ ký của token"
+    ],
+    "optionsEn": [
+      "When argon2 verifies the password",
+      "In the list of origins that CORS allows to call",
+      "The user_id condition in the SQL query",
+      "In the signature of the token"
+    ],
+    "answer": 2,
+    "explanation": "Xác thực cho biết là ai; điều kiện trong truy vấn quyết định được làm gì.",
+    "explanationEn": "Authentication says who; the query condition decides what is allowed.",
+    "optionExplanations": [
+      "Sai: Bước đó chỉ xác định danh tính.",
+      "Sai: CORS nói về origin, không về người dùng.",
+      "Đúng: Đó là authorization.",
+      "Sai: Chữ ký chỉ chứng minh token không bị sửa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That step only establishes identity.",
+      "Wrong: CORS is about origins, not users.",
+      "Correct: That is authorization.",
+      "Wrong: The signature only proves the token is intact."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao không dùng SHA-256 một lần để lưu mật khẩu?",
+    "questionEn": "Why not store passwords as a single SHA-256?",
+    "options": [
+      "Nó quá nhanh, kẻ tấn công thử được rất nhiều",
+      "Kẻ tấn công giải ngược được nó về mật khẩu gốc ban đầu",
+      "Rust không có thư viện SHA-256",
+      "Kết quả quá dài để lưu trong SQLite"
+    ],
+    "optionsEn": [
+      "It is so fast that guessing is cheap",
+      "Attackers can reverse it straight back into the password",
+      "Rust has no SHA-256 library at all",
+      "Its output is too long for SQLite"
+    ],
+    "answer": 0,
+    "explanation": "Tốc độ là kẻ thù khi lưu mật khẩu.",
+    "explanationEn": "Speed is the enemy when storing passwords.",
+    "optionExplanations": [
+      "Đúng: Mật khẩu cần hàm cố ý chậm.",
+      "Sai: SHA-256 là một chiều.",
+      "Sai: Có nhiều crate.",
+      "Sai: Chỉ 32 byte."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Passwords need a deliberately slow function.",
+      "Wrong: SHA-256 is one-way.",
+      "Wrong: Several crates exist.",
+      "Wrong: It is only 32 bytes."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Hai người đặt cùng mật khẩu. Vì sao hai hash argon2 trong database khác nhau?",
+    "questionEn": "Two users choose the same password. Why are their argon2 hashes different?",
+    "options": [
+      "Email của mỗi người được dùng làm khoá để mã hoá",
+      "Argon2 cho kết quả ngẫu nhiên, không lặp lại được",
+      "id của người dùng được nối vào mật khẩu",
+      "Mỗi lần hash dùng một salt ngẫu nhiên riêng"
+    ],
+    "optionsEn": [
+      "The email is used as an encryption key",
+      "Argon2 output is random and unrepeatable",
+      "The user's id is appended to the password",
+      "Each hash uses its own random salt"
+    ],
+    "answer": 3,
+    "explanation": "Salt làm mỗi hash độc nhất và vô hiệu bảng tính sẵn.",
+    "explanationEn": "A salt makes each hash unique and defeats precomputed tables.",
+    "optionExplanations": [
+      "Sai: Sample không đưa email vào hash.",
+      "Sai: Cùng salt và tham số thì kết quả giống hệt.",
+      "Sai: id chưa tồn tại lúc hash.",
+      "Đúng: Salt nằm trong chuỗi kết quả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The sample does not feed the email in.",
+      "Wrong: Same salt and parameters give the same output.",
+      "Wrong: The id does not exist yet when hashing.",
+      "Correct: The salt is stored inside the result."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Bỏ `spawn_blocking` và hash trực tiếp trong handler async thì sao?",
+    "questionEn": "What happens if you drop `spawn_blocking` and hash directly in the async handler?",
+    "options": [
+      "Code không biên dịch được vì argon2 không async",
+      "Worker thread bị chiếm, các request khác phải chờ",
+      "Hash sinh ra sẽ yếu hơn hẳn vì nó được tính trên một thread khác",
+      "Không sao cả, Tokio tự chuyển hàm đó sang thread blocking"
+    ],
+    "optionsEn": [
+      "It fails to compile as argon2 is not async",
+      "A worker thread is held and other requests wait",
+      "The hash gets weaker on a different thread",
+      "Tokio moves the function to a blocking thread"
+    ],
+    "answer": 1,
+    "explanation": "Việc tốn CPU phải rời khỏi thread async.",
+    "explanationEn": "CPU-heavy work must leave the async threads.",
+    "optionExplanations": [
+      "Sai: Gọi hàm đồng bộ trong async là hợp lệ.",
+      "Đúng: Tính toán nặng không nhường lượt.",
+      "Sai: Thread không ảnh hưởng độ mạnh.",
+      "Sai: Tokio không tự phát hiện việc này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Calling sync code from async is allowed.",
+      "Correct: Heavy computation never yields.",
+      "Wrong: The thread does not affect strength.",
+      "Wrong: Tokio does not detect this."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao đoạn hash trong `register` có hai lần `map_err` liên tiếp?",
+    "questionEn": "Why does the hashing in `register` have two `map_err` calls in a row?",
+    "options": [
+      "Lần hai dự phòng khi lần một thất bại",
+      "Một cho lỗi database, một cho lỗi mạng",
+      "Một cho lỗi của task, một cho lỗi của việc hash",
+      "Rust bắt buộc gọi hai lần sau mọi await"
+    ],
+    "optionsEn": [
+      "The second is a retry if the first one fails",
+      "One for database errors, one for network ones",
+      "One for the task failing, one for the hashing",
+      "Rust requires two of them after every await"
+    ],
+    "answer": 2,
+    "explanation": "Lớp ngoài là `JoinError`, lớp trong là lỗi của argon2.",
+    "explanationEn": "The outer layer is `JoinError`, the inner is argon2's error.",
+    "optionExplanations": [
+      "Sai: map_err không chạy lại gì.",
+      "Sai: Đoạn này không đụng database hay mạng.",
+      "Đúng: await trả Result bọc Result.",
+      "Sai: Không có quy tắc đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: map_err retries nothing.",
+      "Wrong: Neither is involved in this code.",
+      "Correct: Awaiting gives a Result inside a Result.",
+      "Wrong: There is no such rule."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "`verify_password` biết salt và tham số nào để dùng từ đâu?",
+    "questionEn": "Where does `verify_password` get the salt and parameters?",
+    "options": [
+      "Từ biến môi trường JWT_SECRET",
+      "Từ một cột salt riêng trong bảng users",
+      "Từ body của request đăng nhập",
+      "Từ chính chuỗi hash đã lưu"
+    ],
+    "optionsEn": [
+      "From the JWT_SECRET environment variable",
+      "From a separate salt column in users",
+      "From the body of the login request",
+      "From the stored hash string itself"
+    ],
+    "answer": 3,
+    "explanation": "Chuỗi PHC tự mô tả.",
+    "explanationEn": "The PHC string is self-describing.",
+    "optionExplanations": [
+      "Sai: Secret đó chỉ dùng cho token.",
+      "Sai: Bảng không có cột đó.",
+      "Sai: Client không biết salt.",
+      "Đúng: PasswordHash::new phân tích chuỗi đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That secret is only for tokens.",
+      "Wrong: The table has no such column.",
+      "Wrong: The client does not know the salt.",
+      "Correct: PasswordHash::new parses that string."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Đăng nhập với email không tồn tại trả gì?",
+    "questionEn": "What does logging in with an unknown email return?",
+    "options": [
+      "401 với cùng thông báo như khi sai mật khẩu",
+      "404 với thông báo không tìm thấy người dùng",
+      "500 vì truy vấn không có dòng nào",
+      "201 và tạo luôn tài khoản"
+    ],
+    "optionsEn": [
+      "401 with the same message as a wrong password",
+      "404 with a message that no user was found",
+      "500 because the query returned no row",
+      "201, creating the account on the spot"
+    ],
+    "answer": 0,
+    "explanation": "Một thông báo cho cả hai trường hợp hạn chế việc dò tài khoản.",
+    "explanationEn": "One message for both limits account enumeration.",
+    "optionExplanations": [
+      "Đúng: Cả hai là BadCredentials.",
+      "Sai: Như thế sẽ lộ email nào tồn tại.",
+      "Sai: fetch_optional coi đó là None.",
+      "Sai: login không tạo tài khoản."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Both are BadCredentials.",
+      "Wrong: That would reveal which emails exist.",
+      "Wrong: fetch_optional treats that as None.",
+      "Wrong: login creates no accounts."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Kẻ tấn công sửa `sub` trong payload từ 5 thành 1 và gửi lại token. Chuyện gì xảy ra?",
+    "questionEn": "An attacker changes `sub` in the payload from 5 to 1 and resends the token. What happens?",
+    "options": [
+      "Họ thấy được task của người dùng 1",
+      "401 vì chữ ký không còn khớp",
+      "Lỗi 500 vì server không còn giải mã được phần payload",
+      "Server nhận ra thay đổi, bỏ qua nó và vẫn dùng id 5"
+    ],
+    "optionsEn": [
+      "They get to see the tasks of user 1",
+      "401 because the signature no longer matches",
+      "500 because the payload cannot decode",
+      "The server ignores the edit and uses 5"
+    ],
+    "answer": 1,
+    "explanation": "Chữ ký bảo đảm tính toàn vẹn.",
+    "explanationEn": "The signature protects integrity.",
+    "optionExplanations": [
+      "Sai: Không có secret thì không ký lại được.",
+      "Đúng: Chữ ký bao cả header và payload.",
+      "Sai: Payload vẫn là JSON hợp lệ.",
+      "Sai: Server không lưu id gốc."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Without the secret they cannot re-sign.",
+      "Correct: The signature covers header and payload.",
+      "Wrong: The payload is still valid JSON.",
+      "Wrong: The server stores no original id."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Điều nào KHÔNG nên đặt trong payload của JWT?",
+    "questionEn": "Which should NOT go into a JWT payload?",
+    "options": [
+      "Id của người dùng",
+      "Thời điểm hết hạn",
+      "Thời điểm mà token được server cấp ra",
+      "Khoá API bí mật của người dùng"
+    ],
+    "optionsEn": [
+      "The id of the user",
+      "The time of expiry",
+      "The time the token was issued",
+      "The user's private API key"
+    ],
+    "answer": 3,
+    "explanation": "JWT được ký, không được mã hoá bí mật.",
+    "explanationEn": "A JWT is signed, not encrypted.",
+    "optionExplanations": [
+      "Sai: Đây là nội dung bình thường của sub.",
+      "Sai: exp nên có.",
+      "Sai: iat là claim tiêu chuẩn.",
+      "Đúng: Payload ai cũng đọc được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: This is the normal content of sub.",
+      "Wrong: exp belongs there.",
+      "Wrong: iat is a standard claim.",
+      "Correct: Anyone can read the payload."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Người dùng bấm đăng xuất trong sample. Token đã bị ai đó chép trước đó thì sao?",
+    "questionEn": "A user logs out of the sample. What about a copy of the token someone took earlier?",
+    "options": [
+      "Vẫn dùng được cho tới khi hết hạn",
+      "Nó mất hiệu lực ngay tại thời điểm người dùng đăng xuất",
+      "Chỉ dùng được thêm đúng một lần",
+      "Bị CORS chặn ở mọi nơi"
+    ],
+    "optionsEn": [
+      "It keeps working until it expires",
+      "It stops working at the moment of logout",
+      "It works exactly one more time only",
+      "CORS blocks it from everywhere"
+    ],
+    "answer": 0,
+    "explanation": "Token không trạng thái không thu hồi được.",
+    "explanationEn": "A stateless token cannot be revoked.",
+    "optionExplanations": [
+      "Đúng: Server không lưu gì để thu hồi.",
+      "Sai: Đăng xuất chỉ xoá bản ở client.",
+      "Sai: Token không đếm số lần dùng.",
+      "Sai: curl không chịu CORS."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The server keeps nothing to revoke.",
+      "Wrong: Logout only deletes the client copy.",
+      "Wrong: Tokens do not count uses.",
+      "Wrong: curl is not subject to CORS."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Bạn thêm handler mới đọc dữ liệu riêng nhưng quên tham số `AuthUser`. Kết quả?",
+    "questionEn": "You add a handler reading private data but forget the `AuthUser` argument. Result?",
+    "options": [
+      "Compiler báo lỗi thiếu xác thực",
+      "CorsLayer sẽ tự động đòi token thay cho bạn",
+      "Route đó ai cũng gọi được, không cần token",
+      "Axum tự dùng lại AuthUser đã khai báo ở route khác"
+    ],
+    "optionsEn": [
+      "The compiler reports missing authentication",
+      "The CorsLayer demands a token for you",
+      "Anyone can call that route without a token",
+      "Axum reuses AuthUser from another route"
+    ],
+    "answer": 2,
+    "explanation": "Test \"không token phải 401\" cho từng route bảo vệ.",
+    "explanationEn": "Test \"no token gives 401\" for each protected route.",
+    "optionExplanations": [
+      "Sai: Compiler không biết route nào riêng tư.",
+      "Sai: CORS không xác thực.",
+      "Đúng: Bảo vệ đến từ chính tham số.",
+      "Sai: Extractor theo từng handler."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The compiler cannot know what is private.",
+      "Wrong: CORS does not authenticate.",
+      "Correct: The argument is what protects it.",
+      "Wrong: Extractors are per handler."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Rủi ro chính khi lưu token trong `localStorage` là gì?",
+    "questionEn": "What is the main risk of keeping the token in `localStorage`?",
+    "options": [
+      "Một trang web khác tự gắn được nó vào request của mình",
+      "Script bị chèn vào trang đọc được nó",
+      "Nó mất khi tải lại trang",
+      "Server không đọc được header"
+    ],
+    "optionsEn": [
+      "Another site attaches it to requests",
+      "An injected script can read it",
+      "It is lost when the page reloads",
+      "The server cannot read the header"
+    ],
+    "answer": 1,
+    "explanation": "`localStorage` mở cho mọi script cùng origin.",
+    "explanationEn": "`localStorage` is open to every script on the origin.",
+    "optionExplanations": [
+      "Sai: Đó là CSRF, gắn với cookie.",
+      "Đúng: Đó là hậu quả của XSS.",
+      "Sai: localStorage tồn tại qua reload.",
+      "Sai: Token vẫn gửi bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That is CSRF, a cookie issue.",
+      "Correct: That is the consequence of XSS.",
+      "Wrong: localStorage survives reloads.",
+      "Wrong: The token is sent normally."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Chuyển sang cookie `HttpOnly` thì phải lo thêm điều gì?",
+    "questionEn": "Moving to an `HttpOnly` cookie brings which new concern?",
+    "options": [
+      "Script đọc được cookie dễ hơn",
+      "Không còn gửi được JSON",
+      "argon2 không dùng được nữa",
+      "CSRF, vì trình duyệt tự gửi cookie"
+    ],
+    "optionsEn": [
+      "Scripts can read the cookie more easily",
+      "JSON bodies can no longer be sent",
+      "argon2 can no longer be used at all",
+      "CSRF, as the browser sends cookies by itself"
+    ],
+    "answer": 3,
+    "explanation": "Mỗi nơi lưu có một rủi ro riêng.",
+    "explanationEn": "Each storage place has its own risk.",
+    "optionExplanations": [
+      "Sai: HttpOnly chặn script đọc.",
+      "Sai: Không liên quan.",
+      "Sai: Hash mật khẩu không đổi.",
+      "Đúng: SameSite và token CSRF giúp chống."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: HttpOnly stops scripts reading it.",
+      "Wrong: Unrelated.",
+      "Wrong: Password hashing is unchanged.",
+      "Correct: SameSite and CSRF tokens help."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao rate limiting cho `register` cũng quan trọng dù nó không đoán mật khẩu của ai?",
+    "questionEn": "Why does `register` also need rate limiting although it guesses nobody's password?",
+    "options": [
+      "Mỗi lần gọi tốn một lần hash đắt, dễ bị làm quá tải",
+      "Nếu không, các salt sinh ra sẽ bắt đầu bị trùng nhau",
+      "Nếu không, JWT hết hạn sớm",
+      "SQLite chỉ cho 100 người dùng"
+    ],
+    "optionsEn": [
+      "Each call costs an expensive hash, easy to flood",
+      "Otherwise the generated salts would start to repeat",
+      "Otherwise tokens would expire early",
+      "SQLite allows only 100 users"
+    ],
+    "answer": 0,
+    "explanation": "Công việc đắt tiền trên endpoint mở là mục tiêu DoS.",
+    "explanationEn": "Expensive work on an open endpoint invites denial of service.",
+    "optionExplanations": [
+      "Đúng: Endpoint không cần đăng nhập mà tốn CPU và RAM.",
+      "Sai: Salt ngẫu nhiên 16 byte không lo trùng.",
+      "Sai: Không liên quan.",
+      "Sai: Không có giới hạn đó."
+    ],
+    "optionExplanationsEn": [
+      "Correct: An open endpoint that costs CPU and RAM.",
+      "Wrong: Random salts do not realistically repeat.",
+      "Wrong: Unrelated.",
+      "Wrong: There is no such limit."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Server đăng nhập dùng cùng thông báo lỗi. Kẻ tấn công còn cách nào biết email đã đăng ký?",
+    "questionEn": "Login uses one error message. How can an attacker still learn that an email is registered?",
+    "options": [
+      "Đọc phần hash nằm trong token mà server trả về",
+      "Gửi một request preflight OPTIONS tới route login",
+      "Gọi register và xem có nhận 409 không",
+      "Gọi health check kèm email"
+    ],
+    "optionsEn": [
+      "Read the hash inside the returned token",
+      "Send an OPTIONS preflight request to the login route",
+      "Call register and see whether it answers 409",
+      "Call the health check with the email"
+    ],
+    "answer": 2,
+    "explanation": "Đăng ký và thời gian phản hồi cũng là kênh rò rỉ.",
+    "explanationEn": "Registration and response timing are leak channels too.",
+    "optionExplanations": [
+      "Sai: Lỗi thì không có token.",
+      "Sai: Preflight không đọc database.",
+      "Đúng: EmailTaken tiết lộ điều đó.",
+      "Sai: Nó luôn trả ok."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: A failed login returns no token.",
+      "Wrong: A preflight reads no data.",
+      "Correct: EmailTaken reveals it.",
+      "Wrong: It always answers ok."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "`JWT_SECRET` chưa được đặt. Server của sample làm gì?",
+    "questionEn": "`JWT_SECRET` is not set. What does the sample server do?",
+    "options": [
+      "Dùng một secret mặc định có sẵn để tiện cho việc phát triển",
+      "Dừng khởi động và báo lỗi",
+      "Tự sinh secret mới cho mỗi request",
+      "Chạy nhưng tắt xác thực"
+    ],
+    "optionsEn": [
+      "It uses a default secret for development",
+      "It refuses to start and reports an error",
+      "It makes a fresh secret for each request",
+      "It runs with authentication turned off"
+    ],
+    "answer": 1,
+    "explanation": "Thất bại sớm tốt hơn chạy với secret đoán được.",
+    "explanationEn": "Failing early beats running with a guessable secret.",
+    "optionExplanations": [
+      "Sai: Cố ý không có mặc định.",
+      "Đúng: main trả Err ngay.",
+      "Sai: Token sẽ không bao giờ kiểm tra được.",
+      "Sai: Không có chế độ đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: There is deliberately no default.",
+      "Correct: main returns Err at once.",
+      "Wrong: No token could ever verify.",
+      "Wrong: No such mode exists."
+    ]
+  }
+]

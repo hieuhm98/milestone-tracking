@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Rust bảo đảm bộ nhớ được giải phóng đúng lúc bằng cách nào?",
+    "questionEn": "How does Rust make sure memory is freed at the right time?",
+    "options": [
+      "Bộ thu gom rác chạy nền và quét những object bỏ đi",
+      "Lập trình viên gọi `free` ở cuối mỗi hàm có cấp phát",
+      "Hệ điều hành đếm số tham chiếu của mọi biến trong app",
+      "Biên dịch kiểm tra quyền sở hữu rồi chèn lệnh dọn"
+    ],
+    "optionsEn": [
+      "A garbage collector scans for unused objects while running",
+      "You call `free` at the end of every function that allocates",
+      "The operating system counts references to every variable",
+      "Ownership is checked and cleanup is inserted when compiling"
+    ],
+    "answer": 3,
+    "explanation": "Ownership là quy tắc lúc biên dịch quyết định điểm drop.",
+    "explanationEn": "Ownership is a compile-time system that decides where values are dropped.",
+    "optionExplanations": [
+      "Sai: Rust không có GC.",
+      "Sai: đó là cách của C.",
+      "Sai: hệ điều hành không biết biến của bạn.",
+      "Đúng: không cần GC lẫn free thủ công."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has no GC.",
+      "Wrong: that is the C way.",
+      "Wrong: the OS knows nothing about your variables.",
+      "Correct: neither a GC nor a manual free is needed."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Với `let s = String::from(\"hello\");`, phần nào nằm trên heap?",
+    "questionEn": "For `let s = String::from(\"hello\");`, which part is on the heap?",
+    "options": [
+      "Biến `s` cùng độ dài của nó",
+      "Các byte nội dung của chuỗi",
+      "Không phần nào nằm trên heap",
+      "Cả con trỏ, độ dài, dung lượng"
+    ],
+    "optionsEn": [
+      "The variable `s` and its length",
+      "The bytes of the text",
+      "No part of it is on the heap",
+      "Pointer, length and capacity"
+    ],
+    "answer": 1,
+    "explanation": "String gồm header trên stack và dữ liệu trên heap.",
+    "explanationEn": "A String is a stack header plus heap data.",
+    "optionExplanations": [
+      "Sai: phần đầu nằm trên stack.",
+      "Đúng: phần nội dung co giãn được.",
+      "Sai: String cấp phát heap.",
+      "Sai: ba trường này ở stack."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the header is on the stack.",
+      "Correct: the content can grow.",
+      "Wrong: a String allocates on the heap.",
+      "Wrong: those three fields are on the stack."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Giá trị của biến được drop khi nào?",
+    "questionEn": "When is the value a variable owns dropped?",
+    "options": [
+      "Ngay sau lần đầu tiên nó được đọc",
+      "Lúc bộ nhớ máy sắp cạn",
+      "Khi chủ sở hữu ra khỏi scope",
+      "Chỉ khi chương trình thoát"
+    ],
+    "optionsEn": [
+      "Right after it is read for the first time",
+      "When the machine runs low",
+      "When its owner goes out of scope",
+      "Only when the program exits"
+    ],
+    "answer": 2,
+    "explanation": "Scope kết thúc thì owner drop giá trị.",
+    "explanationEn": "The owner drops the value when its scope ends.",
+    "optionExplanations": [
+      "Sai: đọc không làm mất giá trị.",
+      "Sai: không phụ thuộc áp lực bộ nhớ.",
+      "Đúng: đúng quy tắc thứ ba.",
+      "Sai: drop xảy ra sớm hơn nhiều."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: reading does not destroy a value.",
+      "Wrong: it does not depend on memory pressure.",
+      "Correct: that is the third rule.",
+      "Wrong: drops happen much earlier."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`let a = vec![1, 2]; let b = a; println!(\"{}\", a.len());` thì sao?",
+    "questionEn": "What about `let a = vec![1, 2]; let b = a; println!(\"{}\", a.len());`?",
+    "options": [
+      "Lỗi biên dịch vì `a` đã bị move",
+      "In ra 2 vì `a` và `b` dùng chung",
+      "In ra 0 vì `a` đã thành vector rỗng",
+      "Panic lúc chạy vì đọc vùng đã mất"
+    ],
+    "optionsEn": [
+      "A compile error since `a` was moved",
+      "It prints 2 as `a` and `b` share it",
+      "It prints 0 as `a` is now empty",
+      "It panics reading lost memory"
+    ],
+    "answer": 0,
+    "explanation": "Gán Vec là move; dùng tên cũ là lỗi E0382.",
+    "explanationEn": "Assigning a Vec moves it; using the old name is E0382.",
+    "optionExplanations": [
+      "Đúng: Vec không phải Copy.",
+      "Sai: Rust không cho hai owner.",
+      "Sai: biến bị move không dùng được, không rỗng.",
+      "Sai: lỗi bị chặn trước khi chạy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Vec is not Copy.",
+      "Wrong: Rust does not allow two owners.",
+      "Wrong: a moved variable is unusable, not empty.",
+      "Wrong: it is stopped before running."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Sau một lần move của `String` rất dài, dữ liệu trên heap ra sao?",
+    "questionEn": "After a move of a very long `String`, what happens to the heap data?",
+    "options": [
+      "Ở nguyên chỗ cũ, chỉ owner thay đổi",
+      "Được chép sang một vùng heap mới hoàn toàn",
+      "Được chuyển toàn bộ lên trên stack",
+      "Bị giải phóng rồi tạo lại khi đọc"
+    ],
+    "optionsEn": [
+      "It stays put; only the owner changes",
+      "It is copied into a brand new heap block",
+      "It is transferred onto the stack",
+      "It is freed and rebuilt when read"
+    ],
+    "answer": 0,
+    "explanation": "Move rẻ vì không đụng tới dữ liệu heap.",
+    "explanationEn": "A move is cheap because heap data is untouched.",
+    "optionExplanations": [
+      "Đúng: chỉ phần header được chép.",
+      "Sai: đó là clone.",
+      "Sai: move không đổi vùng chứa.",
+      "Sai: không có việc tạo lại."
+    ],
+    "optionExplanationsEn": [
+      "Correct: only the header is copied.",
+      "Wrong: that is clone.",
+      "Wrong: a move does not change regions.",
+      "Wrong: nothing is rebuilt."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Kiểu nào sau đây là `Copy`?",
+    "questionEn": "Which of these types is `Copy`?",
+    "options": [
+      "`(i32, String)`",
+      "`Vec<i32>`",
+      "`(i32, bool)`",
+      "`&mut i32`"
+    ],
+    "optionsEn": [
+      "`(i32, String)`",
+      "`Vec<i32>`",
+      "`(i32, bool)`",
+      "`&mut i32`"
+    ],
+    "answer": 2,
+    "explanation": "Copy chỉ cho giá trị không cần dọn dẹp và nhân bit là đủ.",
+    "explanationEn": "Copy is for values where duplicating the bits is enough.",
+    "optionExplanations": [
+      "Sai: chứa String nên không Copy.",
+      "Sai: Vec sở hữu heap.",
+      "Đúng: tuple toàn kiểu Copy.",
+      "Sai: tham chiếu mutable bị move, không nhân bản."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it holds a String.",
+      "Wrong: a Vec owns heap memory.",
+      "Correct: a tuple of Copy types.",
+      "Wrong: mutable references are not duplicated."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao Rust bắt viết `clone()` thay vì tự sao chép `String`?",
+    "questionEn": "Why must you write `clone()` instead of Rust copying a `String` for you?",
+    "options": [
+      "Vì `String` không thể sao chép nếu thiếu `unsafe`",
+      "Để việc cấp phát tốn kém luôn lộ ra trong code",
+      "Để giá trị gốc bị huỷ ngay sau lần gọi `clone`",
+      "Vì trình biên dịch không biết được độ dài chuỗi"
+    ],
+    "optionsEn": [
+      "Because a `String` cannot be copied without `unsafe`",
+      "So that a costly allocation is visible in the code",
+      "So that the original is destroyed right after `clone`",
+      "Because the compiler cannot know the length of the text"
+    ],
+    "answer": 1,
+    "explanation": "Sao chép sâu được viết tường minh.",
+    "explanationEn": "Deep copies are explicit.",
+    "optionExplanations": [
+      "Sai: clone là code an toàn.",
+      "Đúng: bạn thấy chỗ tốn chi phí.",
+      "Sai: clone giữ nguyên bản gốc.",
+      "Sai: lý do là chi phí, không phải độ dài."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: clone is safe code.",
+      "Correct: you can see where the cost is.",
+      "Wrong: clone leaves the original intact.",
+      "Wrong: the reason is cost, not length."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`fn save(t: String) {}` được gọi `save(title);`. Sau đó `title` thế nào?",
+    "questionEn": "After calling `save(title);` where `fn save(t: String) {}`, what about `title`?",
+    "options": [
+      "Vẫn dùng được vì hàm không hề sửa gì ở trong đó",
+      "Vẫn dùng được nhưng nội dung đã rỗng",
+      "Tự được trả lại khi hàm kết thúc chạy",
+      "Không dùng được nữa vì đã move vào hàm"
+    ],
+    "optionsEn": [
+      "Still usable, as the function never changes anything",
+      "Still usable but its content is now empty",
+      "It is handed back when the function ends",
+      "It is unusable, having moved into the function"
+    ],
+    "answer": 3,
+    "explanation": "Truyền theo giá trị là move với kiểu không Copy.",
+    "explanationEn": "Passing by value moves a non-Copy type.",
+    "optionExplanations": [
+      "Sai: sửa hay không không quan trọng.",
+      "Sai: không có trạng thái rỗng như vậy.",
+      "Sai: giá trị bị drop trong hàm.",
+      "Đúng: tham số String nhận quyền sở hữu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: whether it changes anything is irrelevant.",
+      "Wrong: there is no such emptied state.",
+      "Wrong: the value is dropped inside the function.",
+      "Correct: a String parameter takes ownership."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Hàm chỉ đọc một đoạn chữ. Kiểu tham số linh hoạt nhất?",
+    "questionEn": "A function only reads some text. Which parameter type is most flexible?",
+    "options": [
+      "`String`",
+      "`&str`",
+      "`&mut String`",
+      "`&String`"
+    ],
+    "optionsEn": [
+      "`String`",
+      "`&str`",
+      "`&mut String`",
+      "`&String`"
+    ],
+    "answer": 1,
+    "explanation": "&str đủ để đọc và chấp nhận nhiều nguồn.",
+    "explanationEn": "&str is enough to read and accepts the most sources.",
+    "optionExplanations": [
+      "Sai: lấy mất quyền sở hữu.",
+      "Đúng: nhận literal, slice và &String.",
+      "Sai: đòi quyền sửa không cần.",
+      "Sai: không nhận literal trực tiếp."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: takes ownership.",
+      "Correct: accepts literals, slices and &String.",
+      "Wrong: asks for needless mutation.",
+      "Wrong: cannot take a literal directly."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trường hợp nào được phép cùng lúc với một giá trị?",
+    "questionEn": "Which combination is allowed on one value at the same time?",
+    "options": [
+      "Ba tham chiếu `&T`",
+      "Hai tham chiếu `&mut T`",
+      "Một `&mut T` và một `&T`",
+      "Hai `&mut T` và một `&T`"
+    ],
+    "optionsEn": [
+      "Three `&T` references",
+      "Two `&mut T` references",
+      "One `&mut T` and one `&T`",
+      "Two `&mut T` and one `&T`"
+    ],
+    "answer": 0,
+    "explanation": "Nhiều reader hoặc một writer.",
+    "explanationEn": "Many readers or one writer.",
+    "optionExplanations": [
+      "Đúng: nhiều người đọc là an toàn.",
+      "Sai: chỉ một người ghi.",
+      "Sai: đọc và ghi xung đột.",
+      "Sai: vi phạm cả hai quy tắc."
+    ],
+    "optionExplanationsEn": [
+      "Correct: many readers are safe.",
+      "Wrong: only one writer.",
+      "Wrong: a reader and writer conflict.",
+      "Wrong: breaks both rules."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`let r = &v[0]; v.push(3); println!(\"{r}\");` vì sao bị từ chối?",
+    "questionEn": "Why is `let r = &v[0]; v.push(3); println!(\"{r}\");` rejected?",
+    "options": [
+      "Không được phép đọc phần tử bằng chỉ số `v[0]`",
+      "`println!` không in được một tham chiếu",
+      "`push` chỉ chạy được trên mảng cố định",
+      "`push` có thể dời dữ liệu khi `r` còn được dùng"
+    ],
+    "optionsEn": [
+      "Reading a vector item with the index `v[0]` is banned",
+      "`println!` is unable to print a reference",
+      "`push` only works on fixed-size arrays",
+      "`push` may move the data while `r` is in use"
+    ],
+    "answer": 3,
+    "explanation": "Mượn mutable để push chồng lên mượn shared đang sống.",
+    "explanationEn": "The mutable borrow for push overlaps a live shared borrow.",
+    "optionExplanations": [
+      "Sai: chỉ số hoàn toàn hợp lệ.",
+      "Sai: in qua tham chiếu bình thường.",
+      "Sai: ngược lại: push là của Vec.",
+      "Đúng: r sẽ trỏ vào vùng cũ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: indexing is fine.",
+      "Wrong: references print normally.",
+      "Wrong: the reverse: push belongs to Vec.",
+      "Correct: r would point at old memory."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Một tham chiếu `&mut` cho phép gì mà `&` không cho?",
+    "questionEn": "What does a `&mut` reference allow that `&` does not?",
+    "options": [
+      "Drop giá trị khi hàm kết thúc",
+      "Giữ giá trị lại sau khi owner đã mất",
+      "Sửa giá trị mà không sở hữu nó",
+      "Sao chép sâu toàn bộ dữ liệu"
+    ],
+    "optionsEn": [
+      "Dropping the value when done",
+      "Keeping the value after its owner is gone",
+      "Changing the value without owning it",
+      "Deep copying all of its data"
+    ],
+    "answer": 2,
+    "explanation": "&mut là quyền ghi tạm thời.",
+    "explanationEn": "&mut is temporary write access.",
+    "optionExplanations": [
+      "Sai: tham chiếu không drop.",
+      "Sai: tham chiếu không sống lâu hơn owner.",
+      "Đúng: đó là mượn để ghi.",
+      "Sai: clone mới sao chép."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a reference drops nothing.",
+      "Wrong: references cannot outlive the owner.",
+      "Correct: that is borrowing to write.",
+      "Wrong: clone is what copies."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Vì sao một hàm không thể trả về tham chiếu tới biến cục bộ của nó?",
+    "questionEn": "Why can a function not return a reference to its own local variable?",
+    "options": [
+      "Hàm chỉ được phép trả về các kiểu số",
+      "Biến cục bộ luôn là bất biến",
+      "Biến bị drop khi hàm kết thúc",
+      "Tham chiếu chỉ dùng cho tham số"
+    ],
+    "optionsEn": [
+      "Functions are only allowed to return numbers",
+      "Local variables are always immutable",
+      "The variable is dropped when the function ends",
+      "References work only for parameters"
+    ],
+    "answer": 2,
+    "explanation": "Hãy trả về giá trị sở hữu.",
+    "explanationEn": "Return the owned value instead.",
+    "optionExplanations": [
+      "Sai: hàm trả được nhiều kiểu.",
+      "Sai: bất biến không liên quan.",
+      "Đúng: tham chiếu sẽ treo lơ lửng.",
+      "Sai: có thể trả tham chiếu từ đầu vào."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: functions return many types.",
+      "Wrong: mutability is unrelated.",
+      "Correct: the reference would dangle.",
+      "Wrong: a reference from an input may be returned."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "`let s = \"việc\"; s.len()` trả về gì và vì sao?",
+    "questionEn": "What does `let s = \"việc\"; s.len()` return, and why?",
+    "options": [
+      "4, vì đếm số chữ cái",
+      "8, vì mỗi chữ hai byte",
+      "16, vì `char` bốn byte",
+      "6, vì đếm byte UTF-8"
+    ],
+    "optionsEn": [
+      "4, as it counts the letters",
+      "8, as letters take two",
+      "16, as a `char` is four",
+      "6, as it counts UTF-8 bytes"
+    ],
+    "answer": 3,
+    "explanation": "len() của chuỗi đo bằng byte.",
+    "explanationEn": "A string's len() is in bytes.",
+    "optionExplanations": [
+      "Sai: cần chars().count().",
+      "Sai: UTF-8 có độ rộng thay đổi.",
+      "Sai: chuỗi lưu UTF-8, không phải mảng char.",
+      "Đúng: ệ chiếm ba byte."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that needs chars().count().",
+      "Wrong: UTF-8 is variable width.",
+      "Wrong: strings are UTF-8, not char arrays.",
+      "Correct: ệ takes three bytes."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "`&line[0..3]` tạo ra cái gì?",
+    "questionEn": "What does `&line[0..3]` create?",
+    "options": [
+      "Slice mượn ba byte đầu",
+      "Một `String` mới dài đúng ba byte",
+      "Ba ký tự được move khỏi `line`",
+      "Một mảng gồm ba giá trị `char`"
+    ],
+    "optionsEn": [
+      "A slice borrowing three bytes",
+      "A brand new three-byte `String`",
+      "Three characters moved out",
+      "An array of three `char`s"
+    ],
+    "answer": 0,
+    "explanation": "Slice là tham chiếu vào một phần dữ liệu.",
+    "explanationEn": "A slice is a reference into part of the data.",
+    "optionExplanations": [
+      "Đúng: không sao chép.",
+      "Sai: cần to_owned() mới sở hữu.",
+      "Sai: slice không move gì.",
+      "Sai: kết quả là &str."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no copy is made.",
+      "Wrong: owning needs to_owned().",
+      "Wrong: a slice moves nothing.",
+      "Wrong: the result is a &str."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "`validate_title` nhận `&str` và trả `String`. Vì sao gọi `to_owned()` ở cuối?",
+    "questionEn": "`validate_title` takes `&str` and returns `String`. Why call `to_owned()` at the end?",
+    "options": [
+      "Để trim bỏ khoảng trắng thừa ở cả hai đầu chuỗi",
+      "Để nơi gọi có bản chữ thuộc sở hữu riêng",
+      "Để giải phóng chuỗi gốc của nơi đã gọi",
+      "Để đổi chữ sang dạng đếm được theo byte"
+    ],
+    "optionsEn": [
+      "To trim away the extra spaces from both ends of it",
+      "So the caller gets text that it owns itself",
+      "To free the original string held by the caller",
+      "To convert the text so it can be counted in bytes"
+    ],
+    "answer": 1,
+    "explanation": "Mượn để kiểm tra, tạo bản sở hữu để giữ.",
+    "explanationEn": "Borrow to check, make an owned copy to keep.",
+    "optionExplanations": [
+      "Sai: trim đã làm việc đó.",
+      "Đúng: slice chỉ mượn đầu vào.",
+      "Sai: hàm không sở hữu đầu vào.",
+      "Sai: không liên quan đến đếm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: trim already did that.",
+      "Correct: a slice only borrows the input.",
+      "Wrong: the function does not own the input.",
+      "Wrong: it has nothing to do with counting."
+    ]
+  }
+]

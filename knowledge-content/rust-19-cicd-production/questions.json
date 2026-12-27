@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Continuous integration và continuous delivery khác nhau chính ở đâu?",
+    "questionEn": "What is the main difference between continuous integration and continuous delivery?",
+    "options": [
+      "CI chạy trên laptop, còn CD thì chỉ chạy trên production",
+      "CI dành cho front end, CD dành cho phần back end",
+      "CI kiểm tra thay đổi; CD đưa bản đã kiểm tra lên server",
+      "CI biên dịch bản debug, CD chỉ chạy unit test"
+    ],
+    "optionsEn": [
+      "CI runs on a laptop, while CD runs only on production",
+      "CI is for the front end and CD is for the back end",
+      "CI checks changes; CD ships the checked build to a server",
+      "CI builds debug binaries and CD only runs unit tests"
+    ],
+    "answer": 2,
+    "explanation": "Kiểm tra trước, phát hành sau.",
+    "explanationEn": "Verify first, release second.",
+    "optionExplanations": [
+      "Sai: cả hai thường chạy trên runner.",
+      "Sai: cả hai áp dụng cho toàn bộ dự án.",
+      "Đúng: một bên xác minh, một bên phát hành.",
+      "Sai: CD build và triển khai sản phẩm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: both usually run on runners.",
+      "Wrong: both apply to the whole project.",
+      "Correct: one verifies, the other releases.",
+      "Wrong: CD builds and deploys the artefact."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao CI có thêm bước `cargo check -p web --target wasm32-unknown-unknown`?",
+    "questionEn": "Why does CI include `cargo check -p web --target wasm32-unknown-unknown`?",
+    "options": [
+      "Nó build file `dist/` để triển khai thẳng lên server thật",
+      "Nó chạy các test giao diện trong một trình duyệt ảo",
+      "Các bước khác bỏ qua `web` vì nó không là default member",
+      "Nó thay thế `cargo test` khi mã được viết cho Wasm"
+    ],
+    "optionsEn": [
+      "It builds the `dist/` files that get deployed to the server",
+      "It runs interface tests in a headless browser session",
+      "Other steps skip `web` as it is not a default member",
+      "It replaces `cargo test` for code written for Wasm"
+    ],
+    "answer": 2,
+    "explanation": "Kiểm kiểu crate web rẻ hơn nhiều so với chờ build image.",
+    "explanationEn": "Type-checking the web crate is far cheaper than waiting for the image build.",
+    "optionExplanations": [
+      "Sai: check không tạo file nào để triển khai.",
+      "Sai: không có test trình duyệt nào.",
+      "Đúng: không có bước này, front end hỏng vẫn qua CI.",
+      "Sai: cargo test vẫn chạy cho shared và server."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: check produces nothing deployable.",
+      "Wrong: no browser tests run.",
+      "Correct: without it a broken front end passes CI.",
+      "Wrong: cargo test still runs for shared and server."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Pipeline đỏ sáng thứ Hai dù không ai đổi mã. Lỗi đến từ clippy. Giải thích hợp lý nhất?",
+    "questionEn": "The pipeline is red on Monday although nobody changed the code. Clippy fails. Most likely reason?",
+    "options": [
+      "Rust stable mới thêm lint và `-D warnings` biến nó thành lỗi",
+      "Cache của runner đã tự sửa mã nguồn từ lần chạy trước",
+      "`cargo fmt` đã tự đổi định dạng trong repository",
+      "GitHub tự đổi mã hash của commit sau cuối tuần"
+    ],
+    "optionsEn": [
+      "A new stable Rust added a lint, and `-D warnings` made it fatal",
+      "The runner cache rewrote the source from the last run",
+      "`cargo fmt` reformatted the files in the repository",
+      "GitHub changed the commit hash over the weekend"
+    ],
+    "answer": 0,
+    "explanation": "Ghim toolchain nếu muốn tránh bất ngờ.",
+    "explanationEn": "Pin the toolchain to avoid such surprises.",
+    "optionExplanations": [
+      "Đúng: workflow dùng toolchain @stable luôn mới nhất.",
+      "Sai: cache không sửa mã.",
+      "Sai: --check không ghi gì.",
+      "Sai: hash không tự đổi."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the workflow uses the latest @stable toolchain.",
+      "Wrong: a cache does not edit source.",
+      "Wrong: --check writes nothing.",
+      "Wrong: hashes do not change by themselves."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Cổng `cargo fmt --all --check` thất bại. Bạn làm gì?",
+    "questionEn": "The `cargo fmt --all --check` gate fails. What do you do?",
+    "options": [
+      "Thêm `continue-on-error: true` cho bước đó trong workflow",
+      "Xoá cache của runner rồi chạy lại toàn bộ job",
+      "Đổi `-D warnings` thành `-A warnings` cho clippy",
+      "Chạy `cargo fmt --all` rồi commit thay đổi"
+    ],
+    "optionsEn": [
+      "Add `continue-on-error: true` to that step in the workflow",
+      "Delete the runner cache and rerun the whole job",
+      "Change `-D warnings` to `-A warnings` for clippy",
+      "Run `cargo fmt --all` and commit the result"
+    ],
+    "answer": 3,
+    "explanation": "Sửa trên máy, commit, push.",
+    "explanationEn": "Fix locally, commit, push.",
+    "optionExplanations": [
+      "Sai: cổng sẽ mất tác dụng.",
+      "Sai: định dạng không liên quan cache.",
+      "Sai: đó là bước khác.",
+      "Đúng: --check chỉ báo, không sửa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the gate would become useless.",
+      "Wrong: formatting has nothing to do with caching.",
+      "Wrong: that is a different step.",
+      "Correct: --check reports but does not fix."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Phát biểu nào đúng về `Swatinem/rust-cache`?",
+    "questionEn": "Which statement about `Swatinem/rust-cache` is true?",
+    "options": [
+      "Nó chia sẻ thư mục `target` với bước build trong Docker",
+      "Nó tăng tốc, nhưng build phải đúng cả khi không có cache",
+      "Nó bỏ qua việc chạy test khi mã không thay đổi",
+      "Nó thay cho `Cargo.lock` để ghim phiên bản"
+    ],
+    "optionsEn": [
+      "It shares the `target` folder with the Docker image build",
+      "It speeds builds up, but they must work without it",
+      "It skips running the tests when code is unchanged",
+      "It replaces `Cargo.lock` for pinning versions"
+    ],
+    "answer": 1,
+    "explanation": "Cache là tối ưu, không phải nguồn sự thật.",
+    "explanationEn": "A cache is an optimisation, not a source of truth.",
+    "optionExplanations": [
+      "Sai: Docker không thấy target của runner.",
+      "Đúng: cache có thể mất bất cứ lúc nào.",
+      "Sai: nó chỉ lưu file, không bỏ lệnh.",
+      "Sai: lock file mới ghim phiên bản."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Docker does not see the runner's target.",
+      "Correct: a cache may vanish at any time.",
+      "Wrong: it stores files; it skips no commands.",
+      "Wrong: the lock file pins versions."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vì sao gắn tag image bằng `github.sha` thay vì chỉ `latest`?",
+    "questionEn": "Why tag images with `github.sha` rather than only `latest`?",
+    "options": [
+      "Biết chính xác bản nào đang chạy và quay lại được",
+      "Image có tag hash chạy nhanh hơn image `latest`",
+      "Registry `ghcr.io` từ chối nhận tag tên là `latest`",
+      "Hash giúp mã hoá image khi truyền qua mạng"
+    ],
+    "optionsEn": [
+      "You know exactly what runs and can return to it",
+      "Images tagged by hash run faster than `latest` ones",
+      "The `ghcr.io` registry rejects a tag called `latest`",
+      "The hash encrypts the image while it is transferred"
+    ],
+    "answer": 0,
+    "explanation": "Tag bất biến theo commit làm rollback đơn giản.",
+    "explanationEn": "A per-commit tag makes rollback simple.",
+    "optionExplanations": [
+      "Đúng: mỗi tag trỏ tới đúng một commit.",
+      "Sai: tag không ảnh hưởng hiệu năng.",
+      "Sai: latest là tag hợp lệ.",
+      "Sai: tag chỉ là tên."
+    ],
+    "optionExplanationsEn": [
+      "Correct: each tag points to one commit.",
+      "Wrong: tags do not affect performance.",
+      "Wrong: latest is a valid tag.",
+      "Wrong: a tag is only a name."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Job `image` có `needs: test` và `if` chỉ cho phép push vào main. Một pull request thì sao?",
+    "questionEn": "The `image` job has `needs: test` and an `if` limiting it to pushes on main. What about a pull request?",
+    "options": [
+      "Cả hai job đều bị bỏ qua cho tới khi được merge",
+      "Image được publish nhưng không được triển khai",
+      "Test chạy, nhưng không có image nào được publish",
+      "Workflow lỗi vì pull request không có `github.sha`"
+    ],
+    "optionsEn": [
+      "Both jobs are skipped until it is merged",
+      "An image is published but never deployed",
+      "Tests run, but no image is published",
+      "The workflow errors as PRs have no `github.sha`"
+    ],
+    "answer": 2,
+    "explanation": "Chỉ mã đã vào main mới thành image.",
+    "explanationEn": "Only code on main becomes an image.",
+    "optionExplanations": [
+      "Sai: job test không có điều kiện.",
+      "Sai: job image không chạy.",
+      "Đúng: điều kiện if loại pull request.",
+      "Sai: pull request vẫn có sha."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the test job has no condition.",
+      "Wrong: the image job does not run.",
+      "Correct: the if condition excludes pull requests.",
+      "Wrong: pull requests still have a sha."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao compose trên server dùng `image:` thay cho `build: .`?",
+    "questionEn": "Why does the server's Compose file use `image:` instead of `build: .`?",
+    "options": [
+      "Lệnh `build` không chạy được trên máy chủ Linux",
+      "Server chạy đúng image CI đã build và kiểm tra",
+      "`image:` cho phép bỏ qua volume và biến môi trường",
+      "`build: .` sẽ tự xoá cơ sở dữ liệu mỗi lần chạy"
+    ],
+    "optionsEn": [
+      "The `build` key does not work on Linux servers",
+      "The server runs the very image CI built and tested",
+      "`image:` lets you drop volumes and environment variables",
+      "`build: .` wipes the database on every run"
+    ],
+    "answer": 1,
+    "explanation": "Build một lần, chạy chính sản phẩm đó.",
+    "explanationEn": "Build once, run that exact artefact.",
+    "optionExplanations": [
+      "Sai: build chạy được, chỉ không nên.",
+      "Đúng: không biên dịch lại trên máy production.",
+      "Sai: cấu hình đó vẫn cần.",
+      "Sai: build không đụng volume."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it works, it is just unwise.",
+      "Correct: nothing is recompiled on production.",
+      "Wrong: those settings are still required.",
+      "Wrong: building does not touch volumes."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong script deploy, `set -euo pipefail` và `curl --fail` phối hợp để làm gì?",
+    "questionEn": "In the deploy script, what do `set -euo pipefail` and `curl --fail` achieve together?",
+    "options": [
+      "Script tự quay lại phiên bản trước khi có lỗi",
+      "Container cũ tiếp tục chạy cho tới khi bản mới đạt",
+      "Mọi request của người dùng được thử lại tự động",
+      "Health check hỏng làm script và job CI thất bại"
+    ],
+    "optionsEn": [
+      "The script rolls back to the previous version on errors",
+      "The old container keeps serving until the new one passes",
+      "Every user request is retried automatically",
+      "A failed health check fails the script and the CI job"
+    ],
+    "answer": 3,
+    "explanation": "Thất bại phải ồn ào.",
+    "explanationEn": "Failures must be loud.",
+    "optionExplanations": [
+      "Sai: script này không tự rollback.",
+      "Sai: up đã thay container trước khi curl chạy.",
+      "Sai: --retry chỉ áp dụng cho lệnh curl này.",
+      "Đúng: curl trả mã lỗi và set -e dừng script."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this script does not roll back.",
+      "Wrong: up has already replaced it before curl runs.",
+      "Wrong: --retry applies to this curl only.",
+      "Correct: curl returns an error and set -e stops the script."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Ứng dụng dùng SQLite được đưa lên dịch vụ serverless có đĩa tạm. Hậu quả?",
+    "questionEn": "The SQLite app is put on a serverless service with a temporary disk. What follows?",
+    "options": [
+      "SQLite từ chối mở file trên nền tảng đó",
+      "Migration không bao giờ được chạy ở đó",
+      "Nền tảng tự đồng bộ file giữa các instance",
+      "Dữ liệu mất khi instance bị thay"
+    ],
+    "optionsEn": [
+      "SQLite refuses to open files on such a platform",
+      "Migrations are never executed there at all",
+      "The platform syncs the file across all instances",
+      "Data is lost when the instance is replaced"
+    ],
+    "answer": 3,
+    "explanation": "SQLite cần đĩa bền.",
+    "explanationEn": "SQLite needs a persistent disk.",
+    "optionExplanations": [
+      "Sai: nó mở được, nhưng không bền.",
+      "Sai: chúng chạy mỗi lần khởi động.",
+      "Sai: không có đồng bộ như vậy.",
+      "Đúng: đĩa tạm không bền."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it opens fine, but nothing lasts.",
+      "Wrong: they run on every start.",
+      "Wrong: no such sync happens.",
+      "Correct: temporary disks do not persist."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`/api/health` của mã mẫu trả `ok`. Điều nào nó **không** chứng minh?",
+    "questionEn": "The sample's `/api/health` returns `ok`. What does it **not** prove?",
+    "options": [
+      "Tiến trình server đang nhận kết nối",
+      "Cơ sở dữ liệu đang đọc ghi được",
+      "Router đã được dựng và phục vụ route",
+      "Proxy chuyển được request tới ứng dụng"
+    ],
+    "optionsEn": [
+      "That the server process accepts connections",
+      "That the database can be read and written",
+      "That the router is built and serving routes",
+      "That the proxy forwards requests to the app"
+    ],
+    "answer": 1,
+    "explanation": "Biết giới hạn của health check.",
+    "explanationEn": "Know the limits of a health check.",
+    "optionExplanations": [
+      "Sai: có chứng minh: nó trả lời được.",
+      "Đúng: handler không chạm vào database.",
+      "Sai: có chứng minh.",
+      "Sai: có, nếu gọi qua địa chỉ công khai."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it does: it answered.",
+      "Correct: the handler never touches the database.",
+      "Wrong: it does prove that.",
+      "Wrong: it does when called through the public address."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Image cũ được triển khai lại lên cơ sở dữ liệu đã có migration mới hơn. Với mã mẫu thì sao?",
+    "questionEn": "An older image is redeployed against a database holding a newer migration. With the sample code, then what?",
+    "options": [
+      "Server tự chạy migration ngược để khớp phiên bản",
+      "Server chạy và bỏ qua bảng migration trong database",
+      "Server thoát lúc khởi động vì migrator báo lỗi",
+      "Server xoá các cột mới trước khi nhận request"
+    ],
+    "optionsEn": [
+      "The server runs a reverse migration to match itself",
+      "The server runs, ignoring the migration table",
+      "The server exits at startup with a migrator error",
+      "The server drops the new columns before serving"
+    ],
+    "answer": 2,
+    "explanation": "Rollback mã cần schema tương thích.",
+    "explanationEn": "Code rollback needs a compatible schema.",
+    "optionExplanations": [
+      "Sai: mã mẫu không có down migration.",
+      "Sai: chỉ khi bật set_ignore_missing.",
+      "Đúng: mặc định sqlx không chấp nhận migration thiếu.",
+      "Sai: không có hành vi đó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the sample has no down migrations.",
+      "Wrong: only with set_ignore_missing enabled.",
+      "Correct: by default sqlx rejects a missing migration.",
+      "Wrong: there is no such behaviour."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Muốn đổi tên một cột mà vẫn rollback an toàn, bản phát hành **đầu tiên** nên làm gì?",
+    "questionEn": "To rename a column and still roll back safely, what should the **first** release do?",
+    "options": [
+      "Thêm cột mới và vẫn giữ cột cũ",
+      "Đổi tên cột ngay và sửa mọi câu truy vấn",
+      "Sửa file migration `0001_init.sql` đã chạy",
+      "Xoá cột cũ rồi tạo lại với tên mới"
+    ],
+    "optionsEn": [
+      "Add the new column and keep the old one",
+      "Rename the column at once and update every query",
+      "Edit the applied `0001_init.sql` migration file",
+      "Drop the old column and recreate it renamed"
+    ],
+    "answer": 0,
+    "explanation": "Expand trước, contract sau.",
+    "explanationEn": "Expand first, contract later.",
+    "optionExplanations": [
+      "Đúng: đó là bước expand.",
+      "Sai: mã cũ sẽ hỏng khi rollback.",
+      "Sai: checksum lệch, server không khởi động.",
+      "Sai: mất dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is the expand step.",
+      "Wrong: old code breaks on rollback.",
+      "Wrong: the checksum mismatches and startup fails.",
+      "Wrong: the data is lost."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Vì sao không nên dùng `cp` để sao lưu file SQLite của ứng dụng đang chạy?",
+    "questionEn": "Why not use `cp` to back up the SQLite file of a running application?",
+    "options": [
+      "`cp` không đọc được file nằm trong một volume",
+      "Bản sao có thể bắt trúng lúc đang ghi và bị hỏng",
+      "SQLite khoá file nên `cp` làm server bị crash",
+      "File sao bằng `cp` luôn rỗng khi mở lại"
+    ],
+    "optionsEn": [
+      "`cp` cannot read files stored inside a volume",
+      "The copy may catch a write halfway and be corrupt",
+      "SQLite locks the file, so `cp` crashes the server",
+      "A file copied with `cp` is always empty on reopening"
+    ],
+    "answer": 1,
+    "explanation": "Dùng công cụ sao lưu của chính cơ sở dữ liệu.",
+    "explanationEn": "Use the database's own backup tool.",
+    "optionExplanations": [
+      "Sai: cp đọc được bình thường.",
+      "Đúng: .backup tạo bản chụp nhất quán.",
+      "Sai: cp không làm server crash.",
+      "Sai: không rỗng, nhưng có thể không nhất quán."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: cp reads them fine.",
+      "Correct: .backup takes a consistent snapshot.",
+      "Wrong: cp does not crash the server.",
+      "Wrong: not empty, but possibly inconsistent."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Bản sao lưu được lưu trong thư mục `backups/` trên cùng server. Rủi ro lớn nhất?",
+    "questionEn": "Backups are kept in `backups/` on the same server. What is the biggest risk?",
+    "options": [
+      "Server chạy chậm đi vì có quá nhiều file nhỏ",
+      "Docker sẽ tự xoá thư mục khi nâng cấp image",
+      "SQLite tự ghi đè lên các bản sao cũ",
+      "Mất server là mất cả dữ liệu lẫn bản sao"
+    ],
+    "optionsEn": [
+      "The server slows down because of the many files",
+      "Docker deletes the folder when the image is upgraded",
+      "SQLite overwrites the older backup copies itself",
+      "Losing the server loses data and copies together"
+    ],
+    "answer": 3,
+    "explanation": "Bản sao phải sống độc lập với bản gốc.",
+    "explanationEn": "A backup must survive independently of the original.",
+    "optionExplanations": [
+      "Sai: không phải rủi ro chính.",
+      "Sai: thư mục trên host không bị xoá.",
+      "Sai: SQLite không biết các file đó.",
+      "Đúng: phải chép ra nơi khác."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: not the main risk.",
+      "Wrong: host folders are not removed.",
+      "Wrong: SQLite knows nothing of them.",
+      "Correct: copies must go elsewhere."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Cách nào chứng minh bản sao lưu dùng được?",
+    "questionEn": "What proves that your backups are usable?",
+    "options": [
+      "Khôi phục thử lên máy khác và đăng nhập kiểm tra",
+      "Xem job `cron` báo thành công mỗi đêm trong log",
+      "Kiểm tra dung lượng file sao lưu lớn hơn không",
+      "Giữ thật nhiều bản sao lưu của nhiều ngày khác nhau"
+    ],
+    "optionsEn": [
+      "Restoring onto another machine and logging in",
+      "Seeing the cron job report success in the log each night",
+      "Checking that the backup file is larger than zero",
+      "Keeping a large number of copies from different days"
+    ],
+    "answer": 0,
+    "explanation": "Chưa khôi phục thử thì chưa có sao lưu.",
+    "explanationEn": "A backup you never restored is only a hope.",
+    "optionExplanations": [
+      "Đúng: chỉ khôi phục thật mới lộ lỗi.",
+      "Sai: lệnh thành công chưa chắc dữ liệu đúng.",
+      "Sai: file hỏng vẫn có dung lượng.",
+      "Sai: nhiều bản hỏng vẫn là hỏng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: only a real restore reveals problems.",
+      "Wrong: a successful command is not proof of good data.",
+      "Wrong: a corrupt file also has a size.",
+      "Wrong: many broken copies are still broken."
+    ]
+  }
+]

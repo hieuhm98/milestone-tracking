@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI biểu thức có thể panic.",
+      "promptEn": "Pick TWO expressions that can panic.",
+      "options": [
+        "`value.expect(\"set\")`",
+        "`value.unwrap_or(0)`",
+        "`items[10]`",
+        "`items.get(10)`"
+      ],
+      "optionsEn": [
+        "`value.expect(\"set\")`",
+        "`value.unwrap_or(0)`",
+        "`items[10]`",
+        "`items.get(10)`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`expect` panic khi lỗi, index ngoài phạm vi panic. `unwrap_or` và `get` luôn trả giá trị.",
+      "explanationEn": "`expect` panics on failure and an out-of-range index panics. `unwrap_or` and `get` always return a value.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI điều `thiserror` sinh ra giúp bạn.",
+      "promptEn": "Pick TWO things `thiserror` generates for you.",
+      "options": [
+        "Phần cài `Display` từ `#[error(...)]`",
+        "Logic thử lại khi thao tác hỏng",
+        "Phần cài `From` cho field có `#[from]`",
+        "Status code HTTP cho từng variant"
+      ],
+      "optionsEn": [
+        "The `Display` impl from `#[error(...)]`",
+        "Retry logic when an operation fails",
+        "A `From` impl for a `#[from]` field",
+        "An HTTP status for each variant"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "`thiserror` chỉ sinh code trait. Status code do `IntoResponse` của bạn chọn.",
+      "explanationEn": "`thiserror` only generates trait code. Status codes come from your own `IntoResponse`.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Trait nào được `?` dùng để chuyển lỗi sang kiểu lỗi của hàm? (gõ tên)",
+      "promptEn": "Which trait does `?` use to convert the error into the function's error type? (type its name)",
+      "answer": "From",
+      "answerEn": "From",
+      "accept": [
+        "From",
+        "From trait",
+        "std::convert::From",
+        "From<E>"
+      ],
+      "explanation": "`?` gọi `From::from` trên lỗi trước khi trả về.",
+      "explanationEn": "`?` calls `From::from` on the error before returning it.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`?` có thể dùng trong `fn main()` không khai báo kiểu trả về.",
+      "promptEn": "`?` can be used in a `fn main()` that declares no return type.",
+      "answer": false,
+      "explanation": "Sai. `main` phải trả `Result` thì `?` mới có chỗ trả lỗi về.",
+      "explanationEn": "False. `main` must return a `Result` so `?` has somewhere to put the error.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Bỏ qua một `Result` trả về mà không dùng sẽ khiến compiler cảnh báo.",
+      "promptEn": "Ignoring a returned `Result` makes the compiler emit a warning.",
+      "answer": true,
+      "explanation": "Đúng. `Result` được đánh dấu `#[must_use]`.",
+      "explanationEn": "True. `Result` is marked `#[must_use]`.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Gửi nguyên thông báo lỗi database cho client là cách làm an toàn vì giúp debug.",
+      "promptEn": "Sending the raw database error to the client is safe practice because it helps debugging.",
+      "answer": false,
+      "explanation": "Sai. Nó lộ cấu trúc bên trong; hãy ghi log và trả thông báo chung.",
+      "explanationEn": "False. It reveals internals; log it and return a generic message.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về `?`.",
+      "promptEn": "Fill in the blanks about `?`.",
+      "text": "Với [[1]], `?` lấy giá trị ra; với [[2]], nó [[3]] khỏi hàm cùng lỗi đó.",
+      "textEn": "On [[1]], `?` unwraps the value; on [[2]], it [[3]] from the function with that error.",
+      "options": [
+        "`Err`",
+        "`Ok`",
+        "trả về",
+        "panic",
+        "lặp lại"
+      ],
+      "optionsEn": [
+        "`Err`",
+        "`Ok`",
+        "returns",
+        "panics",
+        "retries"
+      ],
+      "answers": [
+        1,
+        0,
+        2
+      ],
+      "explanation": "`?` là trả về sớm, không phải panic.",
+      "explanationEn": "`?` is an early return, not a panic.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về chọn crate.",
+      "promptEn": "Fill in the blanks about choosing a crate.",
+      "text": "Dùng [[1]] cho enum lỗi mà người gọi sẽ [[2]], và [[3]] cho tầng ứng dụng chỉ cần báo lỗi.",
+      "textEn": "Use [[1]] for error enums callers will [[2]], and [[3]] for application code that only reports.",
+      "options": [
+        "`anyhow`",
+        "`thiserror`",
+        "`match`",
+        "`serde`",
+        "biên dịch"
+      ],
+      "optionsEn": [
+        "`anyhow`",
+        "`thiserror`",
+        "`match` on",
+        "`serde`",
+        "compile"
+      ],
+      "answers": [
+        1,
+        2,
+        0
+      ],
+      "explanation": "Enum để phân nhánh, `anyhow` để gom và thêm ngữ cảnh.",
+      "explanationEn": "Enums for branching, `anyhow` for collecting and adding context.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước khi client gửi tiêu đề rỗng.",
+      "promptEn": "Order the steps when a client sends a blank title.",
+      "items": [
+        {
+          "text": "Handler `create` nhận JSON",
+          "textEn": "The `create` handler receives the JSON"
+        },
+        {
+          "text": "`validate_title` trả `Err(TitleError::Empty)`",
+          "textEn": "`validate_title` returns `Err(TitleError::Empty)`"
+        },
+        {
+          "text": "`?` đổi lỗi thành `ApiError::BadRequest`",
+          "textEn": "`?` converts it into `ApiError::BadRequest`"
+        },
+        {
+          "text": "`into_response` chọn status 400",
+          "textEn": "`into_response` picks status 400"
+        },
+        {
+          "text": "Client hiển thị thông báo lỗi",
+          "textEn": "The client shows the error message"
+        }
+      ],
+      "explanation": "Lỗi đi ngược lên bằng giá trị trả về, không có exception.",
+      "explanationEn": "The error travels up as a return value, with no exception.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một ghi chú review code. Chọn MỘT câu sai.",
+      "promptEn": "A code review note. Pick the ONE wrong statement.",
+      "statements": [
+        "`Result` là enum có hai variant `Ok` và `Err`.",
+        "`expect` nên kèm lý do vì sao không thể hỏng.",
+        "`?` panic khi gặp `Err` trong production.",
+        "`anyhow::Result<T>` là `Result<T, anyhow::Error>`.",
+        "Panic hợp với bug, không hợp với input sai."
+      ],
+      "statementsEn": [
+        "`Result` is an enum with variants `Ok` and `Err`.",
+        "`expect` should say why failure is impossible.",
+        "`?` panics on `Err` in production builds.",
+        "`anyhow::Result<T>` is `Result<T, anyhow::Error>`.",
+        "Panics suit bugs, not bad input."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "`?` không bao giờ panic; nó trả lỗi về người gọi ở mọi loại build.",
+      "explanationEn": "`?` never panics; it returns the error to the caller in every build.",
+      "id": "d10"
+    }
+  ]
+}

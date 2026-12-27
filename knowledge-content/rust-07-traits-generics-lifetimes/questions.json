@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Một kiểu có đúng method `title(&self)` như trait `Summary` yêu cầu, nhưng không có khối `impl Summary`. Nó có thoả `T: Summary` không?",
+    "questionEn": "A type has the `title(&self)` method that trait `Summary` asks for, but no `impl Summary` block. Does it satisfy `T: Summary`?",
+    "options": [
+      "Có, chỉ cần tên và chữ ký method khớp",
+      "Có, nhưng chỉ khi kiểu đó là `pub`",
+      "Không, phải viết `impl Summary` cho nó",
+      "Không, vì struct không được cài trait"
+    ],
+    "optionsEn": [
+      "Yes, matching names and signatures suffice",
+      "Yes, but only if the type is `pub`",
+      "No, an `impl Summary` must be written",
+      "No, because structs cannot implement traits"
+    ],
+    "answer": 2,
+    "explanation": "Rust không khớp trait theo hình dạng; phải khai báo `impl`.",
+    "explanationEn": "Rust does not match traits by shape; the `impl` must be written.",
+    "optionExplanations": [
+      "Sai: đó là structural typing của TypeScript.",
+      "Sai: độ hiển thị không liên quan.",
+      "Đúng: tham gia trait là tường minh.",
+      "Sai: struct cài trait bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is TypeScript's structural typing.",
+      "Wrong: visibility is unrelated.",
+      "Correct: joining a trait is explicit.",
+      "Wrong: structs implement traits routinely."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trait có method mặc định `summary`. Một kiểu chỉ cài `title`. Gọi `summary` thì sao?",
+    "questionEn": "A trait has a default method `summary`. A type implements only `title`. What does calling `summary` do?",
+    "options": [
+      "Chạy thân mặc định",
+      "Lỗi biên dịch vì thiếu `summary`",
+      "Panic lúc chạy vì chưa cài",
+      "Trả về một chuỗi rỗng"
+    ],
+    "optionsEn": [
+      "Runs the default body",
+      "A compile error: `summary` is missing",
+      "A run-time panic: it is not implemented",
+      "It returns an empty string"
+    ],
+    "answer": 0,
+    "explanation": "Method mặc định được dùng và gọi `title` của kiểu đó.",
+    "explanationEn": "The default runs and calls the type's `title`.",
+    "optionExplanations": [
+      "Đúng: đó là mục đích của default.",
+      "Sai: method có default thì không bắt buộc.",
+      "Sai: không có panic.",
+      "Sai: thân mặc định vẫn chạy đầy đủ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: which is what defaults are for.",
+      "Wrong: a method with a default is optional.",
+      "Wrong: nothing panics.",
+      "Wrong: the default body runs in full."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Orphan rule cấm điều gì?",
+    "questionEn": "What does the orphan rule forbid?",
+    "options": [
+      "Cài trait của mình cho `String` hoặc `Vec`",
+      "Cài `Display` cho struct do bạn viết",
+      "Cài hai trait khác nhau cho cùng một kiểu",
+      "Cài trait của crate khác cho kiểu của crate khác"
+    ],
+    "optionsEn": [
+      "Your own trait on `String` or `Vec`",
+      "`Display` on a struct that you wrote",
+      "Two different traits on the same type",
+      "A foreign trait on a foreign type"
+    ],
+    "answer": 3,
+    "explanation": "Không được cài trait ngoại cho kiểu ngoại.",
+    "explanationEn": "You cannot implement a foreign trait for a foreign type.",
+    "optionExplanations": [
+      "Sai: được phép vì trait là của bạn.",
+      "Sai: được phép vì kiểu là của bạn.",
+      "Sai: hoàn toàn bình thường.",
+      "Đúng: tránh hai phần cài xung đột."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: allowed, since the trait is yours.",
+      "Wrong: allowed, since the type is yours.",
+      "Wrong: perfectly normal.",
+      "Correct: it prevents conflicting impls."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`#[derive(Clone)]` trên struct có một field không cài `Clone`. Kết quả?",
+    "questionEn": "`#[derive(Clone)]` is put on a struct with one field that is not `Clone`. What happens?",
+    "options": [
+      "Field đó bị bỏ qua khi clone",
+      "Compiler báo lỗi, không derive được",
+      "Field đó được chia sẻ bằng reference",
+      "Struct vẫn `Clone` nhưng panic lúc chạy"
+    ],
+    "optionsEn": [
+      "That field is skipped when cloning",
+      "The compiler reports an error",
+      "That field is shared by reference",
+      "It compiles and panics at run time"
+    ],
+    "answer": 1,
+    "explanation": "Derive yêu cầu mọi field đều cài trait đó.",
+    "explanationEn": "Deriving requires every field to implement the trait.",
+    "optionExplanations": [
+      "Sai: không có chuyện bỏ field.",
+      "Đúng: mọi field phải `Clone`.",
+      "Sai: không tự đổi thành chia sẻ.",
+      "Sai: lỗi ở lúc biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: fields are never skipped.",
+      "Correct: every field must be `Clone`.",
+      "Wrong: it is not silently shared.",
+      "Wrong: it fails at compile time."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao `largest<T>` cần bound `PartialOrd`?",
+    "questionEn": "Why does `largest<T>` need the `PartialOrd` bound?",
+    "options": [
+      "Thân hàm so sánh bằng `>`",
+      "Để in được `T` bằng `{:?}`",
+      "Để copy `T` ra khỏi slice",
+      "Để slice được sắp xếp trước"
+    ],
+    "optionsEn": [
+      "The body compares values with `>`",
+      "To print `T` with `{:?}`",
+      "To copy `T` out of the slice",
+      "To have the slice sorted first"
+    ],
+    "answer": 0,
+    "explanation": "Toán tử `>` chỉ dùng được khi kiểu so sánh được.",
+    "explanationEn": "The `>` operator is only available for comparable types.",
+    "optionExplanations": [
+      "Đúng: bound cam kết toán tử đó.",
+      "Sai: in là việc của `Debug`.",
+      "Sai: đó là `Copy`.",
+      "Sai: hàm không sắp xếp."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the bound promises that operator.",
+      "Wrong: printing needs `Debug`.",
+      "Wrong: that is `Copy`.",
+      "Wrong: nothing is sorted."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Monomorphization nghĩa là gì?",
+    "questionEn": "What is monomorphization?",
+    "options": [
+      "Gộp mọi kiểu về một kiểu chung lúc chạy",
+      "Kiểm tra kiểu generic khi chương trình chạy",
+      "Sinh bản code riêng cho mỗi kiểu được dùng",
+      "Đưa mọi tham số generic lên heap"
+    ],
+    "optionsEn": [
+      "Merging all types into one at run time",
+      "Checking generic types while running",
+      "A separate copy of code for each type used",
+      "Putting every generic value on the heap"
+    ],
+    "answer": 2,
+    "explanation": "Compiler sinh một bản code riêng cho mỗi kiểu cụ thể.",
+    "explanationEn": "The compiler emits a separate copy of the code per concrete type.",
+    "optionExplanations": [
+      "Sai: ngược lại.",
+      "Sai: kiểm tra lúc biên dịch.",
+      "Đúng: không tốn chi phí lúc chạy.",
+      "Sai: không liên quan heap."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the opposite.",
+      "Wrong: checks happen at compile time.",
+      "Correct: no run-time cost.",
+      "Wrong: the heap is not involved."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`fn show(item: impl Display)` tương đương với cách viết nào?",
+    "questionEn": "`fn show(item: impl Display)` is equivalent to which form?",
+    "options": [
+      "`fn show(item: Box<dyn Display>)`",
+      "`fn show<T: Display>(item: T)`",
+      "`fn show<Display>(item: Display)`",
+      "`fn show(item: &Display)`"
+    ],
+    "optionsEn": [
+      "`fn show(item: Box<dyn Display>)`",
+      "`fn show<T: Display>(item: T)`",
+      "`fn show<Display>(item: Display)`",
+      "`fn show(item: &Display)`"
+    ],
+    "answer": 1,
+    "explanation": "`impl Trait` ở tham số là viết tắt của generic có bound.",
+    "explanationEn": "`impl Trait` in argument position is shorthand for a bounded generic.",
+    "optionExplanations": [
+      "Sai: đó là dynamic dispatch và cần box.",
+      "Đúng: cùng là static dispatch.",
+      "Sai: tạo tham số kiểu tên `Display`, không có bound.",
+      "Sai: trait không dùng như kiểu trần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is dynamic dispatch and needs a box.",
+      "Correct: both are static dispatch.",
+      "Wrong: declares an unbounded parameter named `Display`.",
+      "Wrong: a bare trait is not a type."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Một hàm `-> impl Display` có hai nhánh trả `i32` và `String`. Kết quả?",
+    "questionEn": "A function `-> impl Display` returns an `i32` in one branch and a `String` in another. What happens?",
+    "options": [
+      "Chạy được vì cả hai đều cài `Display`",
+      "Kiểu trả về tự đổi thành `String`",
+      "Lỗi chỉ xảy ra khi nhánh thứ hai chạy",
+      "Lỗi biên dịch vì khác kiểu"
+    ],
+    "optionsEn": [
+      "It works, since both are `Display`",
+      "The return type becomes `String`",
+      "It fails only when the second branch runs",
+      "A compile error: it must be one type"
+    ],
+    "answer": 3,
+    "explanation": "`impl Trait` ở vị trí trả về là một kiểu cụ thể duy nhất.",
+    "explanationEn": "Return-position `impl Trait` is one single concrete type.",
+    "optionExplanations": [
+      "Sai: bound giống nhau chưa đủ.",
+      "Sai: không có ép kiểu ngầm.",
+      "Sai: lỗi ở lúc biên dịch.",
+      "Đúng: cần `Box<dyn Display>` để trả hai kiểu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: sharing the trait is not enough.",
+      "Wrong: there is no implicit conversion.",
+      "Wrong: it fails at compile time.",
+      "Correct: use `Box<dyn Display>` for two types."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Vì sao `Vec<Box<dyn Notify>>` chứa được cả `Email` lẫn `Console`?",
+    "questionEn": "Why can `Vec<Box<dyn Notify>>` hold both `Email` and `Console`?",
+    "options": [
+      "`Vec` cho phép mỗi phần tử một kiểu tuỳ ý",
+      "Compiler gộp `Email` và `Console` thành một",
+      "Cả hai struct rỗng nên được coi là giống nhau",
+      "Phần tử là con trỏ tới giá trị cài `Notify`"
+    ],
+    "optionsEn": [
+      "A `Vec` allows any type per element",
+      "The compiler merges `Email` and `Console`",
+      "Both structs are empty, so they are equal",
+      "Elements are pointers to `Notify` values"
+    ],
+    "answer": 3,
+    "explanation": "Mỗi phần tử là một con trỏ cùng kích thước, method tra lúc chạy.",
+    "explanationEn": "Each element is a same-sized pointer and the method is looked up at run time.",
+    "optionExplanations": [
+      "Sai: `Vec<T>` chỉ có một `T`.",
+      "Sai: hai struct vẫn riêng.",
+      "Sai: kích thước không quyết định kiểu.",
+      "Đúng: kiểu cụ thể được giấu sau `dyn`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `Vec<T>` has a single `T`.",
+      "Wrong: the two structs stay distinct.",
+      "Wrong: size does not define type.",
+      "Correct: `dyn` hides the concrete type."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Danh sách kênh thông báo là cố định và do bạn kiểm soát. Lựa chọn nào không cần box mà vẫn trộn được?",
+    "questionEn": "The set of channels is closed and yours. Which option mixes them without boxing?",
+    "options": [
+      "Một hàm generic `send<T: Notify>`",
+      "Một enum với mỗi kênh một variant",
+      "Một `Vec<impl Notify>` trong struct",
+      "Một `HashMap<String, T>` generic"
+    ],
+    "optionsEn": [
+      "A generic function `send<T: Notify>`",
+      "An enum with a variant per channel",
+      "A `Vec<impl Notify>` field in a struct",
+      "A generic `HashMap<String, T>`"
+    ],
+    "answer": 1,
+    "explanation": "Enum gom các biến thể đã biết vào một kiểu.",
+    "explanationEn": "An enum gathers the known variants into one type.",
+    "optionExplanations": [
+      "Sai: không giúp lưu danh sách hỗn hợp.",
+      "Đúng: `match` kiểm tra đủ trường hợp.",
+      "Sai: không được phép ở field.",
+      "Sai: vẫn chỉ một `T`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it does not store a mixed list.",
+      "Correct: `match` checks every case.",
+      "Wrong: not allowed in a field.",
+      "Wrong: still a single `T`."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Lifetime annotation như `'a` làm gì?",
+    "questionEn": "What does a lifetime annotation such as `'a` do?",
+    "options": [
+      "Kéo dài đời sống của giá trị được mượn",
+      "Bật garbage collection cho reference đó",
+      "Mô tả quan hệ giữa các reference",
+      "Copy dữ liệu để reference an toàn"
+    ],
+    "optionsEn": [
+      "Extends the life of a borrowed value",
+      "Enables garbage collection for it",
+      "Describes how references relate",
+      "Copies the data to keep it safe"
+    ],
+    "answer": 2,
+    "explanation": "Nó mô tả quan hệ giữa các reference, không đổi thời gian sống.",
+    "explanationEn": "It describes how references relate and changes no lifetimes.",
+    "optionExplanations": [
+      "Sai: không kéo dài gì cả.",
+      "Sai: Rust không có GC.",
+      "Đúng: compiler dùng để kiểm tra.",
+      "Sai: không copy gì."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: nothing is extended.",
+      "Wrong: Rust has no GC.",
+      "Correct: the compiler checks against it.",
+      "Wrong: nothing is copied."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao `fn longer(a: &str, b: &str) -> &str` không biên dịch?",
+    "questionEn": "Why does `fn longer(a: &str, b: &str) -> &str` fail to compile?",
+    "options": [
+      "Không rõ kết quả mượn từ `a` hay `b`",
+      "Hàm không được phép trả về reference",
+      "`&str` không so sánh độ dài được",
+      "Phải đổi kết quả thành `String` mới hợp lệ"
+    ],
+    "optionsEn": [
+      "It is unclear whether `a` or `b` is borrowed",
+      "Functions may not return references",
+      "`&str` values have no length to compare",
+      "Only a `String` result is ever legal"
+    ],
+    "answer": 0,
+    "explanation": "Có hai reference đầu vào nên elision không biết kết quả mượn từ đâu.",
+    "explanationEn": "With two input references, elision cannot tell which one the result borrows.",
+    "optionExplanations": [
+      "Đúng: cần `'a`.",
+      "Sai: được phép khi lifetime rõ.",
+      "Sai: `len()` dùng được.",
+      "Sai: trả `&str` hợp lệ với annotation."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a `'a` is needed.",
+      "Wrong: they may when lifetimes are clear.",
+      "Wrong: `len()` works.",
+      "Wrong: `&str` is fine with annotations."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`longer<'a>(a: &'a str, b: &'a str)` được gọi với một chuỗi sống lâu và một chuỗi sống ngắn. Kết quả dùng được bao lâu?",
+    "questionEn": "`longer<'a>` receives one long-lived and one short-lived string. How long can the result be used?",
+    "options": [
+      "Đến khi chuỗi sống lâu hơn bị drop",
+      "Theo chuỗi sống ngắn hơn",
+      "Suốt chương trình, như `'static`",
+      "Tuỳ độ dài chuỗi lúc chạy"
+    ],
+    "optionsEn": [
+      "Until the longer-lived one is dropped",
+      "As long as the shorter one lives",
+      "For the whole program, like `'static`",
+      "It depends on the lengths at run time"
+    ],
+    "answer": 1,
+    "explanation": "`'a` là phần giao của hai lifetime, tức theo cái ngắn hơn.",
+    "explanationEn": "`'a` is the overlap of both, so the shorter one.",
+    "optionExplanations": [
+      "Sai: compiler không biết nhánh nào chạy.",
+      "Đúng: vì kết quả có thể là chuỗi đó.",
+      "Sai: không chuỗi nào là `'static`.",
+      "Sai: kiểm tra diễn ra lúc biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the compiler cannot know the branch.",
+      "Correct: since the result might be that one.",
+      "Wrong: neither is `'static`.",
+      "Wrong: checking happens at compile time."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "`read<T: DeserializeOwned>` biết `T` là gì bằng cách nào?",
+    "questionEn": "How does `read<T: DeserializeOwned>` know what `T` is?",
+    "options": [
+      "Đọc tên kiểu từ JSON server gửi",
+      "Thử từng struct cho đến khi parse được",
+      "Lấy từ tham số `response`",
+      "Suy ra từ kiểu trả về người gọi cần"
+    ],
+    "optionsEn": [
+      "Read from a type name inside the JSON",
+      "By trying structs until one parses",
+      "Taken from the `response` argument",
+      "From the expected return type"
+    ],
+    "answer": 3,
+    "explanation": "Compiler suy `T` từ kiểu trả về mà người gọi cần.",
+    "explanationEn": "The compiler infers `T` from the return type the caller needs.",
+    "optionExplanations": [
+      "Sai: kiểu chọn lúc biên dịch.",
+      "Sai: không có thử sai.",
+      "Sai: `Response` không mang `T`.",
+      "Đúng: như `Result<Vec<Task>, String>`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: types are chosen at compile time.",
+      "Wrong: there is no trial and error.",
+      "Wrong: `Response` carries no `T`.",
+      "Correct: such as `Result<Vec<Task>, String>`."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "`type Rejection = ApiError;` trong `impl FromRequestParts` là gì?",
+    "questionEn": "What is `type Rejection = ApiError;` inside `impl FromRequestParts`?",
+    "options": [
+      "Associated type do phần cài chọn",
+      "Bí danh toàn cục cho mọi lỗi của axum",
+      "Tham số generic người gọi truyền vào",
+      "Một field mới thêm vào `AuthUser`"
+    ],
+    "optionsEn": [
+      "An associated type chosen by the impl",
+      "A global alias for all axum errors",
+      "A generic parameter the caller passes",
+      "A new field added to `AuthUser`"
+    ],
+    "answer": 0,
+    "explanation": "Associated type: phần cài chọn một lần kiểu lỗi.",
+    "explanationEn": "An associated type: the implementation picks the error type once.",
+    "optionExplanations": [
+      "Đúng: trait khai báo chỗ trống, impl điền.",
+      "Sai: chỉ có hiệu lực trong impl này.",
+      "Sai: người gọi không chỉ định.",
+      "Sai: không phải field."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the trait declares it, the impl fills it.",
+      "Wrong: it applies to this impl only.",
+      "Wrong: callers do not specify it.",
+      "Wrong: it is not a field."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Vì sao closure `send` trong front end nhận `path: &'static str`?",
+    "questionEn": "Why does the front end's `send` closure take `path: &'static str`?",
+    "options": [
+      "`'static` khiến request chạy nhanh hơn",
+      "Để chuỗi có thể bị sửa trong task",
+      "Request chạy sau, nên chuỗi phải còn hợp lệ",
+      "Vì `spawn_local` chỉ nhận số và literal"
+    ],
+    "optionsEn": [
+      "`'static` makes the request run faster",
+      "So the task can modify the string",
+      "The request runs later on",
+      "Because `spawn_local` only takes literals"
+    ],
+    "answer": 2,
+    "explanation": "Task bất đồng bộ chạy sau đó nên reference phải sống đủ lâu; literal thoả điều này.",
+    "explanationEn": "The async task runs later, so the reference must stay valid; literals qualify.",
+    "optionExplanations": [
+      "Sai: lifetime không ảnh hưởng tốc độ.",
+      "Sai: `&str` không sửa được.",
+      "Đúng: literal là `'static`.",
+      "Sai: nó nhận future `'static`, kể cả dữ liệu sở hữu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: lifetimes do not affect speed.",
+      "Wrong: a `&str` cannot be modified.",
+      "Correct: literals are `'static`.",
+      "Wrong: it takes a `'static` future, owned data included."
+    ]
+  }
+]

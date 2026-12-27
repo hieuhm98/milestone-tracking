@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Một package có cả `src/lib.rs` và `src/main.rs`. Nó chứa gì?",
+    "questionEn": "A package has both `src/lib.rs` and `src/main.rs`. What does it contain?",
+    "options": [
+      "Một crate duy nhất gộp từ hai file",
+      "Lỗi, vì chỉ được chọn một trong hai",
+      "Một library crate và một binary crate",
+      "Hai package khác nhau cùng một tên"
+    ],
+    "optionsEn": [
+      "A single crate merged from the two files",
+      "An error, since only one is allowed",
+      "One library crate and one binary crate",
+      "Two packages that share one name"
+    ],
+    "answer": 2,
+    "explanation": "Một library crate và một binary crate.",
+    "explanationEn": "One library crate and one binary crate.",
+    "optionExplanations": [
+      "Sai: hai gốc crate riêng.",
+      "Sai: cả hai được phép.",
+      "Đúng: binary dùng được thư viện.",
+      "Sai: chỉ một `Cargo.toml`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: they are two separate crate roots.",
+      "Wrong: both are allowed.",
+      "Correct: the binary can use the library.",
+      "Wrong: there is one `Cargo.toml`."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "`axum = \"0.8\"` cho phép Cargo chọn phiên bản nào?",
+    "questionEn": "Which versions does `axum = \"0.8\"` let Cargo pick?",
+    "options": [
+      "Các bản 0.8.x, không lên 0.9",
+      "Đúng duy nhất bản 0.8.0",
+      "Mọi bản từ 0.8 trở lên, kể cả 1.0",
+      "Bản mới nhất có trên crates.io"
+    ],
+    "optionsEn": [
+      "Any 0.8.x, never 0.9",
+      "Exactly 0.8.0 and nothing else",
+      "Anything from 0.8 up, 1.0 included",
+      "Whatever is newest on crates.io"
+    ],
+    "answer": 0,
+    "explanation": "Trước 1.0, số thứ hai là ranh giới tương thích.",
+    "explanationEn": "Before 1.0 the second number marks compatibility.",
+    "optionExplanations": [
+      "Đúng: 0.9 coi là không tương thích.",
+      "Sai: muốn chính xác phải viết `=0.8.0`.",
+      "Sai: không vượt ranh giới.",
+      "Sai: bị giới hạn bởi khoảng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 0.9 counts as incompatible.",
+      "Wrong: an exact pin is written `=0.8.0`.",
+      "Wrong: it does not cross the boundary.",
+      "Wrong: the range limits it."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Vì sao nên commit `Cargo.lock` của một ứng dụng?",
+    "questionEn": "Why commit an application's `Cargo.lock`?",
+    "options": [
+      "Để `cargo build` không cần mạng nữa",
+      "Vì thiếu nó thì `Cargo.toml` không hợp lệ",
+      "Để giấu mã nguồn của các dependency",
+      "Để máy nào cũng build cùng phiên bản"
+    ],
+    "optionsEn": [
+      "So `cargo build` never needs the network",
+      "Because `Cargo.toml` is invalid without it",
+      "To hide the source of the dependencies",
+      "So every build uses the same versions"
+    ],
+    "answer": 3,
+    "explanation": "Để mọi nơi build ra cùng phiên bản dependency.",
+    "explanationEn": "So that every machine builds the same dependency versions.",
+    "optionExplanations": [
+      "Sai: vẫn phải tải crate nếu chưa có.",
+      "Sai: Cargo tự sinh lock.",
+      "Sai: nó chỉ ghi phiên bản.",
+      "Đúng: giống `package-lock.json`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: crates still have to be fetched.",
+      "Wrong: Cargo generates it.",
+      "Wrong: it only records versions.",
+      "Correct: like `package-lock.json`."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Trong `mod billing`, `pub struct Invoice` có field `note: String` không có `pub`. Code ngoài module làm gì được?",
+    "questionEn": "In `mod billing`, `pub struct Invoice` has a field `note: String` without `pub`. What can outside code do?",
+    "options": [
+      "Đọc và sửa mọi field của struct",
+      "Dùng `Invoice`, không đọc `note`",
+      "Đọc `note` nhưng không được sửa nó",
+      "Không gọi tên được `Invoice`"
+    ],
+    "optionsEn": [
+      "Read and write every field of the struct",
+      "Use the type `Invoice` but not read `note`",
+      "Read `note` but not change it",
+      "Not even name `Invoice`"
+    ],
+    "answer": 1,
+    "explanation": "`pub` trên struct không lan xuống field.",
+    "explanationEn": "`pub` on a struct does not extend to its fields.",
+    "optionExplanations": [
+      "Sai: cần `pub` ở từng field.",
+      "Đúng: field vẫn private.",
+      "Sai: không có chế độ chỉ đọc ngầm.",
+      "Sai: struct là `pub`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: each field needs `pub`.",
+      "Correct: the field stays private.",
+      "Wrong: there is no implicit read-only.",
+      "Wrong: the struct is `pub`."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`pub(crate) fn helper()` nhìn thấy được từ đâu?",
+    "questionEn": "From where can `pub(crate) fn helper()` be seen?",
+    "options": [
+      "Mọi module trong cùng crate",
+      "Mọi crate trong cùng workspace",
+      "Chỉ module cha trực tiếp",
+      "Bất kỳ ai phụ thuộc vào package"
+    ],
+    "optionsEn": [
+      "Any module of the same crate",
+      "Any crate in the same workspace",
+      "Only the direct parent module",
+      "Anyone who depends on the package"
+    ],
+    "answer": 0,
+    "explanation": "Mọi nơi trong crate, không cho crate khác.",
+    "explanationEn": "Anywhere in the crate, and no other crate.",
+    "optionExplanations": [
+      "Đúng: crate khác không thấy.",
+      "Sai: workspace không mở rộng phạm vi.",
+      "Sai: đó là `pub(super)`.",
+      "Sai: đó là `pub` thuần qua module public."
+    ],
+    "optionExplanationsEn": [
+      "Correct: other crates cannot.",
+      "Wrong: a workspace does not widen it.",
+      "Wrong: that is `pub(super)`.",
+      "Wrong: that needs a plain `pub` path."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bạn tạo `src/report.rs` nhưng không khai báo ở đâu. Điều gì xảy ra?",
+    "questionEn": "You create `src/report.rs` but declare it nowhere. What happens?",
+    "options": [
+      "Nó tự thành module nhờ tên file",
+      "Build thất bại vì có file thừa",
+      "Compiler không biên dịch file đó",
+      "Nó được biên dịch thành binary riêng"
+    ],
+    "optionsEn": [
+      "It becomes a module because of its name",
+      "The build fails over the spare file",
+      "The compiler does not compile the file",
+      "It is built as a separate binary"
+    ],
+    "answer": 2,
+    "explanation": "File chỉ thuộc crate khi có `mod report;`.",
+    "explanationEn": "A file joins the crate only through `mod report;`.",
+    "optionExplanations": [
+      "Sai: đó là cách của Python.",
+      "Sai: file thừa bị bỏ qua.",
+      "Đúng: thêm `mod report;`.",
+      "Sai: chỉ `src/bin/` mới vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is how Python works.",
+      "Wrong: a spare file is ignored.",
+      "Correct: add `mod report;`.",
+      "Wrong: only `src/bin/` does that."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Trong `tasks.rs`, `use crate::auth::AuthUser;` bắt đầu tìm từ đâu?",
+    "questionEn": "In `tasks.rs`, where does `use crate::auth::AuthUser;` start looking?",
+    "options": [
+      "Từ thư mục chứa file `tasks.rs`",
+      "Từ gốc của crate hiện tại",
+      "Từ kho crates.io",
+      "Từ module cha của `tasks`"
+    ],
+    "optionsEn": [
+      "In the folder that holds `tasks.rs`",
+      "At the root of the current crate",
+      "On the crates.io registry",
+      "At the parent module of `tasks`"
+    ],
+    "answer": 1,
+    "explanation": "`crate::` là gốc của crate hiện tại.",
+    "explanationEn": "`crate::` is the root of the current crate.",
+    "optionExplanations": [
+      "Sai: đường dẫn theo cây module.",
+      "Đúng: tức `lib.rs` ở server.",
+      "Sai: crate ngoài gọi bằng tên.",
+      "Sai: đó là `super::`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: paths follow the module tree.",
+      "Correct: that is `lib.rs` in the server.",
+      "Wrong: external crates are named directly.",
+      "Wrong: that is `super::`."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Lợi ích của `[workspace.dependencies]` trong taskboard là gì?",
+    "questionEn": "What does `[workspace.dependencies]` give the taskboard?",
+    "options": [
+      "Mọi member tự nhận tất cả dependency đó",
+      "Các dependency được tải khi chạy",
+      "Cho phép bỏ file `Cargo.toml` của member",
+      "Khai báo phiên bản một chỗ cho nhiều member"
+    ],
+    "optionsEn": [
+      "Every member gets all of them automatically",
+      "Dependencies are fetched at run time",
+      "Members no longer need a `Cargo.toml`",
+      "One place to declare versions for members"
+    ],
+    "answer": 3,
+    "explanation": "Phiên bản khai báo một chỗ, member dùng lại.",
+    "explanationEn": "Versions are declared once and reused by members.",
+    "optionExplanations": [
+      "Sai: member vẫn phải liệt kê.",
+      "Sai: giải quyết lúc build.",
+      "Sai: member vẫn cần.",
+      "Đúng: `serde.workspace = true`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a member must still list them.",
+      "Wrong: they resolve at build time.",
+      "Wrong: members still need one.",
+      "Correct: `serde.workspace = true`."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Ở gốc taskboard bạn gõ `cargo build`. Crate nào được build?",
+    "questionEn": "At the taskboard root you run `cargo build`. Which crates are built?",
+    "options": [
+      "Cả bốn member của workspace",
+      "Chỉ `server`, không `shared`",
+      "Chỉ `web`, vì nó đứng cuối",
+      "`shared` và `server`"
+    ],
+    "optionsEn": [
+      "All four members of the workspace",
+      "Only `server`, without `shared`",
+      "Only `web`, as it is listed last",
+      "`shared` and `server`"
+    ],
+    "answer": 3,
+    "explanation": "`default-members` là `shared` và `server`.",
+    "explanationEn": "`default-members` are `shared` and `server`.",
+    "optionExplanations": [
+      "Sai: cần `--workspace`.",
+      "Sai: `shared` cũng nằm trong danh sách.",
+      "Sai: thứ tự không quyết định.",
+      "Đúng: web và desktop cần công cụ thêm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that needs `--workspace`.",
+      "Wrong: `shared` is listed too.",
+      "Wrong: order is irrelevant.",
+      "Correct: web and desktop need extra tooling."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Feature `export` chưa bật. Hàm có `#[cfg(feature = \"export\")]` ra sao?",
+    "questionEn": "The `export` feature is off. What happens to a function marked `#[cfg(feature = \"export\")]`?",
+    "options": [
+      "Có trong bản build nhưng panic khi gọi",
+      "Không được đưa vào bản build",
+      "Được build và kiểm tra cờ lúc chạy",
+      "Trở thành hàm rỗng trả `()`"
+    ],
+    "optionsEn": [
+      "It is built but panics when called",
+      "It is left out of the build",
+      "It is built and checks a flag at run time",
+      "It becomes an empty function returning `()`"
+    ],
+    "answer": 1,
+    "explanation": "Code bị loại khi biên dịch.",
+    "explanationEn": "The code is removed at compile time.",
+    "optionExplanations": [
+      "Sai: không có code nào được sinh.",
+      "Đúng: gọi nó sẽ lỗi biên dịch.",
+      "Sai: quyết định lúc biên dịch.",
+      "Sai: hàm không tồn tại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: no code is produced.",
+      "Correct: calling it fails to compile.",
+      "Wrong: the decision is at compile time.",
+      "Wrong: the function does not exist."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Hai crate trong cùng bản build yêu cầu hai feature khác nhau của một dependency. Cargo làm gì?",
+    "questionEn": "Two crates in one build ask for different features of a dependency. What does Cargo do?",
+    "options": [
+      "Báo lỗi xung đột và dừng build",
+      "Chỉ bật feature của crate khai báo trước",
+      "Bật cả hai feature đó",
+      "Luôn tải hai phiên bản khác nhau"
+    ],
+    "optionsEn": [
+      "Reports a conflict and stops",
+      "Enables only the first crate's feature",
+      "Enables both of those features",
+      "Always downloads two separate versions"
+    ],
+    "answer": 2,
+    "explanation": "Feature cộng dồn: bật cả hai.",
+    "explanationEn": "Features are additive, so both are enabled.",
+    "optionExplanations": [
+      "Sai: không coi là xung đột.",
+      "Sai: thứ tự không quan trọng.",
+      "Đúng: vì thế feature chỉ nên thêm khả năng.",
+      "Sai: cùng phiên bản thì dùng chung."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it is not a conflict.",
+      "Wrong: order does not matter.",
+      "Correct: so features should only add.",
+      "Wrong: one version is shared."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Vì sao module `tests` trong cùng file gọi được hàm private?",
+    "questionEn": "Why can a `tests` module in the same file call private functions?",
+    "options": [
+      "Nó là module con của module chứa hàm",
+      "`#[test]` tắt kiểm tra phạm vi",
+      "Test chạy sau khi compiler đã xong",
+      "Mọi hàm đều public khi chạy `cargo test`"
+    ],
+    "optionsEn": [
+      "It is a child of the module holding them",
+      "`#[test]` switches visibility checks off",
+      "Tests run after the compiler has finished",
+      "Every function is public under `cargo test`"
+    ],
+    "answer": 0,
+    "explanation": "Module con thấy được item private của cha.",
+    "explanationEn": "A child module can see its parent's private items.",
+    "optionExplanations": [
+      "Đúng: `use super::*` đưa chúng vào.",
+      "Sai: attribute không làm vậy.",
+      "Sai: test cũng được biên dịch.",
+      "Sai: phạm vi không đổi."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `use super::*` brings them in.",
+      "Wrong: the attribute does not do that.",
+      "Wrong: tests are compiled too.",
+      "Wrong: visibility is unchanged."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`#[cfg(test)]` trên module test có tác dụng gì?",
+    "questionEn": "What does `#[cfg(test)]` on the test module do?",
+    "options": [
+      "Làm các test chạy lần lượt",
+      "Chỉ biên dịch module đó khi test",
+      "Bỏ qua các test khi `cargo test`",
+      "Cho phép test dùng mạng internet"
+    ],
+    "optionsEn": [
+      "Makes the tests run one at a time",
+      "Compiles the module only when testing",
+      "Skips the tests during `cargo test`",
+      "Grants the tests network access"
+    ],
+    "answer": 1,
+    "explanation": "Module chỉ được biên dịch khi chạy test.",
+    "explanationEn": "The module is compiled only for tests.",
+    "optionExplanations": [
+      "Sai: đó là `--test-threads=1`.",
+      "Đúng: bản phát hành không chứa nó.",
+      "Sai: đó là `#[ignore]`.",
+      "Sai: không liên quan mạng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `--test-threads=1`.",
+      "Correct: release builds omit it.",
+      "Wrong: that is `#[ignore]`.",
+      "Wrong: it is unrelated to networking."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "File `server/tests/api.rs` gọi được những gì của crate `server`?",
+    "questionEn": "What can `server/tests/api.rs` call from the `server` crate?",
+    "options": [
+      "Mọi hàm, kể cả trong module private",
+      "Chỉ những gì có trong `main.rs`",
+      "Không gì cả, chỉ gọi qua HTTP thật",
+      "Chỉ API public"
+    ],
+    "optionsEn": [
+      "Every function, private modules included",
+      "Only what is written in `main.rs`",
+      "Nothing; it must use real HTTP",
+      "Only the public API, such as `app`"
+    ],
+    "answer": 3,
+    "explanation": "Integration test là crate riêng, chỉ thấy API public.",
+    "explanationEn": "An integration test is a separate crate and sees only the public API.",
+    "optionExplanations": [
+      "Sai: nó ở ngoài crate.",
+      "Sai: binary không import được.",
+      "Sai: nó gọi router trực tiếp.",
+      "Đúng: giống người dùng thật."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: it is outside the crate.",
+      "Wrong: a binary cannot be imported.",
+      "Wrong: it calls the router directly.",
+      "Correct: just like a user."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Test `tasks_need_a_token` dùng `oneshot`. Ý nghĩa thực tế là gì?",
+    "questionEn": "The `tasks_need_a_token` test uses `oneshot`. What does that mean in practice?",
+    "options": [
+      "Gửi request vào router mà không mở port",
+      "Test chỉ được chạy đúng một lần",
+      "Server được khởi động ở tiến trình con",
+      "Database bị xoá sau request đầu"
+    ],
+    "optionsEn": [
+      "It sends a request with no port opened",
+      "The test may only be run once",
+      "A server starts in a child process",
+      "The database is wiped after one request"
+    ],
+    "answer": 0,
+    "explanation": "Request đi thẳng vào router, không cần mở port.",
+    "explanationEn": "The request goes straight into the router with no port opened.",
+    "optionExplanations": [
+      "Đúng: nhanh và không đụng port.",
+      "Sai: tên không nói về số lần chạy test.",
+      "Sai: không có tiến trình con.",
+      "Sai: database trong bộ nhớ mất khi pool bị drop."
+    ],
+    "optionExplanationsEn": [
+      "Correct: fast, with no port clashes.",
+      "Wrong: the name is not about test runs.",
+      "Wrong: there is no child process.",
+      "Wrong: the in-memory data lives as long as the pool."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "`cargo clippy --all-targets -- -D warnings` làm gì trong CI?",
+    "questionEn": "What does `cargo clippy --all-targets -- -D warnings` do in CI?",
+    "options": [
+      "Format mọi file rồi commit lại",
+      "Chạy test rồi ẩn các cảnh báo",
+      "Lint cả test và fail nếu có cảnh báo",
+      "Tự sửa code theo mọi gợi ý"
+    ],
+    "optionsEn": [
+      "Formats every file and commits it",
+      "Runs the tests and hides warnings",
+      "Lints tests too and fails on any warning",
+      "Rewrites the code per suggestion"
+    ],
+    "answer": 2,
+    "explanation": "Lint cả test và coi cảnh báo là lỗi.",
+    "explanationEn": "Lints everything including tests and fails on warnings.",
+    "optionExplanations": [
+      "Sai: đó là việc của `cargo fmt`, không commit.",
+      "Sai: clippy không chạy test.",
+      "Đúng: `-D` là deny.",
+      "Sai: cần `--fix`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: formatting is `cargo fmt`; nothing commits.",
+      "Wrong: clippy runs no tests.",
+      "Correct: `-D` means deny.",
+      "Wrong: that needs `--fix`."
+    ]
+  }
+]

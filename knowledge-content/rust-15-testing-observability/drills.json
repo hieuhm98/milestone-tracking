@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI điều đúng về `oneshot` trong test của sample.",
+      "promptEn": "Pick TWO true statements about `oneshot` in the sample's tests.",
+      "options": [
+        "Không cần mở port",
+        "Cần server đang chạy sẵn",
+        "Tiêu thụ router được gọi",
+        "Chỉ dùng được với GET"
+      ],
+      "optionsEn": [
+        "No port needs to be opened",
+        "A server must already be running",
+        "It consumes the router it is called on",
+        "It only works with GET"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Gọi thẳng service một lần, theo giá trị.",
+      "explanationEn": "It calls the service once, by value.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ KHÔNG được ghi vào log.",
+      "promptEn": "Pick TWO things that must NOT be logged.",
+      "options": [
+        "Method của request",
+        "Mật khẩu người dùng gửi lên",
+        "Status code",
+        "Token trong header Authorization"
+      ],
+      "optionsEn": [
+        "The request method",
+        "The password a user sends",
+        "The status code",
+        "The token in the Authorization header"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Ai đọc được log sẽ dùng được chúng.",
+      "explanationEn": "Anyone who reads the log could use them.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Biến môi trường nào thay đổi bộ lọc log của sample?",
+      "promptEn": "Which environment variable changes the sample's log filter?",
+      "answer": "RUST_LOG",
+      "answerEn": "RUST_LOG",
+      "accept": [
+        "RUST_LOG",
+        "rust log",
+        "$RUST_LOG"
+      ],
+      "explanation": "main đọc nó và đưa vào with_env_filter.",
+      "explanationEn": "main reads it and passes it to with_env_filter.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Hai lần gọi `router()` trong test cho hai database in-memory độc lập.",
+      "promptEn": "Two calls to `router()` in a test give two independent in-memory databases.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi lần gọi là một connect mới.",
+      "explanationEn": "True. Each call runs a new connect.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Server của sample tự đọc file `.env` trong thư mục hiện tại.",
+      "promptEn": "The sample server reads a `.env` file in the current folder by itself.",
+      "answer": false,
+      "explanation": "Sai. Nó chỉ đọc biến môi trường; compose mới đọc .env để thay thế giá trị.",
+      "explanationEn": "False. It reads only environment variables; compose reads .env for substitution.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Graceful shutdown bảo đảm mọi request xong, dù mất bao lâu, kể cả khi chạy trong Docker.",
+      "promptEn": "Graceful shutdown guarantees every request finishes, however long it takes, even under Docker.",
+      "answer": false,
+      "explanation": "Sai. Hết thời gian ân hạn thì Docker gửi SIGKILL.",
+      "explanationEn": "False. After the grace period Docker sends SIGKILL.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về tracing.",
+      "promptEn": "Fill in the blanks about tracing.",
+      "text": "Một khoảng công việc là [[1]], một lần ghi nhận là [[2]], còn [[3]] quyết định đầu ra.",
+      "textEn": "A period of work is a [[1]], a single record is an [[2]] and the [[3]] decides the output.",
+      "options": [
+        "span",
+        "event",
+        "subscriber",
+        "extractor",
+        "migration"
+      ],
+      "optionsEn": [
+        "span",
+        "event",
+        "subscriber",
+        "extractor",
+        "migration"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Ba khái niệm cốt lõi của tracing.",
+      "explanationEn": "The three core ideas of tracing.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền địa chỉ đúng.",
+      "promptEn": "Fill in the right addresses.",
+      "text": "Khi phát triển server nghe ở [[1]]; trong container phải nghe ở [[2]].",
+      "textEn": "In development the server listens on [[1]]; in a container it must listen on [[2]].",
+      "options": [
+        "`127.0.0.1`",
+        "`0.0.0.0`",
+        "`255.255.255.255`",
+        "`8.8.8.8`"
+      ],
+      "optionsEn": [
+        "`127.0.0.1`",
+        "`0.0.0.0`",
+        "`255.255.255.255`",
+        "`8.8.8.8`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "0.0.0.0 là mọi interface.",
+      "explanationEn": "0.0.0.0 means every interface.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước của `main` theo đúng thứ tự.",
+      "promptEn": "Order the steps of `main`.",
+      "items": [
+        {
+          "text": "Khởi tạo subscriber cho log",
+          "textEn": "Initialise the log subscriber"
+        },
+        {
+          "text": "Đọc biến môi trường",
+          "textEn": "Read the environment variables"
+        },
+        {
+          "text": "Kết nối database và chạy migration",
+          "textEn": "Connect to the database and migrate"
+        },
+        {
+          "text": "Bind TCP listener",
+          "textEn": "Bind the TCP listener"
+        },
+        {
+          "text": "Phục vụ cho tới khi có tín hiệu dừng",
+          "textEn": "Serve until a stop signal arrives"
+        }
+      ],
+      "explanation": "Migration xong trước khi nhận request đầu tiên.",
+      "explanationEn": "Migrations finish before the first request is accepted.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một runbook vận hành. Chọn HAI câu sai.",
+      "promptEn": "An operations runbook. Pick the TWO wrong statements.",
+      "statements": [
+        "Đổi mức log bằng `RUST_LOG` rồi khởi động lại.",
+        "`/api/health` trả ok nghĩa là database chắc chắn tốt.",
+        "`JWT_SECRET` thiếu thì server không khởi động.",
+        "Để gỡ lỗi đăng nhập, log cả body request.",
+        "Trên Unix, server xử lý `SIGTERM` để tắt êm."
+      ],
+      "statementsEn": [
+        "Change log levels with `RUST_LOG` and restart.",
+        "`/api/health` returning ok proves the database is fine.",
+        "The server does not start without `JWT_SECRET`.",
+        "To debug logins, log the whole request body.",
+        "On Unix the server handles `SIGTERM` to stop gracefully."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Health check không đụng database; body đăng nhập chứa mật khẩu.",
+      "explanationEn": "The health check ignores the database; a login body holds the password.",
+      "id": "d10"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI điều khiến job CI mẫu thất bại.",
+      "promptEn": "Pick TWO things that fail the sample CI job.",
+      "options": [
+        "Mã chưa được rustfmt định dạng",
+        "Commit message viết sai chính tả",
+        "Một cảnh báo của clippy",
+        "Image Docker lớn hơn 100 MB",
+        "Thiếu file README"
+      ],
+      "optionsEn": [
+        "Code not formatted by rustfmt",
+        "A typo in the commit message",
+        "A clippy warning",
+        "A Docker image over 100 MB",
+        "A missing README file"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "fmt --check và clippy -D warnings là hai cổng.",
+      "explanationEn": "fmt --check and clippy -D warnings are two of the gates.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thói quen đúng khi sao lưu.",
+      "promptEn": "Pick TWO good backup habits.",
+      "options": [
+        "Dùng lệnh .backup của SQLite",
+        "Ghi đè một file latest.db mỗi đêm",
+        "Chép bản sao ra ngoài server",
+        "Sao lưu vào chính volume data",
+        "Chỉ sao lưu trước lần deploy đầu tiên"
+      ],
+      "optionsEn": [
+        "Use SQLite's .backup command",
+        "Overwrite one latest.db every night",
+        "Copy backups off the server",
+        "Back up into the data volume itself",
+        "Back up only before the first deploy"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Bản chụp nhất quán và lưu ở nơi khác.",
+      "explanationEn": "A consistent snapshot, stored elsewhere.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Đuôi địa chỉ registry container của GitHub là gì?",
+      "promptEn": "What is the host name of GitHub's container registry?",
+      "answer": "ghcr.io",
+      "answerEn": "ghcr.io",
+      "accept": [
+        "ghcr.io",
+        "ghcr"
+      ],
+      "explanation": "GitHub Container Registry.",
+      "explanationEn": "GitHub Container Registry.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Triển khai lại image cũ cũng tự đưa cơ sở dữ liệu về schema cũ.",
+      "promptEn": "Redeploying an old image also returns the database to the old schema.",
+      "answer": false,
+      "explanation": "Sai. Migration đã chạy vẫn còn nguyên.",
+      "explanationEn": "False. Applied migrations stay in place.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Sửa nội dung một migration đã áp dụng khiến sqlx từ chối khởi động vì checksum lệch.",
+      "promptEn": "Editing an applied migration makes sqlx refuse to start because of a checksum mismatch.",
+      "answer": true,
+      "explanation": "Đúng. Hãy thêm migration mới thay vì sửa cái cũ.",
+      "explanationEn": "True. Add a new migration instead of editing an old one.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`Swatinem/rust-cache` cũng cache luôn các layer của Docker build.",
+      "promptEn": "`Swatinem/rust-cache` also caches the layers of the Docker build.",
+      "answer": false,
+      "explanation": "Sai. Layer Docker được cache riêng, ví dụ type=gha.",
+      "explanationEn": "False. Docker layers are cached separately, for example type=gha.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào câu về workflow.",
+      "promptEn": "Fill in the sentence about the workflow.",
+      "text": "Job image dùng [[1]]: test để chờ test, và cần quyền [[2]]: write để đẩy image.",
+      "textEn": "The image job uses [[1]]: test to wait for tests, and needs [[2]]: write to push the image.",
+      "options": [
+        "needs",
+        "packages",
+        "uses",
+        "contents"
+      ],
+      "optionsEn": [
+        "needs",
+        "packages",
+        "uses",
+        "contents"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "needs tạo thứ tự; packages: write cho phép push lên ghcr.io.",
+      "explanationEn": "needs orders the jobs; packages: write allows pushing to ghcr.io.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền hai bước đổi schema an toàn.",
+      "promptEn": "Fill in the two steps of a safe schema change.",
+      "text": "Trước hết [[1]] schema, ở bản phát hành sau mới [[2]].",
+      "textEn": "First [[1]] the schema, and only in a later release [[2]] it.",
+      "options": [
+        "expand",
+        "contract",
+        "delete",
+        "rename"
+      ],
+      "optionsEn": [
+        "expand",
+        "contract",
+        "delete",
+        "rename"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Expand rồi contract.",
+      "explanationEn": "Expand, then contract.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Sắp xếp một lần phát hành.",
+      "promptEn": "Order one release.",
+      "items": [
+        {
+          "text": "Push commit lên main",
+          "textEn": "Push a commit to main"
+        },
+        {
+          "text": "CI chạy fmt, clippy và test",
+          "textEn": "CI runs fmt, clippy and tests"
+        },
+        {
+          "text": "Build và đẩy image gắn tag commit",
+          "textEn": "Build and push the image tagged by commit"
+        },
+        {
+          "text": "Server kéo image và thay container",
+          "textEn": "The server pulls the image and replaces the container"
+        },
+        {
+          "text": "Health check xác nhận bản mới",
+          "textEn": "A health check confirms the new version"
+        }
+      ],
+      "explanation": "Kiểm tra, đóng gói, triển khai, xác nhận.",
+      "explanationEn": "Check, package, deploy, confirm.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Tìm câu SAI về quy trình này.",
+      "promptEn": "Find the WRONG statement about this process.",
+      "statements": [
+        "Mỗi job chạy trên một runner mới",
+        "File workflow đặt ở gốc repository",
+        "Crate desktop được biên dịch trong job test",
+        "Bí mật SSH nằm trong repository secrets",
+        "Container bị thay khi deploy nên có vài giây gián đoạn"
+      ],
+      "statementsEn": [
+        "Each job runs on a fresh runner",
+        "Workflow files live at the repository root",
+        "The desktop crate is compiled in the test job",
+        "The SSH secrets are kept in repository secrets",
+        "The container is replaced on deploy, causing seconds of downtime"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "Crate desktop không phải default member và có workflow phát hành riêng.",
+      "explanationEn": "The desktop crate is not a default member and has its own release workflow.",
+      "id": "d10"
+    }
+  ]
+}

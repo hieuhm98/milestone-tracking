@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Route `.route(\"/api/tasks/{id}\", patch(tasks::update).delete(tasks::remove))` làm gì với request `GET /api/tasks/5`?",
+    "questionEn": "What does the route `.route(\"/api/tasks/{id}\", patch(tasks::update).delete(tasks::remove))` do with `GET /api/tasks/5`?",
+    "options": [
+      "Trả 404 vì không tìm thấy handler nào dành cho GET",
+      "Gọi tasks::update với body rỗng",
+      "Trả 405 vì path khớp nhưng method không đăng ký",
+      "Gọi tasks::list và lọc theo id 5"
+    ],
+    "optionsEn": [
+      "Answers 404 because no handler at all exists for GET",
+      "Calls tasks::update with an empty body",
+      "Answers 405: the path matches but not the method",
+      "Calls tasks::list and filters by id 5"
+    ],
+    "answer": 2,
+    "explanation": "Path khớp nhưng không có handler cho method đó thì Axum trả 405.",
+    "explanationEn": "A matching path without a handler for the method gives 405.",
+    "optionExplanations": [
+      "Sai: 404 dành cho path không khớp route nào.",
+      "Sai: Mỗi method chỉ dẫn tới handler đã gắn cho nó.",
+      "Đúng: Axum phân biệt path và method; path có nhưng GET không có.",
+      "Sai: list gắn ở path /api/tasks, không phải path này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 404 is for a path that matches no route.",
+      "Wrong: Each method only reaches the handler attached to it.",
+      "Correct: Axum matches path and method separately; GET was never registered.",
+      "Wrong: list is attached to /api/tasks, not to this path."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "`UpdateTask` có hai field kiểu `Option`. Body `{}` được deserialize thành gì?",
+    "questionEn": "`UpdateTask` has two `Option` fields. What does the body `{}` deserialize into?",
+    "options": [
+      "Lỗi vì thiếu cả hai field",
+      "title = None và done = None",
+      "title là chuỗi rỗng, done = false",
+      "Some(null) cho cả hai field"
+    ],
+    "optionsEn": [
+      "An error because both fields are missing",
+      "title = None and done = None",
+      "title is an empty string and done is false",
+      "Some(null) for both of the two fields"
+    ],
+    "answer": 1,
+    "explanation": "serde coi field Option bị thiếu là None, nên PATCH rỗng không đổi gì.",
+    "explanationEn": "serde treats a missing Option field as None, so an empty PATCH changes nothing.",
+    "optionExplanations": [
+      "Sai: Chỉ field bắt buộc (không phải Option) mới gây lỗi khi thiếu.",
+      "Đúng: Field Option bị thiếu trở thành None.",
+      "Sai: serde không tự điền giá trị mặc định ở đây.",
+      "Sai: Không có giá trị Some(null) cho Option<String>."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Only required (non-Option) fields fail when missing.",
+      "Correct: A missing Option field becomes None.",
+      "Wrong: serde does not fill in default values here.",
+      "Wrong: There is no Some(null) value for Option<String>."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Client gửi `{\"title\": 5}` tới `POST /api/tasks` với token hợp lệ. Kết quả?",
+    "questionEn": "A client sends `{\"title\": 5}` to `POST /api/tasks` with a valid token. What happens?",
+    "options": [
+      "Task được tạo với tiêu đề là chuỗi \"5\"",
+      "validate_title trả TitleError::Empty và server trả 400",
+      "Server panic và kết nối bị đóng giữa chừng",
+      "Bị extractor từ chối với 422, handler không chạy"
+    ],
+    "optionsEn": [
+      "A task is created whose title is the string \"5\"",
+      "validate_title returns TitleError::Empty, so 400",
+      "The server panics and the connection is dropped",
+      "The extractor rejects it with 422; no handler runs"
+    ],
+    "answer": 3,
+    "explanation": "Sai kiểu là lỗi dữ liệu: Axum trả 422 trước khi handler chạy.",
+    "explanationEn": "A type mismatch is a data error: Axum answers 422 before the handler runs.",
+    "optionExplanations": [
+      "Sai: serde không tự ép số thành chuỗi.",
+      "Sai: Code chưa bao giờ chạy tới validate_title.",
+      "Sai: Lỗi deserialize là rejection bình thường, không phải panic.",
+      "Đúng: JSON hợp lệ nhưng sai kiểu dữ liệu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: serde does not coerce numbers into strings.",
+      "Wrong: The code never reaches validate_title.",
+      "Wrong: A deserialize error is an ordinary rejection, not a panic.",
+      "Correct: The JSON is valid but has the wrong type."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Bạn đổi tên field `done` thành `completed` trong crate shared và không sửa gì khác. Chuyện gì xảy ra?",
+    "questionEn": "You rename the field `done` to `completed` in the shared crate and change nothing else. What happens?",
+    "options": [
+      "Code còn dùng task.done không biên dịch được",
+      "Mọi thứ biên dịch, front end nhận undefined lúc chạy",
+      "serde tự ánh xạ completed về done",
+      "Chỉ test của crate shared thất bại"
+    ],
+    "optionsEn": [
+      "Code that still uses task.done stops compiling",
+      "It all compiles; the front end sees undefined",
+      "serde maps completed back to done automatically",
+      "Only the tests of the shared crate fail"
+    ],
+    "answer": 0,
+    "explanation": "Kiểu dùng chung biến lệch hợp đồng thành lỗi biên dịch.",
+    "explanationEn": "A shared type turns contract drift into a compile error.",
+    "optionExplanations": [
+      "Đúng: Server và client cùng phụ thuộc kiểu này.",
+      "Sai: Đó là hành vi của JavaScript, không phải kiểu dùng chung trong Rust.",
+      "Sai: serde dùng đúng tên field, trừ khi bạn ghi rename.",
+      "Sai: Lỗi xuất hiện ở mọi nơi truy cập field, ngay khi biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Server and client both depend on this type.",
+      "Wrong: That is JavaScript behaviour, not a shared Rust type.",
+      "Wrong: serde uses the field name unless you add rename.",
+      "Wrong: Every access to the field fails at compile time."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao crate shared không bảo vệ được một bản desktop đã cài từ tháng trước?",
+    "questionEn": "Why does the shared crate not protect a desktop build installed last month?",
+    "options": [
+      "Tauri không dùng được serde",
+      "CORS xoá các field mà client không biết",
+      "Nó đã biên dịch với kiểu cũ và không biên dịch lại",
+      "Kiểu dùng chung chỉ áp dụng cho crate server"
+    ],
+    "optionsEn": [
+      "Tauri cannot use serde at all",
+      "CORS removes fields the client does not know",
+      "It was compiled with the old types, not rebuilt",
+      "Shared types only apply to the server crate"
+    ],
+    "answer": 2,
+    "explanation": "Binary đã phát hành giữ nguyên hợp đồng lúc nó được build.",
+    "explanationEn": "A shipped binary keeps the contract it was built with.",
+    "optionExplanations": [
+      "Sai: Tauri dùng serde rất nhiều.",
+      "Sai: CORS không đụng tới body.",
+      "Đúng: Kiểm tra kiểu chỉ xảy ra lúc biên dịch.",
+      "Sai: Web và desktop cũng phụ thuộc crate này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Tauri relies heavily on serde.",
+      "Wrong: CORS never touches the body.",
+      "Correct: Type checking only happens at compile time.",
+      "Wrong: Web and desktop depend on the crate too."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Trong handler `list`, điều gì đặt status 200 và header `Content-Type: application/json`?",
+    "questionEn": "In the `list` handler, what sets status 200 and `Content-Type: application/json`?",
+    "options": [
+      "TraceLayer thêm header vào mọi response",
+      "CorsLayer, vì nó chạy sau handler",
+      "Extractor State, vì nó giữ cấu hình response",
+      "Kiểu trả về Json bọc danh sách"
+    ],
+    "optionsEn": [
+      "TraceLayer adds the header to every response",
+      "CorsLayer, because it runs after the handler",
+      "The State extractor, which holds response settings",
+      "The Json wrapper in the return value"
+    ],
+    "answer": 3,
+    "explanation": "Trả về `Json<T>` nghĩa là 200 kèm body JSON.",
+    "explanationEn": "Returning `Json<T>` means 200 with a JSON body.",
+    "optionExplanations": [
+      "Sai: TraceLayer chỉ ghi log.",
+      "Sai: CorsLayer chỉ thêm header CORS.",
+      "Sai: State đưa dữ liệu dùng chung vào, không quyết định response.",
+      "Đúng: IntoResponse của Json serialise và đặt header."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: TraceLayer only logs.",
+      "Wrong: CorsLayer only adds CORS headers.",
+      "Wrong: State passes shared data in; it does not shape responses.",
+      "Correct: Json's IntoResponse serialises and sets the header."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`validate_title` trả `Result<String, TitleError>` thay vì `bool`. Lợi ích chính là gì?",
+    "questionEn": "`validate_title` returns `Result<String, TitleError>` instead of `bool`. What is the main benefit?",
+    "options": [
+      "Nó chạy nhanh hơn hẳn so với một hàm chỉ trả về bool",
+      "Người gọi nhận bản đã trim nên khó dùng nhầm bản thô",
+      "Nhờ vậy front end không cần gọi hàm này",
+      "serde sẽ tự gọi nó khi deserialize"
+    ],
+    "optionsEn": [
+      "It runs noticeably faster than a function returning a bool",
+      "The caller gets the trimmed value, not the raw one",
+      "It means the front end no longer needs to call it",
+      "serde will then call it during deserialization"
+    ],
+    "answer": 1,
+    "explanation": "Trả về giá trị đã chuẩn hoá khiến việc dùng đúng là đường dễ nhất.",
+    "explanationEn": "Returning the normalised value makes the right use the easy one.",
+    "optionExplanations": [
+      "Sai: Cấp phát String còn tốn hơn trả bool.",
+      "Đúng: Kết quả thành công chính là giá trị sạch.",
+      "Sai: Front end vẫn gọi để báo lỗi sớm.",
+      "Sai: serde không tự chạy validation."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Allocating a String costs more than a bool.",
+      "Correct: The success value is the cleaned string.",
+      "Wrong: The front end still calls it for early feedback.",
+      "Wrong: serde does not run validation for you."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Tiêu đề gồm 100 chữ `é` (dạng một code point, 2 byte mỗi chữ), `MAX_TITLE` là 120. `validate_title` trả gì?",
+    "questionEn": "A title is 100 `é` letters (single code point, 2 bytes each) and `MAX_TITLE` is 120. What does `validate_title` return?",
+    "options": [
+      "Ok, vì có 100 ký tự",
+      "Err(TooLong), vì chuỗi dài 200 byte",
+      "Err(Empty), vì trim bỏ ký tự có dấu",
+      "Panic do cắt giữa một ký tự UTF-8"
+    ],
+    "optionsEn": [
+      "Ok, because there are 100 characters",
+      "Err(TooLong), because the string is 200 bytes",
+      "Err(Empty), because trim drops accented letters",
+      "A panic from splitting a UTF-8 character"
+    ],
+    "answer": 0,
+    "explanation": "`chars().count()` đếm Unicode scalar value, không đếm byte.",
+    "explanationEn": "`chars().count()` counts Unicode scalar values, not bytes.",
+    "optionExplanations": [
+      "Đúng: chars().count() đếm 100.",
+      "Sai: Đó là kết quả nếu dùng len(), sample không làm vậy.",
+      "Sai: trim chỉ bỏ khoảng trắng.",
+      "Sai: Hàm không cắt chuỗi theo chỉ số byte."
+    ],
+    "optionExplanationsEn": [
+      "Correct: chars().count() gives 100.",
+      "Wrong: That would happen with len(), which the sample avoids.",
+      "Wrong: trim only removes whitespace.",
+      "Wrong: The function never slices by byte index."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong `update`, vì sao gọi `.transpose()` sau `.map(validate_title)`?",
+    "questionEn": "In `update`, why call `.transpose()` after `.map(validate_title)`?",
+    "options": [
+      "Để biến None thành lỗi 400",
+      "Để mượn chuỗi bên trong Option thay vì phải sao chép nó",
+      "Để đổi Option<Result> thành Result<Option> rồi dùng ?",
+      "Để chạy validation song song với câu SQL"
+    ],
+    "optionsEn": [
+      "To turn None into a 400 error",
+      "To borrow the string inside the Option instead of cloning it",
+      "To turn Option<Result> into Result<Option> for ?",
+      "To run validation in parallel with the query"
+    ],
+    "answer": 2,
+    "explanation": "`transpose` hoán đổi hai lớp bọc để `?` dùng được.",
+    "explanationEn": "`transpose` swaps the two wrappers so `?` applies.",
+    "optionExplanations": [
+      "Sai: None là hợp lệ: không đổi tiêu đề.",
+      "Sai: Việc mượn do as_deref làm.",
+      "Đúng: Sau đó ? thoát sớm khi lỗi, còn None giữ nguyên.",
+      "Sai: transpose chỉ đổi thứ tự hai lớp kiểu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: None is valid: leave the title alone.",
+      "Wrong: Borrowing is what as_deref does.",
+      "Correct: Then ? returns early on error and None stays None.",
+      "Wrong: transpose only swaps the two type layers."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Người dùng A gọi `DELETE /api/tasks/9`, nhưng task 9 thuộc người dùng B. API trả gì?",
+    "questionEn": "User A calls `DELETE /api/tasks/9`, but task 9 belongs to user B. What does the API answer?",
+    "options": [
+      "403, vì A đã đăng nhập nhưng không đủ quyền",
+      "404, vì không dòng nào khớp cả id lẫn chủ",
+      "204, nhưng không xoá gì",
+      "401, vì token không phải của B"
+    ],
+    "optionsEn": [
+      "403, since A is signed in but lacks permission",
+      "404, since no row matches both id and owner",
+      "204, although nothing gets deleted",
+      "401, because the token does not belong to B"
+    ],
+    "answer": 1,
+    "explanation": "Lọc theo chủ sở hữu khiến task của người khác trông như không tồn tại.",
+    "explanationEn": "Filtering by owner makes another user's task look absent.",
+    "optionExplanations": [
+      "Sai: Sample cố ý không tiết lộ id có tồn tại.",
+      "Đúng: rows_affected bằng 0 dẫn tới NotFound.",
+      "Sai: Handler kiểm tra rows_affected trước khi trả 204.",
+      "Sai: 401 là khi không xác thực được, A đã xác thực."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The sample deliberately does not reveal the id exists.",
+      "Correct: rows_affected is 0, which leads to NotFound.",
+      "Wrong: The handler checks rows_affected before 204.",
+      "Wrong: 401 means not authenticated; A is."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao `?` dùng được với `sqlx::Error` trong handler trả `Result<_, ApiError>`?",
+    "questionEn": "Why does `?` work on `sqlx::Error` in a handler returning `Result<_, ApiError>`?",
+    "options": [
+      "Vì sqlx::Error cài trait IntoResponse",
+      "Vì Axum bắt mọi lỗi chưa xử lý",
+      "Vì mọi kiểu lỗi tự ép được về ApiError",
+      "Vì có impl From<sqlx::Error> cho ApiError"
+    ],
+    "optionsEn": [
+      "Because sqlx::Error implements IntoResponse",
+      "Because Axum catches any unhandled error",
+      "Because any error type coerces into ApiError",
+      "Because ApiError implements From<sqlx::Error>"
+    ],
+    "answer": 3,
+    "explanation": "`?` chuyển lỗi qua `From`, ở đây thành `Internal`.",
+    "explanationEn": "`?` converts through `From`, here into `Internal`.",
+    "optionExplanations": [
+      "Sai: Nó không cài, và ? không dùng trait đó.",
+      "Sai: Lỗi kiểu không khớp sẽ không biên dịch.",
+      "Sai: Rust không tự ép kiểu lỗi.",
+      "Đúng: ? gọi From để chuyển kiểu lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: It does not, and ? does not use that trait.",
+      "Wrong: A mismatched error type would not compile.",
+      "Wrong: Rust has no automatic error coercion.",
+      "Correct: ? calls From to convert the error."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Database bị khoá khiến một query thất bại. Client nhận được gì?",
+    "questionEn": "A locked database makes a query fail. What does the client receive?",
+    "options": [
+      "500 và {\"error\":\"internal error\"}; chi tiết vào log",
+      "500 kèm nguyên văn toàn bộ thông báo lỗi mà SQLite trả về",
+      "400 vì request không thể thực hiện",
+      "Kết nối bị đóng mà không có response"
+    ],
+    "optionsEn": [
+      "500 and {\"error\":\"internal error\"}; detail is logged",
+      "500 with the complete error message exactly as SQLite wrote it",
+      "400, since the request could not be done",
+      "A closed connection with no response at all"
+    ],
+    "answer": 0,
+    "explanation": "Lỗi nội bộ: log chi tiết, trả lời chung chung.",
+    "explanationEn": "Internal errors: log the detail, answer generically.",
+    "optionExplanations": [
+      "Đúng: Variant Internal chỉ hiển thị thông báo cố định.",
+      "Sai: Chi tiết đó chỉ đi vào tracing::error!.",
+      "Sai: Lỗi nằm ở server, không phải ở client.",
+      "Sai: ApiError luôn được chuyển thành response."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The Internal variant only displays a fixed message.",
+      "Wrong: That detail only goes to tracing::error!.",
+      "Wrong: The fault is on the server, not the client.",
+      "Wrong: ApiError is always turned into a response."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Chữ ký handler nào là hợp lệ trong Axum?",
+    "questionEn": "Which handler signature is valid in Axum?",
+    "options": [
+      "(Json(b), State(s), AuthUser(u))",
+      "(State(s), Json(b), AuthUser(u))",
+      "(State(s), AuthUser(u), Json(b))",
+      "(State(s), Json(a), Json(b))"
+    ],
+    "optionsEn": [
+      "(Json(b), State(s), AuthUser(u))",
+      "(State(s), Json(b), AuthUser(u))",
+      "(State(s), AuthUser(u), Json(b))",
+      "(State(s), Json(a), Json(b))"
+    ],
+    "answer": 2,
+    "explanation": "Chỉ tham số cuối được phép tiêu thụ body.",
+    "explanationEn": "Only the last argument may consume the body.",
+    "optionExplanations": [
+      "Sai: Json tiêu thụ body nên không được đứng đầu.",
+      "Sai: Sau Json không được còn extractor nào.",
+      "Đúng: Extractor đọc body đứng cuối.",
+      "Sai: Body chỉ đọc được một lần."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Json consumes the body so it cannot be first.",
+      "Wrong: No extractor may follow Json.",
+      "Correct: The body extractor comes last.",
+      "Wrong: The body can only be read once."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Một script Python gọi API từ một máy lạ. Danh sách `allow_origin` ảnh hưởng gì?",
+    "questionEn": "A Python script calls the API from an unknown machine. What effect does the `allow_origin` list have?",
+    "options": [
+      "Script nhận 403 vì origin không nằm trong danh sách",
+      "Không chặn gì: CORS do trình duyệt thực thi",
+      "Script không đọc được body của response",
+      "Server bỏ qua header Authorization"
+    ],
+    "optionsEn": [
+      "The script gets 403 as its origin is not listed",
+      "It blocks nothing: browsers enforce CORS",
+      "The script cannot read the response body",
+      "The server ignores its Authorization header"
+    ],
+    "answer": 1,
+    "explanation": "CORS bảo vệ người dùng trình duyệt, không thay cho xác thực.",
+    "explanationEn": "CORS protects browser users; it does not replace authentication.",
+    "optionExplanations": [
+      "Sai: CORS không trả 403 để chặn client này.",
+      "Đúng: Script không kiểm tra header CORS.",
+      "Sai: Chỉ trình duyệt giấu body khỏi trang.",
+      "Sai: Header vẫn được xử lý bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: CORS does not return 403 to this client.",
+      "Correct: A script does not check CORS headers.",
+      "Wrong: Only a browser hides the body from a page.",
+      "Wrong: The header is processed as usual."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trình duyệt gửi preflight `OPTIONS` cho một PATCH khác origin. Ai trả lời?",
+    "questionEn": "A browser sends a preflight `OPTIONS` for a cross-origin PATCH. Who answers it?",
+    "options": [
+      "Handler tasks::update với body rỗng",
+      "AuthUser, sau khi kiểm tra token của preflight",
+      "Trình duyệt tự trả lời từ cache của nó ngay lần đầu",
+      "CorsLayer, trước khi tới handler"
+    ],
+    "optionsEn": [
+      "The tasks::update handler with an empty body",
+      "AuthUser, after checking the preflight's token",
+      "The browser answers it from cache on first use",
+      "CorsLayer, before any handler runs"
+    ],
+    "answer": 3,
+    "explanation": "Preflight được CorsLayer trả lời; chỉ sau đó request thật mới đi.",
+    "explanationEn": "CorsLayer answers the preflight; only then is the real request sent.",
+    "optionExplanations": [
+      "Sai: Handler chỉ nhận PATCH thật.",
+      "Sai: Preflight không mang token.",
+      "Sai: Lần đầu phải hỏi server.",
+      "Đúng: Layer CORS tự xử lý preflight."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The handler only gets the real PATCH.",
+      "Wrong: A preflight carries no token.",
+      "Wrong: The first time it must ask the server.",
+      "Correct: The CORS layer handles preflight itself."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Bạn thêm method `PUT` cho một route mới mà app desktop gọi. Request bị trình duyệt chặn. Vì sao?",
+    "questionEn": "You add a `PUT` route that the desktop app calls, and the browser blocks it. Why?",
+    "options": [
+      "PUT chưa có trong allow_methods",
+      "Axum không hỗ trợ method PUT",
+      "PUT không được gửi kèm JSON",
+      "Origin tauri://localhost chỉ đọc được GET"
+    ],
+    "optionsEn": [
+      "PUT is not listed in allow_methods",
+      "Axum does not support the PUT method",
+      "PUT requests may not carry a JSON body",
+      "The tauri origin is limited to GET only"
+    ],
+    "answer": 0,
+    "explanation": "Method mới phải được thêm cả vào cấu hình CORS.",
+    "explanationEn": "A new method must also be added to the CORS configuration.",
+    "optionExplanations": [
+      "Đúng: Preflight không cho phép PUT.",
+      "Sai: Axum có routing::put.",
+      "Sai: PUT mang body bình thường.",
+      "Sai: Method cho phép là chung cho mọi origin ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The preflight does not permit PUT.",
+      "Wrong: Axum provides routing::put.",
+      "Wrong: PUT carries bodies normally.",
+      "Wrong: Allowed methods apply to all listed origins."
+    ]
+  }
+]

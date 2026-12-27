@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao nên coi trang trong webview là không đáng tin, dù chính bạn viết nó?",
+    "questionEn": "Why treat the page in the webview as untrusted although you wrote it?",
+    "options": [
+      "WASM do trình biên dịch Rust tạo ra vốn không an toàn",
+      "Nó có thể rơi vào cảnh chạy mã do người khác chèn vào",
+      "Người dùng có thể sửa file thực thi của Rust core",
+      "Webview chạy với quyền cao hơn cả core viết bằng Rust"
+    ],
+    "optionsEn": [
+      "The WASM the Rust compiler produces is unsafe by nature",
+      "It may end up running code somebody else injected",
+      "Users can edit the executable of the Rust core",
+      "The webview runs with more rights than the core"
+    ],
+    "answer": 1,
+    "explanation": "Quyền của trang cũng là quyền của bất cứ mã nào chạy trong trang.",
+    "explanationEn": "The page's powers belong to whatever code runs in it.",
+    "optionExplanations": [
+      "Sai: WASM chạy trong sandbox và không phải nguồn rủi ro ở đây.",
+      "Đúng: XSS hoặc dependency độc hại cho kẻ tấn công quyền của trang.",
+      "Sai: đó không phải lý do về phía trang web.",
+      "Sai: ngược lại: core có đặc quyền."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: WASM runs sandboxed and is not the risk here.",
+      "Correct: XSS or a bad dependency gives an attacker the page's powers.",
+      "Wrong: that says nothing about the page.",
+      "Wrong: it is the other way round: the core is privileged."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trong `export_tasks`, trang quyết định được điều gì?",
+    "questionEn": "In `export_tasks`, what can the page decide?",
+    "options": [
+      "Chỉ nội dung, và nó phải là JSON",
+      "Nội dung và tên của file sẽ ghi",
+      "Thư mục đích và nội dung cần ghi",
+      "Toàn bộ đường dẫn tới nơi lưu"
+    ],
+    "optionsEn": [
+      "Only the content, which must be JSON",
+      "The content and the name of the file",
+      "The target folder and the content",
+      "The full path where it is saved"
+    ],
+    "answer": 0,
+    "explanation": "Tham số càng hẹp, kẻ tấn công càng ít thứ để lợi dụng.",
+    "explanationEn": "The narrower the arguments, the less there is to abuse.",
+    "optionExplanations": [
+      "Đúng: đường dẫn và tên file được cố định trong Rust.",
+      "Sai: tên tasks.json viết cứng.",
+      "Sai: thư mục lấy từ app_data_dir.",
+      "Sai: không có tham số đường dẫn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the path and file name are fixed in Rust.",
+      "Wrong: tasks.json is hard-coded.",
+      "Wrong: the folder comes from app_data_dir.",
+      "Wrong: there is no path argument."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bạn viết hàm có `#[tauri::command]` nhưng quên đưa vào `generate_handler!`. Khi trang gọi nó?",
+    "questionEn": "A function has `#[tauri::command]` but is missing from `generate_handler!`. What happens when the page calls it?",
+    "options": [
+      "Command vẫn chạy được nhờ thuộc tính macro",
+      "Cửa sổ đóng lại và app thoát ngay",
+      "Promise bị reject vì không có command đó",
+      "Lời gọi treo mãi, không có kết quả"
+    ],
+    "optionsEn": [
+      "It still runs, thanks to the attribute on it",
+      "The window closes and the app exits",
+      "The promise rejects: no such command",
+      "The call hangs forever with no result"
+    ],
+    "answer": 2,
+    "explanation": "Đăng ký trong invoke_handler là bước bắt buộc.",
+    "explanationEn": "Registering in invoke_handler is required.",
+    "optionExplanations": [
+      "Sai: thuộc tính chỉ sinh mã bao, không đăng ký.",
+      "Sai: lời gọi sai không làm app thoát.",
+      "Đúng: chỉ command đã đăng ký mới gọi được.",
+      "Sai: Tauri trả lỗi ngay."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the attribute generates wrapper code but registers nothing.",
+      "Wrong: a bad call does not exit the app.",
+      "Correct: only registered commands can be called.",
+      "Wrong: Tauri answers with an error at once."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Command có tham số `file_name: String`. Object gửi từ JavaScript cần khoá nào (mặc định)?",
+    "questionEn": "A command takes `file_name: String`. Which key should the JavaScript object use by default?",
+    "options": [
+      "file_name",
+      "FileName",
+      "filename",
+      "fileName"
+    ],
+    "optionsEn": [
+      "file_name",
+      "FileName",
+      "filename",
+      "fileName"
+    ],
+    "answer": 3,
+    "explanation": "Tham số khớp theo tên, dạng camelCase phía JavaScript.",
+    "explanationEn": "Arguments match by name, camelCase on the JavaScript side.",
+    "optionExplanations": [
+      "Sai: mặc định không dùng snake_case.",
+      "Sai: PascalCase không được khớp.",
+      "Sai: tên phải giữ ranh giới từ bằng chữ hoa.",
+      "Đúng: Tauri ánh xạ camelCase sang snake_case."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: snake_case is not the default.",
+      "Wrong: PascalCase does not match.",
+      "Wrong: the word boundary must be kept as a capital.",
+      "Correct: Tauri maps camelCase to snake_case."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Một command trả `Err(\"disk full\".to_string())`. Trong `desktop.rs` điều gì xảy ra?",
+    "questionEn": "A command returns `Err(\"disk full\".to_string())`. What happens in `desktop.rs`?",
+    "options": [
+      "`export` trả `Ok` với một chuỗi rỗng",
+      "`export` trả về `Err` chứa thông báo đó",
+      "Mã WASM panic và trang ngừng phản hồi",
+      "Core tự gọi lại command thêm một lần"
+    ],
+    "optionsEn": [
+      "`export` returns `Ok` with an empty string",
+      "`export` returns `Err` with that message",
+      "The WASM code panics and the page freezes",
+      "The core retries the command once more"
+    ],
+    "answer": 1,
+    "explanation": "Ok resolve, Err reject, và catch đưa reject về Result.",
+    "explanationEn": "Ok resolves, Err rejects, and catch brings the rejection back as a Result.",
+    "optionExplanations": [
+      "Sai: reject không đi vào nhánh map.",
+      "Đúng: promise reject, catch biến nó thành Err.",
+      "Sai: nhờ `catch` nên không có exception chưa bắt.",
+      "Sai: không có cơ chế thử lại."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: a rejection does not go through map.",
+      "Correct: the promise rejects and catch turns it into Err.",
+      "Wrong: `catch` prevents an uncaught exception.",
+      "Wrong: nothing retries."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vì sao command trong sample dùng `map_err` thay vì dùng `?` thẳng trên lỗi I/O?",
+    "questionEn": "Why does the sample use `map_err` instead of a bare `?` on I/O errors?",
+    "options": [
+      "Toán tử `?` không dùng được ở bên trong một command",
+      "`map_err` giúp ghi file nhanh hơn",
+      "Kiểu lỗi trả về là `String` và phải serialise được",
+      "`io::Error` không bao giờ xảy ra khi ghi"
+    ],
+    "optionsEn": [
+      "The `?` operator is not allowed anywhere inside commands",
+      "`map_err` makes writing the file faster",
+      "The error type is `String` and must be serialisable",
+      "`io::Error` can never happen on a write"
+    ],
+    "answer": 2,
+    "explanation": "Lỗi phải đi qua IPC, nên phải serialise được.",
+    "explanationEn": "The error has to cross IPC, so it must serialise.",
+    "optionExplanations": [
+      "Sai: sample vẫn dùng `?`.",
+      "Sai: nó chỉ đổi kiểu lỗi.",
+      "Đúng: không có chuyển đổi tự động từ io::Error sang String.",
+      "Sai: ghi file hoàn toàn có thể lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the sample does use `?`.",
+      "Wrong: it only converts the error.",
+      "Correct: there is no automatic conversion from io::Error to String.",
+      "Wrong: writing can certainly fail."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Một command `fn` thường đọc file 2 GB. Người dùng thấy gì?",
+    "questionEn": "A plain `fn` command reads a 2 GB file. What does the user see?",
+    "options": [
+      "Không có gì, vì mọi command đều chạy nền",
+      "Build lỗi vì command phải là async",
+      "Lời gọi bị huỷ sau vài giây",
+      "Cửa sổ đơ cho tới khi đọc xong"
+    ],
+    "optionsEn": [
+      "Nothing: all commands run in the background",
+      "The build fails: commands must be async",
+      "The call is cancelled after a few seconds",
+      "The window freezes until the read ends"
+    ],
+    "answer": 3,
+    "explanation": "Việc chậm nên là async kết hợp spawn_blocking.",
+    "explanationEn": "Slow work belongs in an async command with spawn_blocking.",
+    "optionExplanations": [
+      "Sai: chỉ command async mới rời main thread.",
+      "Sai: fn thường hợp lệ.",
+      "Sai: không có giới hạn thời gian mặc định.",
+      "Đúng: command đồng bộ chạy trên main thread."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: only async commands leave the main thread.",
+      "Wrong: a plain fn is valid.",
+      "Wrong: there is no default timeout.",
+      "Correct: synchronous commands run on the main thread."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Command xin `State<'_, Db>` nhưng builder không gọi `.manage(...)` cho `Db`. Kết quả?",
+    "questionEn": "A command asks for `State<'_, Db>` but the builder never calls `.manage(...)` for `Db`. Result?",
+    "options": [
+      "Biên dịch được, lời gọi lỗi lúc chạy",
+      "Trình biên dịch Rust báo lỗi thiếu state",
+      "Tauri tự tạo giá trị `Db` bằng trait `Default`",
+      "Command nhận vào `None` rồi chạy tiếp bình thường"
+    ],
+    "optionsEn": [
+      "It compiles and the call fails at run time",
+      "The compiler reports the missing state",
+      "Tauri creates the `Db` value through `Default`",
+      "The command receives `None` and goes on"
+    ],
+    "answer": 0,
+    "explanation": "Luôn manage trước khi dùng.",
+    "explanationEn": "Manage a value before asking for it.",
+    "optionExplanations": [
+      "Đúng: Tauri chỉ biết khi tra state lúc chạy.",
+      "Sai: kiểu state không được kiểm tra lúc biên dịch.",
+      "Sai: Tauri không tự tạo state.",
+      "Sai: State không phải Option."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Tauri only finds out when it looks the state up.",
+      "Wrong: managed state is not checked at compile time.",
+      "Wrong: Tauri never builds state for you.",
+      "Wrong: State is not an Option."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Vì sao giá trị trong `ExportCount` được bọc bằng `Mutex`?",
+    "questionEn": "Why is the value inside `ExportCount` wrapped in a `Mutex`?",
+    "options": [
+      "Để giá trị vẫn được giữ lại sau khi người dùng tắt app",
+      "Nhiều lời gọi dùng chung và cần sửa giá trị",
+      "Để trang web đọc trực tiếp được giá trị",
+      "Vì `u32` không serialise được qua IPC"
+    ],
+    "optionsEn": [
+      "So that the value survives after the app is closed",
+      "Calls share it and need to change it",
+      "So the page can read the value directly",
+      "Because `u32` cannot cross IPC"
+    ],
+    "answer": 1,
+    "explanation": "Cùng lý do với Mutex trong state của server.",
+    "explanationEn": "The same reason as a Mutex in server state.",
+    "optionExplanations": [
+      "Sai: state chỉ nằm trong bộ nhớ.",
+      "Đúng: Mutex cho phép sửa an toàn qua tham chiếu chung.",
+      "Sai: trang chỉ nhận qua giá trị trả về.",
+      "Sai: u32 serialise bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: state lives only in memory.",
+      "Correct: a Mutex allows safe mutation through a shared reference.",
+      "Wrong: the page only sees return values.",
+      "Wrong: u32 serialises fine."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trong `export`, `dir.join(name)` với `name = \"/etc/hosts\"` cho ra gì trên Linux?",
+    "questionEn": "In `export`, what does `dir.join(name)` give on Linux when `name` is `\"/etc/hosts\"`?",
+    "options": [
+      "Một file `etc/hosts` nằm ở bên trong `dir`",
+      "Một lỗi trả về từ hàm `join`",
+      "Đường dẫn `/etc/hosts`, bỏ hẳn `dir`",
+      "Chương trình panic ngay tại `join`"
+    ],
+    "optionsEn": [
+      "A file `etc/hosts` inside `dir`",
+      "An error returned by `join`",
+      "The path `/etc/hosts`, dropping `dir`",
+      "The program panics inside `join`"
+    ],
+    "answer": 2,
+    "explanation": "Vì vậy đừng ghép đường dẫn từ đầu vào không tin cậy.",
+    "explanationEn": "So never build paths from untrusted input.",
+    "optionExplanations": [
+      "Sai: dấu / đầu không bị cắt bỏ.",
+      "Sai: join không trả Result.",
+      "Đúng: join với đường dẫn tuyệt đối thay thế toàn bộ.",
+      "Sai: join không panic ở trường hợp này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the leading slash is not stripped.",
+      "Wrong: join does not return a Result.",
+      "Correct: joining an absolute path replaces the base.",
+      "Wrong: join does not panic here."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao `export_tasks` chạy được dù không có trong `capabilities/default.json`?",
+    "questionEn": "Why does `export_tasks` work although `capabilities/default.json` does not mention it?",
+    "options": [
+      "`core:default` đã bao gồm sẵn mọi command mà bạn viết ra",
+      "Command ghi file được miễn kiểm tra capability",
+      "Chế độ release sẽ tắt toàn bộ hệ thống capability",
+      "Command của app mặc định được phép ở mọi cửa sổ"
+    ],
+    "optionsEn": [
+      "`core:default` already includes every command that you write",
+      "File-writing commands skip capability checks",
+      "Release builds switch capabilities off",
+      "App commands are allowed in all windows by default"
+    ],
+    "answer": 3,
+    "explanation": "Đây là điều nhiều người hiểu nhầm.",
+    "explanationEn": "Many people get this wrong.",
+    "optionExplanations": [
+      "Sai: core:default là các tính năng của core Tauri.",
+      "Sai: không có ngoại lệ theo loại việc.",
+      "Sai: capability vẫn áp dụng ở release.",
+      "Đúng: chỉ khi khai báo AppManifest mới cần permission."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: core:default covers Tauri's own core features.",
+      "Wrong: there is no exception by kind of work.",
+      "Wrong: capabilities apply in release too.",
+      "Correct: a permission is needed only once you declare an AppManifest."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn thêm plugin dialog, gọi từ trang thì bị từ chối quyền. Cần làm gì?",
+    "questionEn": "You add the dialog plugin and a call from the page is refused. What do you do?",
+    "options": [
+      "Thêm permission của plugin vào capability",
+      "Đặt `csp` thành null trong cấu hình để mở khoá cho plugin",
+      "Thêm origin của plugin vào CORS server",
+      "Đổi nhãn cửa sổ thành tên của plugin"
+    ],
+    "optionsEn": [
+      "Add the plugin's permission to the capability",
+      "Set `csp` to null in the config to unlock the plugin",
+      "Add the plugin's origin to the server's CORS",
+      "Rename the window label after the plugin"
+    ],
+    "answer": 0,
+    "explanation": "Cấp đúng permission hẹp nhất.",
+    "explanationEn": "Grant the narrowest permission.",
+    "optionExplanations": [
+      "Đúng: API plugin cần được cấp quyền rõ ràng.",
+      "Sai: CSP không cấp quyền plugin.",
+      "Sai: server không liên quan tới IPC.",
+      "Sai: nhãn chỉ để capability chọn cửa sổ."
+    ],
+    "optionExplanationsEn": [
+      "Correct: plugin APIs need an explicit grant.",
+      "Wrong: CSP does not grant plugin permissions.",
+      "Wrong: the server has no part in IPC.",
+      "Wrong: a label only lets capabilities pick windows."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Bỏ `'wasm-unsafe-eval'` khỏi `script-src` thì bản release ra sao?",
+    "questionEn": "What happens to a release build without `'wasm-unsafe-eval'` in `script-src`?",
+    "options": [
+      "Chỉ riêng nút Export bị ẩn đi, còn toàn bộ phần còn lại vẫn chạy bình thường",
+      "Webview từ chối biên dịch WASM, giao diện không hiện",
+      "Command Rust trong core ngừng hoạt động",
+      "Không đổi, vì WASM không phải script"
+    ],
+    "optionsEn": [
+      "Only the Export button disappears, and everything else keeps working normally",
+      "The webview refuses to compile WASM, so no UI appears",
+      "The Rust commands in the core stop working",
+      "Nothing changes, as WASM is not a script"
+    ],
+    "answer": 1,
+    "explanation": "Đây là directive bắt buộc cho front end WASM.",
+    "explanationEn": "A WASM front end needs this source.",
+    "optionExplanations": [
+      "Sai: cả giao diện nằm trong WASM.",
+      "Đúng: app Leptos là WebAssembly.",
+      "Sai: core không chịu CSP.",
+      "Sai: CSP quản cả việc biên dịch WASM."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the whole UI is in the WASM.",
+      "Correct: the Leptos app is WebAssembly.",
+      "Wrong: CSP does not apply to the core.",
+      "Wrong: CSP does govern compiling WASM."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "CORS trên server ngăn được điều nào?",
+    "questionEn": "What can CORS on the server prevent?",
+    "options": [
+      "Ai đó dùng `curl` để gọi API bằng một token đã ăn cắp",
+      "Người dùng đọc được secret nằm trong file thực thi",
+      "Trang web lạ đọc phản hồi API trong trình duyệt",
+      "Command ghi file ra ngoài thư mục của app"
+    ],
+    "optionsEn": [
+      "Someone calling it with `curl` and a stolen token",
+      "A user reading the secrets stored inside a binary",
+      "A foreign site reading API replies in a browser",
+      "A command writing outside the app folder"
+    ],
+    "answer": 2,
+    "explanation": "Xác thực mới là thứ bảo vệ dữ liệu.",
+    "explanationEn": "Authentication is what protects the data.",
+    "optionExplanations": [
+      "Sai: curl phớt lờ CORS.",
+      "Sai: CORS không liên quan tới file cục bộ.",
+      "Đúng: trình duyệt thực thi CORS cho người dùng.",
+      "Sai: đó là việc của mã command."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: curl ignores CORS.",
+      "Wrong: CORS has nothing to do with local files.",
+      "Correct: browsers enforce CORS on the user's behalf.",
+      "Wrong: that is up to the command's code."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao không được đưa `JWT_SECRET` vào app desktop bằng `option_env!`?",
+    "questionEn": "Why must `JWT_SECRET` not be built into the desktop app with `option_env!`?",
+    "options": [
+      "`option_env!` chỉ đọc được URL, không đọc secret",
+      "Webview sẽ tự động gửi secret đó đi kèm theo mọi request của trang",
+      "Secret làm bộ cài không ký được trên macOS",
+      "Người cài app trích được nó khỏi file thực thi"
+    ],
+    "optionsEn": [
+      "`option_env!` reads only URLs, not secrets",
+      "The webview would send it along with every request of the page",
+      "A secret stops the macOS installer being signed",
+      "Anyone with the app can extract it from the binary"
+    ],
+    "answer": 3,
+    "explanation": "Mọi thứ phát hành cho người dùng đều công khai.",
+    "explanationEn": "Whatever you ship to users is public.",
+    "optionExplanations": [
+      "Sai: macro đọc mọi chuỗi.",
+      "Sai: không có gì tự gửi nó.",
+      "Sai: ký mã không kiểm tra nội dung chuỗi.",
+      "Đúng: giá trị nằm trong binary; có nó là giả mạo token được."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the macro reads any string.",
+      "Wrong: nothing sends it automatically.",
+      "Wrong: signing does not inspect strings.",
+      "Correct: the value sits in the binary, and with it tokens can be forged."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "CSP được kiểm tra đáng tin nhất bằng cách nào?",
+    "questionEn": "What is the reliable way to check the CSP?",
+    "options": [
+      "Chạy `cargo tauri dev` rồi thấy console không có lỗi nào",
+      "Build release rồi dùng thử các chức năng",
+      "Chạy `cargo test` ở gốc của workspace",
+      "Mở bản web trên Chrome để đối chiếu"
+    ],
+    "optionsEn": [
+      "Run `cargo tauri dev` and see that no errors appear",
+      "Make a release build and exercise the app",
+      "Run `cargo test` at the workspace root",
+      "Open the web version in Chrome to compare"
+    ],
+    "answer": 1,
+    "explanation": "Một số lỗi chỉ xuất hiện ở app đã build.",
+    "explanationEn": "Some failures appear only in the built app.",
+    "optionExplanations": [
+      "Sai: trang dev đến từ Trunk.",
+      "Đúng: khi đó Tauri tự phục vụ file và áp chính sách.",
+      "Sai: test không mở webview.",
+      "Sai: bản web không dùng CSP của Tauri."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the dev page comes from Trunk.",
+      "Correct: Tauri then serves the files and applies the policy.",
+      "Wrong: tests open no webview.",
+      "Wrong: the web build does not use Tauri's CSP."
+    ]
+  }
+]

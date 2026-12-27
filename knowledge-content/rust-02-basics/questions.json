@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Đoạn `let n = 1; n = 2;` sẽ ra sao?",
+    "questionEn": "What happens to `let n = 1; n = 2;`?",
+    "options": [
+      "Chạy được và `n` nhận giá trị mới là 2",
+      "Lỗi biên dịch vì `n` không có `mut`",
+      "Chạy được nhưng `n` vẫn giữ giá trị 1",
+      "Panic khi chạy tới dòng gán thứ hai"
+    ],
+    "optionsEn": [
+      "It runs and `n` takes the new value 2",
+      "A compile error, as `n` is not `mut`",
+      "It runs but `n` keeps the old value 1",
+      "It panics when the second line runs"
+    ],
+    "answer": 1,
+    "explanation": "Gán lại một biến không mut là lỗi E0384.",
+    "explanationEn": "Reassigning a non-mut binding is error E0384.",
+    "optionExplanations": [
+      "Sai: chỉ đúng khi có mut.",
+      "Đúng: biến mặc định bất biến.",
+      "Sai: Rust không âm thầm bỏ qua phép gán.",
+      "Sai: lỗi bị bắt lúc biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: only true with mut.",
+      "Correct: bindings are immutable by default.",
+      "Wrong: Rust does not silently ignore an assignment.",
+      "Wrong: it is caught at compile time."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Khác biệt chính giữa shadowing và `mut` là gì?",
+    "questionEn": "What is the main difference between shadowing and `mut`?",
+    "options": [
+      "Shadowing sửa giá trị cũ ngay tại chỗ trong bộ nhớ",
+      "`mut` cho phép đổi kiểu, shadowing thì hoàn toàn không",
+      "Hai cách giống nhau, chỉ khác cách viết cho gọn",
+      "Shadowing tạo biến mới nên được đổi cả kiểu"
+    ],
+    "optionsEn": [
+      "Shadowing overwrites the old value in place in memory",
+      "`mut` lets the type change, while shadowing does not",
+      "They are the same thing written in two different styles",
+      "Shadowing makes a new binding, so the type may change"
+    ],
+    "answer": 3,
+    "explanation": "`let x = \"1\"; let x = 1;` hợp lệ, còn gán số vào biến mut kiểu chuỗi thì không.",
+    "explanationEn": "`let x = \"1\"; let x = 1;` is valid, while assigning a number to a mut string binding is not.",
+    "optionExplanations": [
+      "Sai: đó là mutation.",
+      "Sai: ngược lại: mut giữ nguyên kiểu.",
+      "Sai: chúng khác về kiểu và phạm vi.",
+      "Đúng: mỗi let là một biến mới."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is mutation.",
+      "Wrong: the reverse: mut keeps the type.",
+      "Wrong: they differ in type and scope.",
+      "Correct: each let is a new binding."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Khai báo nào hợp lệ cho một hằng số ở ngoài mọi hàm?",
+    "questionEn": "Which declaration is a valid constant outside any function?",
+    "options": [
+      "`const LIMIT: usize = 120;`",
+      "`const LIMIT = 120;`",
+      "`let LIMIT: usize = 120;`",
+      "`const mut LIMIT: usize = 1;`"
+    ],
+    "optionsEn": [
+      "`const LIMIT: usize = 120;`",
+      "`const LIMIT = 120;`",
+      "`let LIMIT: usize = 120;`",
+      "`const mut LIMIT: usize = 1;`"
+    ],
+    "answer": 0,
+    "explanation": "const cần kiểu tường minh.",
+    "explanationEn": "const needs an explicit type.",
+    "optionExplanations": [
+      "Đúng: có kiểu và giá trị biết lúc biên dịch.",
+      "Sai: const bắt buộc ghi kiểu.",
+      "Sai: let không được đứng ngoài hàm.",
+      "Sai: hằng số không thể mut."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it has a type and a compile-time value.",
+      "Wrong: const requires a type.",
+      "Wrong: let cannot appear outside a function.",
+      "Wrong: a constant cannot be mut."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`let a: i32 = 5; let b: i64 = 10; let c = a + b;` thì sao?",
+    "questionEn": "What about `let a: i32 = 5; let b: i64 = 10; let c = a + b;`?",
+    "options": [
+      "`c` có kiểu `i64` và mang giá trị 15",
+      "`c` có kiểu `i32` và mang giá trị 15",
+      "Không biên dịch: hai kiểu số khác nhau",
+      "Biên dịch được nhưng panic lúc chạy"
+    ],
+    "optionsEn": [
+      "`c` is an `i64` holding the value 15",
+      "`c` is an `i32` holding the value 15",
+      "It does not compile: the types differ",
+      "It compiles but panics when run"
+    ],
+    "answer": 2,
+    "explanation": "Rust yêu cầu chuyển kiểu tường minh.",
+    "explanationEn": "Rust requires explicit conversion.",
+    "optionExplanations": [
+      "Sai: cần viết i64::from(a).",
+      "Sai: Rust không tự thu hẹp kiểu.",
+      "Đúng: không có chuyển kiểu ngầm.",
+      "Sai: lỗi kiểu bắt lúc biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: you must write i64::from(a).",
+      "Wrong: Rust never narrows for you.",
+      "Correct: there is no implicit conversion.",
+      "Wrong: type errors are found at compile time."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`let x = 300_i32 as u8;` cho `x` giá trị nào?",
+    "questionEn": "What value does `let x = 300_i32 as u8;` give `x`?",
+    "options": [
+      "255",
+      "300",
+      "44",
+      "Panic"
+    ],
+    "optionsEn": [
+      "255",
+      "300",
+      "44",
+      "A panic"
+    ],
+    "answer": 2,
+    "explanation": "Chuyển số nguyên bằng as sẽ cắt bớt bit.",
+    "explanationEn": "Integer casts with as truncate.",
+    "optionExplanations": [
+      "Sai: as giữa số nguyên không bão hoà.",
+      "Sai: u8 không chứa được 300.",
+      "Đúng: giữ 8 bit thấp: 300 - 256.",
+      "Sai: as không bao giờ panic."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: as between integers does not saturate.",
+      "Wrong: u8 cannot hold 300.",
+      "Correct: the low 8 bits remain: 300 - 256.",
+      "Wrong: as never panics."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bạn cộng tiền trong `u32` và muốn phát hiện tràn để trả lỗi. Dùng gì?",
+    "questionEn": "You add money in a `u32` and want to detect overflow to return an error. What do you use?",
+    "options": [
+      "`checked_add`, rồi xử lý `None`",
+      "`wrapping_add`, rồi in kết quả",
+      "`saturating_add`, rồi lưu lại",
+      "Dấu `+` kèm bản build release"
+    ],
+    "optionsEn": [
+      "`checked_add`, then handle `None`",
+      "`wrapping_add`, then print it",
+      "`saturating_add`, then store it",
+      "Plain `+` in a release build"
+    ],
+    "answer": 0,
+    "explanation": "checked_add cho bạn biết khi phép cộng không vừa.",
+    "explanationEn": "checked_add tells you when the sum does not fit.",
+    "optionExplanations": [
+      "Đúng: trả Option để bạn xử lý.",
+      "Sai: giá trị quay vòng, không báo tràn.",
+      "Sai: kẹp ở max, lỗi bị che.",
+      "Sai: release mặc định quay vòng."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it returns an Option to handle.",
+      "Wrong: it wraps and reports nothing.",
+      "Wrong: it clamps at the maximum and hides it.",
+      "Wrong: release wraps by default."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "`-7 / 2` và `-7 % 2` với số nguyên trong Rust cho gì?",
+    "questionEn": "What do integer `-7 / 2` and `-7 % 2` give in Rust?",
+    "options": [
+      "-4 và 1",
+      "-3 và 1",
+      "-3.5 và 0",
+      "-3 và -1"
+    ],
+    "optionsEn": [
+      "-4 and 1",
+      "-3 and 1",
+      "-3.5 and 0",
+      "-3 and -1"
+    ],
+    "answer": 3,
+    "explanation": "Khác Python: Rust cắt phần thập phân về phía 0.",
+    "explanationEn": "Unlike Python, Rust truncates toward zero.",
+    "optionExplanations": [
+      "Sai: đó là kiểu làm tròn xuống của Python.",
+      "Sai: dư mang dấu của vế trái.",
+      "Sai: số nguyên không cho phần thập phân.",
+      "Đúng: chia cắt về 0, dư theo vế trái."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is Python's floor behaviour.",
+      "Wrong: the remainder takes the left side's sign.",
+      "Wrong: integers give no fraction.",
+      "Correct: division truncates toward zero and the remainder follows the left side."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Cho `let t = (3, true);`. Cách nào lấy được phần tử đầu tiên?",
+    "questionEn": "Given `let t = (3, true);`, how do you read the first element?",
+    "options": [
+      "`t[0]`",
+      "`t.0`",
+      "`t.first`",
+      "`t->0`"
+    ],
+    "optionsEn": [
+      "`t[0]`",
+      "`t.0`",
+      "`t.first`",
+      "`t->0`"
+    ],
+    "answer": 1,
+    "explanation": "Tuple truy cập theo vị trí bằng dấu chấm, hoặc tách bằng pattern.",
+    "explanationEn": "Tuples are accessed by position with a dot, or destructured.",
+    "optionExplanations": [
+      "Sai: tuple không dùng chỉ số ngoặc vuông.",
+      "Đúng: tuple truy cập bằng .0, .1.",
+      "Sai: tuple không có trường tên first.",
+      "Sai: Rust không có cú pháp này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: tuples are not indexed with brackets.",
+      "Correct: tuples use .0 and .1.",
+      "Wrong: tuples have no field named first.",
+      "Wrong: Rust has no such syntax."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Kiểu `[u8; 4]` và `[u8; 5]` quan hệ thế nào?",
+    "questionEn": "How are the types `[u8; 4]` and `[u8; 5]` related?",
+    "options": [
+      "Hai kiểu khác nhau vì độ dài thuộc về kiểu",
+      "Cùng một kiểu vì phần tử đều là `u8`",
+      "Cái ngắn tự nới thành cái dài khi gán",
+      "Cả hai co giãn được như mảng JavaScript"
+    ],
+    "optionsEn": [
+      "They differ, as length is part of the type",
+      "They are one type, as both hold `u8`",
+      "The shorter widens to the longer one",
+      "Both can grow like a JavaScript array"
+    ],
+    "answer": 0,
+    "explanation": "Độ dài mảng cố định và nằm trong kiểu.",
+    "explanationEn": "Array length is fixed and part of the type.",
+    "optionExplanations": [
+      "Đúng: không gán lẫn được.",
+      "Sai: độ dài cũng tính.",
+      "Sai: không có tự chuyển.",
+      "Sai: mảng có độ dài cố định; Vec mới co giãn."
+    ],
+    "optionExplanationsEn": [
+      "Correct: one cannot be assigned to the other.",
+      "Wrong: the length counts too.",
+      "Wrong: there is no automatic conversion.",
+      "Wrong: arrays are fixed; Vec grows."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Điều nào đúng về chữ ký hàm trong Rust?",
+    "questionEn": "Which is true of function signatures in Rust?",
+    "options": [
+      "Tham số được có giá trị mặc định",
+      "Phải ghi kiểu của mọi tham số",
+      "Hàm phải khai báo trước nơi gọi",
+      "Kiểu trả về luôn được suy luận"
+    ],
+    "optionsEn": [
+      "Parameters may have defaults",
+      "Every parameter needs a type",
+      "A function must precede its caller",
+      "The return type is always inferred"
+    ],
+    "answer": 1,
+    "explanation": "Chữ ký là hợp đồng, được viết đầy đủ.",
+    "explanationEn": "A signature is a contract and is written in full.",
+    "optionExplanations": [
+      "Sai: Rust không có tham số mặc định.",
+      "Đúng: chữ ký không được suy luận.",
+      "Sai: thứ tự trong file không quan trọng.",
+      "Sai: có giá trị trả về thì phải ghi ->."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has no default parameters.",
+      "Correct: signatures are not inferred.",
+      "Wrong: order in the file does not matter.",
+      "Wrong: a returned value needs ->."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`fn double(n: i32) -> i32 { n * 2; }` bị gì?",
+    "questionEn": "What is wrong with `fn double(n: i32) -> i32 { n * 2; }`?",
+    "options": [
+      "Thiếu `return` nên Rust trả về 0",
+      "Không được nhân trực tiếp tham số",
+      "Chấm phẩy làm thân hàm trả về `()`",
+      "Hàm ngắn phải viết bằng closure"
+    ],
+    "optionsEn": [
+      "Without `return`, Rust returns 0",
+      "A parameter cannot be multiplied",
+      "The semicolon makes the body yield `()`",
+      "Short functions must be closures"
+    ],
+    "answer": 2,
+    "explanation": "Bỏ dấu chấm phẩy để giá trị cuối được trả về.",
+    "explanationEn": "Remove the semicolon so the last value is returned.",
+    "optionExplanations": [
+      "Sai: không có giá trị mặc định như vậy.",
+      "Sai: nhân tham số hoàn toàn hợp lệ.",
+      "Đúng: sai kiểu so với i32.",
+      "Sai: không có quy tắc này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no such default.",
+      "Wrong: multiplying a parameter is fine.",
+      "Correct: that does not match i32.",
+      "Wrong: there is no such rule."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Biến `items` là số nguyên. Vì sao `if items { ... }` không biên dịch?",
+    "questionEn": "`items` is an integer. Why does `if items { ... }` not compile?",
+    "options": [
+      "Điều kiện phải nằm trong ngoặc tròn",
+      "Số nguyên chỉ so sánh được trong `match`",
+      "Biến `items` phải được khai báo `mut`",
+      "Điều kiện phải đúng kiểu `bool`"
+    ],
+    "optionsEn": [
+      "The condition needs parentheses",
+      "Integers only work inside `match`",
+      "The variable `items` must be `mut`",
+      "The condition must be a `bool`"
+    ],
+    "answer": 3,
+    "explanation": "Hãy viết `if items != 0`.",
+    "explanationEn": "Write `if items != 0`.",
+    "optionExplanations": [
+      "Sai: if không cần ngoặc tròn.",
+      "Sai: so sánh số trong if là bình thường.",
+      "Sai: đọc giá trị không cần mut.",
+      "Đúng: không có truthy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: if needs no parentheses.",
+      "Wrong: comparing numbers in if is normal.",
+      "Wrong: reading needs no mut.",
+      "Correct: there is no truthiness."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`let v = { let a = 2; a * a };` làm `v` bằng bao nhiêu?",
+    "questionEn": "What does `let v = { let a = 2; a * a };` make `v`?",
+    "options": [
+      "2",
+      "`()`",
+      "Lỗi",
+      "4"
+    ],
+    "optionsEn": [
+      "2",
+      "`()`",
+      "An error",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "Khối lệnh là biểu thức.",
+    "explanationEn": "A block is an expression.",
+    "optionExplanations": [
+      "Sai: giá trị là a * a.",
+      "Sai: không có chấm phẩy sau a * a.",
+      "Sai: khối là biểu thức hợp lệ.",
+      "Đúng: biểu thức cuối là giá trị của khối."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the value is a * a.",
+      "Wrong: there is no semicolon after a * a.",
+      "Wrong: a block is a valid expression.",
+      "Correct: the last expression is the block's value."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "`for i in 1..4` chạy với những giá trị `i` nào?",
+    "questionEn": "Which values of `i` does `for i in 1..4` visit?",
+    "options": [
+      "1, 2, 3, 4",
+      "0, 1, 2, 3",
+      "1, 2, 3",
+      "2, 3, 4"
+    ],
+    "optionsEn": [
+      "1, 2, 3, 4",
+      "0, 1, 2, 3",
+      "1, 2, 3",
+      "2, 3, 4"
+    ],
+    "answer": 2,
+    "explanation": "`a..b` gồm a, không gồm b.",
+    "explanationEn": "`a..b` includes a and excludes b.",
+    "optionExplanations": [
+      "Sai: cần viết 1..=4.",
+      "Sai: range bắt đầu từ 1.",
+      "Đúng: .. không gồm điểm cuối.",
+      "Sai: điểm đầu được tính."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that needs 1..=4.",
+      "Wrong: the range starts at 1.",
+      "Correct: .. excludes the end.",
+      "Wrong: the start is included."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Muốn một vòng lặp trả về giá trị ngay khi tìm thấy, viết thế nào?",
+    "questionEn": "How can a loop produce a value as soon as it is found?",
+    "options": [
+      "Dùng `for` và `break value;`",
+      "Dùng `loop` và `break value;`",
+      "Dùng `while` và `yield value;`",
+      "Dùng `loop` và `continue value;`"
+    ],
+    "optionsEn": [
+      "Use `for` with `break value;`",
+      "Use `loop` with `break value;`",
+      "Use `while` with `yield value;`",
+      "Use `loop` with `continue value;`"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ `loop` cho phép `break` mang giá trị (trong các vòng lặp).",
+    "explanationEn": "Among the loops, only `loop` lets `break` carry a value.",
+    "optionExplanations": [
+      "Sai: for không cho break kèm giá trị.",
+      "Đúng: loop là biểu thức nhận giá trị từ break.",
+      "Sai: yield không dùng ở Rust stable như vậy.",
+      "Sai: continue không mang giá trị."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: for does not allow break with a value.",
+      "Correct: loop is an expression that takes the break value.",
+      "Wrong: stable Rust has no such yield.",
+      "Wrong: continue carries no value."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "`for n in (1..=3).rev() { print!(\"{n}\"); }` in gì?",
+    "questionEn": "What does `for n in (1..=3).rev() { print!(\"{n}\"); }` print?",
+    "options": [
+      "321",
+      "123",
+      "21",
+      "32"
+    ],
+    "optionsEn": [
+      "321",
+      "123",
+      "21",
+      "32"
+    ],
+    "answer": 0,
+    "explanation": "`rev()` duyệt range từ cuối về đầu.",
+    "explanationEn": "`rev()` walks the range from the end.",
+    "optionExplanations": [
+      "Đúng: gồm 3 và đảo thứ tự.",
+      "Sai: rev đảo thứ tự.",
+      "Sai: ..= gồm điểm cuối.",
+      "Sai: số 1 vẫn được duyệt."
+    ],
+    "optionExplanationsEn": [
+      "Correct: 3 is included and the order reversed.",
+      "Wrong: rev reverses the order.",
+      "Wrong: ..= includes the end.",
+      "Wrong: 1 is still visited."
+    ]
+  }
+]

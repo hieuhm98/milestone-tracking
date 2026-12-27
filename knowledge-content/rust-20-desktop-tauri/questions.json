@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Trong ứng dụng Tauri, phần nào được phép đọc và ghi file trực tiếp?",
+    "questionEn": "In a Tauri app, which part may read and write files directly?",
+    "options": [
+      "Mã WASM của Leptos",
+      "CSS và HTML đóng gói",
+      "Core viết bằng Rust",
+      "Proxy của Trunk"
+    ],
+    "optionsEn": [
+      "The Leptos WASM code",
+      "The bundled HTML and CSS",
+      "The core written in Rust",
+      "The proxy inside Trunk"
+    ],
+    "answer": 2,
+    "explanation": "Core có đặc quyền; webview bị sandbox và phải gửi thông điệp nhờ core.",
+    "explanationEn": "The core is privileged; the webview is sandboxed and has to ask it by message.",
+    "optionExplanations": [
+      "Sai: WASM chạy trong sandbox của webview.",
+      "Sai: chúng chỉ là tài liệu để hiển thị.",
+      "Đúng: core là chương trình native chạy với quyền của người dùng.",
+      "Sai: proxy chỉ chuyển request HTTP khi phát triển."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: WASM runs inside the webview sandbox.",
+      "Wrong: they are only documents to render.",
+      "Correct: the core is a native program running with the user's rights.",
+      "Wrong: the proxy only forwards HTTP requests during development."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao bộ cài của ứng dụng Tauri thường nhỏ hơn nhiều so với Electron?",
+    "questionEn": "Why is a Tauri installer usually much smaller than an Electron one?",
+    "options": [
+      "Nó dùng webview sẵn có của hệ điều hành",
+      "Trình biên dịch Rust nén mã HTML và CSS tốt hơn JavaScript",
+      "Nó tải engine về ở lần chạy đầu tiên",
+      "WASM thay thế hoàn toàn vai trò của trình duyệt"
+    ],
+    "optionsEn": [
+      "It uses the webview the OS provides",
+      "Rust compresses HTML better than JS",
+      "It downloads an engine on first launch",
+      "WASM removes the need for a browser"
+    ],
+    "answer": 0,
+    "explanation": "Electron kèm Chromium và Node.js; Tauri dùng WebView2, WKWebView hoặc WebKitGTK.",
+    "explanationEn": "Electron ships Chromium and Node.js; Tauri uses WebView2, WKWebView or WebKitGTK.",
+    "optionExplanations": [
+      "Đúng: không phải đóng gói engine trình duyệt riêng.",
+      "Sai: nén HTML không tạo ra chênh lệch hàng chục megabyte.",
+      "Sai: thường thì engine đã nằm sẵn trên máy.",
+      "Sai: WASM vẫn cần webview để chạy và hiển thị."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no browser engine of its own is bundled.",
+      "Wrong: compressing HTML does not explain tens of megabytes.",
+      "Wrong: the engine is normally already on the machine.",
+      "Wrong: WASM still needs a webview to run and render."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "App chạy tốt trên Windows nhưng một hiệu ứng CSS mới bị lỗi trên macOS. Nguyên nhân hợp lý nhất?",
+    "questionEn": "The app works on Windows but a new CSS feature breaks on macOS. Most likely cause?",
+    "options": [
+      "Rust biên dịch CSS khác nhau theo từng OS",
+      "Hai máy dùng hai engine webview khác nhau",
+      "Trunk chỉ sinh ra file CSS trên Windows",
+      "Một capability trên macOS đang chặn riêng file CSS này"
+    ],
+    "optionsEn": [
+      "Rust compiles the CSS differently per system",
+      "The two systems use different webview engines",
+      "Trunk only emits the stylesheet on Windows",
+      "A capability on macOS is blocking this particular stylesheet"
+    ],
+    "answer": 1,
+    "explanation": "Cái giá của việc dùng webview hệ thống là phải test trên nhiều engine.",
+    "explanationEn": "The price of using the system webview is testing on several engines.",
+    "optionExplanations": [
+      "Sai: trình biên dịch Rust không xử lý CSS.",
+      "Đúng: Windows dùng Chromium, macOS dùng WebKit.",
+      "Sai: Trunk sinh cùng file trên mọi OS.",
+      "Sai: capability nói về lệnh IPC, không phải tính năng CSS."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the Rust compiler does not process CSS.",
+      "Correct: Windows uses Chromium, macOS uses WebKit.",
+      "Wrong: Trunk emits the same files on every OS.",
+      "Wrong: capabilities are about IPC commands, not CSS features."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`generate_context!` đọc cấu hình và icon vào lúc nào?",
+    "questionEn": "When does `generate_context!` read the configuration and icons?",
+    "options": [
+      "Mỗi lần người dùng mở app",
+      "Một lần khi chạy bộ cài",
+      "Khi cửa sổ gọi invoke lần đầu",
+      "Lúc biên dịch crate desktop"
+    ],
+    "optionsEn": [
+      "Every time the user opens the app",
+      "Once, when the installer runs",
+      "On the first invoke from the window",
+      "While the desktop crate compiles"
+    ],
+    "answer": 3,
+    "explanation": "Vì vậy thiếu icon hay sai khoá cấu hình làm hỏng build.",
+    "explanationEn": "That is why a missing icon or a wrong key breaks the build.",
+    "optionExplanations": [
+      "Sai: người dùng không có file cấu hình nguồn.",
+      "Sai: bộ cài chỉ chép những gì đã build.",
+      "Sai: invoke không liên quan tới việc đọc cấu hình.",
+      "Đúng: nó là macro, chạy trong quá trình biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: users do not have the source config file.",
+      "Wrong: the installer only copies what was built.",
+      "Wrong: invoke has nothing to do with reading the config.",
+      "Correct: it is a macro, expanded during compilation."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Vì sao `cargo test` ở gốc workspace không cần cài WebKitGTK?",
+    "questionEn": "Why does `cargo test` at the workspace root not need WebKitGTK?",
+    "options": [
+      "Tauri tự tắt mọi phụ thuộc native khi test",
+      "Crate desktop đã bị loại hẳn khỏi danh sách workspace",
+      "Crate desktop không nằm trong default-members",
+      "CI dùng sẵn một webview giả"
+    ],
+    "optionsEn": [
+      "Tauri drops its native dependencies in tests",
+      "The desktop crate is left out of the workspace",
+      "The desktop crate is not in default-members",
+      "CI provides a fake webview for tests"
+    ],
+    "answer": 2,
+    "explanation": "Là member nhưng không phải default member, nên chỉ build khi được yêu cầu.",
+    "explanationEn": "A member but not a default member, so it is built only on request.",
+    "optionExplanations": [
+      "Sai: Tauri không tự làm vậy.",
+      "Sai: nó vẫn là member.",
+      "Đúng: lệnh ở gốc chỉ build shared và server.",
+      "Sai: không có webview giả nào ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Tauri does nothing of the kind.",
+      "Wrong: it is still a member.",
+      "Correct: a command at the root builds only shared and server.",
+      "Wrong: there is no fake webview here."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Một đồng nghiệp dùng Ubuntu build app Tauri 2 và báo thiếu thư viện webview. Cần gói nào?",
+    "questionEn": "A colleague on Ubuntu building a Tauri 2 app is missing the webview library. Which package?",
+    "options": [
+      "libwebkit2gtk-4.0-dev",
+      "libwebkit2gtk-4.1-dev",
+      "chromium-browser-dev",
+      "libwebview2-loader-dev"
+    ],
+    "optionsEn": [
+      "libwebkit2gtk-4.0-dev",
+      "libwebkit2gtk-4.1-dev",
+      "chromium-browser-dev",
+      "libwebview2-loader-dev"
+    ],
+    "answer": 1,
+    "explanation": "Bài hướng dẫn cũ hay ghi 4.0.",
+    "explanationEn": "Old tutorials often say 4.0.",
+    "optionExplanations": [
+      "Sai: 4.0 là của Tauri 1.",
+      "Đúng: Tauri 2 dùng WebKitGTK 4.1.",
+      "Sai: Linux không dùng Chromium cho webview của Tauri.",
+      "Sai: WebView2 là của Windows."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: 4.0 belongs to Tauri 1.",
+      "Correct: Tauri 2 uses WebKitGTK 4.1.",
+      "Wrong: Tauri does not use Chromium on Linux.",
+      "Wrong: WebView2 is a Windows component."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Bạn vừa clone sample, chạy `cargo tauri dev` và build lỗi vì không tìm thấy icon. Cách sửa đúng?",
+    "questionEn": "You clone the sample, run `cargo tauri dev` and the build fails on a missing icon. The right fix?",
+    "options": [
+      "Chạy `cargo tauri icon` với một file PNG",
+      "Xoá mảng `icon` khỏi phần bundle đi",
+      "Chạy `trunk build` trước để Trunk tự tạo favicon cho app",
+      "Chuyển sang build release vì bản dev không dùng tới icon"
+    ],
+    "optionsEn": [
+      "Run `cargo tauri icon` on a PNG file",
+      "Delete the `icon` array from the bundle part",
+      "Run `trunk build` to create a favicon file",
+      "Build a release, as dev never uses icons"
+    ],
+    "answer": 0,
+    "explanation": "Icon được đọc lúc biên dịch, kể cả bản dev.",
+    "explanationEn": "Icons are read at compile time, in dev builds too.",
+    "optionExplanations": [
+      "Đúng: lệnh sinh đủ các định dạng vào src-tauri/icons.",
+      "Sai: app và file resource Windows vẫn cần icon.",
+      "Sai: favicon của web không phải icon ứng dụng.",
+      "Sai: release cũng cần icon và dev cũng đọc nó."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it generates every format into src-tauri/icons.",
+      "Wrong: the app and the Windows resource file still need one.",
+      "Wrong: a web favicon is not the app icon.",
+      "Wrong: release needs it too, and dev reads it."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Trong cấu hình sample, khoá nào quyết định thư mục được nhúng vào bản release?",
+    "questionEn": "In the sample config, which key decides which folder is embedded in a release?",
+    "options": [
+      "devUrl",
+      "beforeBuildCommand",
+      "identifier",
+      "frontendDist"
+    ],
+    "optionsEn": [
+      "devUrl",
+      "beforeBuildCommand",
+      "identifier",
+      "frontendDist"
+    ],
+    "answer": 3,
+    "explanation": "beforeBuildCommand tạo file; frontendDist nói lấy chúng ở đâu.",
+    "explanationEn": "beforeBuildCommand creates the files; frontendDist says where to take them from.",
+    "optionExplanations": [
+      "Sai: chỉ dùng khi phát triển.",
+      "Sai: nó tạo file, nhưng không chỉ định nhúng thư mục nào.",
+      "Sai: đó là định danh ứng dụng.",
+      "Đúng: nó trỏ tới ../../web/dist."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: used only during development.",
+      "Wrong: it creates files but does not name the folder to embed.",
+      "Wrong: that is the application's identity.",
+      "Correct: it points to ../../web/dist."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Bạn đổi `identifier` ở phiên bản 2 của một app đã phát hành. Người dùng sẽ thấy gì?",
+    "questionEn": "You change `identifier` in version 2 of a released app. What will users notice?",
+    "options": [
+      "Tiêu đề của cửa sổ tự đổi theo giá trị identifier mới",
+      "Dữ liệu cục bộ cũ dường như biến mất",
+      "Server từ chối mọi token đã cấp",
+      "Không có gì, đó chỉ là chú thích"
+    ],
+    "optionsEn": [
+      "The window title changes to show the new value",
+      "Their old local data seems to be gone",
+      "The server rejects every token it issued",
+      "Nothing, since it is only a comment"
+    ],
+    "answer": 1,
+    "explanation": "Hãy chọn identifier một lần và giữ nguyên.",
+    "explanationEn": "Choose the identifier once and keep it.",
+    "optionExplanations": [
+      "Sai: tiêu đề lấy từ cấu hình cửa sổ.",
+      "Đúng: thư mục dữ liệu được đặt tên theo identifier.",
+      "Sai: server không biết identifier.",
+      "Sai: OS dùng nó để nhận diện app."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the title comes from the window settings.",
+      "Correct: the data folder is named after the identifier.",
+      "Wrong: the server never sees the identifier.",
+      "Wrong: the OS uses it to identify the app."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Khi chạy `cargo tauri dev`, ai khởi động `trunk serve`?",
+    "questionEn": "When you run `cargo tauri dev`, who starts `trunk serve`?",
+    "options": [
+      "Chính bạn, bằng cách mở thêm một terminal thứ ba",
+      "Server Axum khi nó khởi động",
+      "CLI Tauri, theo beforeDevCommand",
+      "build.rs của crate desktop"
+    ],
+    "optionsEn": [
+      "You, from a third terminal window",
+      "The Axum server when it boots",
+      "The Tauri CLI, via beforeDevCommand",
+      "The build.rs of the desktop crate"
+    ],
+    "answer": 2,
+    "explanation": "Bạn chỉ cần tự chạy API server.",
+    "explanationEn": "Only the API server is yours to start.",
+    "optionExplanations": [
+      "Sai: làm vậy sẽ tranh cổng 8080.",
+      "Sai: server không chạy công cụ front end.",
+      "Đúng: nó chạy script đó trong thư mục web.",
+      "Sai: build.rs chỉ gọi tauri_build."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that would fight over port 8080.",
+      "Wrong: the server does not run front-end tools.",
+      "Correct: it runs that script in the web folder.",
+      "Wrong: build.rs only calls tauri_build."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Ở chế độ dev, vì sao request tới `/api/tasks` vẫn tới được server dù API_BASE rỗng?",
+    "questionEn": "In dev mode, why does a request to `/api/tasks` reach the server although API_BASE is empty?",
+    "options": [
+      "Core Rust tự động chuyển tiếp mọi request HTTP của trang",
+      "Webview đoán cổng của server Axum",
+      "CORS tự chuyển hướng sang cổng 3000",
+      "Cửa sổ nạp từ Trunk, và Trunk proxy /api"
+    ],
+    "optionsEn": [
+      "The Rust core forwards every HTTP request of the page",
+      "The webview guesses the Axum server's port",
+      "CORS redirects the call to port 3000",
+      "The window loads from Trunk, which proxies /api"
+    ],
+    "answer": 3,
+    "explanation": "Proxy trong Trunk.toml giữ mọi thứ cùng một origin khi phát triển.",
+    "explanationEn": "The proxy in Trunk.toml keeps one origin during development.",
+    "optionExplanations": [
+      "Sai: core không làm proxy HTTP.",
+      "Sai: không có cơ chế đoán cổng.",
+      "Sai: CORS chỉ cho phép hay từ chối.",
+      "Đúng: proxy chuyển tiếp sang cổng 3000."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the core is not an HTTP proxy.",
+      "Wrong: nothing guesses ports.",
+      "Wrong: CORS only allows or refuses.",
+      "Correct: the proxy forwards to port 3000."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Nút Export hiện trong app desktop nhưng không hiện trên web. Vì sao?",
+    "questionEn": "The Export button shows in the desktop app but not on the web. Why?",
+    "options": [
+      "`in_tauri()` kiểm tra `window.__TAURI__` lúc chạy",
+      "Trunk biên dịch ra hai bản front end khác nhau cho web và desktop",
+      "Server ẩn nút khi request đến từ trình duyệt",
+      "CSS desktop ghi đè thuộc tính display"
+    ],
+    "optionsEn": [
+      "`in_tauri()` checks `window.__TAURI__` at run time",
+      "Trunk compiles two different front-end builds, one per target",
+      "The server hides the button for browser calls",
+      "A desktop stylesheet overrides its display"
+    ],
+    "answer": 0,
+    "explanation": "Một phép kiểm tra lúc chạy là toàn bộ khác biệt trong giao diện.",
+    "explanationEn": "One runtime check is the whole UI difference.",
+    "optionExplanations": [
+      "Đúng: đối tượng đó chỉ có trong Tauri.",
+      "Sai: cùng một mã được dùng cho cả hai.",
+      "Sai: server chỉ trả JSON.",
+      "Sai: nút không hề được render trên web."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that object exists only inside Tauri.",
+      "Wrong: the same code serves both.",
+      "Wrong: the server only returns JSON.",
+      "Wrong: on the web the button is never rendered."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Nếu đặt `withGlobalTauri` thành false mà giữ nguyên `desktop.rs`, điều gì xảy ra trong app desktop?",
+    "questionEn": "If `withGlobalTauri` is set to false and `desktop.rs` stays as it is, what happens in the desktop app?",
+    "options": [
+      "Build thất bại ngay tại khối `extern` khai báo bằng wasm-bindgen",
+      "Nút Export vẫn hiện ra và việc export vẫn chạy bình thường",
+      "`in_tauri()` trả false và nút Export biến mất",
+      "Cửa sổ trắng vì không nạp được WASM"
+    ],
+    "optionsEn": [
+      "The build fails at the wasm-bindgen `extern` block",
+      "The button stays and export works as before",
+      "`in_tauri()` is false and Export disappears",
+      "The window is blank because WASM fails to load"
+    ],
+    "answer": 2,
+    "explanation": "Snippet JS dựa hoàn toàn vào đối tượng toàn cục.",
+    "explanationEn": "The JS snippet relies entirely on the global object.",
+    "optionExplanations": [
+      "Sai: trình biên dịch không biết gì về cấu hình này.",
+      "Sai: cả hai đều dựa vào đối tượng toàn cục.",
+      "Đúng: không còn window.__TAURI__ để tìm thấy.",
+      "Sai: việc nạp WASM không phụ thuộc khoá này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the compiler knows nothing about that setting.",
+      "Wrong: both depend on the global object.",
+      "Correct: there is no window.__TAURI__ to find.",
+      "Wrong: loading WASM does not depend on this key."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trên Windows, trang của app release có origin nào?",
+    "questionEn": "On Windows, what is the origin of the page in a release build?",
+    "options": [
+      "tauri://localhost",
+      "http://tauri.localhost",
+      "http://127.0.0.1:8080",
+      "file://index.html"
+    ],
+    "optionsEn": [
+      "tauri://localhost",
+      "http://tauri.localhost",
+      "http://127.0.0.1:8080",
+      "file://index.html"
+    ],
+    "answer": 1,
+    "explanation": "Server phải liệt kê cả hai dạng trong CORS.",
+    "explanationEn": "The server has to list both forms in CORS.",
+    "optionExplanations": [
+      "Sai: đây là dạng của macOS và Linux.",
+      "Đúng: Windows dùng dạng này.",
+      "Sai: đó là Trunk khi phát triển.",
+      "Sai: Tauri không nạp trang qua file."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is the macOS and Linux form.",
+      "Correct: this is the Windows form.",
+      "Wrong: that is Trunk during development.",
+      "Wrong: Tauri does not load pages through file URLs."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Bạn đặt biến `API_BASE` trên máy người dùng sau khi đã cài app. Kết quả?",
+    "questionEn": "You set an `API_BASE` variable on the user's machine after installing the app. Result?",
+    "options": [
+      "App chuyển sang dùng địa chỉ mới kể từ lần mở kế tiếp",
+      "App lỗi ngay khi khởi động",
+      "Chỉ bản Windows nhận giá trị mới",
+      "Không đổi gì: giá trị đã cố định lúc biên dịch"
+    ],
+    "optionsEn": [
+      "The app uses the new address on next launch",
+      "The app crashes right at startup",
+      "Only the Windows build takes the new value",
+      "No change: the value was fixed at compile time"
+    ],
+    "answer": 3,
+    "explanation": "Muốn đổi địa chỉ thì build lại.",
+    "explanationEn": "To change the address, build again.",
+    "optionExplanations": [
+      "Sai: đó là cách của env::var, không phải option_env!.",
+      "Sai: app không đọc biến này lúc chạy.",
+      "Sai: mọi nền tảng đều như nhau.",
+      "Đúng: option_env! đọc biến khi build."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is how env::var works, not option_env!.",
+      "Wrong: the app never reads it while running.",
+      "Wrong: all platforms behave the same.",
+      "Correct: option_env! reads the variable during the build."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Build release xong, bộ cài nằm ở đâu trong sample?",
+    "questionEn": "After a release build of the sample, where are the installers?",
+    "options": [
+      "Trong target/release/bundle ở gốc workspace",
+      "Trong thư mục desktop/src-tauri/target/release/bundle",
+      "Trong web/dist cạnh index.html",
+      "Trong src-tauri/icons sau khi build"
+    ],
+    "optionsEn": [
+      "In target/release/bundle at the workspace root",
+      "In desktop/src-tauri/target/release/bundle",
+      "In the web/dist folder, next to index.html",
+      "In src-tauri/icons after the build"
+    ],
+    "answer": 0,
+    "explanation": "Đây là chỗ nhiều người tìm nhầm.",
+    "explanationEn": "People often look in the wrong place.",
+    "optionExplanations": [
+      "Đúng: workspace dùng chung một thư mục target.",
+      "Sai: đó là vị trí khi không có workspace.",
+      "Sai: đó là file tĩnh của front end.",
+      "Sai: thư mục đó chỉ chứa icon."
+    ],
+    "optionExplanationsEn": [
+      "Correct: a workspace shares one target folder.",
+      "Wrong: that is where it goes without a workspace.",
+      "Wrong: that holds the front-end files.",
+      "Wrong: that folder only holds icons."
+    ]
+  }
+]

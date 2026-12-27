@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI định dạng bộ cài của Windows.",
+      "promptEn": "Pick the TWO Windows installer formats.",
+      "options": [
+        "NSIS `-setup.exe`",
+        "`.dmg`",
+        "`.msi`",
+        "`.AppImage`"
+      ],
+      "optionsEn": [
+        "NSIS `-setup.exe`",
+        "`.dmg`",
+        "`.msi`",
+        "`.AppImage`"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "dmg là của macOS, AppImage là của Linux.",
+      "explanationEn": "dmg is macOS and AppImage is Linux.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI việc phải làm trước lần phát hành đầu tiên.",
+      "promptEn": "Pick TWO things to do before the first release.",
+      "options": [
+        "Commit thư mục icons",
+        "Commit chứng chỉ và mật khẩu vào repo",
+        "Đặt identifier thuộc về bạn",
+        "Đổi releaseDraft thành false để khỏi kiểm tra"
+      ],
+      "optionsEn": [
+        "Commit the icons folder",
+        "Commit certificates and passwords to the repo",
+        "Set an identifier of your own",
+        "Set releaseDraft to false to skip checking"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chứng chỉ thuộc về secrets, và bản nháp là bước kiểm tra cần giữ.",
+      "explanationEn": "Certificates belong in secrets, and the draft is a check worth keeping.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Tên bước Apple quét app đã ký để Gatekeeper chấp nhận là gì?",
+      "promptEn": "What is the step called in which Apple scans a signed app so Gatekeeper accepts it?",
+      "answer": "notarization",
+      "answerEn": "notarization",
+      "accept": [
+        "notarization",
+        "notarisation",
+        "notarize",
+        "notarise",
+        "notarizing"
+      ],
+      "explanation": "Ký trước, notarize sau.",
+      "explanationEn": "Sign first, then notarize.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Chứng chỉ EV giúp bộ cài Windows hết cảnh báo SmartScreen ngay lập tức.",
+      "promptEn": "An EV certificate removes the SmartScreen warning for a Windows installer at once.",
+      "answer": false,
+      "explanation": "Sai. Từ 2024, EV cũng phải tích luỹ uy tín.",
+      "explanationEn": "False. Since 2024, EV also has to build reputation.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Cùng một matrix, mỗi job thêm bộ cài của mình vào chung một release.",
+      "promptEn": "In one matrix, each job adds its installers to the same release.",
+      "answer": true,
+      "explanation": "Đúng, vì chúng dùng chung tagName.",
+      "explanationEn": "True, as they share the tagName.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Phiên bản bộ cài được lấy từ tên git tag.",
+      "promptEn": "The installer's version is taken from the git tag name.",
+      "answer": false,
+      "explanation": "Sai. Lấy từ `version` trong tauri.conf.json.",
+      "explanationEn": "False. It comes from `version` in tauri.conf.json.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về workflow.",
+      "promptEn": "Fill in the blanks about the workflow.",
+      "text": "Workflow khởi động khi đẩy [[1]] khớp `v*`, và `runs-on` lấy giá trị từ [[2]].",
+      "textEn": "The workflow starts when a [[1]] matching `v*` is pushed, and `runs-on` takes its value from the [[2]].",
+      "options": [
+        "tag",
+        "matrix",
+        "branch",
+        "secret"
+      ],
+      "optionsEn": [
+        "tag",
+        "matrix",
+        "branch",
+        "secret"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Một tag, ba máy.",
+      "explanationEn": "One tag, three machines.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về khoá cập nhật.",
+      "promptEn": "Fill in the blanks about update keys.",
+      "text": "Khoá [[1]] nằm trong cấu hình của app, còn khoá [[2]] được giữ trong secret của CI.",
+      "textEn": "The [[1]] key goes in the app's config, while the [[2]] key stays in a CI secret.",
+      "options": [
+        "công khai",
+        "riêng",
+        "JWT",
+        "SSH"
+      ],
+      "optionsEn": [
+        "public",
+        "private",
+        "JWT",
+        "SSH"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "App kiểm tra chữ ký bằng khoá công khai.",
+      "explanationEn": "The app verifies signatures with the public key.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước của một lần phát hành.",
+      "promptEn": "Put the steps of a release in order.",
+      "items": [
+        {
+          "text": "Tăng version và commit",
+          "textEn": "Raise the version and commit"
+        },
+        {
+          "text": "Tạo và đẩy tag",
+          "textEn": "Create and push the tag"
+        },
+        {
+          "text": "CI build và tải bộ cài lên bản nháp",
+          "textEn": "CI builds and uploads to a draft"
+        },
+        {
+          "text": "Cài thử từng bộ cài",
+          "textEn": "Install and try each build"
+        },
+        {
+          "text": "Publish release",
+          "textEn": "Publish the release"
+        }
+      ],
+      "explanation": "Version phải đổi trước khi tag.",
+      "explanationEn": "The version changes before the tag.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Kế hoạch phát hành của một đồng nghiệp. Chọn HAI câu sai.",
+      "promptEn": "A teammate's release plan. Pick the TWO wrong statements.",
+      "statements": [
+        "Build mỗi hệ điều hành trên runner riêng.",
+        "Build Linux trên bản phân phối mới nhất để chạy được trên máy cũ.",
+        "Lưu mật khẩu chứng chỉ trong GitHub secrets.",
+        "Sao lưu khoá riêng của updater.",
+        "Đẩy tag xong là publish ngay, không cần cài thử."
+      ],
+      "statementsEn": [
+        "Build each OS on its own runner.",
+        "Build Linux on the newest distribution so old machines can run it.",
+        "Keep certificate passwords in GitHub secrets.",
+        "Back up the updater's private key.",
+        "Publish straight after tagging, without installing anything."
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "Muốn chạy trên máy cũ thì build trên hệ cũ, và luôn cài thử trước khi publish.",
+      "explanationEn": "Old machines need an old build base, and always install before publishing.",
+      "id": "d10"
+    }
+  ]
+}

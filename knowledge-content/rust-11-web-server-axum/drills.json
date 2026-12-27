@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI extractor KHÔNG tiêu thụ body của request.",
+      "promptEn": "Pick the TWO extractors that do NOT consume the request body.",
+      "options": [
+        "`Json<NewTask>`",
+        "`Path<i64>`",
+        "`String`",
+        "`State<AppState>`",
+        "`Bytes`"
+      ],
+      "optionsEn": [
+        "`Json<NewTask>`",
+        "`Path<i64>`",
+        "`String`",
+        "`State<AppState>`",
+        "`Bytes`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`Path` đọc từ URL và `State` lấy từ app. `Json`, `String`, `Bytes` đều đọc body.",
+      "explanationEn": "`Path` reads the URL and `State` comes from the app. `Json`, `String` and `Bytes` all read the body."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI điều đúng về layer trong ứng dụng mẫu.",
+      "promptEn": "Pick the TWO true statements about layers in the sample.",
+      "options": [
+        "Layer thêm sau nằm ngoài cùng",
+        "`.layer` tác động cả route thêm sau nó",
+        "`CorsLayer` liệt kê origin được phép",
+        "`TraceLayer` kiểm tra JWT",
+        "Layer thay thế cho handler"
+      ],
+      "optionsEn": [
+        "A later layer is the outer one",
+        "`.layer` also affects routes added after it",
+        "`CorsLayer` lists the allowed origins",
+        "`TraceLayer` verifies the JWT",
+        "A layer replaces the handler"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Token được kiểm tra bởi extractor `AuthUser`, không phải layer.",
+      "explanationEn": "The token is checked by the `AuthUser` extractor, not by a layer."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Trait nào cho phép một giá trị được handler trả về thành HTTP response?",
+      "promptEn": "Which trait lets a value returned by a handler become an HTTP response?",
+      "answer": "IntoResponse",
+      "answerEn": "IntoResponse",
+      "accept": [
+        "IntoResponse",
+        "into response",
+        "axum::response::IntoResponse"
+      ],
+      "explanation": "`String`, `StatusCode`, `Json<T>`, tuple và `Result` đều hiện thực `IntoResponse`.",
+      "explanationEn": "`String`, `StatusCode`, `Json<T>`, tuples and `Result` all implement `IntoResponse`."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Trong Axum 0.8, path parameter được viết là `/api/tasks/{id}`.",
+      "promptEn": "In Axum 0.8, a path parameter is written `/api/tasks/{id}`.",
+      "answer": true,
+      "explanation": "Đúng. Dạng `:id` là của các phiên bản cũ.",
+      "explanationEn": "True. The `:id` form belongs to older versions."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Quên gọi `with_state` sẽ chỉ lộ ra khi request đầu tiên tới.",
+      "promptEn": "Forgetting `with_state` only shows up when the first request arrives.",
+      "answer": false,
+      "explanation": "Sai. Đó là lỗi biên dịch.",
+      "explanationEn": "False. It is a compile error."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "Path không khớp route nào và path khớp nhưng sai method đều trả cùng một status.",
+      "promptEn": "An unknown path and a known path with the wrong method return the same status.",
+      "answer": false,
+      "explanation": "Sai. Trường hợp đầu là `404`, trường hợp sau là `405`.",
+      "explanationEn": "False. The first is `404`, the second is `405`."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về handler.",
+      "promptEn": "Fill in the blanks about handlers.",
+      "text": "[[1]] lấy dữ liệu từ request thành tham số; cái đọc body phải đứng [[2]], và giá trị trả về phải hiện thực [[3]].",
+      "textEn": "An [[1]] turns request data into an argument; the one reading the body goes [[2]], and the return value must implement [[3]].",
+      "options": [
+        "Extractor",
+        "cuối cùng",
+        "`IntoResponse`",
+        "đầu tiên",
+        "`Display`"
+      ],
+      "optionsEn": [
+        "extractor",
+        "last",
+        "`IntoResponse`",
+        "first",
+        "`Display`"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Đây là ba quy tắc cốt lõi của handler trong Axum.",
+      "explanationEn": "These are the three core rules of an Axum handler."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về cấu hình.",
+      "promptEn": "Fill in the blanks about configuration.",
+      "text": "Biến [[1]] là bắt buộc; trong container đặt `HOST` thành [[2]].",
+      "textEn": "The [[1]] variable is mandatory; in a container set `HOST` to [[2]].",
+      "options": [
+        "`PORT`",
+        "`JWT_SECRET`",
+        "`127.0.0.1`",
+        "`0.0.0.0`",
+        "`STATIC_DIR`"
+      ],
+      "optionsEn": [
+        "`PORT`",
+        "`JWT_SECRET`",
+        "`127.0.0.1`",
+        "`0.0.0.0`",
+        "`STATIC_DIR`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Không có secret thì server không khởi động; `0.0.0.0` nhận kết nối trên mọi interface.",
+      "explanationEn": "Without a secret the server will not start; `0.0.0.0` listens on every interface."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi tình huống với status code.",
+      "promptEn": "Match each situation to its status code.",
+      "pairs": [
+        {
+          "left": "Thiếu token",
+          "leftEn": "Missing token",
+          "right": "`401`",
+          "rightEn": "`401`"
+        },
+        {
+          "left": "Tạo task thành công",
+          "leftEn": "Task created",
+          "right": "`201`",
+          "rightEn": "`201`"
+        },
+        {
+          "left": "Xóa task thành công",
+          "leftEn": "Task deleted",
+          "right": "`204`",
+          "rightEn": "`204`"
+        },
+        {
+          "left": "Email đã được đăng ký",
+          "leftEn": "Email already registered",
+          "right": "`409`",
+          "rightEn": "`409`"
+        },
+        {
+          "left": "Task của người khác",
+          "leftEn": "Someone else's task",
+          "right": "`404`",
+          "rightEn": "`404`"
+        }
+      ],
+      "explanation": "Các status này đến từ handler và `ApiError` của ứng dụng mẫu.",
+      "explanationEn": "These statuses come from the sample's handlers and `ApiError`."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Ghi chú review dưới đây có câu nào sai với ứng dụng mẫu?",
+      "promptEn": "Which statement in these review notes is wrong about the sample?",
+      "statements": [
+        "Router được dựng trong `lib.rs` để test gọi được.",
+        "`AppState` được clone cho mỗi request.",
+        "`Json` được đặt cuối danh sách tham số.",
+        "Nếu thiếu `JWT_SECRET`, server dùng một secret mặc định.",
+        "`TraceLayer` ghi log các request tới API."
+      ],
+      "statementsEn": [
+        "The router is built in `lib.rs` so tests can call it.",
+        "`AppState` is cloned for each request.",
+        "`Json` is placed at the end of the argument list.",
+        "If `JWT_SECRET` is missing, the server uses a default secret.",
+        "`TraceLayer` logs requests to the API."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "Không có secret mặc định: server từ chối khởi động.",
+      "explanationEn": "There is no default secret: the server refuses to start."
+    }
+  ]
+}

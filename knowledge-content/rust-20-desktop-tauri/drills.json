@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ mà webview của Tauri KHÔNG tự đi kèm trong bộ cài.",
+      "promptEn": "Pick TWO things that are NOT shipped inside a Tauri installer.",
+      "options": [
+        "Một bản Chromium riêng cho app",
+        "File WASM của front end",
+        "Runtime Node.js cho tiến trình chính",
+        "Icon của ứng dụng"
+      ],
+      "optionsEn": [
+        "A private copy of Chromium",
+        "The front end's WASM file",
+        "A Node.js runtime for the main process",
+        "The application icon"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Tauri dùng webview của hệ điều hành và core Rust, nên không kèm Chromium hay Node.js.",
+      "explanationEn": "Tauri uses the OS webview and a Rust core, so it ships neither Chromium nor Node.js.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI khoá được dùng khi chạy `cargo tauri dev`.",
+      "promptEn": "Pick TWO keys used by `cargo tauri dev`.",
+      "options": [
+        "beforeDevCommand",
+        "frontendDist",
+        "devUrl",
+        "beforeBuildCommand"
+      ],
+      "optionsEn": [
+        "beforeDevCommand",
+        "frontendDist",
+        "devUrl",
+        "beforeBuildCommand"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Dev dùng beforeDevCommand và devUrl; hai khoá còn lại dành cho build release.",
+      "explanationEn": "Dev uses beforeDevCommand and devUrl; the other two serve release builds.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Macro Rust nào đọc biến môi trường lúc biên dịch và trả về `Option`?",
+      "promptEn": "Which Rust macro reads an environment variable at compile time and returns an `Option`?",
+      "answer": "option_env!",
+      "answerEn": "option_env!",
+      "accept": [
+        "option_env!",
+        "option_env",
+        "option env"
+      ],
+      "explanation": "`option_env!` cho `None` khi biến không có, còn `env!` làm build lỗi.",
+      "explanationEn": "`option_env!` yields `None` when the variable is missing, while `env!` fails the build.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Tauri 2 biên dịch một engine trình duyệt riêng vào trong file thực thi của app.",
+      "promptEn": "Tauri 2 compiles a browser engine of its own into the app's binary.",
+      "answer": false,
+      "explanation": "Sai. Nó dùng WebKitGTK của hệ thống (bản .deb/.rpm khai báo phụ thuộc; AppImage thì gói kèm thư viện).",
+      "explanationEn": "False. It uses the system's WebKitGTK; deb and rpm packages declare it as a dependency, although an AppImage does carry the libraries with it.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Thiếu thư mục icons có thể làm `cargo tauri dev` thất bại.",
+      "promptEn": "A missing icons folder can make `cargo tauri dev` fail.",
+      "answer": true,
+      "explanation": "Đúng. Icon được đọc lúc biên dịch.",
+      "explanationEn": "True. Icons are read at compile time.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Ở bản release, proxy trong Trunk.toml vẫn chuyển `/api` tới server.",
+      "promptEn": "In a release build, the proxy in Trunk.toml still forwards `/api` to the server.",
+      "answer": false,
+      "explanation": "Sai. Proxy chỉ tồn tại khi `trunk serve` đang chạy.",
+      "explanationEn": "False. The proxy exists only while `trunk serve` is running.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về cấu hình.",
+      "promptEn": "Fill in the blanks about the configuration.",
+      "text": "Khi dev, cửa sổ nạp [[1]]; khi build release, thư mục [[2]] được nhúng vào app.",
+      "textEn": "In dev the window loads [[1]]; in a release build the [[2]] folder is embedded in the app.",
+      "options": [
+        "`devUrl`",
+        "`frontendDist`",
+        "`identifier`",
+        "`productName`"
+      ],
+      "optionsEn": [
+        "`devUrl`",
+        "`frontendDist`",
+        "`identifier`",
+        "`productName`"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Hai khoá này tách chế độ phát triển khỏi phát hành.",
+      "explanationEn": "These two keys separate development from release.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về origin.",
+      "promptEn": "Fill in the blanks about origins.",
+      "text": "Trang release có origin [[1]] trên macOS và [[2]] trên Windows.",
+      "textEn": "A release page has the origin [[1]] on macOS and [[2]] on Windows.",
+      "options": [
+        "`http://tauri.localhost`",
+        "`tauri://localhost`",
+        "`http://127.0.0.1:8080`",
+        "`http://127.0.0.1:3000`"
+      ],
+      "optionsEn": [
+        "`http://tauri.localhost`",
+        "`tauri://localhost`",
+        "`http://127.0.0.1:8080`",
+        "`http://127.0.0.1:3000`"
+      ],
+      "answers": [
+        1,
+        0
+      ],
+      "explanation": "CORS phía server phải cho phép cả hai.",
+      "explanationEn": "The server's CORS rules must allow both.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các việc `cargo tauri dev` làm theo thứ tự.",
+      "promptEn": "Put what `cargo tauri dev` does in order.",
+      "items": [
+        {
+          "text": "Chạy beforeDevCommand (`trunk serve`)",
+          "textEn": "Run beforeDevCommand (`trunk serve`)"
+        },
+        {
+          "text": "Đợi devUrl trả lời",
+          "textEn": "Wait for devUrl to answer"
+        },
+        {
+          "text": "Biên dịch và chạy Rust core",
+          "textEn": "Compile and start the Rust core"
+        },
+        {
+          "text": "Cửa sổ nạp trang từ devUrl",
+          "textEn": "The window loads the page from devUrl"
+        }
+      ],
+      "explanation": "Dev server phải sẵn sàng trước khi cửa sổ nạp trang.",
+      "explanationEn": "The dev server must be ready before the window loads it.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Ghi chú của một đồng nghiệp về app desktop. Chọn HAI câu sai.",
+      "promptEn": "A teammate's notes on the desktop app. Pick the TWO wrong statements.",
+      "statements": [
+        "Front end desktop là cùng mã Leptos với bản web.",
+        "Cần viết thêm một bản giao diện cho Windows.",
+        "Trên Ubuntu cần WebKitGTK 4.1.",
+        "Đặt API_BASE trên máy người dùng để đổi server.",
+        "identifier nên được chọn một lần rồi giữ nguyên."
+      ],
+      "statementsEn": [
+        "The desktop front end is the same Leptos code as the web one.",
+        "A second UI has to be written for Windows.",
+        "Ubuntu needs WebKitGTK 4.1.",
+        "Set API_BASE on the user's machine to change servers.",
+        "The identifier should be chosen once and kept."
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "Một giao diện dùng cho mọi OS, và API_BASE cố định lúc biên dịch.",
+      "explanationEn": "One UI serves every OS, and API_BASE is fixed at compile time.",
+      "id": "d10"
+    }
+  ]
+}

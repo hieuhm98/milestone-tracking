@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Khi nào nên dùng enum thay vì struct?",
+    "questionEn": "When should you choose an enum over a struct?",
+    "options": [
+      "Khi giá trị là đúng một trong vài trường hợp",
+      "Khi giá trị cần giữ nhiều trường cùng một lúc",
+      "Khi các phần tử có cùng kiểu và số lượng thay đổi",
+      "Khi muốn mọi trường đều được phép để trống"
+    ],
+    "optionsEn": [
+      "When a value is exactly one of several cases",
+      "When a value must hold many fields together",
+      "When items share a type and their count varies",
+      "When every field should be allowed to be empty"
+    ],
+    "answer": 0,
+    "explanation": "Struct là \"và\", enum là \"hoặc\".",
+    "explanationEn": "A struct means \"and\"; an enum means \"or\".",
+    "optionExplanations": [
+      "Đúng: đó là ý nghĩa của enum.",
+      "Sai: đó là struct.",
+      "Sai: đó là Vec.",
+      "Sai: dùng Option cho từng trường."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is what an enum says.",
+      "Wrong: that is a struct.",
+      "Wrong: that is a Vec.",
+      "Wrong: use Option per field."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "`let b = Task { done: true, ..a };` với `Task` có trường `title: String`. Sau đó `a.title` thế nào?",
+    "questionEn": "`let b = Task { done: true, ..a };` where `Task` has `title: String`. What about `a.title` afterwards?",
+    "options": [
+      "Vẫn dùng được vì `b` nhận một bản sao",
+      "Thành chuỗi rỗng sau khi được lấy đi",
+      "Không dùng được vì đã move sang `b`",
+      "Được cả `a` và `b` cùng sở hữu một lúc"
+    ],
+    "optionsEn": [
+      "Usable, as `b` received a copy",
+      "An empty string once it is taken",
+      "Unusable, as it moved into `b`",
+      "Owned by both `a` and `b` together"
+    ],
+    "answer": 2,
+    "explanation": "Update syntax move các trường không Copy.",
+    "explanationEn": "Update syntax moves the non-Copy fields.",
+    "optionExplanations": [
+      "Sai: không có sao chép ngầm cho String.",
+      "Sai: không có trạng thái rỗng đó.",
+      "Đúng: String không phải Copy.",
+      "Sai: chỉ một owner."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: no implicit copy of a String.",
+      "Wrong: there is no emptied state.",
+      "Correct: String is not Copy.",
+      "Wrong: there is one owner."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Muốn sửa `task.done` sau khi tạo, cần gì?",
+    "questionEn": "What do you need to change `task.done` after creating `task`?",
+    "options": [
+      "Đánh dấu riêng trường đó là `mut done`",
+      "Khai báo cả biến là `let mut task`",
+      "Khai báo trường đó với từ khoá `pub`",
+      "Thêm `#[derive(Clone)]` cho struct"
+    ],
+    "optionsEn": [
+      "Mark that single field as `mut done`",
+      "Declare the binding `let mut task`",
+      "Declare that field with the `pub` keyword",
+      "Add `#[derive(Clone)]` to the struct"
+    ],
+    "answer": 1,
+    "explanation": "Mutability là thuộc tính của binding.",
+    "explanationEn": "Mutability belongs to the binding.",
+    "optionExplanations": [
+      "Sai: không có mut theo trường.",
+      "Đúng: mut áp cho cả giá trị.",
+      "Sai: pub là về phạm vi nhìn thấy.",
+      "Sai: Clone không liên quan mutability."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no per-field mut.",
+      "Correct: mut applies to the whole value.",
+      "Wrong: pub is about visibility.",
+      "Wrong: Clone is unrelated to mutability."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Phương thức cần sửa một trường và nơi gọi vẫn dùng đối tượng sau đó. Receiver nào?",
+    "questionEn": "A method changes a field and the caller keeps using the value. Which receiver?",
+    "options": [
+      "`&self` thôi",
+      "`self` thôi",
+      "Không nhận `self` nào",
+      "`&mut self`"
+    ],
+    "optionsEn": [
+      "`&self` only",
+      "`self` only",
+      "No `self` parameter at all",
+      "`&mut self`"
+    ],
+    "answer": 3,
+    "explanation": "&mut self cho quyền sửa tạm thời.",
+    "explanationEn": "&mut self grants temporary write access.",
+    "optionExplanations": [
+      "Sai: chỉ đọc.",
+      "Sai: tiêu thụ giá trị.",
+      "Sai: không có self thì không tới được đối tượng.",
+      "Đúng: mượn để sửa."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: read only.",
+      "Wrong: consumes the value.",
+      "Wrong: without self it cannot reach the value.",
+      "Correct: borrows to modify."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`Counter::new()` thuộc loại gì?",
+    "questionEn": "What is `Counter::new()`?",
+    "options": [
+      "Constructor đặc biệt được ngôn ngữ quy định",
+      "Phương thức mượn `&self` của đối tượng",
+      "Macro được sinh ra khi dùng derive",
+      "Associated function không nhận `self`"
+    ],
+    "optionsEn": [
+      "A special constructor built into Rust",
+      "A method that borrows `&self` from a value",
+      "A macro generated by using derive",
+      "An associated function without `self`"
+    ],
+    "answer": 3,
+    "explanation": "Rust không có constructor riêng.",
+    "explanationEn": "Rust has no dedicated constructors.",
+    "optionExplanations": [
+      "Sai: new chỉ là tên quen dùng.",
+      "Sai: chưa có đối tượng nào.",
+      "Sai: đó không phải macro.",
+      "Đúng: gọi qua tên kiểu."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: new is just a habit.",
+      "Wrong: no value exists yet.",
+      "Wrong: it is not a macro.",
+      "Correct: called on the type."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Struct `Point` chưa derive gì. `println!(\"{p:?}\")` cho kết quả gì?",
+    "questionEn": "`Point` derives nothing. What does `println!(\"{p:?}\")` do?",
+    "options": [
+      "In tên kiểu cùng địa chỉ trong bộ nhớ",
+      "Lỗi biên dịch vì thiếu `Debug`",
+      "In ra một cặp ngoặc nhọn không có gì",
+      "Biên dịch được rồi panic lúc chạy"
+    ],
+    "optionsEn": [
+      "It prints the type name and address",
+      "A compile error, as `Debug` is missing",
+      "It prints an empty pair of braces",
+      "It builds and then panics when run"
+    ],
+    "answer": 1,
+    "explanation": "Thêm #[derive(Debug)].",
+    "explanationEn": "Add #[derive(Debug)].",
+    "optionExplanations": [
+      "Sai: Rust không tự in gì.",
+      "Đúng: {:?} cần Debug.",
+      "Sai: không có mặc định đó.",
+      "Sai: lỗi bắt lúc biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust prints nothing by default.",
+      "Correct: {:?} requires Debug.",
+      "Wrong: there is no such default.",
+      "Wrong: it is caught when compiling."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Để so sánh hai giá trị struct bằng `==`, derive trait nào?",
+    "questionEn": "Which derived trait lets you compare two struct values with `==`?",
+    "options": [
+      "`Debug` in {:?}",
+      "`Clone`",
+      "`PartialEq`",
+      "`Default`"
+    ],
+    "optionsEn": [
+      "`Debug` for {:?}",
+      "`Clone`",
+      "`PartialEq`",
+      "`Default`"
+    ],
+    "answer": 2,
+    "explanation": "PartialEq định nghĩa phép so sánh bằng.",
+    "explanationEn": "PartialEq defines equality.",
+    "optionExplanations": [
+      "Sai: để in {:?}.",
+      "Sai: để sao chép.",
+      "Đúng: cung cấp ==.",
+      "Sai: để tạo giá trị mặc định."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: for {:?} printing.",
+      "Wrong: for copying.",
+      "Correct: it provides ==.",
+      "Wrong: for default values."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Điều gì làm enum của Rust khác enum ở nhiều ngôn ngữ khác?",
+    "questionEn": "What sets Rust enums apart from enums in many languages?",
+    "options": [
+      "Mỗi variant mang được dữ liệu riêng",
+      "Mỗi variant luôn luôn gắn với một số nguyên",
+      "Variant được thêm vào lúc chương trình chạy",
+      "Một giá trị có thể là nhiều variant cùng lúc"
+    ],
+    "optionsEn": [
+      "Each variant can carry its own data",
+      "Each variant is always tied to a whole number",
+      "Variants can be added while the program runs",
+      "A value may be several variants at once"
+    ],
+    "answer": 0,
+    "explanation": "Đây là sum type.",
+    "explanationEn": "It is a sum type.",
+    "optionExplanations": [
+      "Đúng: ví dụ Add(String).",
+      "Sai: đó là enum kiểu C.",
+      "Sai: tập variant cố định khi biên dịch.",
+      "Sai: luôn đúng một."
+    ],
+    "optionExplanationsEn": [
+      "Correct: such as Add(String).",
+      "Wrong: that is a C-style enum.",
+      "Wrong: the set is fixed at compile time.",
+      "Wrong: it is always exactly one."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`let n: Option<i32> = Some(2); let m = n + 1;` thì sao?",
+    "questionEn": "What about `let n: Option<i32> = Some(2); let m = n + 1;`?",
+    "options": [
+      "`m` là `Some(3)` vì Rust tự mở bọc",
+      "`m` là 3 vì biến đang chứa `Some`",
+      "Lỗi biên dịch: `Option<i32>` không phải số",
+      "Chạy được và panic nếu gặp `None`"
+    ],
+    "optionsEn": [
+      "`m` is `Some(3)` as Rust unwraps it",
+      "`m` is 3 as the variable holds `Some`",
+      "A compile error: `Option<i32>` is no number",
+      "It runs and panics on a `None`"
+    ],
+    "answer": 2,
+    "explanation": "Dùng map, unwrap_or hoặc match.",
+    "explanationEn": "Use map, unwrap_or or match.",
+    "optionExplanations": [
+      "Sai: không có tự mở bọc.",
+      "Sai: kiểu vẫn là Option.",
+      "Đúng: phải lấy giá trị ra trước.",
+      "Sai: lỗi bắt khi biên dịch."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no auto-unwrapping.",
+      "Wrong: the type is still Option.",
+      "Correct: take the value out first.",
+      "Wrong: it is rejected when compiling."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Trang mặc định là 1 khi `page: Option<u32>` là `None`. Viết thế nào?",
+    "questionEn": "`page: Option<u32>` should default to 1 when `None`. What do you write?",
+    "options": [
+      "`page.unwrap()`",
+      "`page.map(|_| 1)`",
+      "`page.ok_or_else(|| 1)`",
+      "`page.unwrap_or(1)`"
+    ],
+    "optionsEn": [
+      "`page.unwrap()`",
+      "`page.map(|_| 1)`",
+      "`page.ok_or_else(|| 1)`",
+      "`page.unwrap_or(1)`"
+    ],
+    "answer": 3,
+    "explanation": "unwrap_or cung cấp giá trị dự phòng.",
+    "explanationEn": "unwrap_or supplies a fallback.",
+    "optionExplanations": [
+      "Sai: panic khi None.",
+      "Sai: None vẫn là None.",
+      "Sai: cho Result, không phải số.",
+      "Đúng: trả giá trị bên trong hoặc 1."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: panics on None.",
+      "Wrong: None stays None.",
+      "Wrong: gives a Result, not a number.",
+      "Correct: gives the content or 1."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Thêm variant `Delete` vào enum. Một `match` cũ không có nhánh `_` sẽ ra sao?",
+    "questionEn": "You add a `Delete` variant. What happens to an old `match` with no `_` arm?",
+    "options": [
+      "Không biên dịch cho tới khi xử lý `Delete`",
+      "Vẫn chạy bình thường và bỏ qua mọi giá trị `Delete`",
+      "Panic lúc chạy khi gặp `Delete`",
+      "Chuyển `Delete` vào nhánh đầu tiên"
+    ],
+    "optionsEn": [
+      "It stops compiling until `Delete` is handled",
+      "It still runs as before and ignores `Delete` values",
+      "It panics when it meets `Delete`",
+      "It sends `Delete` to the first arm"
+    ],
+    "answer": 0,
+    "explanation": "Đây là lợi ích khi tránh `_` với enum của mình.",
+    "explanationEn": "This is the benefit of avoiding `_` on your own enums.",
+    "optionExplanations": [
+      "Đúng: match phải đầy đủ.",
+      "Sai: không có bỏ qua ngầm.",
+      "Sai: lỗi bắt trước khi chạy.",
+      "Sai: nhánh chỉ khớp pattern của nó."
+    ],
+    "optionExplanationsEn": [
+      "Correct: match must be exhaustive.",
+      "Wrong: nothing is silently skipped.",
+      "Wrong: it is caught before running.",
+      "Wrong: an arm matches only its pattern."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Trong `match`, hai nhánh cùng khớp một giá trị thì nhánh nào chạy?",
+    "questionEn": "Two arms of a `match` both fit a value. Which runs?",
+    "options": [
+      "Nhánh viết sau cùng",
+      "Nhánh được viết trước",
+      "Cả hai, lần lượt theo thứ tự",
+      "Nhánh hẹp hơn cả"
+    ],
+    "optionsEn": [
+      "The one written last",
+      "The one written first",
+      "Both, one after the other",
+      "The most narrow one"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ nhánh khớp đầu tiên chạy.",
+    "explanationEn": "Only the first matching arm runs.",
+    "optionExplanations": [
+      "Sai: không ghi đè.",
+      "Đúng: thử từ trên xuống.",
+      "Sai: không có fall-through.",
+      "Sai: không xếp hạng độ cụ thể."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: nothing overrides.",
+      "Correct: tried top to bottom.",
+      "Wrong: there is no fall-through.",
+      "Wrong: there is no specificity ranking."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Đoạn `let Some(id) = found else { ... };` đòi hỏi gì ở khối `else`?",
+    "questionEn": "What must the `else` block of `let Some(id) = found else { ... };` do?",
+    "options": [
+      "Phải trả về một giá trị khác cho `id`",
+      "Phải thoát khỏi luồng hiện tại",
+      "Phải để trống và không làm gì",
+      "Phải lặp lại pattern `None`"
+    ],
+    "optionsEn": [
+      "It must produce another value for `id`",
+      "It must leave the current flow",
+      "It must be empty and do nothing",
+      "It must repeat the `None` pattern"
+    ],
+    "answer": 1,
+    "explanation": "Sau let else, biến chắc chắn có giá trị.",
+    "explanationEn": "After let else the binding is guaranteed to exist.",
+    "optionExplanations": [
+      "Sai: else không gán giá trị.",
+      "Đúng: ví dụ return hoặc continue.",
+      "Sai: khối rỗng không thoát được.",
+      "Sai: không cần pattern nào."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: else does not supply a value.",
+      "Correct: such as return or continue.",
+      "Wrong: an empty block does not diverge.",
+      "Wrong: no pattern is needed."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Chỉ cần làm gì đó khi `user` là `Some`. Cách gọn và an toàn nhất?",
+    "questionEn": "You only need to act when `user` is `Some`. What is the neatest safe form?",
+    "options": [
+      "`if let Some(u) = user { ... }`",
+      "`let u = user.unwrap();`",
+      "`if user != null { ... }`",
+      "`while user == Some { ... }`"
+    ],
+    "optionsEn": [
+      "`if let Some(u) = user { ... }`",
+      "`let u = user.unwrap();`",
+      "`if user != null { ... }`",
+      "`while user == Some { ... }`"
+    ],
+    "answer": 0,
+    "explanation": "if let khớp một pattern và bỏ qua phần còn lại.",
+    "explanationEn": "if let matches one pattern and ignores the rest.",
+    "optionExplanations": [
+      "Đúng: đúng mục đích của if let.",
+      "Sai: panic khi None.",
+      "Sai: Rust không có null.",
+      "Sai: cú pháp sai."
+    ],
+    "optionExplanationsEn": [
+      "Correct: that is what if let is for.",
+      "Wrong: panics on None.",
+      "Wrong: Rust has no null.",
+      "Wrong: that is not valid syntax."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao lưu trạng thái công việc bằng `String` là lựa chọn yếu?",
+    "questionEn": "Why is storing a task status as a `String` a weak choice?",
+    "options": [
+      "Hai giá trị `String` không so sánh được với nhau",
+      "`String` không nằm được trong struct",
+      "`match` không làm việc với chuỗi",
+      "Giá trị gõ sai vẫn biên dịch được"
+    ],
+    "optionsEn": [
+      "Two `String` values cannot be compared at all",
+      "A `String` cannot sit in a struct",
+      "`match` cannot work with strings",
+      "A mistyped value still compiles"
+    ],
+    "answer": 3,
+    "explanation": "Enum giới hạn đúng các giá trị hợp lệ.",
+    "explanationEn": "An enum limits values to the valid ones.",
+    "optionExplanations": [
+      "Sai: so sánh chuỗi bình thường.",
+      "Sai: Task có title là String.",
+      "Sai: match được &str, nhưng không đầy đủ.",
+      "Đúng: trình biên dịch không kiểm tra nội dung."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: strings compare fine.",
+      "Wrong: Task has a String title.",
+      "Wrong: it can match &str, just not exhaustively.",
+      "Correct: the compiler cannot check the content."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Trong web mẫu, `match token.get()` đem lại bảo đảm gì?",
+    "questionEn": "In the sample web page, what does `match token.get()` guarantee?",
+    "options": [
+      "Token đó chắc chắn vẫn còn hạn sử dụng trên server",
+      "Token được mã hoá trước khi lưu lại",
+      "Bảng công việc chỉ hiện khi có token",
+      "Form đăng nhập luôn hiện cùng bảng"
+    ],
+    "optionsEn": [
+      "The token is surely still valid on the server side",
+      "The token is encrypted before storage",
+      "The board appears only with a token",
+      "The sign-in form shows beside the board"
+    ],
+    "answer": 2,
+    "explanation": "Kiểu Option buộc hai trường hợp được tách rõ; tính hợp lệ của token vẫn do server quyết định.",
+    "explanationEn": "The Option splits the two cases; whether a token is valid is still the server's decision.",
+    "optionExplanations": [
+      "Sai: server mới kiểm tra hạn.",
+      "Sai: match không mã hoá.",
+      "Đúng: nhánh Some mới dựng Board.",
+      "Sai: chỉ một nhánh chạy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the server checks expiry.",
+      "Wrong: match encrypts nothing.",
+      "Correct: only the Some arm builds Board.",
+      "Wrong: only one arm runs."
+    ]
+  }
+]

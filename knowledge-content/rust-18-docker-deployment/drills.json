@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ có mặt trong image cuối.",
+      "promptEn": "Pick TWO things present in the final image.",
+      "options": [
+        "File nhị phân server",
+        "Trình biên dịch rustc",
+        "Thư mục public với file front end",
+        "Mã nguồn .rs",
+        "Công cụ Trunk"
+      ],
+      "optionsEn": [
+        "The server binary",
+        "The rustc compiler",
+        "The public folder with front-end files",
+        "The .rs source code",
+        "The Trunk tool"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Stage chạy chỉ COPY hai kết quả.",
+      "explanationEn": "The run stage copies just those two results.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI cách làm giữ bí mật an toàn hơn.",
+      "promptEn": "Pick TWO practices that keep secrets safer.",
+      "options": [
+        "Đưa .env vào .dockerignore",
+        "Đặt bí mật bằng ARG khi build",
+        "Truyền bí mật qua môi trường lúc chạy",
+        "Commit .env để cả nhóm dùng",
+        "Ghi bí mật vào compose.yaml"
+      ],
+      "optionsEn": [
+        "List .env in .dockerignore",
+        "Pass the secret as a build ARG",
+        "Supply the secret via the environment at run time",
+        "Commit .env so the team shares it",
+        "Write the secret into compose.yaml"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Bí mật không nằm trong image, context hay Git.",
+      "explanationEn": "Secrets stay out of the image, the context and Git.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "File nào liệt kê những thứ không được gửi vào build context?",
+      "promptEn": "Which file lists what must not be sent into the build context?",
+      "answer": ".dockerignore",
+      "answerEn": ".dockerignore",
+      "accept": [
+        ".dockerignore",
+        "dockerignore"
+      ],
+      "explanation": ".dockerignore loại target, .env, .git khỏi context.",
+      "explanationEn": ".dockerignore excludes target, .env and .git from the context.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`docker compose down` (không cờ) giữ lại volume có tên.",
+      "promptEn": "`docker compose down` without flags keeps named volumes.",
+      "answer": true,
+      "explanation": "Đúng. Cần -v để xoá.",
+      "explanationEn": "True. Deleting them needs -v.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "File nhị phân build trên Windows chạy được trực tiếp trong container Debian.",
+      "promptEn": "A binary built on Windows runs directly inside a Debian container.",
+      "answer": false,
+      "explanation": "Sai. Nó là file cho Windows; phải build cho Linux.",
+      "explanationEn": "False. It is a Windows executable; build for Linux.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`EXPOSE 3000` tự mở cổng 3000 trên máy chủ.",
+      "promptEn": "`EXPOSE 3000` by itself opens port 3000 on the host.",
+      "answer": false,
+      "explanation": "Sai. Nó chỉ khai báo; cần ports hoặc -p để publish.",
+      "explanationEn": "False. It only documents; publishing needs ports or -p.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào câu về Dockerfile.",
+      "promptEn": "Fill in the sentence about the Dockerfile.",
+      "text": "Stage chạy lấy kết quả bằng [[1]] --from=build và chuyển sang user thường bằng lệnh [[2]].",
+      "textEn": "The run stage takes results with [[1]] --from=build and switches to a normal user with [[2]].",
+      "options": [
+        "COPY",
+        "USER",
+        "RUN",
+        "ENV"
+      ],
+      "optionsEn": [
+        "COPY",
+        "USER",
+        "RUN",
+        "ENV"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "COPY --from và USER app.",
+      "explanationEn": "COPY --from and USER app.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền địa chỉ lắng nghe và cổng HTTPS.",
+      "promptEn": "Fill in the listening address and the HTTPS port.",
+      "text": "Trong container server nghe trên [[1]], còn Caddy nhận HTTPS ở cổng [[2]].",
+      "textEn": "Inside the container the server listens on [[1]], and Caddy accepts HTTPS on port [[2]].",
+      "options": [
+        "0.0.0.0",
+        "443",
+        "127.0.0.1",
+        "3000"
+      ],
+      "optionsEn": [
+        "0.0.0.0",
+        "443",
+        "127.0.0.1",
+        "3000"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "0.0.0.0 để nhận lưu lượng ngoài; 443 là cổng HTTPS.",
+      "explanationEn": "0.0.0.0 accepts outside traffic; 443 is the HTTPS port.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Sắp xếp quá trình từ mã nguồn tới request đầu tiên.",
+      "promptEn": "Order the path from source code to the first request.",
+      "items": [
+        {
+          "text": "Gửi build context cho Docker",
+          "textEn": "Send the build context to Docker"
+        },
+        {
+          "text": "Biên dịch server và front end ở stage build",
+          "textEn": "Compile server and front end in the build stage"
+        },
+        {
+          "text": "Chép kết quả sang stage chạy",
+          "textEn": "Copy the results into the run stage"
+        },
+        {
+          "text": "Compose tạo container và gắn volume",
+          "textEn": "Compose creates the container and mounts the volume"
+        },
+        {
+          "text": "Caddy chuyển request HTTPS vào ứng dụng",
+          "textEn": "Caddy forwards an HTTPS request to the app"
+        }
+      ],
+      "explanation": "Context, biên dịch, đóng gói, chạy, rồi phục vụ.",
+      "explanationEn": "Context, compile, package, run, then serve.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Tìm câu SAI về bản triển khai này.",
+      "promptEn": "Find the WRONG statement about this deployment.",
+      "statements": [
+        "Image chạy dựa trên debian:bookworm-slim",
+        "Dữ liệu SQLite nằm trong volume data",
+        "Cần cài gói sqlite3 trong image để server chạy được",
+        "restart: unless-stopped khởi động lại sau khi máy reboot",
+        "Server từ chối chạy nếu thiếu JWT_SECRET"
+      ],
+      "statementsEn": [
+        "The runtime image is based on debian:bookworm-slim",
+        "The SQLite data lives in the data volume",
+        "The sqlite3 package must be installed for the server to run",
+        "restart: unless-stopped brings it back after a reboot",
+        "The server refuses to run without JWT_SECRET"
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "sqlx biên dịch SQLite vào file nhị phân.",
+      "explanationEn": "sqlx compiles SQLite into the binary.",
+      "id": "d10"
+    }
+  ]
+}

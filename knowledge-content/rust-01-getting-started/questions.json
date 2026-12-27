@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Một đồng nghiệp hỏi Rust quản lý bộ nhớ thế nào khi không có garbage collector. Câu trả lời nào đúng?",
+    "questionEn": "A colleague asks how Rust manages memory without a garbage collector. Which answer is right?",
+    "options": [
+      "Lập trình viên tự gọi hàm giải phóng cho từng giá trị đã tạo",
+      "Một luồng chạy nền quét và thu hồi bộ nhớ không còn dùng",
+      "Trình biên dịch theo dõi chủ sở hữu và chèn phần giải phóng",
+      "Bộ nhớ chỉ được trả lại khi toàn bộ chương trình đã kết thúc"
+    ],
+    "optionsEn": [
+      "You call a free function yourself for every value you create",
+      "A background thread scans for unused memory and reclaims it",
+      "The compiler tracks ownership and inserts the cleanup",
+      "Memory is only returned when the whole program exits"
+    ],
+    "answer": 2,
+    "explanation": "Rust không có garbage collector và cũng không bắt bạn free thủ công: quy tắc ownership quyết định lúc dọn dẹp.",
+    "explanationEn": "Rust has no garbage collector and no manual free: ownership rules decide when cleanup happens.",
+    "optionExplanations": [
+      "Sai: bạn không tự giải phóng như trong C.",
+      "Sai: đó chính là garbage collector.",
+      "Đúng: ownership được kiểm tra lúc biên dịch.",
+      "Sai: giá trị được drop ngay khi chủ sở hữu ra khỏi scope."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: you do not free by hand as you would in C.",
+      "Wrong: that is a garbage collector.",
+      "Correct: ownership is checked at compile time.",
+      "Wrong: a value is dropped when its owner goes out of scope."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Trong Python, một lỗi kiểu nằm ở nhánh hiếm khi chạy có thể tới tận production. Với Rust thì sao?",
+    "questionEn": "In Python a type error on a rarely used branch can reach production. What happens in Rust?",
+    "options": [
+      "Bản build thất bại, kể cả khi nhánh đó hiếm khi được chạy",
+      "Chương trình panic vào đúng lúc nhánh đó được chạy lần đầu",
+      "Bản debug báo lỗi còn bản release thì âm thầm bỏ qua",
+      "Rust tự chuyển đổi kiểu cho phù hợp rồi vẫn chạy tiếp"
+    ],
+    "optionsEn": [
+      "The build fails, even if that branch rarely runs",
+      "The program panics the first time that branch runs",
+      "A debug build reports it and a release build skips it",
+      "Rust converts the value to fit and carries on running"
+    ],
+    "answer": 0,
+    "explanation": "Kiểm tra kiểu tĩnh bao phủ toàn bộ code được biên dịch, không phụ thuộc nhánh nào chạy.",
+    "explanationEn": "Static checking covers all compiled code, whichever branches run.",
+    "optionExplanations": [
+      "Đúng: mọi code đều được kiểm tra kiểu khi biên dịch.",
+      "Sai: lỗi kiểu không đợi tới lúc chạy.",
+      "Sai: cả hai profile dùng cùng trình kiểm tra kiểu.",
+      "Sai: Rust không tự ép kiểu ngầm như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Correct: all code is type-checked when compiled.",
+      "Wrong: type errors do not wait for run time.",
+      "Wrong: both profiles use the same type checker.",
+      "Wrong: Rust does no such implicit conversion."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Trong Taskboard, vì sao kiểu `Task` được đặt ở package `shared`?",
+    "questionEn": "In Taskboard, why does the `Task` type live in the `shared` package?",
+    "options": [
+      "Vì database chỉ đọc được những kiểu nằm trong package đó",
+      "Vì Rust không cho khai báo struct bên trong một server",
+      "Để trình duyệt tải kiểu từ server lúc đang chạy",
+      "Để mọi phía được kiểm tra theo cùng một định nghĩa"
+    ],
+    "optionsEn": [
+      "Because the database can only read types from that package",
+      "Because Rust forbids declaring a struct inside a server",
+      "So the browser can download the type from the server at run time",
+      "So every side is checked against one definition"
+    ],
+    "answer": 3,
+    "explanation": "Một định nghĩa duy nhất khiến thay đổi không khớp giữa các phía trở thành lỗi biên dịch.",
+    "explanationEn": "One definition turns a mismatch between sides into a compile error.",
+    "optionExplanations": [
+      "Sai: database không quan tâm kiểu Rust nằm ở đâu.",
+      "Sai: server khai báo struct của riêng nó bình thường.",
+      "Sai: kiểu được biên dịch vào, không tải lúc chạy.",
+      "Đúng: server, web và desktop dùng chung."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the database does not care where a Rust type lives.",
+      "Wrong: a server can declare its own structs.",
+      "Wrong: types are compiled in, not downloaded.",
+      "Correct: server, web and desktop use the same one."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "rustup giống công cụ nào nhất trong thế giới JavaScript hoặc Python?",
+    "questionEn": "Which JavaScript or Python tool is rustup most like?",
+    "options": [
+      "npm hoặc pip, công cụ tải thư viện cho dự án",
+      "nvm hoặc pyenv, công cụ cài và chuyển phiên bản",
+      "ESLint hoặc Ruff, công cụ soi lỗi trong code",
+      "Webpack hoặc Vite, công cụ đóng gói front end"
+    ],
+    "optionsEn": [
+      "npm or pip, which download libraries for a project",
+      "nvm or pyenv, which install and switch versions",
+      "ESLint or Ruff, which look for problems in code",
+      "Webpack or Vite, which bundle a front end"
+    ],
+    "answer": 1,
+    "explanation": "rustup cài rustc, cargo, rustfmt, clippy và cập nhật chúng.",
+    "explanationEn": "rustup installs rustc, cargo, rustfmt and clippy, and updates them.",
+    "optionExplanations": [
+      "Sai: việc đó thuộc về cargo.",
+      "Đúng: rustup quản lý toolchain.",
+      "Sai: việc đó thuộc về clippy.",
+      "Sai: rustup không đóng gói gì cả."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is cargo's job.",
+      "Correct: rustup manages toolchains.",
+      "Wrong: that is clippy's job.",
+      "Wrong: rustup bundles nothing."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Trên máy Windows mới, `cargo run` báo ``linker `link.exe` not found``. Nên làm gì?",
+    "questionEn": "On a fresh Windows machine `cargo run` says ``linker `link.exe` not found``. What should you do?",
+    "options": [
+      "Gỡ Rust rồi chạy lại rustup-init.exe từ đầu",
+      "Cài Visual Studio Build Tools với phần C++",
+      "Chạy `rustup update` để tải linker mới nhất",
+      "Thêm linker vào mục dependencies của Cargo.toml"
+    ],
+    "optionsEn": [
+      "Remove Rust and run rustup-init.exe again",
+      "Install Visual Studio Build Tools with C++",
+      "Run `rustup update` to fetch the newest linker",
+      "Add the linker under dependencies in Cargo.toml"
+    ],
+    "answer": 1,
+    "explanation": "Toolchain MSVC cần linker của Microsoft, có trong Build Tools.",
+    "explanationEn": "The MSVC toolchain needs Microsoft's linker, which ships with the Build Tools.",
+    "optionExplanations": [
+      "Sai: Rust vẫn ổn, thiếu linker.",
+      "Đúng: link.exe đến từ bộ công cụ này.",
+      "Sai: rustup không cung cấp link.exe.",
+      "Sai: linker là công cụ hệ thống, không phải crate."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust is fine; the linker is missing.",
+      "Correct: link.exe comes from that package.",
+      "Wrong: rustup does not provide link.exe.",
+      "Wrong: a linker is a system tool, not a crate."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Vai trò của linker trong quá trình build là gì?",
+    "questionEn": "What does the linker do during a build?",
+    "options": [
+      "Kiểm tra kiểu và quy tắc borrow của mã nguồn",
+      "Tải các crate từ crates.io về máy của bạn",
+      "Định dạng lại mã nguồn trước khi biên dịch nó",
+      "Ghép object file và thư viện thành file chạy"
+    ],
+    "optionsEn": [
+      "Checks the types and borrow rules of the source",
+      "Downloads crates from crates.io to your machine",
+      "Reformats the source code before compiling it",
+      "Joins object files and libraries into an executable"
+    ],
+    "answer": 3,
+    "explanation": "rustc sinh object file, linker nối chúng với thư viện hệ thống.",
+    "explanationEn": "rustc emits object files and the linker joins them with system libraries.",
+    "optionExplanations": [
+      "Sai: đó là việc của rustc.",
+      "Sai: đó là việc của cargo.",
+      "Sai: đó là việc của rustfmt.",
+      "Đúng: đó là bước cuối của build."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is rustc's job.",
+      "Wrong: that is cargo's job.",
+      "Wrong: that is rustfmt's job.",
+      "Correct: it is the last build step."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Đồng đội vừa cài rustup xong nhưng gõ `cargo` thì terminal báo không tìm thấy lệnh. Bước thử đầu tiên?",
+    "questionEn": "A teammate just installed rustup, but typing `cargo` says command not found. What do you try first?",
+    "options": [
+      "Mở terminal mới để PATH được nạp lại",
+      "Cài thêm Node.js vì cargo cần chạy trên đó",
+      "Chạy `cargo new` để khởi tạo lại công cụ",
+      "Đổi toolchain sang GNU để có đủ các lệnh"
+    ],
+    "optionsEn": [
+      "Open a new terminal so PATH is reloaded",
+      "Install Node.js, since cargo runs on top of it",
+      "Run `cargo new` to initialise the tool again",
+      "Switch to the GNU toolchain to get all commands"
+    ],
+    "answer": 0,
+    "explanation": "Trình cài thêm ~/.cargo/bin vào PATH; phiên terminal đang mở chưa nhận thay đổi.",
+    "explanationEn": "The installer adds ~/.cargo/bin to PATH; an already open session does not pick that up.",
+    "optionExplanations": [
+      "Đúng: terminal cũ chưa thấy ~/.cargo/bin.",
+      "Sai: cargo không cần Node.",
+      "Sai: chính lệnh cargo còn chưa tìm thấy.",
+      "Sai: không liên quan đến PATH."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the old terminal does not see ~/.cargo/bin.",
+      "Wrong: cargo does not need Node.",
+      "Wrong: cargo itself cannot be found yet.",
+      "Wrong: it has nothing to do with PATH."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Trường `edition = \"2021\"` trong `Cargo.toml` quy định điều gì?",
+    "questionEn": "What does `edition = \"2021\"` in `Cargo.toml` control?",
+    "options": [
+      "Phiên bản rustc phải cài để build dự án",
+      "Năm phát hành đầu tiên của chính dự án đó",
+      "Bộ quy tắc ngôn ngữ áp cho package này",
+      "Phiên bản tối đa của mọi crate được phép tải"
+    ],
+    "optionsEn": [
+      "The rustc version you must install to build it",
+      "The year the project was first released",
+      "The set of language rules for this package",
+      "The newest version allowed for any dependency"
+    ],
+    "answer": 2,
+    "explanation": "Edition là quy tắc ngôn ngữ, tách biệt với phiên bản trình biên dịch.",
+    "explanationEn": "An edition is a set of language rules, separate from the compiler version.",
+    "optionExplanations": [
+      "Sai: trình biên dịch mới build được edition cũ.",
+      "Sai: không liên quan lịch phát hành của bạn.",
+      "Đúng: edition là lựa chọn quy tắc.",
+      "Sai: phiên bản crate khai báo riêng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: newer compilers build old editions.",
+      "Wrong: it is unrelated to your release dates.",
+      "Correct: an edition selects rules.",
+      "Wrong: crate versions are declared separately."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Vì sao `println!` có dấu `!`?",
+    "questionEn": "Why does `println!` have a `!`?",
+    "options": [
+      "Vì nó là hàm có thể làm chương trình panic",
+      "Vì nó ghi ra ngoài nên bị coi là không an toàn",
+      "Vì nó phủ định giá trị trả về của lời gọi",
+      "Vì nó là macro, sinh code lúc biên dịch"
+    ],
+    "optionsEn": [
+      "It is a function that can make the program panic",
+      "It writes to the outside, so it is treated as unsafe",
+      "It negates the value that the call returns",
+      "It is a macro that generates code at compile time"
+    ],
+    "answer": 3,
+    "explanation": "Là macro, println! kiểm tra được chuỗi định dạng ngay khi biên dịch.",
+    "explanationEn": "Being a macro, println! can check the format string while compiling.",
+    "optionExplanations": [
+      "Sai: dấu ! không nói gì về panic.",
+      "Sai: in ra màn hình hoàn toàn an toàn.",
+      "Sai: ! đứng sau tên không phải phép phủ định.",
+      "Đúng: dấu ! đánh dấu lời gọi macro."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the ! says nothing about panics.",
+      "Wrong: printing is perfectly safe.",
+      "Wrong: a ! after a name is not negation.",
+      "Correct: the ! marks a macro call."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Đoạn `let n = 4; println!(\"{n} x {}\", n * n);` in ra gì?",
+    "questionEn": "What does `let n = 4; println!(\"{n} x {}\", n * n);` print?",
+    "options": [
+      "4 x 4",
+      "n x 16",
+      "4 x 16",
+      "16 x 4"
+    ],
+    "optionsEn": [
+      "4 x 4",
+      "n x 16",
+      "4 x 16",
+      "16 x 4"
+    ],
+    "answer": 2,
+    "explanation": "Biến đặt trong ngoặc được lấy trực tiếp; biểu thức truyền thành đối số cho {}.",
+    "explanationEn": "A variable in braces is captured directly; an expression is passed for {}.",
+    "optionExplanations": [
+      "Sai: đối số là n * n, tức 16.",
+      "Sai: {n} được thay bằng giá trị.",
+      "Đúng: {n} lấy biến n, {} lấy đối số n * n.",
+      "Sai: thứ tự theo chuỗi định dạng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the argument is n * n, which is 16.",
+      "Wrong: {n} is replaced by the value.",
+      "Correct: {n} captures n and {} takes n * n.",
+      "Wrong: the order follows the format string."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Một script chạy được ngay ở dòng ngoài cùng. Trong binary Rust, câu lệnh như `println!` phải nằm ở đâu?",
+    "questionEn": "A script can run statements at the top level. In a Rust binary, where must a `println!` statement go?",
+    "options": [
+      "Ở đầu file `main.rs`, trước mọi khai báo",
+      "Trong một hàm, được gọi bắt đầu từ `main`",
+      "Trong `Cargo.toml`, dưới phần `[package]`",
+      "Ở bất cứ đâu, miễn là có dấu chấm phẩy"
+    ],
+    "optionsEn": [
+      "At the top of `main.rs`, before any declarations",
+      "Inside a function, reached from `main`",
+      "In `Cargo.toml`, under the `[package]` section",
+      "Anywhere, as long as it ends with a semicolon"
+    ],
+    "answer": 1,
+    "explanation": "Chương trình Rust bắt đầu ở main và code thực thi nằm trong hàm.",
+    "explanationEn": "A Rust program starts at main, and executable code lives in functions.",
+    "optionExplanations": [
+      "Sai: lệnh thực thi không được đứng ngoài hàm.",
+      "Đúng: main là điểm vào.",
+      "Sai: manifest không chứa code.",
+      "Sai: dấu chấm phẩy không thay được hàm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: executable statements cannot sit outside functions.",
+      "Correct: main is the entry point.",
+      "Wrong: the manifest holds no code.",
+      "Wrong: a semicolon does not replace a function."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Bạn vừa sửa vài dòng và chỉ cần biết code còn đúng kiểu không. Lệnh nào hợp nhất?",
+    "questionEn": "You changed a few lines and only need to know whether the code still type-checks. Which command fits best?",
+    "options": [
+      "`cargo check`",
+      "`cargo build`",
+      "`cargo fmt`",
+      "`cargo add`"
+    ],
+    "optionsEn": [
+      "`cargo check`",
+      "`cargo build`",
+      "`cargo fmt`",
+      "`cargo add`"
+    ],
+    "answer": 0,
+    "explanation": "cargo check cho vòng phản hồi nhanh nhất.",
+    "explanationEn": "cargo check gives the fastest feedback loop.",
+    "optionExplanations": [
+      "Đúng: kiểm tra mà không sinh file chạy.",
+      "Sai: tốn thêm bước sinh mã và liên kết.",
+      "Sai: chỉ định dạng code.",
+      "Sai: dùng để thêm thư viện."
+    ],
+    "optionExplanationsEn": [
+      "Correct: checks without producing a binary.",
+      "Wrong: also pays for code generation and linking.",
+      "Wrong: only formats code.",
+      "Wrong: adds a dependency."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Đo hiệu năng bằng `cargo run` thấy chương trình chậm bất ngờ. Kiểm tra gì trước?",
+    "questionEn": "Timing a program with `cargo run` shows it is surprisingly slow. What do you check first?",
+    "options": [
+      "Đo lại với bản build `--release`",
+      "Viết lại phần chậm bằng ngôn ngữ C",
+      "Xoá file `Cargo.lock` rồi build lại",
+      "Chạy `cargo clippy` để tăng tốc mã"
+    ],
+    "optionsEn": [
+      "Time it again with a `--release` build",
+      "Rewrite the slow part in the C language",
+      "Delete `Cargo.lock` and build once more",
+      "Run `cargo clippy` to speed the code up"
+    ],
+    "answer": 0,
+    "explanation": "Mặc định là profile debug, không đại diện cho tốc độ thật.",
+    "explanationEn": "The default debug profile does not represent real speed.",
+    "optionExplanations": [
+      "Đúng: bản debug gần như không tối ưu.",
+      "Sai: chưa biết có thật sự chậm không.",
+      "Sai: lock file không quyết định tốc độ.",
+      "Sai: clippy chỉ cảnh báo, không tối ưu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the debug build is barely optimised.",
+      "Wrong: you do not yet know it is really slow.",
+      "Wrong: the lock file does not decide speed.",
+      "Wrong: clippy warns; it does not optimise."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "`Cargo.lock` đóng vai trò gì trong một ứng dụng?",
+    "questionEn": "What role does `Cargo.lock` play in an application?",
+    "options": [
+      "Khai báo các thư viện mà bạn muốn dùng",
+      "Ghi phiên bản chính xác của mọi thư viện",
+      "Ngăn người khác sửa mã nguồn của dự án",
+      "Lưu file chạy để lần sau khỏi biên dịch"
+    ],
+    "optionsEn": [
+      "Declares which libraries you want to use",
+      "Records the exact version of every dependency",
+      "Stops other people editing the project's code",
+      "Stores the binary to avoid compiling again"
+    ],
+    "answer": 1,
+    "explanation": "Cargo.toml nói khoảng phiên bản, Cargo.lock chốt bản cụ thể.",
+    "explanationEn": "Cargo.toml gives ranges; Cargo.lock pins the chosen versions.",
+    "optionExplanations": [
+      "Sai: việc đó nằm trong Cargo.toml.",
+      "Đúng: để các máy build giống nhau.",
+      "Sai: không phải khoá quyền truy cập.",
+      "Sai: file build nằm trong target/."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that belongs in Cargo.toml.",
+      "Correct: so every machine builds the same.",
+      "Wrong: it is not an access lock.",
+      "Wrong: build output lives in target/."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Một lần biên dịch báo sáu lỗi. Cách xử lý hợp lý nhất?",
+    "questionEn": "A compile reports six errors. What is the most sensible approach?",
+    "options": [
+      "Sửa từ lỗi cuối cùng ngược lên trên",
+      "Sửa cả sáu lỗi trước khi biên dịch lại",
+      "Sửa lỗi trên cùng rồi biên dịch lại",
+      "Chuyển sang release để bớt lỗi kiểm tra"
+    ],
+    "optionsEn": [
+      "Start from the last error and work up",
+      "Fix all six before compiling another time",
+      "Fix the top error, then compile again",
+      "Switch to release to get fewer checks"
+    ],
+    "answer": 2,
+    "explanation": "Đọc từ trên xuống và biên dịch lại thường xuyên.",
+    "explanationEn": "Read from the top and recompile often.",
+    "optionExplanations": [
+      "Sai: lỗi cuối thường là hệ quả.",
+      "Sai: có thể mất công vào lỗi giả.",
+      "Đúng: lỗi đầu có thể gây các lỗi sau.",
+      "Sai: release vẫn kiểm tra như vậy."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the last one is often a consequence.",
+      "Wrong: you may chase errors that vanish.",
+      "Correct: the first can cause the later ones.",
+      "Wrong: release checks the same way."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Thông báo ghi `error[E0308]`. Lệnh nào cho lời giải thích dài kèm ví dụ?",
+    "questionEn": "A message says `error[E0308]`. Which command gives a longer explanation with examples?",
+    "options": [
+      "`cargo check E0308 --all`",
+      "`rustup doc error E0308`",
+      "`cargo clippy -e E0308`",
+      "`rustc --explain E0308`"
+    ],
+    "optionsEn": [
+      "`cargo check E0308 --all`",
+      "`rustup doc error E0308`",
+      "`cargo clippy -e E0308`",
+      "`rustc --explain E0308`"
+    ],
+    "answer": 3,
+    "explanation": "Mỗi mã lỗi của trình biên dịch có một trang giải thích xem được bằng rustc --explain.",
+    "explanationEn": "Each compiler error code has an explanation available through rustc --explain.",
+    "optionExplanations": [
+      "Sai: check không nhận mã lỗi.",
+      "Sai: rustup doc mở tài liệu, không giải mã lỗi kiểu này.",
+      "Sai: clippy là linter.",
+      "Đúng: đây là lệnh giải thích mã lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: check takes no error code.",
+      "Wrong: rustup doc opens documentation, not this.",
+      "Wrong: clippy is a linter.",
+      "Correct: this explains an error code."
+    ]
+  }
+]

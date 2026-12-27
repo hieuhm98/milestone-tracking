@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Vì sao `app()` nằm trong `lib.rs` chứ không phải `main.rs`?",
+    "questionEn": "Why is `app()` in `lib.rs` and not in `main.rs`?",
+    "options": [
+      "Vì Axum không cho phép khai báo các route ở trong hàm main",
+      "Để binary chạy nhanh hơn khi khởi động",
+      "Để test import và dựng router mà không mở port",
+      "Vì main.rs không được phép dùng async"
+    ],
+    "optionsEn": [
+      "Because Axum forbids declaring any routes inside of main",
+      "So that the binary starts up much faster",
+      "So tests can build the router without a port",
+      "Because main.rs is not allowed to use async"
+    ],
+    "answer": 2,
+    "explanation": "Tách dựng app khỏi chạy app làm cho test được.",
+    "explanationEn": "Separating building from running makes the app testable.",
+    "optionExplanations": [
+      "Sai: Không có hạn chế đó.",
+      "Sai: Vị trí file không đổi hiệu năng.",
+      "Đúng: Integration test chỉ import được từ thư viện.",
+      "Sai: main dùng tokio::main."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: There is no such restriction.",
+      "Wrong: File location does not change performance.",
+      "Correct: Integration tests can only import from the library.",
+      "Wrong: main uses tokio::main."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "`router().await.oneshot(request)` làm gì?",
+    "questionEn": "What does `router().await.oneshot(request)` do?",
+    "options": [
+      "Đưa một request thẳng vào router, không qua mạng",
+      "Mở port ngẫu nhiên rồi gửi request qua HTTP",
+      "Gửi request tới server đang chạy ở port 3000",
+      "Ghi request lại để chạy sau"
+    ],
+    "optionsEn": [
+      "Feeds one request to the router, no network",
+      "Opens a random port and sends it over HTTP",
+      "Sends it to the server running on port 3000",
+      "Records the request to replay it later"
+    ],
+    "answer": 0,
+    "explanation": "`oneshot` gọi service đúng một lần.",
+    "explanationEn": "`oneshot` calls the service exactly once.",
+    "optionExplanations": [
+      "Đúng: Router là service, gọi trực tiếp được.",
+      "Sai: Không có socket nào.",
+      "Sai: Test không cần server chạy.",
+      "Sai: Nó chạy ngay và trả response."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The router is a service you can call directly.",
+      "Wrong: No socket is involved.",
+      "Wrong: The test needs no running server.",
+      "Wrong: It runs at once and returns the response."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Test trong thư mục `server/tests/` thấy được gì của crate server?",
+    "questionEn": "What can a test in `server/tests/` see of the server crate?",
+    "options": [
+      "Mọi hàm của crate, kể cả các hàm private",
+      "Chỉ những gì khai báo trong main.rs",
+      "Không gì cả, chỉ gọi được qua HTTP",
+      "Chỉ các item public của thư viện"
+    ],
+    "optionsEn": [
+      "Every function, private ones included",
+      "Only what is declared in main.rs",
+      "Nothing; it can only talk to it over HTTP",
+      "Only the public items of the library"
+    ],
+    "answer": 3,
+    "explanation": "Integration test dùng API public.",
+    "explanationEn": "Integration tests use the public API.",
+    "optionExplanations": [
+      "Sai: Đó là unit test nằm cùng module.",
+      "Sai: Test không import từ binary.",
+      "Sai: Sample import app và connect.",
+      "Đúng: Nó là một crate riêng dùng thư viện."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That is a unit test inside the module.",
+      "Wrong: Tests do not import from the binary.",
+      "Wrong: The sample imports app and connect.",
+      "Correct: It is a separate crate using the library."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Vì sao helper `register` gọi `app.clone().oneshot(...)`?",
+    "questionEn": "Why does the `register` helper call `app.clone().oneshot(...)`?",
+    "options": [
+      "Để mỗi request được cấp một database riêng biệt",
+      "oneshot tiêu thụ router mà test còn cần dùng tiếp",
+      "Để hai request có thể chạy trên hai port khác nhau",
+      "Vì Router không phải Send nên không chuyển đi được"
+    ],
+    "optionsEn": [
+      "So each request gets its own database",
+      "oneshot consumes the router the test still needs",
+      "So two requests run on two ports",
+      "Because Router is not Send and so cannot be moved"
+    ],
+    "answer": 1,
+    "explanation": "Ownership: gọi trên bản clone để giữ bản gốc.",
+    "explanationEn": "Ownership: call on a clone to keep the original.",
+    "optionExplanations": [
+      "Sai: Clone dùng chung pool.",
+      "Đúng: Nó nhận self theo giá trị.",
+      "Sai: Không có port.",
+      "Sai: Router là Send."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Clones share the pool.",
+      "Correct: It takes self by value.",
+      "Wrong: There are no ports.",
+      "Wrong: Router is Send."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Đăng ký Alice trên `app.clone()`, rồi đăng nhập Alice trên một clone khác của cùng `app`. Kết quả?",
+    "questionEn": "Alice registers on `app.clone()`, then logs in on another clone of the same `app`. Result?",
+    "options": [
+      "401, vì clone sau có database trống",
+      "500, vì migration chạy lại hai lần",
+      "Thành công, vì hai clone chung một database",
+      "Panic do khoá database"
+    ],
+    "optionsEn": [
+      "401, as the second clone has an empty database",
+      "500, because migrations run a second time",
+      "It succeeds: both clones share one database",
+      "A panic caused by a database lock"
+    ],
+    "answer": 2,
+    "explanation": "Database mới sinh ra ở `connect`, không phải ở `clone`.",
+    "explanationEn": "A new database comes from `connect`, not from `clone`.",
+    "optionExplanations": [
+      "Sai: Chỉ gọi router() mới tạo database mới.",
+      "Sai: Clone không chạy connect.",
+      "Đúng: Pool nằm trong state được chia sẻ.",
+      "Sai: Các request chạy lần lượt."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Only calling router() makes a new database.",
+      "Wrong: Cloning does not run connect.",
+      "Correct: The pool in the state is shared.",
+      "Wrong: The requests run one after another."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Hai test cùng đăng ký `a@b.com` và chạy song song. Chuyện gì xảy ra?",
+    "questionEn": "Two tests both register `a@b.com` and run in parallel. What happens?",
+    "options": [
+      "Một trong hai test sẽ nhận 409 một cách ngẫu nhiên",
+      "Cargo tự phát hiện và chạy hai test lần lượt",
+      "Test thứ hai phải xoá bảng trước",
+      "Cả hai qua, vì mỗi test có database riêng"
+    ],
+    "optionsEn": [
+      "One of them randomly receives a 409",
+      "Cargo runs them one after another itself",
+      "The second must first wipe the tables",
+      "Both pass, since each test has its own database"
+    ],
+    "answer": 3,
+    "explanation": "Cô lập dữ liệu giúp test không phụ thuộc thứ tự.",
+    "explanationEn": "Isolated data keeps tests order-independent.",
+    "optionExplanations": [
+      "Sai: Chỉ xảy ra khi dùng chung database.",
+      "Sai: Mặc định chạy song song.",
+      "Sai: Không có gì để xoá.",
+      "Đúng: Mỗi test gọi router() của mình."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Only with a shared database.",
+      "Wrong: The default is parallel.",
+      "Wrong: There is nothing to wipe.",
+      "Correct: Each test calls its own router()."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Test chậm vì argon2 ở bản debug. Cách xử lý hợp lý nhất?",
+    "questionEn": "Tests are slow because of argon2 in debug builds. What is the sensible fix?",
+    "options": [
+      "Tối ưu riêng package argon2 trong profile dev",
+      "Thay argon2 bằng SHA-256 khi chạy test",
+      "Bỏ hẳn các test nào có bước đăng ký tài khoản",
+      "Lưu thẳng mật khẩu thô vào trong database dùng để test"
+    ],
+    "optionsEn": [
+      "Optimise only the argon2 package in the dev profile",
+      "Swap argon2 for SHA-256 when running tests",
+      "Delete the tests that register accounts",
+      "Store plain passwords in the test database"
+    ],
+    "answer": 0,
+    "explanation": "Tăng opt-level cho một dependency không đổi code của bạn.",
+    "explanationEn": "Raising one dependency's opt-level changes none of your code.",
+    "optionExplanations": [
+      "Đúng: Thuật toán và tham số giữ nguyên.",
+      "Sai: Test sẽ không còn kiểm tra code thật.",
+      "Sai: Mất phần quan trọng nhất.",
+      "Sai: Làm sai lệch hành vi được test."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Algorithm and parameters stay the same.",
+      "Wrong: The tests would no longer cover real code.",
+      "Wrong: That loses the most important tests.",
+      "Wrong: That changes the behaviour under test."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "`tracing::info!` đã gọi nhưng chương trình không khởi tạo subscriber nào. Kết quả?",
+    "questionEn": "`tracing::info!` is called but no subscriber was initialised. Result?",
+    "options": [
+      "In ra stdout giống println!",
+      "Không có gì được in ra",
+      "Chương trình panic",
+      "Lỗi biên dịch"
+    ],
+    "optionsEn": [
+      "It prints to stdout just like println!",
+      "Nothing is printed at all",
+      "The program panics at that line",
+      "It fails to compile"
+    ],
+    "answer": 1,
+    "explanation": "Subscriber quyết định đầu ra.",
+    "explanationEn": "The subscriber decides the output.",
+    "optionExplanations": [
+      "Sai: tracing không tự ghi ra đâu.",
+      "Đúng: Macro chỉ phát event, cần người nhận.",
+      "Sai: Gọi macro là an toàn.",
+      "Sai: Compiler không kiểm tra subscriber."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: tracing writes nowhere by itself.",
+      "Correct: The macro only emits; someone must listen.",
+      "Wrong: Calling the macro is safe.",
+      "Wrong: The compiler checks no subscriber."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`#[instrument(skip(state))]` trên `login` làm lộ gì?",
+    "questionEn": "What does `#[instrument(skip(state))]` on `login` leak?",
+    "options": [
+      "JWT_SECRET, vì state được ghi lại",
+      "Toàn bộ bảng users",
+      "Mật khẩu, vì body được ghi bằng Debug",
+      "Không gì, vì instrument bỏ qua String"
+    ],
+    "optionsEn": [
+      "JWT_SECRET, because state gets recorded",
+      "The whole users table",
+      "The password, as body is logged with Debug",
+      "Nothing, as instrument ignores Strings"
+    ],
+    "answer": 2,
+    "explanation": "Dùng skip_all rồi chọn field an toàn.",
+    "explanationEn": "Use skip_all and then pick safe fields.",
+    "optionExplanations": [
+      "Sai: state đã bị skip.",
+      "Sai: Chỉ tham số được ghi.",
+      "Đúng: Tham số không skip đều được ghi.",
+      "Sai: Nó ghi mọi thứ có Debug."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: state is skipped.",
+      "Wrong: Only arguments are recorded.",
+      "Correct: Every unskipped argument is recorded.",
+      "Wrong: It records anything with Debug."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Với `RUST_LOG=info`, điều gì thay đổi so với mặc định của sample?",
+    "questionEn": "With `RUST_LOG=info`, what changes compared with the sample's default?",
+    "options": [
+      "Các lỗi 500 sẽ không còn được ghi vào log nữa",
+      "Server phải được biên dịch lại từ đầu mới có tác dụng",
+      "Mọi log chuyển sang JSON",
+      "Log request mức debug của tower_http biến mất"
+    ],
+    "optionsEn": [
+      "Errors that cause a 500 are no longer logged at all",
+      "The server has to be recompiled",
+      "All logs switch over to JSON",
+      "The debug request logs of tower_http disappear"
+    ],
+    "answer": 3,
+    "explanation": "Bộ lọc theo target và mức.",
+    "explanationEn": "The filter works by target and level.",
+    "optionExplanations": [
+      "Sai: error cao hơn info nên vẫn ghi.",
+      "Sai: Bộ lọc đọc lúc chạy.",
+      "Sai: Định dạng không do RUST_LOG quyết định.",
+      "Đúng: Mặc định bật tower_http=debug riêng."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: error is above info, so it stays.",
+      "Wrong: The filter is read at runtime.",
+      "Wrong: RUST_LOG does not choose the format.",
+      "Correct: The default enables tower_http=debug separately."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Span của request giúp gì khi nhiều request chạy xen kẽ?",
+    "questionEn": "How does a request span help when many requests interleave?",
+    "options": [
+      "Gắn mỗi event với method và URI của request",
+      "Nó bắt các request phải chạy lần lượt từng cái một",
+      "Nó tự động thử lại những request đã bị lỗi",
+      "Nén log để tiết kiệm đĩa"
+    ],
+    "optionsEn": [
+      "It ties each event to its request's method and URI",
+      "It forces the requests to run strictly one at a time",
+      "It retries the requests that failed",
+      "It compresses logs to save disk space"
+    ],
+    "answer": 0,
+    "explanation": "Span cho ngữ cảnh.",
+    "explanationEn": "Spans give context.",
+    "optionExplanations": [
+      "Đúng: Event mang field của span bao ngoài.",
+      "Sai: Span không đổi việc thực thi.",
+      "Sai: Không có retry.",
+      "Sai: Không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Events carry the enclosing span's fields.",
+      "Wrong: A span does not change execution.",
+      "Wrong: Nothing is retried.",
+      "Wrong: Unrelated."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "`docker stop` gửi tín hiệu gì mà sample bắt trên Unix?",
+    "questionEn": "Which signal from `docker stop` does the sample catch on Unix?",
+    "options": [
+      "SIGKILL",
+      "SIGTERM",
+      "SIGINT",
+      "SIGHUP"
+    ],
+    "optionsEn": [
+      "SIGKILL",
+      "SIGTERM",
+      "SIGINT",
+      "SIGHUP"
+    ],
+    "answer": 1,
+    "explanation": "SIGTERM là lời đề nghị dừng; SIGKILL thì không thể từ chối.",
+    "explanationEn": "SIGTERM asks to stop; SIGKILL cannot be refused.",
+    "optionExplanations": [
+      "Sai: SIGKILL không bắt được.",
+      "Đúng: terminate lắng nghe đúng tín hiệu này.",
+      "Sai: Đó là Ctrl+C trong terminal.",
+      "Sai: Sample không lắng nghe nó."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: SIGKILL cannot be caught.",
+      "Correct: terminate listens for exactly this.",
+      "Wrong: That is Ctrl+C in a terminal.",
+      "Wrong: The sample does not listen for it."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Graceful shutdown bắt đầu khi một request đang xử lý dở. Request đó ra sao?",
+    "questionEn": "Graceful shutdown starts while a request is half done. What happens to it?",
+    "options": [
+      "Nó bị huỷ ngay và client nhận về lỗi 503",
+      "Nó được chuyển giao sang cho process mới xử lý",
+      "Được chạy tiếp và trả response",
+      "Được lưu lại để chạy lại"
+    ],
+    "optionsEn": [
+      "It is cancelled at once with a 503",
+      "It is handed over to the new process",
+      "It runs on and gets its response",
+      "It is saved and replayed afterwards"
+    ],
+    "answer": 2,
+    "explanation": "Ngừng nhận mới, hoàn tất việc đang dở.",
+    "explanationEn": "Stop accepting, finish what is in flight.",
+    "optionExplanations": [
+      "Sai: Axum không tự huỷ.",
+      "Sai: Không có cơ chế đó.",
+      "Đúng: Chỉ ngừng nhận kết nối mới.",
+      "Sai: Không lưu request."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Axum does not cancel it.",
+      "Wrong: No such mechanism exists.",
+      "Correct: Only new connections are refused.",
+      "Wrong: Requests are not stored."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Đặt `PORT=80a` rồi khởi động sample. Kết quả?",
+    "questionEn": "You set `PORT=80a` and start the sample. Result?",
+    "options": [
+      "Server lặng lẽ nghe ở port 3000",
+      "Server dừng khởi động và báo lỗi parse",
+      "Server sẽ nghe ở port 80",
+      "Hệ điều hành tự chọn một port ngẫu nhiên"
+    ],
+    "optionsEn": [
+      "The server silently listens on port 3000",
+      "Startup stops with a parse error",
+      "It listens on port 80",
+      "The operating system picks a random port"
+    ],
+    "answer": 0,
+    "explanation": "Mặc định dễ dãi che mất lỗi cấu hình.",
+    "explanationEn": "A forgiving default hides configuration mistakes.",
+    "optionExplanations": [
+      "Đúng: parse thất bại rơi về unwrap_or.",
+      "Sai: Lỗi bị .ok() bỏ đi.",
+      "Sai: parse không cắt bỏ chữ cái.",
+      "Sai: Chỉ khi port là 0."
+    ],
+    "optionExplanationsEn": [
+      "Correct: A failed parse falls back to unwrap_or.",
+      "Wrong: The error is discarded by .ok().",
+      "Wrong: parse does not strip letters.",
+      "Wrong: Only when the port is 0."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong container, server nghe ở `127.0.0.1:3000` và đã publish port. Vì sao bên ngoài không vào được?",
+    "questionEn": "In a container the server listens on `127.0.0.1:3000` with the port published. Why is it unreachable?",
+    "options": [
+      "Docker không thể publish được port số 3000",
+      "Thiếu biến STATIC_DIR",
+      "CORS chặn hết mọi kết nối đến từ máy host",
+      "Loopback chỉ nhận kết nối từ trong container"
+    ],
+    "optionsEn": [
+      "Docker is not able to publish port number 3000",
+      "The STATIC_DIR variable is missing",
+      "CORS blocks every connection from the host",
+      "Loopback only accepts connections from inside"
+    ],
+    "answer": 3,
+    "explanation": "Loopback của container là của riêng nó.",
+    "explanationEn": "A container's loopback is its own.",
+    "optionExplanations": [
+      "Sai: Port nào cũng publish được.",
+      "Sai: Biến đó chỉ phục vụ file tĩnh.",
+      "Sai: CORS không chặn kết nối.",
+      "Đúng: Cần nghe ở 0.0.0.0."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Any port can be published.",
+      "Wrong: It only serves static files.",
+      "Wrong: CORS does not block connections.",
+      "Correct: It must listen on 0.0.0.0."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Database hỏng nhưng process vẫn chạy. `/api/health` của sample trả gì?",
+    "questionEn": "The database is broken but the process still runs. What does the sample's `/api/health` return?",
+    "options": [
+      "Lỗi 500 vì pool không còn kết nối nào dùng được",
+      "200 ok, vì nó không kiểm tra database",
+      "Lỗi 503 do Axum tự phát hiện ra sự cố",
+      "Không trả lời"
+    ],
+    "optionsEn": [
+      "500 because the pool has no connections left",
+      "200 ok, since it does not check the database",
+      "503, as Axum detects the failure by itself",
+      "No response at all"
+    ],
+    "answer": 1,
+    "explanation": "Liveness không phải readiness.",
+    "explanationEn": "Liveness is not readiness.",
+    "optionExplanations": [
+      "Sai: Route không đụng pool.",
+      "Đúng: Handler chỉ trả chuỗi cố định.",
+      "Sai: Axum không biết database.",
+      "Sai: Process vẫn phục vụ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The route never touches the pool.",
+      "Correct: The handler returns a fixed string.",
+      "Wrong: Axum knows nothing of the database.",
+      "Wrong: The process still serves."
+    ]
+  }
+]

@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Closure `|| total += price` dùng `total` và `price` (đều là `i32`) thế nào?",
+    "questionEn": "How does the closure `|| total += price` use `total` and `price` (both `i32`)?",
+    "options": [
+      "Move cả hai biến vào trong closure",
+      "Mượn bất biến cả hai biến",
+      "Mượn khả biến `total`, chỉ đọc `price`",
+      "Sao chép cả hai, biến ngoài giữ nguyên"
+    ],
+    "optionsEn": [
+      "Moves both variables into the closure",
+      "Borrows both variables immutably",
+      "Borrows `total` mutably and only reads `price`",
+      "Copies both, so the outer variables never change"
+    ],
+    "answer": 2,
+    "explanation": "Compiler chọn cách bắt giữ nhẹ nhất đủ dùng cho từng biến riêng.",
+    "explanationEn": "The compiler picks the lightest capture that is enough, variable by variable.",
+    "optionExplanations": [
+      "Không có `move` và thân không cần sở hữu chúng.",
+      "Mượn bất biến thì không thể thực hiện `+=`.",
+      "Đúng: `total` bị sửa, còn `price` chỉ được đọc.",
+      "Không có `move`, nên `total` bên ngoài thật sự thay đổi."
+    ],
+    "optionExplanationsEn": [
+      "There is no `move` and the body does not need ownership.",
+      "An immutable borrow would not allow `+=`.",
+      "Right: `total` is changed while `price` is only read.",
+      "Without `move` the outer `total` really changes."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Một hàm có tham số `f: impl FnMut()`. Điều đó nói gì?",
+    "questionEn": "A function takes `f: impl FnMut()`. What does that say?",
+    "options": [
+      "Hàm chỉ được gọi `f` đúng một lần trong suốt thân",
+      "Gọi được nhiều lần và `f` được phép sửa biến bắt giữ",
+      "`f` bắt buộc phải được viết với từ khóa `move`",
+      "`f` không được bắt giữ biến nào ở bên ngoài nó"
+    ],
+    "optionsEn": [
+      "The function may call `f` only a single time in its body",
+      "It may be called repeatedly and may change its captures",
+      "`f` must have been written with the `move` keyword",
+      "`f` is not allowed to capture any outside variable"
+    ],
+    "answer": 1,
+    "explanation": "`FnMut` cho gọi nhiều lần nhưng cần quyền độc quyền trên closure.",
+    "explanationEn": "`FnMut` allows repeated calls but needs exclusive access to the closure.",
+    "optionExplanations": [
+      "Đó là giới hạn của `FnOnce`.",
+      "Đúng: đó là ý nghĩa của `FnMut`.",
+      "`move` không liên quan tới trait được yêu cầu.",
+      "Closure bắt giữ biến hoàn toàn được phép."
+    ],
+    "optionExplanationsEn": [
+      "That is the limit of `FnOnce`.",
+      "Right: that is what `FnMut` means.",
+      "`move` has nothing to do with the required trait.",
+      "Capturing is fully allowed."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Vì sao closure gửi vào `spawn_blocking` trong `auth.rs` cần `move`?",
+    "questionEn": "Why does the closure given to `spawn_blocking` in `auth.rs` need `move`?",
+    "options": [
+      "Nó có thể sống lâu hơn hàm đã tạo ra nó",
+      "Để mật khẩu được băm nhanh hơn",
+      "Để closure có thể được gọi nhiều lần liên tiếp",
+      "Để xóa mật khẩu khỏi bộ nhớ một cách an toàn"
+    ],
+    "optionsEn": [
+      "It may live longer than the function that made it",
+      "So that the password is hashed faster",
+      "So that the closure can be called many times over",
+      "So that the password is securely wiped from memory"
+    ],
+    "answer": 0,
+    "explanation": "Closure chạy trên thread khác nên phải tự sở hữu dữ liệu.",
+    "explanationEn": "The closure runs on another thread, so it must own its data.",
+    "optionExplanations": [
+      "Đúng: compiler yêu cầu closure không mượn biến cục bộ.",
+      "Tốc độ băm do tham số Argon2 quyết định.",
+      "`spawn_blocking` chỉ gọi closure một lần.",
+      "Move không ghi đè bộ nhớ."
+    ],
+    "optionExplanationsEn": [
+      "Right: the compiler requires it not to borrow locals.",
+      "Hashing speed is set by the Argon2 parameters.",
+      "`spawn_blocking` calls it exactly once.",
+      "Moving does not overwrite memory."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Một closure viết `move || println!(\"{name}\")` với `name: String`. Nó hiện thực trait nào?",
+    "questionEn": "A closure is `move || println!(\"{name}\")` with `name: String`. Which traits does it implement?",
+    "options": [
+      "Cả `Fn`, `FnMut` và `FnOnce`",
+      "Chỉ `FnOnce`, vì có từ khóa `move`",
+      "Chỉ `FnMut`",
+      "Không trait nào cả"
+    ],
+    "optionsEn": [
+      "All of `Fn`, `FnMut` and `FnOnce`",
+      "Only `FnOnce`, because of the `move` keyword",
+      "Only `FnMut`",
+      "None of them"
+    ],
+    "answer": 0,
+    "explanation": "Trait phụ thuộc vào việc thân làm gì, ở đây chỉ là đọc.",
+    "explanationEn": "The traits depend on what the body does, which here is only reading.",
+    "optionExplanations": [
+      "Đúng: thân chỉ đọc `name` dù nó đã được move vào.",
+      "Đây là hiểu lầm phổ biến: `move` không quyết định trait.",
+      "Thân không sửa gì, và mọi closure đều có `FnOnce`.",
+      "Closure nào cũng ít nhất là `FnOnce`."
+    ],
+    "optionExplanationsEn": [
+      "Right: the body only reads `name`, even though it was moved in.",
+      "A common myth: `move` does not decide the trait.",
+      "Nothing is mutated, and every closure is also `FnOnce`.",
+      "Every closure is at least `FnOnce`."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "`let x = v.iter().map(|n| n * 2);` rồi không dùng `x` nữa. Điều gì xảy ra khi chạy?",
+    "questionEn": "`let x = v.iter().map(|n| n * 2);` and `x` is never used. What happens at run time?",
+    "options": [
+      "Một `Vec` mới được tạo rồi bỏ đi",
+      "Closure chạy đúng một lần cho phần tử đầu",
+      "Closure không được gọi lần nào",
+      "Chương trình panic vì iterator chưa dùng"
+    ],
+    "optionsEn": [
+      "A new `Vec` is built and then thrown away",
+      "The closure runs once, for the first item",
+      "The closure is never called",
+      "The program panics over the unused iterator"
+    ],
+    "answer": 2,
+    "explanation": "Adapter chỉ mô tả công việc cho tới khi có consumer.",
+    "explanationEn": "An adapter only describes work until a consumer appears.",
+    "optionExplanations": [
+      "Đó là cách JavaScript làm, không phải Rust.",
+      "Không có phần tử nào được lấy cả.",
+      "Đúng: không ai kéo phần tử.",
+      "Compiler có thể cảnh báo, nhưng không panic."
+    ],
+    "optionExplanationsEn": [
+      "That is what JavaScript does, not Rust.",
+      "No item is requested at all.",
+      "Right: nobody pulls any item.",
+      "You may get a warning, not a panic."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Sau `for s in names.into_iter() {}` với `names: Vec<String>`, `names` ra sao?",
+    "questionEn": "After `for s in names.into_iter() {}` where `names: Vec<String>`, what is `names`?",
+    "options": [
+      "Vẫn còn nguyên và đọc được bình thường",
+      "Đã bị move, dùng lại sẽ lỗi biên dịch",
+      "Trở thành một vector rỗng dùng tiếp được",
+      "Còn đó nhưng các chuỗi đã thành chuỗi rỗng"
+    ],
+    "optionsEn": [
+      "Still intact and readable as before",
+      "Moved, so using it again fails to compile",
+      "An empty vector that can still be used",
+      "Still there but with every string now blank"
+    ],
+    "answer": 1,
+    "explanation": "`into_iter` nhận quyền sở hữu cả vector.",
+    "explanationEn": "`into_iter` takes ownership of the whole vector.",
+    "optionExplanations": [
+      "Đó là kết quả nếu dùng `iter()`.",
+      "Đúng: phần tử đã được giao cho vòng lặp.",
+      "Vector bị move chứ không bị làm rỗng.",
+      "Rust không để lại giá trị dở dang như vậy."
+    ],
+    "optionExplanationsEn": [
+      "That would be the case with `iter()`.",
+      "Right: the items were handed to the loop.",
+      "It is moved, not emptied.",
+      "Rust leaves no half-valid values behind."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Gom một iterator gồm `Ok(1)`, `Err(e)`, `Ok(3)` thành `Result<Vec<i32>, E>` cho ra gì?",
+    "questionEn": "Collecting `Ok(1)`, `Err(e)`, `Ok(3)` into `Result<Vec<i32>, E>` gives what?",
+    "options": [
+      "`Ok` chứa 1 và 3, lỗi bị bỏ qua",
+      "`Ok` chỉ chứa 1, phần còn lại bị bỏ",
+      "Lỗi biên dịch do kiểu không khớp",
+      "`Err(e)`, và dừng ngay tại lỗi đó"
+    ],
+    "optionsEn": [
+      "`Ok` holding 1 and 3, with the error skipped",
+      "`Ok` holding just 1, the rest dropped",
+      "A compile error because the types differ",
+      "`Err(e)`, stopping right at that error"
+    ],
+    "answer": 3,
+    "explanation": "`collect` dừng ở lỗi đầu tiên.",
+    "explanationEn": "`collect` stops at the first error.",
+    "optionExplanations": [
+      "Muốn bỏ lỗi phải dùng `filter_map`.",
+      "Không trả `Ok` khi đã gặp lỗi.",
+      "`Result` hỗ trợ gom như vậy.",
+      "Đúng: toàn bộ kết quả là lỗi đầu tiên."
+    ],
+    "optionExplanationsEn": [
+      "Skipping errors needs `filter_map`.",
+      "Once an error appears the result is not `Ok`.",
+      "`Result` supports collecting this way.",
+      "Right: the whole result is the first error."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao handler `list` dùng `rows.into_iter()` thay vì `rows.iter()`?",
+    "questionEn": "Why does the `list` handler use `rows.into_iter()` rather than `rows.iter()`?",
+    "options": [
+      "`iter()` không dùng được với method `map`",
+      "`into_iter()` chạy truy vấn SQL song song",
+      "Các `String` được move sang `Task`, khỏi phải clone",
+      "Để giữ lại `rows` dùng cho phần sau của hàm"
+    ],
+    "optionsEn": [
+      "`iter()` cannot be combined with the `map` method",
+      "`into_iter()` runs the SQL query in parallel",
+      "The strings move into each `Task` with no cloning",
+      "So that `rows` stays available later in the function"
+    ],
+    "answer": 2,
+    "explanation": "`to_task` nhận `Row` theo giá trị và các dòng không cần nữa.",
+    "explanationEn": "`to_task` takes a `Row` by value and the rows are not needed again.",
+    "optionExplanations": [
+      "`iter().map(...)` hoàn toàn hợp lệ.",
+      "Truy vấn đã xong trước đó, và đây là chuỗi tuần tự.",
+      "Đúng: vừa gọn vừa không sao chép.",
+      "Ngược lại, `into_iter` tiêu thụ `rows`."
+    ],
+    "optionExplanationsEn": [
+      "`iter().map(...)` is perfectly valid.",
+      "The query is already done and this is sequential.",
+      "Right: short code and no copying.",
+      "The opposite: `into_iter` consumes `rows`."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Trong chuỗi lấy token, header `Authorization` là `Basic abc`. Kết quả?",
+    "questionEn": "In the token pipeline, the `Authorization` header is `Basic abc`. What happens?",
+    "options": [
+      "Trả `ApiError::Unauthorized`",
+      "`token` bằng chuỗi `Basic abc`",
+      "Chương trình panic",
+      "`token` bằng chuỗi rỗng"
+    ],
+    "optionsEn": [
+      "`ApiError::Unauthorized` is returned",
+      "`token` becomes the string `Basic abc`",
+      "The program panics",
+      "`token` becomes an empty string"
+    ],
+    "answer": 0,
+    "explanation": "`strip_prefix` trả `None`, rồi `ok_or` đổi thành lỗi.",
+    "explanationEn": "`strip_prefix` returns `None`, which `ok_or` turns into an error.",
+    "optionExplanations": [
+      "Đúng: không có tiền tố `Bearer `.",
+      "`strip_prefix` không trả chuỗi gốc khi không khớp.",
+      "Không có `unwrap` nào ở đây.",
+      "Kết quả là `None`, không phải chuỗi rỗng."
+    ],
+    "optionExplanationsEn": [
+      "Right: the `Bearer ` prefix is missing.",
+      "`strip_prefix` does not return the original on a mismatch.",
+      "There is no `unwrap` here.",
+      "The result is `None`, not an empty string."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Vì sao `enum List { Cons(i32, List), Nil }` không biên dịch, còn dùng `Box<List>` thì được?",
+    "questionEn": "Why does `enum List { Cons(i32, List), Nil }` fail to compile while `Box<List>` works?",
+    "options": [
+      "Enum không được phép chứa chính nó dưới mọi hình thức",
+      "`Box` cho phép nhiều chủ sở hữu cùng một nút",
+      "`Box` hoãn việc kiểm tra kiểu cho tới lúc chạy",
+      "`Box` là con trỏ cỡ cố định nên tính được kích thước"
+    ],
+    "optionsEn": [
+      "An enum is never allowed to refer to itself in any way",
+      "`Box` allows several owners for the same list node",
+      "`Box` delays the type checking until run time",
+      "A `Box` is a fixed-size pointer, so the size is known"
+    ],
+    "answer": 3,
+    "explanation": "Compiler cần biết kích thước của kiểu.",
+    "explanationEn": "The compiler needs to know the size of the type.",
+    "optionExplanations": [
+      "Được phép, miễn là qua một con trỏ.",
+      "`Box` chỉ có một chủ.",
+      "Kiểu vẫn được kiểm tra lúc biên dịch.",
+      "Đúng: phần đệ quy nằm trên heap."
+    ],
+    "optionExplanationsEn": [
+      "It may, as long as it goes through a pointer.",
+      "A `Box` has exactly one owner.",
+      "Types are still checked at compile time.",
+      "Right: the recursive part lives on the heap."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "`let b = Rc::clone(&a);` làm gì?",
+    "questionEn": "What does `let b = Rc::clone(&a);` do?",
+    "options": [
+      "Sao chép sâu dữ liệu sang vùng heap mới",
+      "Tăng bộ đếm, hai biến trỏ cùng dữ liệu",
+      "Chuyển quyền sở hữu từ `a` sang `b`",
+      "Tạo reference mượn, không sở hữu gì"
+    ],
+    "optionsEn": [
+      "Deep-copies the data into a new heap area",
+      "Bumps the count; both point at the same data",
+      "Transfers ownership from `a` over to `b`",
+      "Makes a borrowed reference that owns nothing"
+    ],
+    "answer": 1,
+    "explanation": "Clone một `Rc` tạo thêm một chủ sở hữu.",
+    "explanationEn": "Cloning an `Rc` creates one more owner.",
+    "optionExplanations": [
+      "Đó là khi clone chính dữ liệu bên trong.",
+      "Đúng: dữ liệu không bị sao chép.",
+      "`a` vẫn dùng được sau đó.",
+      "`b` là một chủ sở hữu thật sự."
+    ],
+    "optionExplanationsEn": [
+      "That is what cloning the inner value does.",
+      "Right: the data is not copied.",
+      "`a` remains usable afterwards.",
+      "`b` is a real owner."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Điểm đánh đổi khi dùng `RefCell<T>` là gì?",
+    "questionEn": "What is the trade-off of using `RefCell<T>`?",
+    "options": [
+      "Được phép có hai người ghi cùng một lúc",
+      "Vi phạm luật borrowing thành panic lúc chạy",
+      "Phải gọi khóa vì nó chặn các thread khác",
+      "Giá trị bên trong trở thành chỉ đọc mãi mãi"
+    ],
+    "optionsEn": [
+      "Two writers are allowed at the same time",
+      "A broken borrow rule becomes a run-time panic",
+      "It must be locked because it blocks threads",
+      "The inner value becomes permanently read-only"
+    ],
+    "answer": 1,
+    "explanation": "Luật borrowing vẫn còn, chỉ đổi thời điểm kiểm tra.",
+    "explanationEn": "The borrowing rules remain, only the time of the check changes.",
+    "optionExplanations": [
+      "Vẫn chỉ một người ghi.",
+      "Đúng: kiểm tra được dời sang lúc chạy.",
+      "Đó là `Mutex`; `RefCell` không dùng giữa các thread.",
+      "Nó tồn tại để cho phép sửa."
+    ],
+    "optionExplanationsEn": [
+      "Still only one writer.",
+      "Right: the check moves to run time.",
+      "That is `Mutex`; `RefCell` is not shared across threads.",
+      "It exists to allow mutation."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Vì sao không gửi được `Rc<i32>` sang thread khác?",
+    "questionEn": "Why can an `Rc<i32>` not be sent to another thread?",
+    "options": [
+      "`i32` là kiểu không được phép rời thread",
+      "`Rc` luôn cất dữ liệu trên stack của thread",
+      "Thread khác không đọc được vùng heap này",
+      "Hai thread có thể làm hỏng bộ đếm tham chiếu"
+    ],
+    "optionsEn": [
+      "An `i32` is a type that may never leave a thread",
+      "An `Rc` always keeps its data on a thread's stack",
+      "Other threads are unable to read this heap memory",
+      "Two threads could corrupt the reference count"
+    ],
+    "answer": 3,
+    "explanation": "Bộ đếm của `Rc` không phải atomic.",
+    "explanationEn": "The `Rc` counter is not atomic.",
+    "optionExplanations": [
+      "`i32` gửi được thoải mái.",
+      "Dữ liệu của `Rc` nằm trên heap.",
+      "Các thread dùng chung heap.",
+      "Đúng, và compiler chặn từ trước."
+    ],
+    "optionExplanationsEn": [
+      "An `i32` is freely sendable.",
+      "The data of an `Rc` is on the heap.",
+      "Threads share the heap.",
+      "Right, and the compiler blocks it up front."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Với `Arc<Mutex<i32>>`, khóa được mở khi nào?",
+    "questionEn": "With `Arc<Mutex<i32>>`, when is the lock released?",
+    "options": [
+      "Khi guard do `lock()` trả về bị drop",
+      "Khi bạn tự gọi method `unlock()`",
+      "Khi `Arc` cuối cùng bị giải phóng",
+      "Ngay sau khi `lock()` trả về giá trị"
+    ],
+    "optionsEn": [
+      "When the guard returned by `lock()` is dropped",
+      "When you call the `unlock()` method yourself",
+      "When the very last `Arc` is finally freed",
+      "As soon as `lock()` has returned a value"
+    ],
+    "answer": 0,
+    "explanation": "Guard trả về từ `lock()` mở khóa khi bị drop.",
+    "explanationEn": "The guard returned by `lock()` unlocks when dropped.",
+    "optionExplanations": [
+      "Đúng: không cần gọi unlock.",
+      "`Mutex` của std không có method đó.",
+      "Lúc đó mutex bị hủy, muộn hơn nhiều.",
+      "Khóa được giữ suốt đời của guard."
+    ],
+    "optionExplanationsEn": [
+      "Right: there is no unlock call.",
+      "The std `Mutex` has no such method.",
+      "That destroys the mutex, far later.",
+      "The lock is held for the life of the guard."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao `jwt_secret: Arc<str>` trong `AppState` không cần `Mutex`?",
+    "questionEn": "Why does `jwt_secret: Arc<str>` in `AppState` need no `Mutex`?",
+    "options": [
+      "`Arc` tự khóa mỗi khi có thread đọc nó",
+      "Axum chỉ xử lý một request tại một thời điểm",
+      "Secret không bao giờ bị sửa sau khi tạo",
+      "Mỗi request nhận một bản sao riêng của chuỗi"
+    ],
+    "optionsEn": [
+      "An `Arc` locks itself whenever a thread reads it",
+      "Axum only ever handles one request at a time",
+      "The secret is never changed after creation",
+      "Each request gets its own copy of the string"
+    ],
+    "answer": 2,
+    "explanation": "Dữ liệu chỉ đọc chia sẻ an toàn chỉ với `Arc`.",
+    "explanationEn": "Read-only data is shared safely with `Arc` alone.",
+    "optionExplanations": [
+      "`Arc` không có khóa.",
+      "Axum xử lý nhiều request đồng thời.",
+      "Đúng: nhiều người đọc thì không tranh chấp.",
+      "Clone `Arc` chỉ tăng bộ đếm."
+    ],
+    "optionExplanationsEn": [
+      "An `Arc` has no lock.",
+      "Axum serves many requests concurrently.",
+      "Right: many readers do not conflict.",
+      "Cloning an `Arc` only bumps a counter."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Một cache cấu hình được mọi thread đọc liên tục và thỉnh thoảng cập nhật. Kiểu nào hợp nhất?",
+    "questionEn": "A config cache is read constantly by all threads and updated rarely. Which type fits best?",
+    "options": [
+      "`Rc<RefCell<Config>>`",
+      "`Box<Config>`",
+      "`Arc<Config>`",
+      "`Arc<RwLock<Config>>`"
+    ],
+    "optionsEn": [
+      "`Rc<RefCell<Config>>`",
+      "`Box<Config>`",
+      "`Arc<Config>`",
+      "`Arc<RwLock<Config>>`"
+    ],
+    "answer": 3,
+    "explanation": "`RwLock` cho nhiều người đọc song song.",
+    "explanationEn": "`RwLock` lets readers run in parallel.",
+    "optionExplanations": [
+      "Không gửi được giữa các thread.",
+      "Chỉ có một chủ sở hữu.",
+      "Không cho cập nhật giá trị đang dùng chung.",
+      "Đúng: đọc song song, ghi độc quyền."
+    ],
+    "optionExplanationsEn": [
+      "It cannot cross threads.",
+      "It has a single owner.",
+      "It cannot update the shared value.",
+      "Right: parallel reads, exclusive writes."
+    ]
+  }
+]

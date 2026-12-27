@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Câu nào mô tả đúng sqlx như sample đang dùng?",
+    "questionEn": "Which statement describes sqlx as the sample uses it?",
+    "options": [
+      "Nó là ORM sinh toàn bộ câu SQL từ các struct",
+      "Nó là một máy chủ database chạy riêng",
+      "Bạn viết SQL; sqlx lo kết nối, tham số và kiểu",
+      "Nó chỉ hỗ trợ SQLite và không nói chuyện được với database nào khác"
+    ],
+    "optionsEn": [
+      "It is an ORM that generates all SQL from structs",
+      "It is a separate database server process",
+      "You write SQL; sqlx handles connections and types",
+      "It only ever supports SQLite and cannot talk to any other database"
+    ],
+    "answer": 2,
+    "explanation": "sqlx là SQL cộng kiểu, không phải ORM.",
+    "explanationEn": "sqlx is SQL plus types, not an ORM.",
+    "optionExplanations": [
+      "Sai: Đó là ORM, sqlx không phải.",
+      "Sai: sqlx là thư viện; SQLite chạy trong process.",
+      "Đúng: sqlx không sinh SQL từ struct.",
+      "Sai: sqlx hỗ trợ cả PostgreSQL và MySQL."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That describes an ORM, which sqlx is not.",
+      "Wrong: sqlx is a library; SQLite runs in-process.",
+      "Correct: sqlx does not generate SQL from structs.",
+      "Wrong: sqlx also supports PostgreSQL and MySQL."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao `AppState` có thể giữ `SqlitePool` rồi được clone cho mỗi request?",
+    "questionEn": "Why can `AppState` hold a `SqlitePool` and be cloned for every request?",
+    "options": [
+      "Clone chỉ tạo thêm một tay cầm tới cùng pool",
+      "Mỗi lần clone lại mở thêm một database riêng biệt",
+      "Axum không thật sự clone state",
+      "SQLite tự sao chép file cho mỗi request"
+    ],
+    "optionsEn": [
+      "A clone is another handle to the same pool",
+      "Every clone opens its own separate database",
+      "Axum never actually clones the state",
+      "SQLite copies the file for each request"
+    ],
+    "answer": 0,
+    "explanation": "Clone pool rẻ vì mọi bản trỏ cùng một tập kết nối.",
+    "explanationEn": "Cloning is cheap: all clones share the connections.",
+    "optionExplanations": [
+      "Đúng: Pool dùng con trỏ chia sẻ bên trong.",
+      "Sai: Dữ liệu sẽ không chia sẻ được.",
+      "Sai: Axum yêu cầu state là Clone.",
+      "Sai: Không có chuyện sao chép file."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The pool is shared internally by reference.",
+      "Wrong: Data could not be shared that way.",
+      "Wrong: Axum requires the state to be Clone.",
+      "Wrong: No file copying happens."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Tăng `max_connections` từ 5 lên 100 với SQLite sẽ làm gì cho các lệnh ghi đồng thời?",
+    "questionEn": "With SQLite, what does raising `max_connections` from 5 to 100 do for concurrent writes?",
+    "options": [
+      "Ghi nhanh gấp khoảng 20 lần",
+      "Cho phép 100 lệnh ghi chạy song song",
+      "Khi tải cao, sqlx tự chuyển toàn bộ database sang PostgreSQL",
+      "Gần như không gì: mỗi lúc vẫn chỉ một người ghi"
+    ],
+    "optionsEn": [
+      "Writes become about 20 times faster",
+      "It lets 100 writes run in parallel",
+      "Under heavy load it moves the database over to PostgreSQL",
+      "Almost nothing: there is still one writer at a time"
+    ],
+    "answer": 3,
+    "explanation": "SQLite chỉ cho một writer tại một thời điểm.",
+    "explanationEn": "SQLite allows one writer at a time.",
+    "optionExplanations": [
+      "Sai: Số kết nối không bỏ được khoá ghi.",
+      "Sai: SQLite tuần tự hoá việc ghi.",
+      "Sai: Không có cơ chế đó.",
+      "Đúng: Khoá ghi là của cả database."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: More connections do not remove the write lock.",
+      "Wrong: SQLite serialises writes.",
+      "Wrong: No such mechanism exists.",
+      "Correct: The write lock covers the whole database."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Các file trong `migrations/` được đọc khi nào với `sqlx::migrate!`?",
+    "questionEn": "With `sqlx::migrate!`, when are the files in `migrations/` read?",
+    "options": [
+      "Đọc từ đĩa mỗi lần server được khởi động lại",
+      "Lúc biên dịch, rồi được nhúng vào binary",
+      "Khi request đầu tiên đến",
+      "Chỉ khi bạn chạy công cụ sqlx-cli"
+    ],
+    "optionsEn": [
+      "Each time the server starts up, straight from the disk",
+      "At compile time, then embedded in the binary",
+      "When the first request arrives",
+      "Only when you run the sqlx-cli tool"
+    ],
+    "answer": 1,
+    "explanation": "Macro nhúng migration lúc build; `run` áp dụng lúc khởi động.",
+    "explanationEn": "The macro embeds them at build; `run` applies them at startup.",
+    "optionExplanations": [
+      "Sai: Macro đã đọc chúng từ trước.",
+      "Đúng: Vì thế runtime không cần file.",
+      "Sai: run được gọi trong connect, trước khi nghe.",
+      "Sai: Sample không cần CLI để migrate."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The macro has already read them.",
+      "Correct: That is why no files are needed at runtime.",
+      "Wrong: run is called in connect, before listening.",
+      "Wrong: The sample needs no CLI to migrate."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Bạn sửa một dấu cách trong `0001_init.sql` sau khi nó đã chạy trên production. Lần deploy sau thế nào?",
+    "questionEn": "You change one space in `0001_init.sql` after it ran in production. What does the next deploy do?",
+    "options": [
+      "Chạy lại toàn bộ file và tạo lại bảng",
+      "Không sao vì dấu cách không đổi schema",
+      "Khởi động lỗi vì checksum không còn khớp nữa",
+      "Chỉ in cảnh báo rồi chạy tiếp"
+    ],
+    "optionsEn": [
+      "The whole file runs again, recreating tables",
+      "Nothing, as whitespace does not alter schema",
+      "Startup fails: the stored checksum no longer matches",
+      "It logs a warning and then carries on"
+    ],
+    "answer": 2,
+    "explanation": "Migration đã áp dụng là bất biến.",
+    "explanationEn": "An applied migration is immutable.",
+    "optionExplanations": [
+      "Sai: Phiên bản đã ghi nhận thì không chạy lại.",
+      "Sai: Checksum tính trên byte, không trên schema.",
+      "Đúng: sqlx so checksum của file đã áp dụng.",
+      "Sai: Đây là lỗi, connect trả Err."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: A recorded version is not run again.",
+      "Wrong: The checksum is over bytes, not over schema.",
+      "Correct: sqlx compares the checksum of applied files.",
+      "Wrong: It is an error; connect returns Err."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Truy vấn theo email dùng `fetch_optional` và không tìm thấy gì. Kết quả trước `.ok_or(...)` là gì?",
+    "questionEn": "A lookup by email uses `fetch_optional` and finds nothing. What is the result before `.ok_or(...)`?",
+    "options": [
+      "Err(RowNotFound)",
+      "Ok(Some((0, \"\")))",
+      "Một Vec rỗng",
+      "Ok(None)"
+    ],
+    "optionsEn": [
+      "Err(RowNotFound)",
+      "Ok(Some((0, \"\")))",
+      "An empty Vec",
+      "Ok(None)"
+    ],
+    "answer": 3,
+    "explanation": "`fetch_optional` biểu diễn việc không có dòng bằng `None`.",
+    "explanationEn": "`fetch_optional` represents no row as `None`.",
+    "optionExplanations": [
+      "Sai: Đó là hành vi của fetch_one.",
+      "Sai: sqlx không bịa dòng mặc định.",
+      "Sai: Vec là kết quả của fetch_all.",
+      "Đúng: Không có dòng không phải là lỗi ở đây."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: That is what fetch_one does.",
+      "Wrong: sqlx invents no default row.",
+      "Wrong: A Vec is what fetch_all returns.",
+      "Correct: No row is not an error here."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Bạn đổi thứ tự cột trong SELECT thành `title, id, ...` nhưng giữ `Row = (i64, String, bool, String)`. Điều gì xảy ra?",
+    "questionEn": "You reorder the SELECT to `title, id, ...` but keep `Row = (i64, String, bool, String)`. What happens?",
+    "options": [
+      "Build vẫn qua, truy vấn lỗi giải mã khi chạy",
+      "Compiler báo lỗi sai kiểu ngay",
+      "sqlx tự khớp theo tên cột",
+      "Hai giá trị bị hoán đổi cho nhau mà không có lỗi nào được báo"
+    ],
+    "optionsEn": [
+      "It builds, then decoding fails at runtime",
+      "The compiler reports a type error at once",
+      "sqlx matches the columns by name",
+      "Values swap silently with no error"
+    ],
+    "answer": 0,
+    "explanation": "`query_as` với tuple ánh xạ theo vị trí và chỉ kiểm tra khi chạy.",
+    "explanationEn": "Tuple mapping is positional and checked only at runtime.",
+    "optionExplanations": [
+      "Đúng: Tuple khớp theo vị trí, kiểm tra lúc chạy.",
+      "Sai: query_as thường không đọc SQL lúc biên dịch.",
+      "Sai: Tuple không có tên field.",
+      "Sai: Chuỗi tiêu đề không giải mã được thành i64."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Tuples match by position, checked at runtime.",
+      "Wrong: Plain query_as does not inspect SQL at build.",
+      "Wrong: A tuple has no field names.",
+      "Wrong: A title column does not decode into i64."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao `bind` ngăn được SQL injection?",
+    "questionEn": "Why does `bind` prevent SQL injection?",
+    "options": [
+      "sqlx xoá mọi dấu nháy trong chuỗi",
+      "Kiểu String của Rust không chứa được SQL",
+      "Giá trị được gửi tách riêng khỏi câu lệnh SQL",
+      "Câu SQL được mã hoá trước khi gửi"
+    ],
+    "optionsEn": [
+      "sqlx strips every quote out of the string",
+      "A Rust String cannot contain SQL text",
+      "The value travels separately from the SQL text",
+      "The SQL is encrypted before it is sent"
+    ],
+    "answer": 2,
+    "explanation": "Tách mã lệnh khỏi dữ liệu là cốt lõi.",
+    "explanationEn": "Separating code from data is the point.",
+    "optionExplanations": [
+      "Sai: Dữ liệu được giữ nguyên.",
+      "Sai: String chứa được mọi ký tự.",
+      "Đúng: Database không phân tích nó như lệnh.",
+      "Sai: Mã hoá không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The data is kept unchanged.",
+      "Wrong: A String can hold any characters.",
+      "Correct: The database never parses it as a command.",
+      "Wrong: Encryption is unrelated."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Bạn muốn người dùng chọn sắp xếp theo `id` hoặc `title`. Cách nào đúng?",
+    "questionEn": "Users should be able to sort by `id` or `title`. Which approach is correct?",
+    "options": [
+      "Viết ORDER BY ? rồi bind tên cột",
+      "match đầu vào sang một trong hai câu SQL cố định",
+      "Dùng format! chèn thẳng đầu vào vào ORDER BY",
+      "Tự escape đầu vào thật kỹ rồi ghép nó vào chuỗi SQL"
+    ],
+    "optionsEn": [
+      "Write ORDER BY ? and bind the column name",
+      "match the input to one of two fixed SQL strings",
+      "Use format! to drop the raw input straight into ORDER BY",
+      "Escape the input by hand, then concatenate it into the SQL"
+    ],
+    "answer": 1,
+    "explanation": "Tên định danh không bind được; chọn từ danh sách cho phép.",
+    "explanationEn": "Identifiers cannot be bound; pick from an allow list.",
+    "optionExplanations": [
+      "Sai: Placeholder thành giá trị hằng, không sắp theo cột.",
+      "Đúng: Chỉ chuỗi do bạn viết mới vào câu lệnh.",
+      "Sai: Đó là lỗ hổng injection.",
+      "Sai: Escape tay dễ sai và không cần thiết."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The placeholder is a constant, not a column.",
+      "Correct: Only strings you wrote reach the query.",
+      "Wrong: That is an injection hole.",
+      "Wrong: Manual escaping is error-prone and needless."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Lợi ích của `INSERT ... RETURNING` trong `create` là gì?",
+    "questionEn": "What does `INSERT ... RETURNING` give `create`?",
+    "options": [
+      "Database tự động rollback nếu client ngắt kết nối giữa chừng",
+      "Chèn được nhiều dòng nhanh hơn",
+      "Khỏi cần bind tham số",
+      "Nhận dòng mới, gồm id và done, trong một câu lệnh"
+    ],
+    "optionsEn": [
+      "An automatic rollback whenever the client disconnects early",
+      "Faster insertion of many rows",
+      "No need to bind parameters",
+      "The new row, with id and done, in one statement"
+    ],
+    "answer": 3,
+    "explanation": "Một round trip cho cả ghi và đọc lại.",
+    "explanationEn": "One statement both writes and reads back.",
+    "optionExplanations": [
+      "Sai: RETURNING không liên quan transaction.",
+      "Sai: Nó chỉ trả dữ liệu về.",
+      "Sai: Vẫn phải bind.",
+      "Đúng: Không cần SELECT thêm."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: RETURNING has nothing to do with rollback.",
+      "Wrong: It only returns data.",
+      "Wrong: Binding is still required.",
+      "Correct: No extra SELECT is needed."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao không nên đăng ký bằng cách SELECT xem email tồn tại chưa rồi mới INSERT?",
+    "questionEn": "Why not register by first SELECTing the email and then INSERTing?",
+    "options": [
+      "Hai request cùng lúc có thể cùng qua bước kiểm tra",
+      "SQLite không cho phép chạy SELECT ngay trước một lệnh INSERT",
+      "SELECT làm lộ mật khẩu vào log",
+      "sqlx không dùng lại được kết nối"
+    ],
+    "optionsEn": [
+      "Two simultaneous requests can both pass the check",
+      "SQLite does not allow a SELECT to run just before an INSERT",
+      "The SELECT would leak the password to logs",
+      "sqlx cannot reuse the connection"
+    ],
+    "answer": 0,
+    "explanation": "Để ràng buộc quyết định, rồi ánh xạ lỗi vi phạm thành 409.",
+    "explanationEn": "Let the constraint decide and map the violation to 409.",
+    "optionExplanations": [
+      "Đúng: Ràng buộc UNIQUE mới là nguyên tử.",
+      "Sai: Hoàn toàn cho phép.",
+      "Sai: Truy vấn này không đụng mật khẩu.",
+      "Sai: Pool cho mượn lại bình thường."
+    ],
+    "optionExplanationsEn": [
+      "Correct: The UNIQUE constraint is what is atomic.",
+      "Wrong: It is perfectly allowed.",
+      "Wrong: That query does not touch the password.",
+      "Wrong: The pool reuses connections normally."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "`COALESCE(?, done)` được bind `Some(false)`. Cột `done` nhận gì?",
+    "questionEn": "`COALESCE(?, done)` is bound with `Some(false)`. What does `done` get?",
+    "options": [
+      "Giá trị cũ, vì false bị coi là trống",
+      "false (0), vì 0 không phải NULL",
+      "NULL",
+      "Câu lệnh báo lỗi vì không bind được kiểu bool"
+    ],
+    "optionsEn": [
+      "The old value, as false counts as empty",
+      "false (0), because 0 is not NULL",
+      "NULL",
+      "An error, since bool cannot be bound"
+    ],
+    "answer": 1,
+    "explanation": "Khác với `||` của JavaScript, `COALESCE` không coi false là thiếu.",
+    "explanationEn": "Unlike JavaScript's `||`, `COALESCE` does not treat false as missing.",
+    "optionExplanations": [
+      "Sai: SQL không coi 0 là NULL.",
+      "Đúng: COALESCE chỉ bỏ qua NULL.",
+      "Sai: Đối số đầu đã khác NULL.",
+      "Sai: sqlx bind được bool."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: SQL does not treat 0 as NULL.",
+      "Correct: COALESCE skips only NULL.",
+      "Wrong: The first argument is not NULL.",
+      "Wrong: sqlx can bind bool."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "`user_id` dùng trong truy vấn task nên lấy từ đâu?",
+    "questionEn": "Where should the `user_id` used in task queries come from?",
+    "options": [
+      "Từ một field trong body của request",
+      "Từ query string của URL",
+      "Từ token đã được kiểm chứng",
+      "Từ header X-User-Id do client gửi"
+    ],
+    "optionsEn": [
+      "From a field in the request body",
+      "From the URL query string",
+      "From the verified token",
+      "From an X-User-Id header the client sends"
+    ],
+    "answer": 2,
+    "explanation": "Chỉ dữ liệu server đã kiểm chứng mới xác định được chủ sở hữu.",
+    "explanationEn": "Only server-verified data can identify the owner.",
+    "optionExplanations": [
+      "Sai: Client sửa được tuỳ ý.",
+      "Sai: Cũng do client kiểm soát.",
+      "Đúng: AuthUser cấp giá trị đáng tin.",
+      "Sai: Header không có chữ ký."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The client can set it to anything.",
+      "Wrong: Also controlled by the client.",
+      "Correct: AuthUser supplies the trusted value.",
+      "Wrong: An unsigned header proves nothing."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Câu `DELETE FROM tasks WHERE id = ?` (thiếu `user_id`) qua được test xoá task của chính mình. Test nào bắt được lỗi?",
+    "questionEn": "`DELETE FROM tasks WHERE id = ?` (no `user_id`) passes a delete-my-own-task test. Which test catches the flaw?",
+    "options": [
+      "Gọi xoá một task mà không kèm token và phải nhận lại 401",
+      "Xoá id không tồn tại và phải nhận 404",
+      "Xoá hai lần cùng một task",
+      "Người dùng B xoá task của A và phải nhận 404"
+    ],
+    "optionsEn": [
+      "Deleting a task without sending any token must give 401",
+      "Deleting a missing id must give 404",
+      "Deleting the same task twice",
+      "User B deletes A's task and must get 404"
+    ],
+    "answer": 3,
+    "explanation": "Lỗi quyền sở hữu chỉ hiện ra khi có người thứ hai.",
+    "explanationEn": "Ownership bugs only show with a second user.",
+    "optionExplanations": [
+      "Sai: AuthUser vẫn chặn, lỗi không lộ.",
+      "Sai: Kết quả vẫn đúng dù thiếu điều kiện.",
+      "Sai: Lần hai vẫn 404, không lộ lỗi.",
+      "Đúng: Chỉ test hai người mới lộ lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: AuthUser still blocks, hiding the flaw.",
+      "Wrong: Still correct without the condition.",
+      "Wrong: The second gives 404 either way.",
+      "Correct: Only a two-user test exposes it."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Trong transaction, lệnh thứ hai lỗi và `?` thoát khỏi hàm trước `commit`. Lệnh thứ nhất ra sao?",
+    "questionEn": "In a transaction the second statement fails and `?` returns before `commit`. What about the first?",
+    "options": [
+      "Được rollback vì tx bị drop mà chưa commit",
+      "Vẫn được lưu vì nó đã chạy xong",
+      "Nó được tự động commit ngay khi tx ra khỏi scope",
+      "Database bị khoá vĩnh viễn"
+    ],
+    "optionsEn": [
+      "It is rolled back as tx is dropped uncommitted",
+      "It stays saved because it already ran",
+      "It gets committed automatically when the scope ends",
+      "The database stays locked forever"
+    ],
+    "answer": 0,
+    "explanation": "Mặc định an toàn: không commit nghĩa là không thay đổi.",
+    "explanationEn": "The safe default: no commit, no change.",
+    "optionExplanations": [
+      "Đúng: Drop một transaction là rollback.",
+      "Sai: Chưa commit thì chưa vĩnh viễn.",
+      "Sai: Mặc định là rollback, không phải commit.",
+      "Sai: Rollback giải phóng khoá."
+    ],
+    "optionExplanationsEn": [
+      "Correct: Dropping a transaction rolls it back.",
+      "Wrong: Without commit nothing is permanent.",
+      "Wrong: The default is rollback, not commit.",
+      "Wrong: Rollback releases the lock."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Trong transaction, viết nhầm `.execute(&state.db)` thay vì `.execute(&mut *tx)` thì sao?",
+    "questionEn": "Inside a transaction you write `.execute(&state.db)` instead of `.execute(&mut *tx)`. What goes wrong?",
+    "options": [
+      "Compiler từ chối build vì state.db đang bị tx mượn độc quyền",
+      "Lệnh chạy trên kết nối khác, ngoài transaction",
+      "sqlx tự nhận ra và đưa lệnh đó vào transaction đang mở",
+      "Chỉ chậm hơn, kết quả giống hệt"
+    ],
+    "optionsEn": [
+      "The compiler rejects it as state.db is borrowed",
+      "It runs on another connection, outside the tx",
+      "sqlx adds it to the open transaction itself",
+      "It is only slower; the result is identical"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi lệnh phải đi qua đúng kết nối của transaction.",
+    "explanationEn": "Each statement must use the transaction's connection.",
+    "optionExplanations": [
+      "Sai: tx không mượn độc quyền pool.",
+      "Đúng: Nó không được rollback cùng.",
+      "Sai: Không có transaction ngầm theo ngữ cảnh.",
+      "Sai: Tính nguyên tử đã mất."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: The tx does not exclusively borrow the pool.",
+      "Correct: It will not roll back with the rest.",
+      "Wrong: There is no ambient transaction.",
+      "Wrong: Atomicity is lost."
+    ]
+  }
+]

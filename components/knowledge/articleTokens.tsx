@@ -140,6 +140,16 @@ export const ACCENT: Record<Accent, AccentTokens> = {
     frame: "border-teal-200 dark:border-teal-900/70",
     divider: "from-teal-400/70 via-teal-200 dark:from-teal-500/70 dark:via-teal-900",
   },
+  red: {
+    badge: "bg-red-600 text-white",
+    bar: "bg-red-500",
+    rule: "border-red-200 dark:border-red-900/70",
+    h3: "text-red-700 dark:text-red-300",
+    marker: "marker:text-red-500 dark:marker:text-red-400",
+    head: "bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-100",
+    frame: "border-red-200 dark:border-red-900/70",
+    divider: "from-red-400/70 via-red-200 dark:from-red-500/70 dark:via-red-900",
+  },
 };
 
 /** Falls back to blue for a topic whose group is missing or unknown. */

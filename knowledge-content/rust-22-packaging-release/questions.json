@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Bạn chạy `cargo tauri build` trên máy Linux. Bạn nhận được gì?",
+    "questionEn": "You run `cargo tauri build` on a Linux machine. What do you get?",
+    "options": [
+      "Bộ cài cho Linux như deb, rpm, AppImage",
+      "Bộ cài cho cả ba hệ điều hành macOS, Windows và Linux cùng một lúc",
+      "Chỉ file thực thi, không có bộ cài nào",
+      "Một file WASM để người dùng tự mở"
+    ],
+    "optionsEn": [
+      "Linux installers such as deb, rpm and AppImage",
+      "Installers for macOS, Windows and Linux, all three at once",
+      "Only the executable and no installer at all",
+      "A WASM file for users to open themselves"
+    ],
+    "answer": 0,
+    "explanation": "Muốn đủ ba hệ thì cần ba máy build.",
+    "explanationEn": "Three systems need three build machines.",
+    "optionExplanations": [
+      "Đúng: bundler tạo định dạng của hệ điều hành hiện tại.",
+      "Sai: \"all\" nghĩa là mọi định dạng của hệ hiện tại.",
+      "Sai: bundle.active đang là true.",
+      "Sai: WASM được nhúng trong chương trình."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the bundler makes the current OS's formats.",
+      "Wrong: \"all\" means every format of the current system.",
+      "Wrong: bundle.active is true.",
+      "Wrong: the WASM is embedded in the program."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Vì sao build cho macOS với `--target universal-apple-darwin`?",
+    "questionEn": "Why build for macOS with `--target universal-apple-darwin`?",
+    "options": [
+      "Để một file cài duy nhất chạy được trên cả macOS lẫn trên Windows",
+      "Để app được Apple tự động notarize sau khi build",
+      "Để một file chạy được trên cả Mac Apple Silicon và Intel",
+      "Để file thực thi nhỏ hơn bản build thông thường"
+    ],
+    "optionsEn": [
+      "So one single installer works on macOS and on Windows as well",
+      "So Apple notarizes the app automatically after build",
+      "So one file runs on both Apple Silicon and Intel Macs",
+      "So the binary is smaller than with a normal build"
+    ],
+    "answer": 2,
+    "explanation": "Cái giá là file to hơn và build lâu hơn.",
+    "explanationEn": "The cost is a bigger file and a longer build.",
+    "optionExplanations": [
+      "Sai: universal chỉ nói về kiến trúc CPU của Mac.",
+      "Sai: notarization cần tài khoản và thông tin đăng nhập.",
+      "Đúng: universal binary chứa mã cho hai kiến trúc.",
+      "Sai: chứa hai bộ mã nên lớn hơn."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: universal is only about Mac processors.",
+      "Wrong: notarization needs an account and credentials.",
+      "Correct: a universal binary holds code for both.",
+      "Wrong: it holds two sets of code, so it is larger."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Bạn đẩy tag `v0.3.0` nhưng quên đổi `version` (đang là 0.2.0) trong cấu hình. Kết quả?",
+    "questionEn": "You push tag `v0.3.0` but leave `version` at 0.2.0 in the config. Result?",
+    "options": [
+      "Workflow tự động sửa số phiên bản của bộ cài theo tên tag",
+      "Build dừng vì tag và cấu hình không khớp",
+      "Không có workflow nào được khởi động cả",
+      "Bộ cài trong release v0.3.0 vẫn mang số 0.2.0"
+    ],
+    "optionsEn": [
+      "The workflow rewrites the installer version from the tag name",
+      "The build stops as tag and config disagree",
+      "No workflow is started for that tag at all",
+      "The installers in release v0.3.0 still say 0.2.0"
+    ],
+    "answer": 3,
+    "explanation": "Tăng version, commit rồi mới tag.",
+    "explanationEn": "Raise the version, commit, then tag.",
+    "optionExplanations": [
+      "Sai: workflow của sample không làm việc đó.",
+      "Sai: không có phép đối chiếu nào.",
+      "Sai: tag v* vẫn khớp bộ lọc.",
+      "Đúng: phiên bản lấy từ tauri.conf.json."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the sample's workflow does no such thing.",
+      "Wrong: nothing compares them.",
+      "Wrong: the tag still matches v*.",
+      "Correct: the version comes from tauri.conf.json."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "Notarization khác ký mã ở điểm nào?",
+    "questionEn": "How does notarization differ from code signing?",
+    "options": [
+      "Nó mã hoá app để người khác không đọc được",
+      "Apple quét app đã ký và ghi nhận nó đạt",
+      "Nó thay cho việc ký mã trên máy của bạn",
+      "Nó là chữ ký riêng cho bản cập nhật tự động"
+    ],
+    "optionsEn": [
+      "It encrypts the app so others cannot read it",
+      "Apple scans the signed app and records a pass",
+      "It replaces signing done on your machine",
+      "It is a separate signature for auto updates"
+    ],
+    "answer": 1,
+    "explanation": "Ký cho biết ai build; notarize là Apple đã kiểm tra.",
+    "explanationEn": "Signing says who built it; notarizing says Apple checked it.",
+    "optionExplanations": [
+      "Sai: không có mã hoá ở đây.",
+      "Đúng: đó là bước thêm do Apple thực hiện.",
+      "Sai: app phải được ký trước rồi mới notarize.",
+      "Sai: đó là khoá của updater."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: nothing is encrypted.",
+      "Correct: it is an extra step performed by Apple.",
+      "Wrong: the app is signed first, then notarized.",
+      "Wrong: that is the updater key."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Với tài khoản Apple miễn phí, bạn làm được gì cho người dùng tải app về?",
+    "questionEn": "With a free Apple account, what can you offer users who download the app?",
+    "options": [
+      "Notarize được nhưng bị giới hạn số lượt tải mỗi tháng",
+      "Ký Developer ID như tài khoản trả phí",
+      "Không notarize được; họ phải tự cho phép app",
+      "Phát hành được lên App Store miễn phí"
+    ],
+    "optionsEn": [
+      "Notarization, but with a monthly limit on downloads",
+      "Developer ID signing, like a paid account",
+      "No notarization; users must allow it by hand",
+      "Free publication in the Mac App Store"
+    ],
+    "answer": 2,
+    "explanation": "Ad-hoc chỉ hợp để thử nghiệm.",
+    "explanationEn": "Ad-hoc signing suits testing only.",
+    "optionExplanations": [
+      "Sai: không có hạn mức kiểu đó.",
+      "Sai: Developer ID đi cùng chương trình trả phí.",
+      "Đúng: notarization cần chương trình trả phí.",
+      "Sai: App Store cũng cần trả phí."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no such quota.",
+      "Wrong: Developer ID comes with the paid program.",
+      "Correct: notarization requires the paid program.",
+      "Wrong: the App Store needs the paid program too."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "Bạn vừa ký bộ cài Windows bằng chứng chỉ mới. SmartScreen vẫn cảnh báo. Vì sao?",
+    "questionEn": "You signed a Windows installer with a new certificate and SmartScreen still warns. Why?",
+    "options": [
+      "Chữ ký đã bị hỏng nên Windows không đọc được nó",
+      "Phải notarize với Microsoft thì mới hết",
+      "Chỉ file MSI mới được SmartScreen tin",
+      "Uy tín cần thời gian tích luỹ theo lượt tải"
+    ],
+    "optionsEn": [
+      "The signature is broken, so Windows cannot read it",
+      "It must be notarized with Microsoft first",
+      "SmartScreen only ever trusts MSI files",
+      "Reputation takes downloads and time to build"
+    ],
+    "answer": 3,
+    "explanation": "Ký nhất quán bằng cùng chứng chỉ để uy tín tích lại.",
+    "explanationEn": "Keep signing with the same certificate so trust accumulates.",
+    "optionExplanations": [
+      "Sai: cảnh báo này không có nghĩa là chữ ký hỏng.",
+      "Sai: Windows không có notarization bắt buộc như Apple.",
+      "Sai: uy tín không phụ thuộc định dạng này.",
+      "Đúng: chữ ký mới chưa có lịch sử."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: this warning does not mean a broken signature.",
+      "Wrong: Windows has no required notarization like Apple's.",
+      "Wrong: trust does not depend on that format.",
+      "Correct: a new certificate has no history yet."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Vì sao workflow dùng `ubuntu-22.04` chứ không phải bản mới nhất?",
+    "questionEn": "Why does the workflow use `ubuntu-22.04` rather than the newest image?",
+    "options": [
+      "Build trên hệ cũ giúp chạy được trên nhiều máy hơn",
+      "Bản mới nhất không còn cài được trình biên dịch Rust",
+      "Chỉ bản 22.04 mới tạo được file định dạng rpm",
+      "Runner bản mới hơn tính phí cao hơn nhiều lần"
+    ],
+    "optionsEn": [
+      "Building on an older base runs on more machines",
+      "The newest image can no longer install Rust",
+      "Only release 22.04 is able to produce rpm files",
+      "Newer runner images cost many times more"
+    ],
+    "answer": 0,
+    "explanation": "Build trên hệ cũ nhất bạn còn hỗ trợ.",
+    "explanationEn": "Build on the oldest system you still support.",
+    "optionExplanations": [
+      "Đúng: yêu cầu glibc tối thiểu thấp hơn.",
+      "Sai: Rust cài được bình thường.",
+      "Sai: rpm không phụ thuộc riêng bản đó.",
+      "Sai: giá không theo phiên bản Ubuntu."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it keeps the required glibc version low.",
+      "Wrong: Rust installs fine.",
+      "Wrong: rpm output is not tied to it.",
+      "Wrong: price does not depend on the Ubuntu version."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Người dùng Fedora muốn chạy app mà không cài đặt gì. Đưa họ file nào?",
+    "questionEn": "A Fedora user wants to run the app without installing anything. Which file?",
+    "options": [
+      "File .rpm trong release",
+      "File .AppImage",
+      "File .deb trong release",
+      "File .dmg"
+    ],
+    "optionsEn": [
+      "The .rpm package file",
+      "The .AppImage file",
+      "The .deb package file",
+      "The .dmg image"
+    ],
+    "answer": 1,
+    "explanation": "Đổi lại AppImage lớn hơn nhiều.",
+    "explanationEn": "The price is a much larger file.",
+    "optionExplanations": [
+      "Sai: rpm cần cài qua trình quản lý gói.",
+      "Đúng: nó mang theo thư viện và chạy sau chmod +x.",
+      "Sai: deb dành cho Debian/Ubuntu.",
+      "Sai: dmg là của macOS."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an rpm is installed with the package manager.",
+      "Correct: it carries its libraries and runs after chmod +x.",
+      "Wrong: deb is for Debian and Ubuntu.",
+      "Wrong: dmg belongs to macOS."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "`fail-fast: false` trong matrix có tác dụng gì?",
+    "questionEn": "What does `fail-fast: false` do in the matrix?",
+    "options": [
+      "Job lỗi được tự động chạy lại cho đến khi qua",
+      "Lỗi của một build bị bỏ qua và coi là thành công",
+      "Một build lỗi thì các build khác vẫn chạy tiếp",
+      "Ba build chạy lần lượt thay vì chạy song song"
+    ],
+    "optionsEn": [
+      "A failed job is retried until it finally passes",
+      "A failing build is ignored and counted as a success",
+      "Other builds continue when one of them fails",
+      "The three builds run one by one, not in parallel"
+    ],
+    "answer": 2,
+    "explanation": "Bạn biết được lỗi của cả ba hệ trong một lần chạy.",
+    "explanationEn": "One run shows the failures on all three systems.",
+    "optionExplanations": [
+      "Sai: không có thử lại.",
+      "Sai: job đó vẫn báo đỏ.",
+      "Đúng: mặc định GitHub sẽ huỷ các job còn lại.",
+      "Sai: thứ tự chạy không đổi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: nothing is retried.",
+      "Wrong: that job still shows as failed.",
+      "Correct: by default GitHub cancels the rest.",
+      "Wrong: scheduling is unchanged."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Chưa đặt biến `API_BASE` trong repository mà đẩy tag. Workflow của sample làm gì?",
+    "questionEn": "You push a tag without setting the `API_BASE` variable. What does the sample workflow do?",
+    "options": [
+      "Phát hành app trỏ tới máy của người dùng",
+      "Tự lấy giá trị API_BASE từ một file cấu hình cục bộ",
+      "Bỏ qua CSP và build tiếp bình thường",
+      "Dừng ở bước CSP với thông báo lỗi rõ ràng"
+    ],
+    "optionsEn": [
+      "Ships an app that calls the user's machine",
+      "Reads the API_BASE value from a local config file instead",
+      "Skips the CSP and carries on building",
+      "Stops at the CSP step with a clear error"
+    ],
+    "answer": 3,
+    "explanation": "Thất bại sớm tốt hơn phát hành app hỏng.",
+    "explanationEn": "Failing early beats shipping a broken app.",
+    "optionExplanations": [
+      "Sai: bước kiểm tra chặn việc đó.",
+      "Sai: không có nguồn dự phòng.",
+      "Sai: script không bỏ qua.",
+      "Đúng: script kiểm tra giá trị rỗng và ném lỗi."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the check prevents this.",
+      "Wrong: there is no fallback source.",
+      "Wrong: the script does not skip it.",
+      "Correct: the script rejects an empty value."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Vì sao release được tạo dạng nháp?",
+    "questionEn": "Why is the release created as a draft?",
+    "options": [
+      "Vì GitHub không cho CI tạo release công khai",
+      "Để bạn cài thử bộ cài trước khi công bố",
+      "Để các file tải về được Apple notarize sau khi tạo release",
+      "Vì bản nháp không tính vào phút chạy CI"
+    ],
+    "optionsEn": [
+      "Because CI may not create public releases",
+      "So you can try the installers before publishing",
+      "So that Apple can notarize the files after the release",
+      "Because drafts use no CI minutes"
+    ],
+    "answer": 1,
+    "explanation": "Publish là bước có người kiểm tra.",
+    "explanationEn": "Publishing is the human check.",
+    "optionExplanations": [
+      "Sai: CI làm được nếu releaseDraft là false.",
+      "Đúng: build thành công chưa chứng minh app chạy đúng.",
+      "Sai: notarize diễn ra trong lúc build.",
+      "Sai: phút chạy không liên quan tới trạng thái release."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: CI can, with releaseDraft false.",
+      "Correct: a green build does not prove the app works.",
+      "Wrong: notarization happens during the build.",
+      "Wrong: minutes have nothing to do with release status."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "Token mà workflow dùng cần quyền gì để tạo release?",
+    "questionEn": "Which permission does the workflow token need to create a release?",
+    "options": [
+      "contents: write",
+      "contents: read",
+      "actions: read",
+      "packages: read"
+    ],
+    "optionsEn": [
+      "contents: write",
+      "contents: read",
+      "actions: read",
+      "packages: read"
+    ],
+    "answer": 0,
+    "explanation": "Thiếu quyền sẽ gặp lỗi Resource not accessible by integration.",
+    "explanationEn": "Without it you see Resource not accessible by integration.",
+    "optionExplanations": [
+      "Đúng: release thuộc phạm vi contents.",
+      "Sai: chỉ đọc thì không tạo được.",
+      "Sai: đó là quyền đọc thông tin workflow.",
+      "Sai: đó là về package registry."
+    ],
+    "optionExplanationsEn": [
+      "Correct: releases fall under contents.",
+      "Wrong: read access cannot create one.",
+      "Wrong: that reads workflow information.",
+      "Wrong: that concerns the package registry."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Khoá ký của updater dùng để làm gì?",
+    "questionEn": "What is the updater's signing key for?",
+    "options": [
+      "Thay chứng chỉ Apple khi notarize trên CI",
+      "Mã hoá dữ liệu task lưu trên máy người dùng",
+      "App chỉ nhận bản cập nhật do chính bạn ký",
+      "Xác thực người dùng khi đăng nhập vào API"
+    ],
+    "optionsEn": [
+      "Replacing the Apple certificate on CI",
+      "Encrypting the task data on users' machines",
+      "The app accepts only updates that you signed",
+      "Authenticating users who log in to the API"
+    ],
+    "answer": 2,
+    "explanation": "Mất khoá riêng là mất khả năng cập nhật các app đã cài.",
+    "explanationEn": "Lose the private key and installed apps cannot be updated.",
+    "optionExplanations": [
+      "Sai: hai thứ độc lập.",
+      "Sai: khoá này không dùng cho dữ liệu.",
+      "Đúng: khoá công khai trong app dùng để kiểm tra.",
+      "Sai: đó là JWT phía server."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the two are independent.",
+      "Wrong: it has nothing to do with data.",
+      "Correct: the public key in the app verifies them.",
+      "Wrong: that is the server's JWT."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Bạn làm mất khoá riêng của updater. Hệ quả?",
+    "questionEn": "You lose the updater's private key. Consequence?",
+    "options": [
+      "Mọi app đã cài sẽ ngừng khởi động ngay lập tức",
+      "Chỉ cần tạo khoá mới là mọi thứ như cũ",
+      "Apple thu hồi chứng chỉ Developer ID",
+      "App đã cài không nhận được cập nhật mới nữa"
+    ],
+    "optionsEn": [
+      "Installed apps stop starting straight away",
+      "A new key pair restores everything at once",
+      "Apple revokes your Developer ID certificate",
+      "Installed apps can accept no further updates"
+    ],
+    "answer": 3,
+    "explanation": "Người dùng sẽ phải cài lại thủ công.",
+    "explanationEn": "Users would have to reinstall by hand.",
+    "optionExplanations": [
+      "Sai: app vẫn chạy bình thường.",
+      "Sai: app cũ không biết khoá mới.",
+      "Sai: Apple không liên quan đến khoá này.",
+      "Đúng: chúng chỉ tin khoá công khai cũ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: they keep running.",
+      "Wrong: old installs do not know the new key.",
+      "Wrong: Apple has no part in this key.",
+      "Correct: they trust only the old public key."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Vì sao nên thêm updater ngay từ phiên bản đầu?",
+    "questionEn": "Why add the updater in the very first version?",
+    "options": [
+      "Bản đã cài mà thiếu nó thì không tự cập nhật được",
+      "Plugin không thể được thêm vào một dự án đã từng phát hành",
+      "Apple từ chối notarize app không có updater",
+      "Thêm sau sẽ buộc phải đổi identifier của app"
+    ],
+    "optionsEn": [
+      "Installs without it cannot update themselves",
+      "A plugin cannot be added to a project once it is released",
+      "Apple refuses to notarize apps without one",
+      "Adding it later forces a new app identifier"
+    ],
+    "answer": 0,
+    "explanation": "Người dùng bản cũ sẽ kẹt lại.",
+    "explanationEn": "Early users would be stranded.",
+    "optionExplanations": [
+      "Đúng: không có mã nào đi kiểm tra bản mới.",
+      "Sai: thêm được, chỉ là bản cũ không có.",
+      "Sai: không có yêu cầu đó.",
+      "Sai: identifier không liên quan."
+    ],
+    "optionExplanationsEn": [
+      "Correct: no code of theirs looks for new versions.",
+      "Wrong: it can, but old installs lack it.",
+      "Wrong: there is no such rule.",
+      "Wrong: the identifier is unaffected."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Mục nào KHÔNG được coi là đã xong chỉ vì CI chạy xanh?",
+    "questionEn": "Which is NOT proven just because CI is green?",
+    "options": [
+      "Mã nguồn biên dịch được trên cả ba hệ điều hành đích",
+      "App cài từ bộ cài chạy được và đăng nhập được",
+      "Các unit test trong workspace đều qua",
+      "Clippy không còn cảnh báo nào trong mã"
+    ],
+    "optionsEn": [
+      "The code compiles on all three target systems",
+      "The installed app starts and can log in",
+      "The workspace's unit tests all pass",
+      "Clippy reports no warnings in the code"
+    ],
+    "answer": 1,
+    "explanation": "Phải tự cài và thử.",
+    "explanationEn": "You have to install and try it.",
+    "optionExplanations": [
+      "Sai: matrix release chứng minh điều này.",
+      "Đúng: CI không cài và thao tác với app.",
+      "Sai: workflow ci chạy cargo test.",
+      "Sai: workflow ci chạy clippy với -D warnings."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the release matrix shows this.",
+      "Correct: CI does not install and use the app.",
+      "Wrong: the ci workflow runs cargo test.",
+      "Wrong: the ci workflow runs clippy with -D warnings."
+    ]
+  }
+]

@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về `Vec<T>`.",
+      "promptEn": "Pick TWO true statements about `Vec<T>`.",
+      "options": [
+        "`push` có thể làm vector cấp phát vùng nhớ mới",
+        "Một vector chứa được lẫn lộn `i32` và `String`",
+        "`remove(0)` phải dịch các phần tử còn lại",
+        "`v.get(99)` panic khi vector chỉ có 3 phần tử"
+      ],
+      "optionsEn": [
+        "`push` may move the vector to new memory",
+        "One vector can mix `i32` and `String` values",
+        "`remove(0)` has to shift the remaining elements",
+        "`v.get(99)` panics on a 3-element vector"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Vector cùng một kiểu, `get` trả `None`; `push` có thể cấp phát lại và `remove(0)` dịch mọi phần tử.",
+      "explanationEn": "A vector has one element type and `get` returns `None`; `push` may reallocate and `remove(0)` shifts everything.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI biểu thức cho ra một `String`.",
+      "promptEn": "Pick TWO expressions that produce a `String`.",
+      "options": [
+        "`\"a,b\".split(',').next()`",
+        "`\"Hello\".to_lowercase()`",
+        "`\"  x  \".trim()`",
+        "`format!(\"{}-{}\", 1, 2)`",
+        "`\"Bearer x\".strip_prefix(\"Bearer \")`"
+      ],
+      "optionsEn": [
+        "`\"a,b\".split(',').next()`",
+        "`\"Hello\".to_lowercase()`",
+        "`\"  x  \".trim()`",
+        "`format!(\"{}-{}\", 1, 2)`",
+        "`\"Bearer x\".strip_prefix(\"Bearer \")`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`to_lowercase` và `format!` tạo văn bản mới. `split`, `trim`, `strip_prefix` chỉ trả slice (bọc trong `Option` với hai cái).",
+      "explanationEn": "`to_lowercase` and `format!` build new text. `split`, `trim` and `strip_prefix` hand back slices (two of them inside an `Option`).",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Method nào của `HashMap` cho phép \"lấy chỗ của khoá, chèn nếu chưa có\"? (gõ tên method)",
+      "promptEn": "Which `HashMap` method gives you the slot for a key so you can insert when it is missing? (type the method name)",
+      "answer": "entry",
+      "answerEn": "entry",
+      "accept": [
+        "entry",
+        "entry()",
+        ".entry",
+        "map.entry"
+      ],
+      "explanation": "`entry(key)` kết hợp với `or_insert` để cập nhật hoặc khởi tạo mà chỉ tra khoá một lần.",
+      "explanationEn": "`entry(key)` with `or_insert` updates or initialises with a single lookup.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`String::len()` trả về số ký tự mà người đọc nhìn thấy.",
+      "promptEn": "`String::len()` returns the number of characters a reader sees.",
+      "answer": false,
+      "explanation": "Sai. Nó trả số byte UTF-8.",
+      "explanationEn": "False. It returns the number of UTF-8 bytes.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Một hàm nhận `&str` có thể được gọi với `&name`, trong đó `name` là một `String`.",
+      "promptEn": "A function taking `&str` can be called with `&name`, where `name` is a `String`.",
+      "answer": true,
+      "explanation": "Đúng. `&String` được tự động đổi thành `&str` (deref coercion).",
+      "explanationEn": "True. `&String` is coerced to `&str` automatically (deref coercion).",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`prices.iter().map(|p| p * 2);` đứng một mình sẽ làm thay đổi các phần tử của `prices`.",
+      "promptEn": "`prices.iter().map(|p| p * 2);` on its own changes the elements of `prices`.",
+      "answer": false,
+      "explanation": "Sai. `map` là lazy và không sửa gì; compiler còn cảnh báo giá trị không được dùng.",
+      "explanationEn": "False. `map` is lazy and modifies nothing; the compiler even warns that the value is unused.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống để đọc phần tử an toàn.",
+      "promptEn": "Fill in the blanks about safe reading.",
+      "text": "Gọi `v.[[1]](i)` trả về một [[2]], nên index sai cho ra [[3]] thay vì panic.",
+      "textEn": "Calling `v.[[1]](i)` returns an [[2]], so a bad index gives [[3]] instead of a panic.",
+      "options": [
+        "`Option`",
+        "`get`",
+        "`Result`",
+        "`None`",
+        "`pop`"
+      ],
+      "optionsEn": [
+        "`Option`",
+        "`get`",
+        "`Result`",
+        "`None`",
+        "`pop`"
+      ],
+      "answers": [
+        1,
+        0,
+        3
+      ],
+      "explanation": "`get` trả `Option<&T>`; ngoài phạm vi là `None`.",
+      "explanationEn": "`get` returns `Option<&T>`; out of range is `None`.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về các cách duyệt.",
+      "promptEn": "Fill in the blanks about iteration.",
+      "text": "`iter()` cho [[1]], `iter_mut()` cho [[2]], còn `into_iter()` trên vector cho chính giá trị [[3]].",
+      "textEn": "`iter()` yields [[1]], `iter_mut()` yields [[2]], and `into_iter()` on a vector yields [[3]].",
+      "options": [
+        "`&mut T`",
+        "`T`",
+        "`&T`",
+        "`Option<T>`",
+        "`*T`"
+      ],
+      "optionsEn": [
+        "`&mut T`",
+        "`T`",
+        "`&T`",
+        "`Option<T>`",
+        "`*T`"
+      ],
+      "answers": [
+        2,
+        0,
+        1
+      ],
+      "explanation": "Mượn đọc, mượn sửa, hoặc lấy hẳn giá trị.",
+      "explanationEn": "Borrow to read, borrow to change, or take the value.",
+      "id": "d8"
+    },
+    {
+      "type": "match",
+      "prompt": "Ghép mỗi kiểu với nhu cầu phù hợp.",
+      "promptEn": "Match each type to the need it serves.",
+      "pairs": [
+        {
+          "left": "`Vec<T>`",
+          "leftEn": "`Vec<T>`",
+          "right": "Danh sách có thứ tự, lớn dần",
+          "rightEn": "An ordered list that grows"
+        },
+        {
+          "left": "`HashMap<K, V>`",
+          "leftEn": "`HashMap<K, V>`",
+          "right": "Tra giá trị theo khoá, không cần thứ tự",
+          "rightEn": "Look up a value by key, order irrelevant"
+        },
+        {
+          "left": "`BTreeMap<K, V>`",
+          "leftEn": "`BTreeMap<K, V>`",
+          "right": "Tra theo khoá và duyệt theo thứ tự khoá",
+          "rightEn": "Look up by key and iterate in key order"
+        },
+        {
+          "left": "`HashSet<T>`",
+          "leftEn": "`HashSet<T>`",
+          "right": "Kiểm tra một giá trị đã gặp chưa",
+          "rightEn": "Check whether a value was seen before"
+        }
+      ],
+      "explanation": "Chọn theo câu hỏi bạn cần hỏi dữ liệu.",
+      "explanationEn": "Pick by the question you need to ask of the data.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một đồng nghiệp ghi chú về chuỗi trong Rust. Chọn MỘT câu sai.",
+      "promptEn": "A teammate wrote notes on Rust strings. Pick the ONE wrong statement.",
+      "statements": [
+        "Literal như `\"abc\"` có kiểu `&str`.",
+        "`String` sở hữu dữ liệu và nối thêm được.",
+        "`s.chars().nth(2)` lấy char thứ ba.",
+        "`&s[0..1]` luôn an toàn với mọi chuỗi.",
+        "`to_owned()` tạo `String` từ `&str`."
+      ],
+      "statementsEn": [
+        "A literal such as `\"abc\"` has type `&str`.",
+        "A `String` owns its data and can be appended to.",
+        "`s.chars().nth(2)` gets the third char.",
+        "`&s[0..1]` is safe on every string.",
+        "`to_owned()` makes a `String` from a `&str`."
+      ],
+      "answers": [
+        3
+      ],
+      "explanation": "`&s[0..1]` panic nếu ký tự đầu dài hơn một byte (ví dụ `é`) hoặc chuỗi rỗng.",
+      "explanationEn": "`&s[0..1]` panics if the first character is longer than one byte (such as `é`) or the string is empty.",
+      "id": "d10"
+    }
+  ]
+}

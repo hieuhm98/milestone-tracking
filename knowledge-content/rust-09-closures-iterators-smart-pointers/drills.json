@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "d1",
+      "type": "multi",
+      "prompt": "Chọn HAI lời gọi là consumer, tức là làm chuỗi iterator thật sự chạy.",
+      "promptEn": "Pick the TWO calls that are consumers, the ones that make an iterator chain actually run.",
+      "options": [
+        "`map`",
+        "`collect`",
+        "`filter`",
+        "`sum`",
+        "`take`"
+      ],
+      "optionsEn": [
+        "`map`",
+        "`collect`",
+        "`filter`",
+        "`sum`",
+        "`take`"
+      ],
+      "answers": [
+        1,
+        3
+      ],
+      "explanation": "`collect` và `sum` kéo phần tử và cho ra giá trị cuối. `map`, `filter`, `take` chỉ trả về iterator mới.",
+      "explanationEn": "`collect` and `sum` pull items and produce a final value. `map`, `filter` and `take` only return another iterator."
+    },
+    {
+      "id": "d2",
+      "type": "multi",
+      "prompt": "Chọn HAI kiểu cho phép nhiều chủ sở hữu cùng một giá trị.",
+      "promptEn": "Pick the TWO types that allow several owners of one value.",
+      "options": [
+        "`Box<T>`",
+        "`Rc<T>`",
+        "`RefCell<T>`",
+        "`Mutex<T>`",
+        "`Arc<T>`"
+      ],
+      "optionsEn": [
+        "`Box<T>`",
+        "`Rc<T>`",
+        "`RefCell<T>`",
+        "`Mutex<T>`",
+        "`Arc<T>`"
+      ],
+      "answers": [
+        1,
+        4
+      ],
+      "explanation": "`Rc` và `Arc` đếm tham chiếu. `Box` có một chủ, còn `RefCell` và `Mutex` thêm khả năng sửa chứ không thêm chủ.",
+      "explanationEn": "`Rc` and `Arc` count references. `Box` has one owner, while `RefCell` and `Mutex` add mutation, not owners."
+    },
+    {
+      "id": "d3",
+      "type": "recall",
+      "prompt": "Từ khóa nào buộc closure nhận quyền sở hữu các biến nó dùng?",
+      "promptEn": "Which keyword forces a closure to take ownership of the variables it uses?",
+      "answer": "move",
+      "answerEn": "move",
+      "accept": [
+        "move",
+        "move ||"
+      ],
+      "explanation": "`move || ...` chuyển giá trị vào closure, cần thiết khi closure chạy trên thread khác.",
+      "explanationEn": "`move || ...` transfers values into the closure, needed when it runs on another thread."
+    },
+    {
+      "id": "d4",
+      "type": "truefalse",
+      "prompt": "Một closure có `move` thì chỉ gọi được một lần.",
+      "promptEn": "A closure marked `move` can only be called once.",
+      "answer": false,
+      "explanation": "Sai. `move` quyết định cách bắt giữ. Số lần gọi phụ thuộc vào việc thân có giao giá trị đi hay không.",
+      "explanationEn": "False. `move` decides how values are captured. How often it can be called depends on whether the body gives a value away."
+    },
+    {
+      "id": "d5",
+      "type": "truefalse",
+      "prompt": "Chuỗi `map` rồi `filter` rồi `collect` duyệt dữ liệu một lần, không tạo danh sách trung gian giữa `map` và `filter`.",
+      "promptEn": "A chain of `map`, `filter` and `collect` walks the data once, with no intermediate list between `map` and `filter`.",
+      "answer": true,
+      "explanation": "Đúng. Mỗi phần tử đi qua cả chuỗi trước khi lấy phần tử tiếp theo.",
+      "explanationEn": "True. Each item passes through the whole chain before the next one is taken."
+    },
+    {
+      "id": "d6",
+      "type": "truefalse",
+      "prompt": "`RefCell` bỏ hẳn luật borrowing, nên hai lượt `borrow_mut()` cùng lúc là hợp lệ.",
+      "promptEn": "`RefCell` removes the borrowing rules, so two live `borrow_mut()` calls are fine.",
+      "answer": false,
+      "explanation": "Sai. Luật vẫn được kiểm tra lúc chạy, và lượt thứ hai gây panic.",
+      "explanationEn": "False. The rules are checked at run time, and the second call panics."
+    },
+    {
+      "id": "d7",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về iterator.",
+      "promptEn": "Fill in the blanks about iterators.",
+      "text": "`map` là một [[1]] nên nó [[2]]; phải có [[3]] như `collect` thì chuỗi mới chạy.",
+      "textEn": "`map` is an [[1]], so it is [[2]]; a [[3]] such as `collect` is needed to run the chain.",
+      "options": [
+        "consumer",
+        "adapter",
+        "lazy",
+        "trait object",
+        "vòng lặp vô hạn"
+      ],
+      "optionsEn": [
+        "consumer",
+        "adapter",
+        "lazy",
+        "trait object",
+        "endless loop"
+      ],
+      "answers": [
+        1,
+        2,
+        0
+      ],
+      "explanation": "Adapter chỉ mô tả bước xử lý; consumer mới kéo phần tử.",
+      "explanationEn": "Adapters only describe a step; consumers pull the items."
+    },
+    {
+      "id": "d8",
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về chia sẻ giữa các thread.",
+      "promptEn": "Fill in the blanks about sharing between threads.",
+      "text": "Dùng [[1]] để nhiều thread cùng sở hữu dữ liệu, và bọc trong [[2]] để mỗi lúc chỉ một thread sửa.",
+      "textEn": "Use [[1]] so several threads own the data, and wrap it in a [[2]] so only one thread changes it at a time.",
+      "options": [
+        "`Rc`",
+        "`Arc`",
+        "`Mutex`",
+        "`Box`",
+        "`RefCell`"
+      ],
+      "optionsEn": [
+        "`Rc`",
+        "`Arc`",
+        "`Mutex`",
+        "`Box`",
+        "`RefCell`"
+      ],
+      "answers": [
+        1,
+        2
+      ],
+      "explanation": "`Arc<Mutex<T>>` là cặp tiêu chuẩn cho trạng thái dùng chung có thay đổi.",
+      "explanationEn": "`Arc<Mutex<T>>` is the standard pair for shared mutable state."
+    },
+    {
+      "id": "d9",
+      "type": "match",
+      "prompt": "Ghép mỗi kiểu với đặc điểm của nó.",
+      "promptEn": "Match each type to its trait.",
+      "pairs": [
+        {
+          "left": "`Box<T>`",
+          "leftEn": "`Box<T>`",
+          "right": "Một chủ, giá trị trên heap",
+          "rightEn": "One owner, value on the heap"
+        },
+        {
+          "left": "`Rc<T>`",
+          "leftEn": "`Rc<T>`",
+          "right": "Nhiều chủ trong một thread",
+          "rightEn": "Many owners in one thread"
+        },
+        {
+          "left": "`Arc<T>`",
+          "leftEn": "`Arc<T>`",
+          "right": "Nhiều chủ giữa các thread",
+          "rightEn": "Many owners across threads"
+        },
+        {
+          "left": "`RefCell<T>`",
+          "leftEn": "`RefCell<T>`",
+          "right": "Kiểm tra borrow lúc chạy",
+          "rightEn": "Borrow checks at run time"
+        },
+        {
+          "left": "`Mutex<T>`",
+          "leftEn": "`Mutex<T>`",
+          "right": "Phải khóa mới chạm được dữ liệu",
+          "rightEn": "Data is reachable only by locking"
+        }
+      ],
+      "explanation": "Mỗi smart pointer thêm đúng một khả năng cho ownership thông thường.",
+      "explanationEn": "Each smart pointer adds one ability to plain ownership."
+    },
+    {
+      "id": "d10",
+      "type": "spot",
+      "prompt": "Ghi chú review dưới đây có câu nào mâu thuẫn với cách Rust hoạt động?",
+      "promptEn": "Which statements in these review notes contradict how Rust works?",
+      "statements": [
+        "Handler dùng `into_iter` vì không cần các dòng sau đó.",
+        "Clone `AppState` rẻ vì pool và secret là handle dùng chung.",
+        "Gọi `.map` trên rows là đủ để gửi log cho từng dòng, không cần consumer.",
+        "Closure gửi sang thread khác phải sở hữu dữ liệu của nó.",
+        "Secret chỉ đọc nên `Arc` là đủ."
+      ],
+      "statementsEn": [
+        "The handler uses `into_iter` because the rows are not needed afterwards.",
+        "Cloning `AppState` is cheap because the pool and secret are shared handles.",
+        "Calling `.map` on the rows is enough to log each one, no consumer needed.",
+        "A closure sent to another thread must own its data.",
+        "The secret is read-only, so `Arc` is enough."
+      ],
+      "answers": [
+        2
+      ],
+      "explanation": "`map` là lazy. Không có consumer thì không dòng log nào được ghi.",
+      "explanationEn": "`map` is lazy. Without a consumer no log line is ever written."
+    }
+  ]
+}

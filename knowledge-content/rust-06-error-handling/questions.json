@@ -1,0 +1,514 @@
+[
+  {
+    "id": "q1",
+    "question": "Trường hợp nào nên trả `Result` thay vì panic?",
+    "questionEn": "Which case calls for returning a `Result` instead of panicking?",
+    "options": [
+      "Một bất biến nội bộ của chương trình bị phá vỡ",
+      "Một nhánh code lẽ ra không bao giờ chạy lại chạy",
+      "Người dùng nhập một số cổng sai định dạng",
+      "Một assertion trong unit test không đúng"
+    ],
+    "optionsEn": [
+      "An internal invariant of the program is broken",
+      "A branch that should be unreachable runs",
+      "A user types a badly formed port number",
+      "An assertion inside a unit test is false"
+    ],
+    "answer": 2,
+    "explanation": "Lỗi do input hay môi trường gây ra là chuyện dự liệu được.",
+    "explanationEn": "Failures caused by input or the environment are expected.",
+    "optionExplanations": [
+      "Sai: đó là bug, panic hợp lý.",
+      "Sai: đó là bug.",
+      "Đúng: người gọi có thể báo lại và cho nhập lại.",
+      "Sai: test thất bại bằng panic."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is a bug, where a panic fits.",
+      "Wrong: that is a bug.",
+      "Correct: the caller can report it and ask again.",
+      "Wrong: tests fail by panicking."
+    ]
+  },
+  {
+    "id": "q2",
+    "question": "Panic xảy ra ở main thread của một chương trình dòng lệnh. Điều gì diễn ra?",
+    "questionEn": "A panic happens on the main thread of a command-line program. What follows?",
+    "options": [
+      "In thông báo rồi thoát với mã khác 0",
+      "Trả `Err` về cho hệ điều hành rồi chạy tiếp",
+      "Lỗi bị nuốt và thực thi tiếp dòng sau",
+      "Chương trình treo đến khi người dùng bấm phím"
+    ],
+    "optionsEn": [
+      "It prints a message and exits non-zero",
+      "It returns an `Err` to the OS and carries on",
+      "The error is swallowed and the next line runs",
+      "The program hangs until a key is pressed"
+    ],
+    "answer": 0,
+    "explanation": "Panic in thông báo, unwind stack và chương trình thoát với mã khác 0.",
+    "explanationEn": "The panic prints a message, unwinds and the program exits with a non-zero code.",
+    "optionExplanations": [
+      "Đúng: đúng hành vi mặc định.",
+      "Sai: panic không phải `Result` và không chạy tiếp.",
+      "Sai: không có chuyện nuốt lỗi.",
+      "Sai: nó thoát ngay."
+    ],
+    "optionExplanationsEn": [
+      "Correct: the default behaviour.",
+      "Wrong: a panic is not a `Result` and nothing carries on.",
+      "Wrong: nothing is swallowed.",
+      "Wrong: it exits at once."
+    ]
+  },
+  {
+    "id": "q3",
+    "question": "Hàm có chữ ký `fn parse_id(raw: &str) -> Result<i64, ParseIntError>`. Chữ ký này cho biết gì?",
+    "questionEn": "A function is `fn parse_id(raw: &str) -> Result<i64, ParseIntError>`. What does that tell you?",
+    "options": [
+      "Hàm sẽ throw `ParseIntError` khi input sai",
+      "Hàm luôn trả số, `ParseIntError` chỉ để ghi log",
+      "Người gọi nhận hai giá trị và được bỏ qua lỗi",
+      "Lời gọi có thể hỏng, phải xử lý rồi mới có số"
+    ],
+    "optionsEn": [
+      "The function throws `ParseIntError` on bad input",
+      "It always returns a number; the error type is for logs",
+      "The caller gets two values and may drop the error",
+      "The call may fail; handle that to get the number"
+    ],
+    "answer": 3,
+    "explanation": "Kết quả là `Ok(i64)` hoặc `Err(ParseIntError)`, người gọi phải xử lý.",
+    "explanationEn": "The result is `Ok(i64)` or `Err(ParseIntError)`, and the caller must deal with both.",
+    "optionExplanations": [
+      "Sai: Rust không có throw.",
+      "Sai: `Err` thay thế cho số.",
+      "Sai: chỉ có một giá trị thuộc một trong hai variant.",
+      "Đúng: số nằm bên trong `Ok`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: Rust has no throw.",
+      "Wrong: `Err` comes instead of a number.",
+      "Wrong: there is one value, in one of two variants.",
+      "Correct: the number sits inside `Ok`."
+    ]
+  },
+  {
+    "id": "q4",
+    "question": "`let port: u16 = \"80x\".parse().unwrap_or(3000);` cho `port` giá trị gì?",
+    "questionEn": "What value does `port` get in `let port: u16 = \"80x\".parse().unwrap_or(3000);`?",
+    "options": [
+      "80",
+      "3000",
+      "0",
+      "Chương trình panic"
+    ],
+    "optionsEn": [
+      "80",
+      "3000",
+      "0",
+      "The program panics"
+    ],
+    "answer": 1,
+    "explanation": "Parse thất bại nên lấy giá trị mặc định.",
+    "explanationEn": "Parsing fails, so the default is used.",
+    "optionExplanations": [
+      "Sai: không parse một phần.",
+      "Đúng: `Err` thì trả mặc định.",
+      "Sai: không có giá trị 0 ngầm.",
+      "Sai: đó là `unwrap`, không phải `unwrap_or`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: there is no partial parsing.",
+      "Correct: on `Err` you get the default.",
+      "Wrong: there is no implicit zero.",
+      "Wrong: that is `unwrap`, not `unwrap_or`."
+    ]
+  },
+  {
+    "id": "q5",
+    "question": "Khác biệt giữa `unwrap()` và `expect(\"...\")` là gì?",
+    "questionEn": "How do `unwrap()` and `expect(\"...\")` differ?",
+    "options": [
+      "`expect` panic với lời bạn viết",
+      "`expect` trả `Err` thay vì panic",
+      "`unwrap` chỉ biên dịch trong test",
+      "`expect` bỏ qua lỗi và chạy tiếp"
+    ],
+    "optionsEn": [
+      "`expect` panics with your own message",
+      "`expect` returns the `Err` instead of panicking",
+      "`unwrap` only compiles inside tests",
+      "`expect` ignores the error and continues"
+    ],
+    "answer": 0,
+    "explanation": "Cả hai panic khi `Err`; `expect` cho bạn thêm thông báo.",
+    "explanationEn": "Both panic on `Err`; `expect` adds your message.",
+    "optionExplanations": [
+      "Đúng: giúp biết vì sao bạn tin nó không hỏng.",
+      "Sai: cả hai đều panic.",
+      "Sai: dùng được ở mọi nơi.",
+      "Sai: nó không bỏ qua gì."
+    ],
+    "optionExplanationsEn": [
+      "Correct: it records why you believed it could not fail.",
+      "Wrong: both panic.",
+      "Wrong: it compiles anywhere.",
+      "Wrong: it ignores nothing."
+    ]
+  },
+  {
+    "id": "q6",
+    "question": "`map_err` dùng để làm gì?",
+    "questionEn": "What is `map_err` for?",
+    "options": [
+      "Đổi giá trị `Ok`, giữ nguyên lỗi",
+      "Biến mọi `Err` thành `None`",
+      "Đổi lỗi sang dạng khác, không đụng `Ok`",
+      "Ghi lỗi ra log rồi trả `Ok(())`"
+    ],
+    "optionsEn": [
+      "Changes the `Ok` value, keeping the error",
+      "Turns every `Err` into `None`",
+      "Changes the error, leaving `Ok` untouched",
+      "Logs the error and returns `Ok(())`"
+    ],
+    "answer": 2,
+    "explanation": "Nó biến đổi giá trị lỗi và để nguyên `Ok`.",
+    "explanationEn": "It transforms the error value and leaves `Ok` alone.",
+    "optionExplanations": [
+      "Sai: đó là `map`.",
+      "Sai: đó là `ok()`.",
+      "Đúng: ví dụ đổi sang `String`.",
+      "Sai: nó không ghi log."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `map`.",
+      "Wrong: that is `ok()`.",
+      "Correct: for example into a `String`.",
+      "Wrong: it logs nothing."
+    ]
+  },
+  {
+    "id": "q7",
+    "question": "Dòng `let text = fs::read_to_string(path)?;` gặp file không tồn tại. Chuyện gì xảy ra?",
+    "questionEn": "`let text = fs::read_to_string(path)?;` meets a missing file. What happens?",
+    "options": [
+      "`text` nhận chuỗi rỗng và chạy tiếp",
+      "Hàm trả về ngay với lỗi đó",
+      "Chương trình panic như `unwrap`",
+      "Lỗi được in ra, `text` thành `None`"
+    ],
+    "optionsEn": [
+      "`text` becomes empty and execution continues",
+      "The function returns early with that error",
+      "The program panics, as with `unwrap`",
+      "The error is printed and `text` is `None`"
+    ],
+    "answer": 1,
+    "explanation": "`?` trả `Err` về người gọi ngay.",
+    "explanationEn": "`?` returns the `Err` to the caller at once.",
+    "optionExplanations": [
+      "Sai: `?` không tự chế giá trị.",
+      "Đúng: các dòng sau không chạy.",
+      "Sai: `?` không panic.",
+      "Sai: không in gì, không có `None`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `?` invents no value.",
+      "Correct: later lines do not run.",
+      "Wrong: `?` does not panic.",
+      "Wrong: nothing is printed and there is no `None`."
+    ]
+  },
+  {
+    "id": "q8",
+    "question": "Vì sao `?` đổi được `ParseIntError` thành `IdError`?",
+    "questionEn": "Why can `?` turn a `ParseIntError` into an `IdError`?",
+    "options": [
+      "Vì hai kiểu đều derive `Debug` như nhau",
+      "Vì mọi enum đều nhận được mọi kiểu lỗi",
+      "Vì `?` đổi lỗi thành `String` rồi parse lại",
+      "Vì `IdError` cài `From` cho nó"
+    ],
+    "optionsEn": [
+      "Because both types derive `Debug` alike",
+      "Because any enum accepts any error type",
+      "Because `?` stringifies and re-parses it",
+      "`IdError` has a `From` impl for it"
+    ],
+    "answer": 3,
+    "explanation": "`?` gọi `From::from` để đổi lỗi sang kiểu trả về của hàm.",
+    "explanationEn": "`?` calls `From::from` to reach the function's error type.",
+    "optionExplanations": [
+      "Sai: `Debug` chỉ để in.",
+      "Sai: phải cài rõ ràng.",
+      "Sai: không có chuyển qua chuỗi.",
+      "Đúng: `#[from]` cũng sinh ra phần này."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `Debug` only prints.",
+      "Wrong: it must be implemented explicitly.",
+      "Wrong: no string step exists.",
+      "Correct: `#[from]` generates the same thing."
+    ]
+  },
+  {
+    "id": "q9",
+    "question": "Một hàm trả `Result<_, ApiError>` muốn dùng `?` trên một `Option`. Cần làm gì?",
+    "questionEn": "A function returns `Result<_, ApiError>` and wants `?` on an `Option`. What is needed?",
+    "options": [
+      "Không cần gì, `?` tự đổi `None` thành lỗi",
+      "Gọi `unwrap()` rồi đặt `?` phía sau",
+      "Đổi kiểu trả về thành `Option<ApiError>`",
+      "Đổi nó bằng `ok_or(...)` rồi mới dùng `?`"
+    ],
+    "optionsEn": [
+      "Nothing; `?` turns `None` into an error",
+      "Call `unwrap()` and put `?` after it",
+      "Change the return type to `Option<ApiError>`",
+      "Call `ok_or(...)`, then apply `?`"
+    ],
+    "answer": 3,
+    "explanation": "Đổi `Option` sang `Result` bằng `ok_or` trước.",
+    "explanationEn": "Convert the `Option` to a `Result` with `ok_or` first.",
+    "optionExplanations": [
+      "Sai: compiler không biết chọn lỗi nào.",
+      "Sai: `unwrap` panic khi `None`.",
+      "Sai: mất giá trị thành công và lỗi.",
+      "Đúng: như khi đọc header Authorization."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: the compiler cannot pick an error.",
+      "Wrong: `unwrap` panics on `None`.",
+      "Wrong: that loses the success value.",
+      "Correct: as when reading the Authorization header."
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Một kiểu lỗi tự viết nên có `Display` để làm gì?",
+    "questionEn": "Why should a hand-written error type implement `Display`?",
+    "options": [
+      "Để compiler cho phép `match` trên enum",
+      "Cung cấp câu báo lỗi mà con người đọc được",
+      "Để lỗi được tự động ghi vào log file",
+      "Để `?` chuyển được từ lỗi khác sang"
+    ],
+    "optionsEn": [
+      "To let the compiler `match` on the enum",
+      "To provide a message a person can read",
+      "To have errors written to a log file",
+      "To let `?` convert other errors into it"
+    ],
+    "answer": 1,
+    "explanation": "`Display` là thông báo cho người đọc; `Debug` là cho lập trình viên.",
+    "explanationEn": "`Display` is the readable message; `Debug` is for developers.",
+    "optionExplanations": [
+      "Sai: `match` không cần trait nào.",
+      "Đúng: `{e}` dùng `Display`.",
+      "Sai: không có ghi log tự động.",
+      "Sai: việc đó do `From`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: `match` needs no trait.",
+      "Correct: `{e}` uses `Display`.",
+      "Wrong: nothing is logged automatically.",
+      "Wrong: that is the job of `From`."
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Với `thiserror`, `#[from]` trên một field làm gì?",
+    "questionEn": "With `thiserror`, what does `#[from]` on a field do?",
+    "options": [
+      "Viết nội dung thông báo lỗi cho variant",
+      "Làm variant đó panic khi được tạo",
+      "Sinh phần cài `From` và giữ lại lỗi gốc",
+      "Xoá lỗi gốc để giảm kích thước enum"
+    ],
+    "optionsEn": [
+      "Writes the variant's error message",
+      "Makes the variant panic when built",
+      "Generates `From` and keeps the source error",
+      "Drops the original to shrink the enum"
+    ],
+    "answer": 2,
+    "explanation": "Nó sinh `impl From` và đánh dấu lỗi đó là source.",
+    "explanationEn": "It generates `impl From` and marks the field as the source.",
+    "optionExplanations": [
+      "Sai: đó là `#[error(\"...\")]`.",
+      "Sai: không panic.",
+      "Đúng: nhờ đó `?` chạy được.",
+      "Sai: lỗi gốc được giữ."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that is `#[error(\"...\")]`.",
+      "Wrong: nothing panics.",
+      "Correct: which is what makes `?` work.",
+      "Wrong: the original is kept."
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "`.with_context(|| format!(\"cannot read {path}\"))` của `anyhow` đem lại gì?",
+    "questionEn": "What does `anyhow`'s `.with_context(|| format!(\"cannot read {path}\"))` add?",
+    "options": [
+      "Một lớp mô tả bọc ngoài lỗi gốc",
+      "Thử đọc lại file khi lần đầu hỏng",
+      "Thay lỗi gốc bằng chuỗi mới hoàn toàn",
+      "Biến lỗi thành giá trị mặc định"
+    ],
+    "optionsEn": [
+      "A description wrapped around the cause",
+      "A retry of the read when it fails",
+      "A full replacement of the cause",
+      "A default value instead of the error"
+    ],
+    "answer": 0,
+    "explanation": "Nó bọc lỗi gốc bằng một câu mô tả việc đang làm.",
+    "explanationEn": "It wraps the original error in a sentence about what you were doing.",
+    "optionExplanations": [
+      "Đúng: `{err:#}` in cả hai.",
+      "Sai: không retry.",
+      "Sai: lỗi gốc vẫn còn trong chuỗi.",
+      "Sai: vẫn là `Err`."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `{err:#}` prints both.",
+      "Wrong: there is no retry.",
+      "Wrong: the cause stays in the chain.",
+      "Wrong: it is still an `Err`."
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "Khi nào `anyhow::Error` là lựa chọn hợp lý?",
+    "questionEn": "When is `anyhow::Error` a sensible choice?",
+    "options": [
+      "Ở API công khai của thư viện cần phân loại lỗi",
+      "Ở tầng ứng dụng, nơi lỗi chỉ được báo ra",
+      "Thay cho mọi `panic!` trong test",
+      "Khi muốn compiler ép match đủ variant"
+    ],
+    "optionsEn": [
+      "In a library API whose users sort errors",
+      "In application code that only reports errors",
+      "As a replacement for `panic!` in tests",
+      "When the compiler must force every variant"
+    ],
+    "answer": 1,
+    "explanation": "Khi chỉ cần thêm ngữ cảnh và báo lỗi, không ai phân nhánh theo loại.",
+    "explanationEn": "When errors are only annotated and reported, not branched on.",
+    "optionExplanations": [
+      "Sai: nên dùng enum.",
+      "Đúng: gọn và linh hoạt.",
+      "Sai: test không cần `anyhow`.",
+      "Sai: `anyhow::Error` không có variant."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: an enum serves them better.",
+      "Correct: short and flexible.",
+      "Wrong: tests do not need it for that.",
+      "Wrong: `anyhow::Error` has no variants."
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Trong taskboard, truy vấn database hỏng. Client nhận gì?",
+    "questionEn": "In the taskboard a database query fails. What does the client receive?",
+    "options": [
+      "Status 500 kèm nguyên câu SQL bị lỗi",
+      "Status 400 kèm thông báo của `sqlx`",
+      "Status 200 với danh sách rỗng",
+      "500 với `internal error`"
+    ],
+    "optionsEn": [
+      "Status 500 with the failing SQL statement",
+      "Status 400 with the `sqlx` message",
+      "Status 200 with an empty list",
+      "Status 500 with the text `internal error`"
+    ],
+    "answer": 3,
+    "explanation": "`Internal` trả 500 và chỉ có `internal error`; chi tiết nằm trong log.",
+    "explanationEn": "`Internal` returns 500 with only `internal error`; detail goes to the log.",
+    "optionExplanations": [
+      "Sai: sẽ lộ cấu trúc database.",
+      "Sai: đây không phải lỗi của client.",
+      "Sai: che lỗi là sai.",
+      "Đúng: chi tiết không lộ ra ngoài."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: that would expose the schema.",
+      "Wrong: it is not the client's fault.",
+      "Wrong: that would hide the failure.",
+      "Correct: details are not exposed."
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Handler viết `let title = validate_title(&body.title)?;`. Tiêu đề rỗng thì response ra sao?",
+    "questionEn": "A handler runs `let title = validate_title(&body.title)?;`. What is the response to a blank title?",
+    "options": [
+      "400, kèm thông báo của `TitleError`",
+      "500, vì mọi lỗi đều là `Internal`",
+      "404, vì không tìm thấy tiêu đề",
+      "201, lưu task với tiêu đề rỗng"
+    ],
+    "optionsEn": [
+      "400, carrying the `TitleError` message",
+      "500, since every error is `Internal`",
+      "404, since no title was found",
+      "201, saving a task with a blank title"
+    ],
+    "answer": 0,
+    "explanation": "`From<TitleError>` đổi thành `BadRequest`, tức 400.",
+    "explanationEn": "`From<TitleError>` turns it into `BadRequest`, a 400.",
+    "optionExplanations": [
+      "Đúng: `err.to_string()` thành nội dung.",
+      "Sai: `TitleError` có `From` riêng.",
+      "Sai: 404 dành cho `NotFound`.",
+      "Sai: `?` thoát trước khi insert."
+    ],
+    "optionExplanationsEn": [
+      "Correct: `err.to_string()` becomes the text.",
+      "Wrong: `TitleError` has its own `From`.",
+      "Wrong: 404 is for `NotFound`.",
+      "Wrong: `?` returns before the insert."
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "Vì sao web front end của taskboard dùng `Result<T, String>` là đủ?",
+    "questionEn": "Why is `Result<T, String>` enough in the taskboard's web front end?",
+    "options": [
+      "WebAssembly không hỗ trợ enum lỗi",
+      "`?` chỉ hoạt động với `String`",
+      "Lỗi ở đó chỉ cần hiện cho người dùng đọc",
+      "Server chỉ gửi được chuỗi thô"
+    ],
+    "optionsEn": [
+      "WebAssembly cannot use error enums",
+      "`?` only works with `String` errors",
+      "The error is only shown to the user",
+      "The server can only send bare strings"
+    ],
+    "answer": 2,
+    "explanation": "Lỗi ở đó chỉ để hiển thị, không cần phân nhánh.",
+    "explanationEn": "Errors there are only displayed, never branched on.",
+    "optionExplanations": [
+      "Sai: WASM chạy enum bình thường.",
+      "Sai: `?` hoạt động với mọi kiểu lỗi.",
+      "Đúng: không cần phân loại.",
+      "Sai: server gửi JSON `ErrorBody`."
+    ],
+    "optionExplanationsEn": [
+      "Wrong: enums work fine in WASM.",
+      "Wrong: `?` works with any error type.",
+      "Correct: no classification is needed.",
+      "Wrong: the server sends an `ErrorBody` JSON."
+    ]
+  }
+]

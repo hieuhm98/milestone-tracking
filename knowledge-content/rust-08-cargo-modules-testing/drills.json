@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI phát biểu đúng về visibility.",
+      "promptEn": "Pick TWO true statements about visibility.",
+      "options": [
+        "Item không có `pub` là private",
+        "`pub struct` làm mọi field thành public",
+        "Module con thấy item private của module cha",
+        "`pub(crate)` cho crate khác dùng"
+      ],
+      "optionsEn": [
+        "An item without `pub` is private",
+        "`pub struct` makes every field public",
+        "A child module sees its parent's private items",
+        "`pub(crate)` lets other crates use it"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Field cần `pub` riêng và `pub(crate)` dừng ở ranh giới crate.",
+      "explanationEn": "Fields need their own `pub`, and `pub(crate)` stops at the crate boundary.",
+      "id": "d1"
+    },
+    {
+      "type": "multi",
+      "prompt": "Chọn HAI thứ mà các member trong một workspace dùng chung.",
+      "promptEn": "Pick TWO things the members of a workspace share.",
+      "options": [
+        "Một file `Cargo.lock`",
+        "Một file `main.rs`",
+        "Một thư mục `target/`",
+        "Một tên package"
+      ],
+      "optionsEn": [
+        "One `Cargo.lock` file",
+        "One `main.rs` file",
+        "One `target/` directory",
+        "One package name"
+      ],
+      "answers": [
+        0,
+        2
+      ],
+      "explanation": "Chung lock và thư mục build nên dependency khớp nhau và chỉ biên dịch một lần.",
+      "explanationEn": "A shared lock and build directory keep dependencies aligned and compiled once.",
+      "id": "d2"
+    },
+    {
+      "type": "recall",
+      "prompt": "Lệnh Cargo nào kiểm tra lỗi biên dịch mà không tạo file nhị phân? (gõ cả lệnh)",
+      "promptEn": "Which Cargo command checks for compile errors without producing a binary? (type the whole command)",
+      "answer": "cargo check",
+      "answerEn": "cargo check",
+      "accept": [
+        "cargo check",
+        "check"
+      ],
+      "explanation": "`cargo check` nhanh hơn `cargo build`.",
+      "explanationEn": "`cargo check` is faster than `cargo build`.",
+      "id": "d3"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Mặc định `cargo test` chạy các test song song.",
+      "promptEn": "By default `cargo test` runs tests in parallel.",
+      "answer": true,
+      "explanation": "Đúng; dùng `-- --test-threads=1` để chạy lần lượt.",
+      "explanationEn": "True; use `-- --test-threads=1` to run them one by one.",
+      "id": "d4"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "`dev-dependencies` được đóng gói vào binary phát hành.",
+      "promptEn": "`dev-dependencies` are compiled into the release binary.",
+      "answer": false,
+      "explanation": "Sai. Chúng chỉ dùng cho test, example và benchmark.",
+      "explanationEn": "False. They serve tests, examples and benchmarks only.",
+      "id": "d5"
+    },
+    {
+      "type": "truefalse",
+      "prompt": "Feature nên được thiết kế để tắt bớt chức năng khi bật lên.",
+      "promptEn": "A feature should be designed to remove functionality when it is switched on.",
+      "answer": false,
+      "explanation": "Sai. Feature cộng dồn nên chỉ nên thêm khả năng.",
+      "explanationEn": "False. Features are additive, so they should only add.",
+      "id": "d6"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về đường dẫn module.",
+      "promptEn": "Fill in the blanks about module paths.",
+      "text": "[[1]] bắt đầu từ gốc crate, còn [[2]] chỉ module cha; một file cần dòng [[3]] để thuộc chương trình.",
+      "textEn": "[[1]] starts at the crate root and [[2]] names the parent module; a file needs a [[3]] line to join the program.",
+      "options": [
+        "`super::`",
+        "`crate::`",
+        "`use`",
+        "`mod`",
+        "`self::`"
+      ],
+      "optionsEn": [
+        "`super::`",
+        "`crate::`",
+        "`use`",
+        "`mod`",
+        "`self::`"
+      ],
+      "answers": [
+        1,
+        0,
+        3
+      ],
+      "explanation": "`use` chỉ tạo lối tắt, không nạp file.",
+      "explanationEn": "`use` only shortens paths; it loads no file.",
+      "id": "d7"
+    },
+    {
+      "type": "fill",
+      "prompt": "Điền vào chỗ trống về nơi đặt test.",
+      "promptEn": "Fill in the blanks about where tests live.",
+      "text": "Unit test nằm trong module có [[1]]; integration test nằm trong thư mục [[2]] và chỉ thấy API [[3]].",
+      "textEn": "Unit tests live in a module marked [[1]]; integration tests live in [[2]] and see only the [[3]] API.",
+      "options": [
+        "`src/bin/`",
+        "`#[cfg(test)]`",
+        "private",
+        "`tests/`",
+        "public"
+      ],
+      "optionsEn": [
+        "`src/bin/`",
+        "`#[cfg(test)]`",
+        "private",
+        "`tests/`",
+        "public"
+      ],
+      "answers": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Hai loại test khác nhau ở phạm vi nhìn thấy.",
+      "explanationEn": "The two kinds differ in what they can see.",
+      "id": "d8"
+    },
+    {
+      "type": "order",
+      "prompt": "Xếp các bước CI theo thứ tự bài đề xuất.",
+      "promptEn": "Put the CI steps in the order the article suggests.",
+      "items": [
+        {
+          "text": "`cargo fmt --check`",
+          "textEn": "`cargo fmt --check`"
+        },
+        {
+          "text": "`cargo clippy --all-targets -- -D warnings`",
+          "textEn": "`cargo clippy --all-targets -- -D warnings`"
+        },
+        {
+          "text": "`cargo test`",
+          "textEn": "`cargo test`"
+        }
+      ],
+      "explanation": "Bước rẻ chạy trước để báo lỗi sớm.",
+      "explanationEn": "Cheap steps run first so failures arrive early.",
+      "id": "d9"
+    },
+    {
+      "type": "spot",
+      "prompt": "Một ghi chú onboarding. Chọn MỘT câu sai.",
+      "promptEn": "An onboarding note. Pick the ONE wrong statement.",
+      "statements": [
+        "`cargo add` ghi dependency vào `Cargo.toml`.",
+        "Mỗi file `.rs` trong `src/` tự động được biên dịch.",
+        "`cargo test -p shared` chỉ test package `shared`.",
+        "`cargo fmt` format code theo chuẩn chung.",
+        "Ví dụ trong `///` của thư viện được chạy như test."
+      ],
+      "statementsEn": [
+        "`cargo add` records a dependency in `Cargo.toml`.",
+        "Every `.rs` file in `src/` is compiled automatically.",
+        "`cargo test -p shared` tests only the `shared` package.",
+        "`cargo fmt` formats code to the common style.",
+        "Examples in a library's `///` comments run as tests."
+      ],
+      "answers": [
+        1
+      ],
+      "explanation": "File phải được khai báo bằng `mod` (trừ các gốc crate).",
+      "explanationEn": "A file needs a `mod` declaration (crate roots aside).",
+      "id": "d10"
+    }
+  ]
+}

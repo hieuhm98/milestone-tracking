@@ -6,6 +6,7 @@ import {
   FileText,
   KanbanSquare,
   CandlestickChart,
+  Cog,
   ListChecks,
   Network,
   Target,
@@ -27,6 +28,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   dev: Cloud,
   dsa: Binary,
   sa: Network,
+  rust: Cog,
   quant: CandlestickChart,
 };
 
